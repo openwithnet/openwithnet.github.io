@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Chapter 2</title><link href="style.css" rel="stylesheet"/></head><body><aside class="notice">Public Review Edition v0.9 · 공개 검토판 | 지속 개정 중. 수식과 코드의 검증 범위는 검토판 안내를 참조하세요. <a href="review.html">검토판 안내</a> · <a href="errata.html">오류 제보</a></aside><nav><a href="ch01.html">Previous</a> · <a href="index.html">Contents</a> · <a href="ch03.html">Next</a></nav><details class="chapter-toc" open=""><summary>이 장의 목차</summary><nav aria-label="Chapter contents"><ul><li><a href="#fcc-a2b4355f46ab31f49701">Chapter 2</a></li><li><a href="#fcc-1cc0d97ad7af12775bfb">Numbers, Types and Digital Computation</a></li><li><a href="#fcc-ch02-h03">과학적 계산의 질문 — 정확한 숫자를 저장하면 정확한 결과가 나올까?</a></li><li><a href="#fcc-ch02-2-1">2.1 Number Systems</a></li><li><a href="#fcc-ch02-2-2">2.2 Unsigned and Signed Integers</a></li><li><a href="#fcc-ch02-h06">현미경 영상의 픽셀 밝기가 갑자기 감소한다면</a></li><li><a href="#fcc-ch02-2-3">2.3 Two’s Complement</a></li><li><a href="#fcc-ch02-2-4">2.4 Fixed-point Representation</a></li><li><a href="#fcc-ch02-2-5">2.5 Floating-point Representation</a></li><li><a href="#fcc-ch02-h10">과학적 표기법과 프로그래밍 리터럴</a></li><li><a href="#fcc-ch02-2-5-1">2.5.1 0.1의 이진 소수는 어떻게 만들어지는가?</a></li><li><a href="#fcc-ch02-2-6">2.6 IEEE 754</a></li><li><a href="#fcc-ch02-2-6-1">2.6.1 정규수 이외의 값</a></li><li><a href="#fcc-ch02-h14">NaN과 Infinity의 연산 특성</a></li><li><a href="#fcc-ch02-2-7">2.7 Overflow, Underflow and Rounding</a></li><li><a href="#fcc-ch02-2-7-1">2.7.1 왜 수가 커지면 간격도 커지는가?</a></li><li><a href="#fcc-ch02-h17">Machine Epsilon, Unit Roundoff와 ULP</a></li><li><a href="#fcc-ch02-2-8">2.8 Data Types and Type Systems</a></li><li><a href="#fcc-ch02-2-9">2.9 Boolean Algebra and Logical Operations</a></li><li><a href="#fcc-ch02-2-10">2.10 Numerical Accuracy and Precision</a></li><li><a href="#fcc-ch02-2-10-1">2.10.1 연산의 순서와 오차</a></li><li><a href="#fcc-ch02-h22">합산 순서와 누산 정밀도</a></li><li><a href="#fcc-ch02-h23">Kahan Summation — 보상 합산의 기본 원리</a></li><li><a href="#fcc-ch02-h24">같은 수식, 다른 수치 안정성</a></li><li><a href="#fcc-ch02-2-10-2">2.10.2 비교 허용오차의 설정</a></li><li><a href="#fcc-ch02-h26">NaN 및 Infinity의 전파, 판별과 대응</a></li><li><a href="#fcc-ch02-h27">Machine Epsilon과 과학적 허용오차를 구분한다</a></li><li><a href="#fcc-ch02-2-10-3">2.10.3 과학적 계산에서 표현을 선택하는 방법</a></li><li><a href="#fcc-ch02-h29">정밀도와 연산 순서 — 수치해석으로 이어지는 작은 실험</a></li><li><a href="#fcc-ch02-h30">저장, 연산, 누산, 출력 정밀도</a></li><li><a href="#fcc-ch02-h31">이미 소실된 정보와 계산 과정의 오차</a></li><li><a href="#fcc-ch02-h32">Chapter 2를 마치며</a></li><li><a href="#fcc-ch02-h33">Chapter Summary — 수치 표현에서 계산 신뢰성까지</a></li><li><a href="#fcc-ch02-h34">직접 생각하고 확인해 보기</a></li><li><a href="#fcc-ch02-h35">Knowledge Guide</a></li><li><a href="#fcc-ch02-h36">Chapter 2 FAQ</a></li><li><a href="#fcc-ch02-h37">Q11. 1e-6에서 e는 자연로그의 밑인가?</a></li><li><a href="#fcc-ch02-h38">Q12. Machine Epsilon은 가장 작은 양수인가?</a></li><li><a href="#fcc-ch02-h39">Q13. FP32를 FP64로 변환하면 소실 정보가 복원되는가?</a></li><li><a href="#fcc-ch02-h40">Q14. FP32 배열을 FP64로 누산할 수 있는가?</a></li><li><a href="#fcc-ch02-h41">Q15. Kahan Summation은 일반 덧셈과 어떻게 다른가?</a></li><li><a href="#fcc-ch02-h42">Q16. NaN과 Infinity를 어떻게 검사하는가?</a></li><li><a href="#fcc-ch02-h43">Q17. nanmean은 모든 비정상 값을 제거하는가?</a></li><li><a href="#fcc-ch02-h44">Q18. 같은 수식이 왜 다른 계산 결과를 만드는가?</a></li><li><a href="#fcc-ch02-h45">Q19. Machine Epsilon을 모든 허용오차로 사용하면 되는가?</a></li><li><a href="#fcc-ch02-h46">Q20. FP16과 BF16은 어떻게 다른가?</a></li></ul></nav></details><main><span id="chapter-2"></span><h1 id="fcc-a2b4355f46ab31f49701">Chapter 2</h1>
+<span id="numbers-types-and-digital-computation"></span><h2 id="fcc-1cc0d97ad7af12775bfb">Numbers, Types and Digital
+Computation</h2>
+<p>왜 0.1 + 0.2는 정확히 0.3이 아닐까?</p>
+<p>배양액에 시약 0.1 mL와 0.2 mL를 넣었다고 하자. 기록상의 합은 0.3
+mL이다. 그런데 Python에게 같은 덧셈을 맡기면 다음과 같은 결과가
+나타난다. 실험실에서 관측한 부피가 틀렸다는 뜻일까? 아니면 컴퓨터의
+덧셈이 틀린 것일까?</p>
+<p class="program-caption" data-program-id="fcc-program-2-1">프로그램 2-1. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code" id="fcc-5959c8a1f01321d5ef2e"><code>a = 0.1
+b = 0.2
+c = a + b
+print(c)
+assert c != 0.3</code></pre>
+<pre class="recorded-output" id="fcc-b71a339199da13d4fd8f"><code>Output
+0.30000000000000004</code></pre>
+<p>Chapter 1에서는 같은 비트 패턴을 여러 방식으로 해석할 수 있다는
+사실을 살펴보았다. 이번에는 숫자에 주목한다. 숫자의 수학적 값, 화면에
+적힌 표기, 메모리에 저장되는 표현, 그 표현에 적용되는 연산은 서로
+구분해야 한다. 위 결과를 이해하려면 먼저 정수에서 시작하여 소수와
+타입으로 이동하는 것이 좋다.</p>
+<span id="과학적-계산의-질문-정확한-숫자를-저장하면-정확한-결과가-나올까"></span><h3 id="fcc-ch02-h03">과학적 계산의 질문 — 정확한 숫자를 저장하면 정확한
+결과가 나올까?</h3>
+<p>과학자는 측정 오차와 불확실성에 익숙하다. 그러나 센서로부터 얻은 값이
+디지털 표현으로 바뀌고, 수학적 모델을 컴퓨터에서 계산하는 과정에서도
+서로 다른 오차가 발생할 수 있다. 이 장에서는 Computer Science의 수치
+표현을 Numerical Analysis(수치해석)의 질문으로 바라본다. 수학적으로 같은
+연산이 왜 다른 결과를 내는지, 작은 변화량이 왜 사라지는지, 반복 계산이
+왜 불안정해질 수 있는지를 이해하려면 비트, 수의 범위, 타입과 반올림을
+알아야 한다. 본격적인 수치해석 알고리즘을 다루지는 않지만 그 입구를
+제공한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image121.png" style="width:6.35in;height:2.80227in"/></p>
+<p class="figure-caption">그림 2-1. Computer Science와 Numerical Analysis가 만나는 과학
+계산</p>
+<p class="table-caption">표 2-1. 과학자의 질문에서 수치 표현 지식으로</p>
+<div class="table-scroll"><table data-source-block="537">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>과학적 질문</strong></th>
+<th style=";background-color:#DCE8F4"><strong>수치해석 관점</strong></th>
+<th style=";background-color:#DCE8F4"><strong>컴퓨터과학 원리</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>계산 결과는 정확한가?</td>
+<td>Numerical Error</td>
+<td>Binary Representation</td>
+</tr>
+<tr class="even">
+<td>작은 변화량은 왜 사라지는가?</td>
+<td>Loss of Significance</td>
+<td>Floating-point Precision</td>
+</tr>
+<tr class="odd">
+<td>반복 계산에서 오차가 커지는가?</td>
+<td>Error Propagation</td>
+<td>Rounding Error</td>
+</tr>
+<tr class="even">
+<td>같은 수식인데 다른 결과가 나오는가?</td>
+<td>Numerical Stability</td>
+<td>Arithmetic Operations</td>
+</tr>
+<tr class="odd">
+<td>작은 확률이 왜 0이 되는가?</td>
+<td>Underflow</td>
+<td>Exponent, Dynamic Range</td>
+</tr>
+<tr class="even">
+<td>정밀도를 얼마나 낮출 수 있는가?</td>
+<td>Accuracy vs. Cost</td>
+<td>FP32, FP64, Mixed Precision</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="" data-alt-review="required" src="media/media/image122.png" style="width:3.03048in;height:4.6in"/></p>
+<p class="figure-caption">그림 2-2. 과학적 결과에 영향을 미치는 오차와 불확실성의 흐름</p>
+<p>각 오차의 발생 위치와 상호작용은 실제 연구에 따라 다르다. 측정 오차와
+계산 오차를 같은 것으로 취급하지 않는다.</p>
+<span id="number-systems"></span><h2 id="fcc-ch02-2-1">2.1 Number Systems</h2>
+<p>우리가 253이라고 쓰면 2는 백의 자리, 5는 십의 자리, 3은 일의 자리를
+의미한다. 같은 숫자 기호라도 위치에 따라 가중치가 달라진다. 십진법은
+10을 밑(base)으로 하는 위치 기수법이다. 이진법은 2, 16진법은 16을 밑으로
+사용한다. 컴퓨터가 십진수를 싫어해서 이진법을 쓰는 것은 아니다. 두 개의
+논리 상태를 구별하는 회로를 구성하기에 적합한 표현이기 때문이다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image19.png" style="width:6.29921in;height:1.21785in"/></p>
+<p class="figure-caption">그림 2-3. 이진수 101101의 위치별 가중치. 각 비트와 가중치의 곱을
+더하면 45가 된다.</p>
+<p>정수 45를 16진법으로 나타내면 2D이다. D는 십진수 13에 해당하므로 2 ×
+16 + 13 = 45이다. 16진수 한 자리는 네 비트와 정확히 대응한다. 따라서 긴
+비트열을 읽을 때 편리하다. 0b, 0x는 Python에서 각각 이진수와 16진수
+리터럴을 표시하는 접두사이며 수학적 값 자체의 일부는 아니다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-2">프로그램 2-2. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code" id="fcc-d65114704c75652ae8da"><code>n = 0b101101
+print(n, hex(n), format(n, "08b"))
+assert n == 0x2D == 45</code></pre>
+<pre class="recorded-output" id="fcc-67bcb4aa3b385f36f34b"><code>Output
+45 0x2d 00101101</code></pre>
+<p>소수점 오른쪽도 같은 규칙을 따른다. 이진수 0.101은 1/2 + 0/4 + 1/8 =
+0.625이다. 십진수 0.1은 1/10인데, 분모에 5가 포함되어 있어 2의
+거듭제곱을 분모로 하는 유한 이진 소수로는 나타낼 수 없다. 이 사실은
+2.5에서 다시 중요해진다.</p>
+<span id="unsigned-and-signed-integers"></span><h2 id="fcc-ch02-2-2">2.2 Unsigned and Signed Integers</h2>
+<p>8개의 비트로 256개의 패턴을 만들 수 있다. 이들을 0부터 255까지의
+정수에 대응시키면 unsigned integer가 된다. 음수까지 표현하고 싶다면 패턴
+일부를 음수에 할당해야 한다. 비트 수는 그대로이므로 가능한 값의 총
+개수도 그대로이다.</p>
+<p class="table-caption">표 2-2. 고정 폭 정수의 범위 (2의 보수 signed 가정)</p>
+<div class="table-scroll"><table data-source-block="554">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>폭</strong></th>
+<th style=";background-color:#EAF1F8"><strong>Unsigned</strong></th>
+<th style=";background-color:#EAF1F8"><strong>Signed</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>8 bit</td>
+<td>0 ~ 255</td>
+<td>−128 ~ 127</td>
+</tr>
+<tr class="even">
+<td>16 bit</td>
+<td>0 ~ 65,535</td>
+<td>−32,768 ~ 32,767</td>
+</tr>
+<tr class="odd">
+<td>32 bit</td>
+<td>0 ~ 4,294,967,295</td>
+<td>−2,147,483,648 ~ 2,147,483,647</td>
+</tr>
+<tr class="even">
+<td>n bit</td>
+<td>0 ~ 2ⁿ − 1</td>
+<td>−2ⁿ⁻¹ ~ 2ⁿ⁻¹ − 1</td>
+</tr>
+</tbody>
+</table></div>
+<p>현미경의 16비트 픽셀은 흔히 부호 없는 정수로 저장한다. 음의 밝기를
+직접 저장할 필요는 없기 때문이다. 그러나 배경을 빼는 순간 음수가 생길 수
+있다. 100이라는 픽셀값에서 배경 추정값 120을 빼면 −20이다. 저장할 때
+적합했던 타입이 계산할 때에도 적합하다는 보장은 없다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="557">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E8F3F5"><p><strong>Scientific Application | 저장 타입과 계산
+타입</strong></p>
+<p>픽셀 두 개가 각각 250과 20이라면 8비트 범위에서 합 270을 나타낼 수
+없다. 합산이나 배경 보정 전에는 충분한 범위의 signed 정수나 실수로
+변환하고, 최종 저장 시에만 clipping 또는 반올림 정책을 적용한다.
+원자료와 변환 정책을 별도로 보존한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="현미경-영상의-픽셀-밝기가-갑자기-감소한다면"></span><h3 id="fcc-ch02-h06">현미경 영상의 픽셀 밝기가 갑자기 감소한다면</h3>
+<p>8비트 부호 없는 정수로 표시된 픽셀 밝기가 250이고 20을 더한다고 하자.
+수학적으로는 270이다. 하지만 8비트 모듈러 연산에서는 270 mod 256 = 14가
+된다. Clipping(범위 제한)을 사용하면 255가 되며 더 넓은 타입으로 변환한
+후 계산하면 270을 보존할 수 있다. 사용하는 영상 라이브러리의 연산 정책을
+확인해야 한다. 이 사례는 이진수와 정수 범위가 생물학 영상 분석에 필요한
+이유를 보여 준다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-3">프로그램 2-3. COMPLETE PROGRAM · uint8 픽셀 연산 정책 비교 · 실행
+확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-499b2bed62e31e163076"><code>import numpy as np
+
+pixel = np.array([250], dtype=np.uint8)
+wrapped = pixel + np.uint8(20)
+wide = pixel.astype(np.uint16) + 20
+clipped = np.clip(wide, 0, 255).astype(np.uint8)
+print('wrap:', wrapped[0])
+print('wide:', wide[0])
+print('clip:', clipped[0])</code></pre>
+<p>실행 예 (현재 검증 환경):</p>
+<pre class="output" id="fcc-c0206999f4265bee872d"><code>wrap: 14
+wide: 270
+clip: 255</code></pre>
+<span id="twos-complement"></span><h2 id="fcc-ch02-2-3">2.3 Two’s Complement</h2>
+<p>음수를 나타내는 한 가지 방법은 첫 비트를 부호로, 나머지를 크기로
+사용하는 것이다. 그러나 이 방식은 +0과 −0이라는 두 패턴을 만들며 덧셈
+회로에도 추가 처리가 필요하다. 오늘날 일반적인 고정 폭 signed 정수
+표현인 2의 보수(two’s complement)는 가장 왼쪽 비트에 음의 가중치를
+부여한다. 8비트에서는 그 가중치가 −128이다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image20.png" style="width:6.29921in;height:1.21785in"/></p>
+<p class="figure-caption">그림 2-4. 같은 8비트 패턴 11111011의 signed 및 unsigned 해석.</p>
+<p>5의 패턴 00000101을 반전하면 11111010이고 여기에 1을 더하면
+11111011이다. 이것이 −5의 8비트 2의 보수 표현이다. 5와 −5를 더하면 9번째
+자리로 carry가 나가고 아래 8비트는 모두 0이다. 고정 폭 덧셈은 아래
+비트만 남기는 관점에서 모듈러 연산과 연결된다. 단, 언어에서 signed
+overflow의 의미가 반드시 wraparound로 정의되는 것은 아니다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-4">프로그램 2-4. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code" id="fcc-fadd395024850bb20c13"><code>raw = (-5).to_bytes(1, "big", signed=True)
+print(raw.hex())
+print(int.from_bytes(raw, "big", signed=False))
+print(int.from_bytes(raw, "big", signed=True))
+assert (5 + 251) % 256 == 0</code></pre>
+<pre class="recorded-output" id="fcc-b495d8b54d0a7c640500"><code>Output
+fb
+251
+-5</code></pre>
+<div class="table-scroll"><table data-source-block="573">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FBF3E2"><p><strong>Mathematical Insight | 모듈러 연산과 2의
+보수</strong></p>
+<p>n비트 패턴의 unsigned 값이 u라면 최상위 비트가 0일 때 signed 값은 u,
+1일 때는 u − 2ⁿ이다. −128은 나타낼 수 있지만 +128은 8비트 signed 범위
+밖이다. 따라서 최솟값의 부호를 바꾸는 연산 역시 범위를 확인해야
+한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="fixed-point-representation"></span><h2 id="fcc-ch02-2-4">2.4 Fixed-point Representation</h2>
+<p>온도 기록 장치가 37.2 °C를 정수 372로 저장한다고 하자. 읽는 쪽에서
+0.1 °C라는 배율을 적용하면 원래 기록을 복원할 수 있다. 소수점을 실제로
+저장할 필요는 없다. 고정 소수점(fixed-point)은 일정한 배율로 정수와 수치
+사이의 대응을 정한다. 배율이 바뀌면 같은 정수의 의미도 바뀐다.</p>
+<p><math display="inline" id="fcc-02c24e3acc8f2c73fdfd" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>q</mi><mo>×</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">x=q\times s</annotation></semantics></math></p>
+<p>여기에서 q는 저장 정수, s는 고정된 배율이다. signed 16비트에 0.01 °C
+배율을 사용하면 −327.68~327.67 °C의 범위와 0.01 °C의 간격을 얻는다.
+간격을 10배 줄이면 표현할 수 있는 범위 역시 10배 줄어든다. 실제 센서의
+정확도는 이 간격과 별개의 문제이다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-5">프로그램 2-5. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-6ad4a8d538f90dd83f71"><code>from decimal import Decimal
+
+scale = Decimal("0.01")
+q1, q2 = 3720, 15
+print((q1 + q2) * scale)
+assert (q1 + q2) * scale == Decimal("37.35")</code></pre>
+<pre class="recorded-output" id="fcc-93850a43d07a9c2db9e5"><code>Output
+37.35</code></pre>
+<p>같은 배율의 정수 덧셈은 간단하지만 곱셈에서는 배율이 제곱되고
+나눗셈에서는 새로운 배율과 반올림을 정해야 한다. 이진 고정 소수점에서는
+배율로 2의 거듭제곱을 선택하면 비트 이동으로 일부 변환을 구현할 수 있다.
+고정된 범위와 간격이 중요한 센서, 임베디드 시스템 등에서 유용하지만 넓은
+동적 범위를 다루는 과학적 계산에는 다른 표현이 필요할 수 있다.</p>
+<span id="floating-point-representation"></span><h2 id="fcc-ch02-2-5">2.5 Floating-point Representation</h2>
+<p>세포 길이 10 µm와 분자 길이 1 nm를 같은 단위로 기록하면 수의 크기가
+크게 다르다. 천체의 거리와 원자의 질량을 다루는 물리학에서는 차이가 더
+커진다. 고정 소수점으로 모든 크기를 세밀하게 나타내려면 매우 많은 비트가
+필요하다. 과학적 표기법은 유효숫자와 지수를 분리하여 이 문제에 접근한다.
+0.00000123은 1.23 × 10⁻⁶으로 쓸 수 있다.</p>
+<span id="과학적-표기법과-프로그래밍-리터럴"></span><h3 id="fcc-ch02-h10">과학적 표기법과 프로그래밍 리터럴</h3>
+<p>과학적 표기법 1.23 × 10⁻⁶은 Python에서 1.23e-6으로 표현한다. e 또는
+E는 이 리터럴에서 자연로그의 밑 e(약 2.718)가 아니라 10의 거듭제곱을
+나타낸다. 특히 세포의 지수 성장 모델에서는 자연지수와 수치 리터럴을
+구별해야 한다. Python의 정수 리터럴 10000000000000000과 1e16은
+수학적으로 같은 값이지만 전자는 int, 후자는 float이다.</p>
+<p class="table-caption">표 2-3. 수학 표기와 Python 표현</p>
+<div class="table-scroll"><table data-source-block="588">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>수학 표현</strong></th>
+<th style=";background-color:#E3ECF5"><strong>Python</strong></th>
+<th style=";background-color:#E3ECF5"><strong>의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.23 × 10⁻⁶</td>
+<td>1.23e-6</td>
+<td>0.00000123</td>
+</tr>
+<tr class="even">
+<td>1 × 10¹⁶</td>
+<td>1e16</td>
+<td>10,000,000,000,000,000</td>
+</tr>
+<tr class="odd">
+<td>e⁻⁶</td>
+<td>math.exp(-6)</td>
+<td>약 0.00247875</td>
+</tr>
+<tr class="even">
+<td>2¹⁰</td>
+<td>2**10</td>
+<td>1024</td>
+</tr>
+<tr class="odd">
+<td>ln(x)</td>
+<td>math.log(x)</td>
+<td>자연로그</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="지수 리터럴 1.23e-6의 구성" src="media/media/image239.png" style="width:6.06299in;height:1.59916in"/></p>
+<p class="figure-caption">그림 2-5. 지수 리터럴 1.23e-6의 구성</p>
+<p class="program-caption" data-program-id="fcc-program-2-6">프로그램 2-6. COMPLETE PROGRAM · 과학적 표기와 타입 · 실행 확인</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 비교 출력 없음.</p>
+<pre class="source-code" id="fcc-c28640f1e38ecc20843c"><code>a = 10000000000000000
+b = 1e16
+print(type(a).__name__)
+print(type(b).__name__)</code></pre>
+<p>Output</p>
+<pre class="output" id="fcc-fb27937f00f5182c9bf5"><code>int
+float</code></pre>
+<p>이진 부동소수점도 같은 발상을 사용한다. 101.1₂는 1.011₂ × 2²이다.
+부호, 유효숫자(significand), 지수(exponent)를 구분하면 작은 수와 큰 수를
+제한된 비트로 표현할 수 있다. 소수점이 움직인다는 이름은 고정된 배율
+대신 지수에 따라 수의 크기가 달라지는 데서 왔다.</p>
+<span id="의-이진-소수는-어떻게-만들어지는가"></span><h3 id="fcc-ch02-2-5-1">2.5.1 0.1의 이진 소수는 어떻게
+만들어지는가?</h3>
+<p>십진 소수에 2를 곱하여 정수 부분을 차례로 꺼내면 이진 소수의 비트를
+구할 수 있다. 남은 소수 부분에 다시 2를 곱한다. 0.1에서 시작하면 다음과
+같이 0.2가 다시 나타나므로 동일한 과정이 반복된다.</p>
+<p class="table-caption">표 2-4. 십진수 0.1의 이진 변환 과정</p>
+<div class="table-scroll"><table data-source-block="599">
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>단계</strong></th>
+<th style=";background-color:#EAF1F8"><strong>곱하기 2</strong></th>
+<th style=";background-color:#EAF1F8"><strong>비트</strong></th>
+<th style=";background-color:#EAF1F8"><strong>나머지</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0.2</td>
+<td>0</td>
+<td>0.2</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>0.4</td>
+<td>0</td>
+<td>0.4</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>0.8</td>
+<td>0</td>
+<td>0.8</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>1.6</td>
+<td>1</td>
+<td>0.6</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>1.2</td>
+<td>1</td>
+<td>0.2</td>
+</tr>
+</tbody>
+</table></div>
+<p>따라서 0.1은 0.0001100110011…₂라는 무한 반복 소수이다. 컴퓨터가
+유한한 비트에 저장하려면 어느 지점에서 가장 가까운 표현으로 반올림해야
+한다. 1/3을 유한한 십진 소수로 적을 수 없는 상황과 같은 원리이다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-7">프로그램 2-7. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-5a534758c0cf728c22a8"><code>from fractions import Fraction
+from decimal import Decimal
+
+x = 0.1
+print(x.as_integer_ratio())
+print(Decimal.from_float(x))
+assert Fraction.from_float(x) != Fraction(1, 10)</code></pre>
+<pre class="recorded-output" id="fcc-037b5bd3e32debab4983"><code>Output
+(3602879701896397, 36028797018963968)
+0.1000000000000000055511151231257827021181583404541015625</code></pre>
+<p>화면의 0.1은 실제 저장된 이진 근삿값을 짧게 나타낸 문자열이다.
+CPython의 float 객체는 일반적인 환경에서 C double에 해당하는 수치와 객체
+관리 정보를 함께 담는다. Python 객체 전체가 8바이트라는 뜻은 아니다.
+배열의 float64 요소와 Python float 객체의 저장 비용은 구분해야 한다.
+객체와 메모리의 관계는 Chapter 4와 8에서 다시 다룬다.</p>
+<span id="ieee-754"></span><h2 id="fcc-ch02-2-6">2.6 IEEE 754</h2>
+<p>부동소수점 표현과 연산을 서로 다른 시스템에서 일관되게 정의하기 위해
+IEEE 754 표준이 사용된다. 대표적인 이진 형식인 binary32와 binary64는
+부호, 지수 필드, fraction 필드로 구성된다. 정규수에서는 유효숫자의 첫
+비트가 1이라는 사실을 이용하여 이 비트를 따로 저장하지 않는다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image21.png" style="width:6.29921in;height:1.21785in"/></p>
+<p class="figure-caption">그림 2-6. IEEE 754 binary64 필드 구성. 칸의 폭은 실제 비트 수의
+비율과 무관하다.</p>
+<p><math display="inline" id="fcc-395bd8c61be36cfd6f0e" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><msup><mrow><mo form="prefix" stretchy="true">(</mo><mi>−</mi><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mi>s</mi></msup><mo>×</mo><msub><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mi>.</mi><mi>f</mi><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msub><mo>×</mo><msup><mn>2</mn><mrow><mi>E</mi><mo>−</mo><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi></mrow></mrow></msup></mrow><annotation encoding="application/x-tex">x=(-1)^s\times(1.f)_2\times2^{E-\mathrm{bias}}</annotation></semantics></math></p>
+<p>E는 저장된 지수 필드의 부호 없는 정수 값이며 bias는 binary32에서 127,
+binary64에서 1023이다. 위 식은 정규수에 적용된다. 예를 들어 binary64의
+1.5는 1.1₂ × 2⁰이므로 부호는 0, E는 1023, fraction의 첫 비트는 1이고
+나머지는 0이다.</p>
+<p class="table-caption">표 2-5. 대표 부동소수점 형식</p>
+<div class="table-scroll"><table data-source-block="613" style="width:100%;">
+<colgroup>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>형식</strong></th>
+<th style=";background-color:#E3ECF5"><strong>부호</strong></th>
+<th style=";background-color:#E3ECF5"><strong>지수</strong></th>
+<th style=";background-color:#E3ECF5"><strong>Fraction</strong></th>
+<th style=";background-color:#E3ECF5"><strong>유효 비트</strong></th>
+<th style=";background-color:#E3ECF5"><strong>정규수 지수 범위</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FP16 (binary16)</td>
+<td>1</td>
+<td>5</td>
+<td>10</td>
+<td>11</td>
+<td>−14 ~ 15</td>
+</tr>
+<tr class="even">
+<td>FP32 (binary32)</td>
+<td>1</td>
+<td>8</td>
+<td>23</td>
+<td>24</td>
+<td>−126 ~ 127</td>
+</tr>
+<tr class="odd">
+<td>FP64 (binary64)</td>
+<td>1</td>
+<td>11</td>
+<td>52</td>
+<td>53</td>
+<td>−1022 ~ 1023</td>
+</tr>
+<tr class="even">
+<td>BF16 (bfloat16)</td>
+<td>1</td>
+<td>8</td>
+<td>7</td>
+<td>8</td>
+<td>−126 ~ 127</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="FP16, BF16, FP32, FP64 비트 배치. 폭은 실제 비트 수에 비례한다." src="media/media/image240.png" style="width:6.06299in;height:2.54333in"/></p>
+<p class="figure-caption">그림 2-7. FP16, BF16, FP32, FP64 비트 배치. 폭은 실제 비트 수에
+비례한다.</p>
+<p class="table-caption">표 2-6. 부동소수점 용어를 구별한다</p>
+<div class="table-scroll"><table data-source-block="618">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>용어</strong></th>
+<th style=";background-color:#E3ECF5"><strong>권장 표기</strong></th>
+<th style=";background-color:#E3ECF5"><strong>의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Significant digits</td>
+<td>유효숫자</td>
+<td>의미 있는 자릿수</td>
+</tr>
+<tr class="even">
+<td>Significand</td>
+<td>유효숫자부</td>
+<td>지수와 분리한 유효 부분</td>
+</tr>
+<tr class="odd">
+<td>Fraction field</td>
+<td>소수부 필드</td>
+<td>실제 저장되는 소수부 비트 필드</td>
+</tr>
+<tr class="even">
+<td>Exponent</td>
+<td>지수</td>
+<td>값의 크기를 결정</td>
+</tr>
+<tr class="odd">
+<td>Mantissa</td>
+<td>가수</td>
+<td>일부 문헌의 용어</td>
+</tr>
+</tbody>
+</table></div>
+<p>Significand와 Fraction field는 같지 않다. 예를 들어 1.101₂ × 2³의
+Significand는 1.101₂이며 Fraction field의 시작 부분은 101이다.
+정규수에서 선행 1을 저장하지 않으므로 FP32의 23비트 소수부 필드가
+24비트의 유효 정밀도를 제공한다. BF16은 FP16보다 지수 필드가 넓지만 유효
+정밀도는 낮다.</p>
+<p>bfloat16은 비교를 위해 포함한 별도 저정밀도 형식이며 IEEE 754의
+binary16과 동일하지 않다. binary32는 약 7자리, binary64는 약 16자리 십진
+유효숫자에 해당하는 정밀도를 제공한다. 이 숫자는 모든 십진 소수를 그
+자리까지 정확히 표현한다는 보장이 아니다. 저정밀 형식은 메모리 및 연산
+비용을 줄이는 대신 오차와 범위의 제약을 고려해야 한다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-8">프로그램 2-8. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-732379278ac61e19c37d"><code>import struct
+
+bits = int.from_bytes(struct.pack("&gt;d", 1.5), "big")
+print(bits &gt;&gt; 63)
+print((bits &gt;&gt; 52) &amp; 0x7FF)
+print(hex(bits &amp; ((1 &lt;&lt; 52) - 1)))
+assert bits == 0x3FF8000000000000</code></pre>
+<pre class="recorded-output" id="fcc-625a891967b33bc97634"><code>Output
+0
+1023
+0x8000000000000</code></pre>
+<span id="정규수-이외의-값"></span><h3 id="fcc-ch02-2-6-1">2.6.1 정규수 이외의 값</h3>
+<p>지수 필드가 모두 0이면 fraction이 0일 때 부호 있는 0이고, 0이 아니면
+subnormal number이다. subnormal은 숨겨진 첫 비트가 0이며 지수는 최소
+정규수의 지수와 같다. 0 근처에서 표현 가능한 간격을 유지하며 갑자기
+0으로 떨어지는 현상을 완화한다. 지수 필드가 모두 1이면 fraction이 0일 때
+무한대, 아니면 NaN(Not a Number)이다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="626">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#F0EBF7"><p><strong>Technical Deep Dive | IEEE 754와 언어의 연산
+정책</strong></p>
+<p>표준은 형식과 반올림, 특수값 등을 정의하지만 프로그래밍 언어는 예외
+처리 정책을 추가할 수 있다. 예를 들어 Python의 1.0 / 0.0은
+ZeroDivisionError를 발생시킨다. IEEE 형식에서 무한대를 표현할 수 있다는
+사실만으로 모든 언어가 이 결과를 반환한다고 추론하면 안 된다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="nan과-infinity의-연산-특성"></span><h3 id="fcc-ch02-h14">NaN과 Infinity의 연산 특성</h3>
+<p class="table-caption">표 2-7. IEEE 부동소수점 특수값의 일반적인 연산 결과</p>
+<div class="table-scroll"><table data-source-block="630">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>연산</strong></th>
+<th style=";background-color:#E3ECF5"><strong>결과</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NaN + 1</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<td>NaN × 0</td>
+<td>NaN</td>
+</tr>
+<tr class="odd">
+<td>∞ + 1</td>
+<td>∞</td>
+</tr>
+<tr class="even">
+<td>∞ − ∞</td>
+<td>NaN</td>
+</tr>
+<tr class="odd">
+<td>0 × ∞</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<td>1 / ∞</td>
+<td>0 (양의 무한대의 예)</td>
+</tr>
+<tr class="odd">
+<td>NaN == NaN</td>
+<td>False</td>
+</tr>
+</tbody>
+</table></div>
+<p>IEEE 754의 연산 결과와 언어의 예외 처리 정책은 구별해야 한다.
+Python의 일반적인 1.0 / 0.0은 무한대를 반환하지 않고 ZeroDivisionError를
+일으킨다. NumPy의 부동소수점 배열 연산은 설정에 따라 무한대 또는 NaN 및
+경고를 발생시킬 수 있다. 실제 라이브러리 정책을 확인한다.</p>
+<span id="overflow-underflow-and-rounding"></span><h2 id="fcc-ch02-2-7">2.7 Overflow, Underflow and Rounding</h2>
+<p>정수나 실수에서 표현할 수 있는 최대 크기를 넘어가는 상황을
+overflow라고 한다. 고정 폭 unsigned 정수 덧셈을 낮은 비트만 보존하는
+방식으로 처리하면 255 + 1은 0이 된다. 다른 시스템은 오류를 발생시키거나
+최대값에 고정할 수 있다. Python의 int는 가용 메모리 내에서 크기가
+확장되므로 255 + 1이 256이다. 다음 예제는 고정 폭 연산을 의도적으로
+모사한다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-9">프로그램 2-9. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-511a482b6e08b915552a"><code>import math, sys
+
+print(255 + 1, (255 + 1) &amp; 0xFF)
+print(sys.float_info.min)
+print(math.ulp(0.0))
+print(math.ulp(0.0) / 2)
+assert math.ulp(0.0) / 2 == 0.0</code></pre>
+<pre class="recorded-output" id="fcc-1f900e2cb304c8528605"><code>Output
+256 0
+2.2250738585072014e-308
+5e-324
+0.0</code></pre>
+<p>부동소수점의 underflow는 아주 작은 크기의 결과를 처리할 때 관련되는
+현상이다. 작은 값이 항상 즉시 0이 되는 것은 아니다. binary64에서 최소
+양의 정규수는 약 2.225 × 10⁻³⁰⁸이고 최소 양의 subnormal은 약 4.94 ×
+10⁻³²⁴이다. 표준의 underflow 예외 조건에는 작고 부정확한 결과라는 조건도
+관련된다. 일부 실행 환경은 subnormal을 0으로 처리하는 모드를 사용하므로
+환경을 확인해야 한다.</p>
+<span id="왜-수가-커지면-간격도-커지는가"></span><h3 id="fcc-ch02-2-7-1">2.7.1 왜 수가 커지면 간격도 커지는가?</h3>
+<p>정규수에서는 유효숫자의 비트 수가 고정되고 지수가 달라진다. 지수가
+하나 증가하면 같은 유효숫자 간격에 적용되는 배율도 두 배가 된다. 따라서
+절대 간격은 수의 크기에 따라 달라진다. 1.0 다음의 binary64 값은 1 +
+2⁻⁵²이고, 2⁵³ 바로 다음의 큰 값은 2⁵³ + 2이다. 후자의 영역에서는 정수
+1을 더해도 원래 값으로 반올림될 수 있다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image22.png" style="width:6.29921in;height:1.21785in"/></p>
+<p class="figure-caption">그림 2-8. 대표 구간별 binary64 인접 값 간격. 실제 수직·수평 축척이
+아닌 개념 비교이다.</p>
+<p>기본적인 IEEE 반올림 방식은 가장 가까운 표현을 선택하고 정확히
+중간이면 마지막 유효 비트가 짝수인 쪽을 선택하는 round-to-nearest,
+ties-to-even이다. 0.1과 0.2는 각각 이미 반올림된 이진 값이며 그 합도
+다시 반올림된다. 0.3 리터럴 역시 별도로 반올림된다. 두 경로가 같은
+표현을 선택할 이유는 없다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-10">프로그램 2-10. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-714063c262c42c1939d5"><code>import math
+
+print((0.1 + 0.2).hex())
+print((0.3).hex())
+print(math.ulp(1.0), math.ulp(2.0))
+assert 0.1 + 0.2 == math.nextafter(0.3, math.inf)</code></pre>
+<pre class="recorded-output" id="fcc-fa0ee944f286f7d42c91"><code>Output
+0x1.3333333333334p-2
+0x1.3333333333333p-2
+2.220446049250313e-16 4.440892098500626e-16</code></pre>
+<span id="machine-epsilon-unit-roundoff와-ulp"></span><h3 id="fcc-ch02-h17">Machine Epsilon, Unit Roundoff와 ULP</h3>
+<p>1.0과 그 다음으로 큰 표현 가능 값의 차이를 Python 및 NumPy의 관례에서
+Machine Epsilon(기계 엡실론)이라고 한다. 문헌마다 용어 사용 관례가
+다르므로 정의를 확인한다. 유효 정밀도가 p비트인 이진 부동소수점 형식에서
+다음과 같다.</p>
+<p><math display="inline" id="fcc-7d764954b1d7f4db31ba" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><msup><mn>2</mn><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\varepsilon=2^{1-p}</annotation></semantics></math></p>
+<p><math display="inline" id="fcc-0531ff926b1445635570" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">y</mi><mn mathvariant="normal">64</mn></mrow></msub><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><mn>52</mn></mrow></msup><mo>≈</mo><mn>2.220446049250313</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>16</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\varepsilon_{\mathrm{binary64}}=2^{-52}\approx2.220446049250313\times10^{-16}</annotation></semantics></math></p>
+<p>가장 가까운 값으로 반올림하는 경우 정상 범위에서 상대 반올림 오차를
+제한하는 단위 반올림 오차(Unit Roundoff)는 통상 다음과 같이 정의한다.
+Underflow나 Overflow 등은 별도로 고려한다.</p>
+<p><math display="inline" id="fcc-231c5351fe6c5de33655" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>ε</mi><mi>/</mi><mn>2</mn><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><mi>p</mi></mrow></msup></mrow><annotation encoding="application/x-tex">u=\varepsilon/2=2^{-p}</annotation></semantics></math></p>
+<p><math display="inline" id="fcc-9e78b3c39078fb3548aa" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">y</mi><mn mathvariant="normal">64</mn></mrow></msub><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><mn>53</mn></mrow></msup><mo>≈</mo><mn>1.110223024625157</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>16</mn></mrow></msup></mrow><annotation encoding="application/x-tex">u_{\mathrm{binary64}}=2^{-53}\approx1.110223024625157\times10^{-16}</annotation></semantics></math></p>
+<p><img alt="1.0 주변의 표현 가능 값과 반올림 경계. 중간값 자체는 해당 형식으로 표현되지 않는다." src="media/media/image241.png" style="width:6.06299in;height:1.80332in"/></p>
+<p class="figure-caption">그림 2-9. 1.0 주변의 표현 가능 값과 반올림 경계. 중간값 자체는 해당
+형식으로 표현되지 않는다.</p>
+<p>ULP(Unit in the Last Place)는 특정 수 주변의 표현 간격과 관련된다.
+예를 들어 1.0의 ULP와 2⁵³ 주변의 간격은 다르다. Machine Epsilon은 표현
+가능한 최소 양수도 아니며 모든 연구의 허용오차도 아니다.</p>
+<p class="table-caption">표 2-8. 대표 형식의 기계 엡실론</p>
+<div class="table-scroll"><table data-source-block="657">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>형식</strong></th>
+<th style=";background-color:#E3ECF5"><strong>유효 비트</strong></th>
+<th style=";background-color:#E3ECF5"><strong>ε</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BF16</td>
+<td>8</td>
+<td>7.8125 × 10⁻³</td>
+</tr>
+<tr class="even">
+<td>FP16</td>
+<td>11</td>
+<td>9.765625 × 10⁻⁴</td>
+</tr>
+<tr class="odd">
+<td>FP32</td>
+<td>24</td>
+<td>1.1920929 × 10⁻⁷</td>
+</tr>
+<tr class="even">
+<td>FP64</td>
+<td>53</td>
+<td>2.2204460 × 10⁻¹⁶</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="기계 엡실론의 비교. 막대 길이는 −log₁₀(ε)이며 선형 비율이 아니다." src="media/media/image242.png" style="width:6.06299in;height:2.35461in"/></p>
+<p class="figure-caption">그림 2-10. 기계 엡실론의 비교. 막대 길이는 −log₁₀(ε)이며 선형 비율이
+아니다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-11">프로그램 2-11. COMPLETE PROGRAM · Machine Epsilon과 ULP 확인 · 실행
+확인 · NumPy</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-a12d86062fb485da5958"><code>import math
+import sys
+import numpy as np
+
+print("Python float epsilon:", sys.float_info.epsilon)
+print("ULP at 1.0:", math.ulp(1.0))
+print("NumPy float32 epsilon:", np.finfo(np.float32).eps)
+print("NumPy float64 epsilon:", np.finfo(np.float64).eps)</code></pre>
+<p>Output</p>
+<pre class="output" id="fcc-9df862cc7a8a7a1907cd"><code>Python float epsilon: 2.220446049250313e-16
+ULP at 1.0: 2.220446049250313e-16
+NumPy float32 epsilon: 1.1920929e-07
+NumPy float64 epsilon: 2.220446049250313e-16</code></pre>
+<span id="data-types-and-type-systems"></span><h2 id="fcc-ch02-2-8">2.8 Data Types and Type Systems</h2>
+<p>Chapter 1에서 비트 패턴의 의미는 해석 규칙에 달려 있다고 했다. 데이터
+타입은 가능한 값의 집합과 그 값에 허용되는 연산의 규칙을 설명하는 중요한
+추상화이다. 타입은 저장 표현과 연결되지만 동일한 개념은 아니다. 정수 5는
+Python int, 8비트 signed integer, 32비트 unsigned integer로 나타낼 수
+있다. 각각의 저장 비용과 연산 규칙은 다를 수 있다.</p>
+<p class="table-caption">표 2-9. 값과 타입, 표현의 차이</p>
+<div class="table-scroll"><table data-source-block="667">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>예</strong></th>
+<th style=";background-color:#EAF1F8"><strong>타입/규칙</strong></th>
+<th style=";background-color:#EAF1F8"><strong>표현 또는 해석</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5</td>
+<td>int</td>
+<td>Python 정수 객체</td>
+</tr>
+<tr class="even">
+<td>5.0</td>
+<td>float</td>
+<td>일반적 binary64 수치</td>
+</tr>
+<tr class="odd">
+<td>"5"</td>
+<td>str</td>
+<td>문자 U+0035</td>
+</tr>
+<tr class="even">
+<td>True</td>
+<td>bool</td>
+<td>논리 참</td>
+</tr>
+<tr class="odd">
+<td>5 + 0j</td>
+<td>complex</td>
+<td>실수부와 허수부</td>
+</tr>
+</tbody>
+</table></div>
+<p>타입 시스템은 프로그램이 값을 어떤 방식으로 사용할 수 있는지에 관한
+규칙들의 체계이다. Python에서는 실행 중 객체가 타입을 가지고 이름은
+객체에 바인딩된다. 이름에 다른 타입의 객체를 연결할 수 있다. 반면 정적
+타입 언어에서는 많은 타입 제약을 실행 전에 확인할 수 있다. 정적/동적
+타입의 더 자세한 비교는 Chapter 8에서 다룬다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-12">프로그램 2-12. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code" id="fcc-263aa6dfd7e689cfa90f"><code>print(type(5).__name__, type(5.0).__name__)
+print(5 + 2, "5" + "2")
+print(5 == 5.0, type(5) is type(5.0))
+print(int(-2.9), round(2.5), round(3.5))
+assert int(-2.9) == -2</code></pre>
+<pre class="recorded-output" id="fcc-05d2c5d83f63b0ebca83"><code>Output
+int float
+7 52
+True False
+-2 2 4</code></pre>
+<p>형 변환(casting 또는 conversion)은 표현 범위와 연산의 의미를 변경할
+수 있다. 실수를 정수로 바꾸는 int는 0 방향으로 잘라낸다. round는 가장
+가까운 정수로 반올림하고 중간값에서는 짝수를 선택한다. 배열
+라이브러리에서는 dtype이 원소의 폭과 해석을 정하는 중요한 계약이다.
+자세한 dtype 변환 및 배열 연산은 NumPy Programming Guide의 주제이다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="674">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><p><strong>Fundamental Concept | 타입이 같아도 단위가 같지는
+않다</strong></p>
+<p>온도 37.0 °C와 시간 37.0 s는 모두 float일 수 있다. 타입 검사는 물리적
+단위나 측정 조건의 타당성을 자동으로 보증하지 않는다. 값과 타입뿐 아니라
+과학적 의미와 메타데이터를 검증해야 한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p>언어 간 수치 표현의 차이도 중요하다. Python의 int는 임의 정밀도
+정수이지만 C의 int32_t 및 Rust의 i32는 고정 32비트 정수이다. Python의
+정수 100을 전달할 때 문제는 없지만 2³¹ 이상의 양수는 signed 32-bit
+범위를 넘어선다. 인터페이스의 검증 및 변환 규칙에 따라 오류가 나거나
+다른 값으로 변환될 수 있다. C의 char 배열은 관례적으로 널 종료
+바이트열로 문자열을 표현할 수 있으며 Python str은 Unicode 코드 포인트의
+문자열 객체, Rust String 및 &amp;str은 UTF-8 표현을 사용한다. API, ABI,
+FFI에서 dtype, byte order, shape, strides 및 데이터 수명을 합의해야
+한다.</p>
+<p class="table-caption">표 2-10. 언어별 수치 타입과 계산 표현</p>
+<div class="table-scroll"><table data-source-block="678">
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>수치 표현</strong></th>
+<th style=";background-color:#E3ECF5"><strong>Python / NumPy</strong></th>
+<th style=";background-color:#E3ECF5"><strong>C</strong></th>
+<th style=";background-color:#E3ECF5"><strong>Rust</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>일반 정수</td>
+<td>int</td>
+<td>int</td>
+<td>i32 등</td>
+</tr>
+<tr class="even">
+<td>고정 32비트 정수</td>
+<td>np.int32</td>
+<td>int32_t</td>
+<td>i32</td>
+</tr>
+<tr class="odd">
+<td>고정 64비트 정수</td>
+<td>np.int64</td>
+<td>int64_t</td>
+<td>i64</td>
+</tr>
+<tr class="even">
+<td>부호 없는 8비트 정수</td>
+<td>np.uint8</td>
+<td>uint8_t</td>
+<td>u8</td>
+</tr>
+<tr class="odd">
+<td>32비트 부동소수점</td>
+<td>np.float32</td>
+<td>일반적으로 float</td>
+<td>f32</td>
+</tr>
+<tr class="even">
+<td>64비트 부동소수점</td>
+<td>CPython float (일반적), np.float64</td>
+<td>일반적으로 double</td>
+<td>f64</td>
+</tr>
+<tr class="odd">
+<td>임의 정밀도 정수</td>
+<td>int</td>
+<td>별도 라이브러리</td>
+<td>별도 라이브러리</td>
+</tr>
+</tbody>
+</table></div>
+<p>C의 int, float, double은 모든 구현에서 동일한 비트 폭을 갖는다고
+규정되지 않는다. int32_t 등 정확한 폭의 타입도 해당 구현에서 지원하는
+경우에 제공된다. Python의 일반 int와 NumPy int32는 같은 프로그램에
+존재하더라도 Overflow와 연산 규칙이 다르다. 문자열 및 버퍼 표현,
+Runtime, ABI와 FFI의 상세 비교는 Chapter 8로 이어진다.</p>
+<p><img alt="같은 수학적 값도 언어와 타입에 따라 표현이 다르다" src="media/media/image243.png" style="width:6.06299in;height:2.5292in"/></p>
+<p class="figure-caption">그림 2-11. 같은 수학적 값도 언어와 타입에 따라 표현이 다르다</p>
+<span id="boolean-algebra-and-logical-operations"></span><h2 id="fcc-ch02-2-9">2.9 Boolean Algebra and Logical Operations</h2>
+<p>연구 데이터 중 정상적으로 측정되었으며 오염이 없는 샘플만 선택한다고
+하자. 두 조건이 모두 참이어야 한다. 이러한 참과 거짓의 관계를 다루는
+부울 대수(Boolean algebra)는 논리식과 디지털 회로를 이해하는 기반이다.
+AND는 모두 참일 때 참, OR는 하나라도 참일 때 참, XOR는 서로 다를 때 참,
+NOT은 참과 거짓을 반전한다.</p>
+<p class="table-caption">표 2-11. 두 입력에 대한 진리표</p>
+<div class="table-scroll"><table data-source-block="686">
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>A</strong></th>
+<th style=";background-color:#EAF1F8"><strong>B</strong></th>
+<th style=";background-color:#EAF1F8"><strong>AND</strong></th>
+<th style=";background-color:#EAF1F8"><strong>OR</strong></th>
+<th style=";background-color:#EAF1F8"><strong>XOR</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>NOT은 입력이 0일 때 1, 1일 때 0이다. De Morgan 법칙에 따르면 NOT(A
+AND B)는 (NOT A) OR (NOT B)와 같다. 다음 장에서는 이러한 논리가 전자
+회로의 논리 게이트로 구현되는 과정을 살펴본다.</p>
+<p>Python의 and, or, not은 논리적 조건을 평가한다. and와 or는 단락
+평가(short-circuit)를 수행하며 일반 객체에 대해서는 피연산자 자체를
+반환할 수 있다. 비트 연산 &amp;, |, ^는 정수의 개별 비트에 연산을
+적용한다. 두 종류를 혼동하지 않아야 한다. 정수의 ~는 Python에서 고정 폭
+비트 반전만을 의미하지 않으므로 폭을 제한하려면 마스크를 적용한다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-13">프로그램 2-13. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code" id="fcc-2c232bbbf66efada5634"><code>valid, contaminated = True, False
+print(valid and not contaminated)
+flags = 0b0101
+mask = 0b0100
+print(bool(flags &amp; mask))
+print(format((~flags) &amp; 0b1111, "04b"))
+assert (not (True and False)) == (False or True)</code></pre>
+<pre class="recorded-output" id="fcc-7dbe8a96740cac6fdb04"><code>Output
+True
+True
+1010</code></pre>
+<div class="table-scroll"><table class="learning-box" data-source-block="693">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E8F3F5"><p><strong>Scientific Application | 품질 관리와 비트
+플래그</strong></p>
+<p>측정 성공, 포화, 오염 의심 등의 상태를 각각 논리값으로 저장할 수
+있다. 비트 플래그는 여러 상태를 하나의 정수에 압축할 수 있지만 각 비트의
+의미와 버전을 정의해야 한다. 결측값을 거짓으로 처리할 것인지 별도 상태로
+유지할 것인지 역시 과학적 판단이다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="numerical-accuracy-and-precision"></span><h2 id="fcc-ch02-2-10">2.10 Numerical Accuracy and Precision</h2>
+<p>이제 처음의 0.1 + 0.2로 돌아가자. 수치 정밀도(numerical precision)는
+표현 또는 연산에 사용할 수 있는 유효 정보의 정도와 관련되고, 수치
+정확도(numerical accuracy)는 계산 결과가 기준이 되는 수학적 값에 얼마나
+가까운가와 관련된다. 정밀한 표현이 정확한 알고리즘을 보장하지는 않는다.
+측정의 정확도와 정밀도도 별도로 구분해야 한다.</p>
+<p class="table-caption">표 2-12. 과학적 측정과 수치 계산에서의 구분</p>
+<div class="table-scroll"><table data-source-block="698">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>관점</strong></th>
+<th style=";background-color:#EAF1F8"><strong>정확도</strong></th>
+<th style=";background-color:#EAF1F8"><strong>정밀도</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>측정</td>
+<td>기준값 또는 참값에 대한 가까움</td>
+<td>반복 측정 결과의 일치 정도</td>
+</tr>
+<tr class="even">
+<td>수치 계산</td>
+<td>기준 수학적 결과에 대한 가까움</td>
+<td>표현 및 계산의 유효 정보량</td>
+</tr>
+</tbody>
+</table></div>
+<p>예를 들어 표준 온도가 37.00 °C인데 장비가 반복하여 37.40, 37.41,
+37.39 °C를 읽는다면 반복성은 높지만 편향이 존재한다. float64로
+저장한다고 이 편향이 사라지지는 않는다. 반대로 정확한 측정값을 낮은
+정밀도의 타입에 저장하면 추가 오차가 발생할 수 있다. 측정 불확도, 모델
+오차, 이산화 오차, 반올림 오차는 원인과 대응이 다르다.</p>
+<span id="연산의-순서와-오차"></span><h3 id="fcc-ch02-2-10-1">2.10.1 연산의 순서와 오차</h3>
+<p>실수의 덧셈은 결합법칙을 만족하지만 부동소수점 연산에서는 중간 반올림
+때문에 순서에 따라 결과가 달라질 수 있다. 큰 값에 작은 값을 더할 때 작은
+값이 사라질 수 있고, 거의 같은 근삿값을 빼면 남은 결과의 상대 오차가
+커질 수 있다. 이를 cancellation과 연결하여 이해할 수 있다. 수치적으로
+안정적인 알고리즘을 선택하는 것은 단순히 정밀도를 높이는 것과
+다르다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-14">프로그램 2-14. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-668682facc2e34f016cc"><code>import math
+
+a, b, c = 1e16, 1.0, -1e16
+print((a + b) + c)
+print((a + c) + b)
+print(math.fsum([a, b, c]))
+assert math.fsum([a, b, c]) == 1.0</code></pre>
+<pre class="recorded-output" id="fcc-f38f16dc7ad03c719929"><code>Output
+0.0
+1.0
+1.0</code></pre>
+<p>병렬 계산에서는 부분합의 결합 순서가 달라질 수 있다. 동일한
+데이터라도 CPU와 GPU, 스레드 수 또는 라이브러리 구현에 따라 마지막 몇
+비트가 달라질 수 있다. 비트 단위 재현성과 과학적으로 허용되는 수치
+재현성은 구분하여 요구해야 한다. 정밀도와 실행 조건, 라이브러리 버전 및
+검증 기준을 기록하는 것이 도움이 된다.</p>
+<span id="합산-순서와-누산-정밀도"></span><h3 id="fcc-ch02-h22">합산 순서와 누산 정밀도</h3>
+<p>수백만 개의 측정값을 합산할 때 부분합에 새로운 값을 순서대로 더하는
+순차 합산(Sequential Summation)은 큰 부분합에 작은 값이 더해질 때 반올림
+오차를 누적시킬 수 있다. 쌍별 합산(Pairwise Summation)은 여러 부분합을
+계층적으로 결합한다. 보상 합산(Compensated Summation)은 오차를
+보정값으로 추적한다. 고정밀도 누산(Higher-precision Accumulation)은 저장
+형식과 다른 정밀도로 합계를 유지한다.</p>
+<p><img alt="순차 합산과 쌍별 합산의 계산 구조. 연산 순서와 중간 반올림이 달라질 수 있다." src="media/media/image244.png" style="width:6.06299in;height:3.19925in"/></p>
+<p class="figure-caption">그림 2-12. 순차 합산과 쌍별 합산의 계산 구조. 연산 순서와 중간
+반올림이 달라질 수 있다.</p>
+<p>NumPy sum()은 많은 경우 부분 쌍별 합산을 사용한다. 축, 배열 배치 및
+구현의 영향을 받으므로 단순 순차 합산이라고 단정할 수 없다. 그래도 FP32
+배열의 큰 규모 합산에서 dtype=np.float64로 누산 정밀도를 지정하는 방법은
+유용하다. 모든 FP32 계산에서 FP64가 필수인 것은 아니며 문제의 허용오차,
+연산량, 하드웨어 성능을 고려한다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-15">프로그램 2-15. COMPLETE PROGRAM · 큰 배경 신호와 작은 변화량의 누산 ·
+실행 확인 · NumPy</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-7415594462d37b5ce267"><code>import numpy as np
+
+a = np.array([1e8, 1, -1e8], dtype=np.float32)
+result32 = np.sum(a)
+result64 = np.sum(a, dtype=np.float64)
+print("FP32 accumulation:", result32)
+print("FP64 accumulation:", result64)
+assert result64 == 1</code></pre>
+<p>Output</p>
+<pre class="output" id="fcc-740707735988eab62856"><code>FP32 accumulation: 0.0
+FP64 accumulation: 1.0</code></pre>
+<p><img alt="큰 부분합에 1을 더할 때 FP32 및 FP64의 계산 결과 — 개념도" src="media/media/image245.png" style="width:6.06299in;height:1.59916in"/></p>
+<p class="figure-caption">그림 2-13. 큰 부분합에 1을 더할 때 FP32 및 FP64의 계산 결과 —
+개념도</p>
+<p class="program-caption" data-program-id="fcc-program-2-16">프로그램 2-16. COMPLETE PROGRAM · 100만 개 원소의 합산 비교 실험 ·
+실행 확인 · NumPy</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-1a63cdc5e801a8252db7"><code>import math
+import numpy as np
+
+a = np.ones(1_000_001, dtype=np.float32)
+a[0] = 1e8
+s32 = np.sum(a)
+s64 = np.sum(a, dtype=np.float64)
+sref = math.fsum(a)
+for name, s in [("FP32", s32), ("FP64", s64), ("Reference", sref)]:
+    print(name, format(float(s), ".0f"), "error:", float(s)-sref)
+assert s64 == sref == 101_000_000</code></pre>
+<p>Example Output</p>
+<pre class="output" id="fcc-3cb47f669f3fc4f1b676"><code>FP32 100999992 error: -8.0
+FP64 101000000 error: 0.0
+Reference 101000000 error: 0.0</code></pre>
+<p>수학적 합계는 101,000,000이다. FP32 결과의 마지막 자릿수는 구현과
+합산 순서에 따라 달라질 수 있다. np.mean()도 부동소수점 배열에서
+dtype=np.float64와 같은 누산 정밀도를 지정할 수 있다. math.fsum은
+Python의 높은 정확도 합산 기능이지만 Kahan 알고리즘과 동일한 구현이라고
+설명해서는 안 된다.</p>
+<span id="kahan-summation-보상-합산의-기본-원리"></span><h3 id="fcc-ch02-h23">Kahan Summation — 보상 합산의 기본 원리</h3>
+<p>Kahan Summation은 덧셈 과정에서 발생하는 반올림 오차를 보정값으로
+추적하여 다음 연산에 반영한다. 모든 입력에서 정확한 합을 보장하지는
+않는다. 다음 코드는 원리를 보여 준다.</p>
+<p>CODE SNIPPET — 보상 합산 함수; 입력은 Python float로 표현되는 값</p>
+<pre class="code" id="fcc-c034e952f3b427c71986"><code>def kahan_sum(values):
+    total = 0.0
+    correction = 0.0
+    for x in values:
+        y = x - correction
+        t = total + y
+        correction = (t - total) - y
+        total = t
+    return total</code></pre>
+<p><img alt="보상 합산의 개념적 구조 — 보정값이 다음 연산에 전달된다" src="media/media/image246.png" style="width:6.06299in;height:2.021in"/></p>
+<p class="figure-caption">그림 2-14. 보상 합산의 개념적 구조 — 보정값이 다음 연산에
+전달된다</p>
+<span id="같은-수식-다른-수치-안정성"></span><h3 id="fcc-ch02-h24">같은 수식, 다른 수치 안정성</h3>
+<p>정밀도를 높이는 것과 수치적으로 안정적인 알고리즘을 선택하는 것은
+서로 다른 해결책이다. 다음 두 식은 x ≥ 0에서 수학적으로 동일하다. 첫
+식의 분자에 √(x+1)+√x를 곱하고 같은 값으로 나누면 두 번째 식을
+얻는다.</p>
+<p><math display="inline" id="fcc-ad49fdcdae7d9101a014" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msqrt><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></msqrt><mo>−</mo><msqrt><mi>x</mi></msqrt></mrow><annotation encoding="application/x-tex">f(x)=\sqrt{x+1}-\sqrt{x}</annotation></semantics></math></p>
+<p><math display="inline" id="fcc-57dbbedebf314ff81318" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>−</mo><mi>x</mi></mrow><mrow><msqrt><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></msqrt><mo>+</mo><msqrt><mi>x</mi></msqrt></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mrow><msqrt><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></msqrt><mo>+</mo><msqrt><mi>x</mi></msqrt></mrow></mfrac></mrow><annotation encoding="application/x-tex">f(x)=\frac{(x+1)-x}{\sqrt{x+1}+\sqrt{x}}=\frac{1}{\sqrt{x+1}+\sqrt{x}}</annotation></semantics></math></p>
+<p>x가 큰 경우 x+1의 표현 자체가 x와 같아지거나 거의 같은 근삿값을
+빼면서 상대 오차가 크게 증가한다. 두 번째 식은 직접적인 뺄셈을 피한다.
+두 번째 방법도 무한 정밀도의 정확한 해는 아니지만 이 문제에서 수치적으로
+훨씬 안정적인 결과를 제공한다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-17">프로그램 2-17. COMPLETE PROGRAM · 수치적으로 안정적인 수식 변환 ·
+실행 확인</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-7201ba6dec3facea3ed6"><code>import math
+
+x = 1e16
+direct = math.sqrt(x + 1) - math.sqrt(x)
+stable = 1 / (math.sqrt(x + 1) + math.sqrt(x))
+print("Direct:", direct)
+print("Stable:", stable)</code></pre>
+<p>Output</p>
+<pre class="output" id="fcc-3c731a5827c469e5c482"><code>Direct: 0.0
+Stable: 5e-09</code></pre>
+<p><img alt="직접 계산과 유리화한 수식의 상대 차이. 비교 기준도 근삿값이다." src="media/media/image247.png" style="width:6.06299in;height:2.66585in"/></p>
+<p class="figure-caption">그림 2-15. 직접 계산과 유리화한 수식의 상대 차이. 비교 기준도
+근삿값이다.</p>
+<p class="table-caption">표 2-13. 큰 값의 차이에서 유효 정보가 중요한 사례</p>
+<div class="table-scroll"><table data-source-block="741">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>분야</strong></th>
+<th style=";background-color:#E3ECF5"><strong>사례</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>생명과학</td>
+<td>큰 형광 배경 속 작은 신호 변화</td>
+</tr>
+<tr class="even">
+<td>화학</td>
+<td>반응 전후의 작은 에너지 차이</td>
+</tr>
+<tr class="odd">
+<td>물리학</td>
+<td>유사한 물리량의 미세한 차이</td>
+</tr>
+<tr class="even">
+<td>재료과학</td>
+<td>구조 변화에 따른 작은 에너지 차이</td>
+</tr>
+</tbody>
+</table></div>
+<p>이와 같은 유효숫자 손실을 Cancellation과 연결해 이해한다. 심각한 경우
+Catastrophic Cancellation이라고 한다. 조건수, 안정성, 수렴성의 상세
+분석은 Chapter 9~10과 후속 수치해석 학습으로 이어진다.</p>
+<span id="비교-허용오차의-설정"></span><h3 id="fcc-ch02-2-10-2">2.10.2 비교 허용오차의 설정</h3>
+<p>부동소수점 값의 동등성을 항상 ==로 확인하는 대신 문제에 적합한
+허용오차를 선택할 수 있다. math.isclose는 다음 기준을 사용한다. 상대
+허용오차는 수의 규모에 비례하고 절대 허용오차는 0 근처에서 중요한 역할을
+한다.</p>
+<p><math display="inline" id="fcc-84de757d01486ac3acd4" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>abs</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>≤</mo><mo>max</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>r</mi><mo>×</mo><mo>max</mo><mrow><mo form="prefix" stretchy="true">(</mo><mo>abs</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>a</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>,</mo><mo>abs</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>b</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" stretchy="true">)</mo></mrow><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{abs}(a-b)\leq\max(r\times\max(\operatorname{abs}(a),\operatorname{abs}(b)),t)</annotation></semantics></math></p>
+<p>식에서 r은 rel_tol, t는 abs_tol이다. abs는 절댓값을 나타낸다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-18">프로그램 2-18. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-a44b26bfd0fcfa57b5a9"><code>import math
+from decimal import Decimal
+
+print(0.1 + 0.2 == 0.3)
+print(math.isclose(0.1 + 0.2, 0.3))
+print(math.isclose(1e-10, 0.0, abs_tol=1e-9))
+print(Decimal("0.1") + Decimal("0.2"))
+assert Decimal("0.1") + Decimal("0.2") == Decimal("0.3")</code></pre>
+<pre class="recorded-output" id="fcc-4c238bf8e76db9521c2d"><code>Output
+False
+True
+True
+0.3</code></pre>
+<p>위 예제의 1e-9는 설명용이지 모든 연구의 권장 허용오차가 아니다. 농도,
+길이, 시간 등 단위가 다른 값에 같은 절대 허용오차를 적용할 수 없다. 측정
+장비의 불확도, 모델의 민감도, 수치 알고리즘의 오차 요구를 구분해 기준을
+정한다. NaN은 자기 자신과도 같지 않으며 isclose에서도 같지 않다.
+무한대와 결측 처리 역시 따로 결정해야 한다.</p>
+<div class="table-scroll"><table data-source-block="751">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FCF0E7"><p><strong>Pitfall &amp; Design Consideration | Decimal도 모든
+계산을 정확하게 만드는 것은 아니다</strong></p>
+<p>Decimal("0.1")은 십진수 0.1을 정확히 구성한다. Decimal(0.1)은 이미
+만들어진 이진 근삿값에서 출발한다. Decimal의 연산에도 설정된 정밀도와
+반올림이 적용되며 1/3 등은 유한 십진 표현으로 정확히 나타낼 수 없다.
+유리수의 정확한 연산이 필요하면 Fraction도 고려할 수 있으나 비용과 적용
+범위가 다르다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="nan-및-infinity의-전파-판별과-대응"></span><h3 id="fcc-ch02-h26">NaN 및 Infinity의 전파, 판별과 대응</h3>
+<p class="table-caption">표 2-14. 특수값 판별 함수</p>
+<div class="table-scroll"><table data-source-block="755">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>검사</strong></th>
+<th style=";background-color:#E3ECF5"><strong>Python</strong></th>
+<th style=";background-color:#E3ECF5"><strong>NumPy</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NaN</td>
+<td>math.isnan(x)</td>
+<td>np.isnan(a)</td>
+</tr>
+<tr class="even">
+<td>무한대</td>
+<td>math.isinf(x)</td>
+<td>np.isinf(a)</td>
+</tr>
+<tr class="odd">
+<td>유한값</td>
+<td>math.isfinite(x)</td>
+<td>np.isfinite(a)</td>
+</tr>
+<tr class="even">
+<td>양의 무한대</td>
+<td>x == math.inf</td>
+<td>np.isposinf(a)</td>
+</tr>
+<tr class="odd">
+<td>음의 무한대</td>
+<td>x == -math.inf</td>
+<td>np.isneginf(a)</td>
+</tr>
+</tbody>
+</table></div>
+<p>NaN 여부는 x == float("nan")으로 확인할 수 없다. 일반 합산과 평균은
+NaN이 포함되면 NaN을 전파할 수 있다. nanmean은 NaN을 제외하지만
+무한대까지 제외하는 함수는 아니다. Chapter 1의 세포 생존율 사례에
+무한대를 추가하여 확인한다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-19">프로그램 2-19. COMPLETE PROGRAM · 세포 생존율의 비유한값 확인 · 실행
+확인 · NumPy</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-11060021153e02765668"><code>import numpy as np
+
+a = np.array([95.0, 92.0, np.nan, 91.0, 94.0, np.inf])
+valid = np.isfinite(a)
+print("Valid mask:", valid)
+print("Mean:", np.mean(a))
+print("NaN-aware mean:", np.nanmean(a))
+print("Finite count:", valid.sum())
+print("Finite mean:", np.mean(a[valid]))
+assert valid.sum() == 4 and np.mean(a[valid]) == 93.0</code></pre>
+<p>Output</p>
+<pre class="output" id="fcc-c70c108eba396f3f8e70"><code>Valid mask: [ True  True False  True  True False]
+Mean: nan
+NaN-aware mean: inf
+Finite count: 4
+Finite mean: 93.0</code></pre>
+<p class="table-caption">표 2-15. 비유한값의 원인과 필요한 대응</p>
+<div class="table-scroll"><table data-source-block="762">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>원인</strong></th>
+<th style=";background-color:#E3ECF5"><strong>대응</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>실험 장비 실패</td>
+<td>장비 및 실험 로그 확인</td>
+</tr>
+<tr class="even">
+<td>원본 결측</td>
+<td>결측 정책 적용</td>
+</tr>
+<tr class="odd">
+<td>음수의 로그</td>
+<td>정의역과 입력 확인</td>
+</tr>
+<tr class="even">
+<td>분모가 0</td>
+<td>수식 및 알고리즘 확인</td>
+</tr>
+<tr class="odd">
+<td>학습 중 Overflow</td>
+<td>정밀도, Learning Rate 등 점검</td>
+</tr>
+<tr class="even">
+<td>수치적 발산</td>
+<td>안정성과 알고리즘 검토</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table data-source-block="763">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FFF4E2"><p><strong>Pitfall &amp; Design Consideration | 비유한값 제거만으로
+과학적 타당성을 보장할 수 없다</strong></p>
+<p>제거 전에 발생 원인을 확인한다. 검출한계 이하, 실험 실패, 잘못된
+수식, 학습의 수치 불안정성은 서로 다른 문제이다. 유한한 네 값만 평균하면
+93.0%이지만 그 값이 전체 모집단을 타당하게 대표하는지는 결측 과정과 연구
+목적에 달려 있다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="machine-epsilon과-과학적-허용오차를-구분한다"></span><h3 id="fcc-ch02-h27">Machine Epsilon과 과학적 허용오차를 구분한다</h3>
+<p>math.isclose는 |a−b| ≤ max(r·max(|a|,|b|), t)라는 기준을 사용한다.
+r은 상대 허용오차, t는 절대 허용오차이다. 예를 들어 a=100, b=100.05,
+r=0.001, t=0.000001이라면 차이는 약 0.05, 허용 차이는 0.10005이므로
+True이다. 0 근처에서는 절대 허용오차의 역할이 중요하다. 유한값의 비교
+허용오차가 과학적 검증 기준과 자동으로 동일해지는 것은 아니다.</p>
+<p class="table-caption">표 2-16. 정밀도, 허용오차, 측정 불확도와 과학적 판단</p>
+<div class="table-scroll"><table data-source-block="767">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>관점</strong></th>
+<th style=";background-color:#E3ECF5"><strong>의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Machine Epsilon</td>
+<td>부동소수점 형식의 표현 정밀도</td>
+</tr>
+<tr class="even">
+<td>Numerical Tolerance</td>
+<td>알고리즘과 계산의 허용오차</td>
+</tr>
+<tr class="odd">
+<td>Measurement Uncertainty</td>
+<td>실제 측정값의 불확도</td>
+</tr>
+<tr class="even">
+<td>Scientific Acceptance Criteria</td>
+<td>연구 목적에 따른 결과 수용 기준</td>
+</tr>
+</tbody>
+</table></div>
+<p>37 °C 실험 온도의 장비 불확도가 0.1 °C 수준이라고 해서 모든 계산에서
+0.1을 상대 허용오차로 쓰는 것은 아니다. 반대로 FP64를 사용한다고
+측정값의 차이를 10⁻¹⁶까지 평가하는 것이 과학적으로 의미 있지는 않다.
+허용오차의 단위, 수치적 오차, 측정 불확도, 연구의 검증 목적을 분리한다.
+Chapter 10의 Verification과 Validation에 연결한다.</p>
+<span id="과학적-계산에서-표현을-선택하는-방법"></span><h3 id="fcc-ch02-2-10-3">2.10.3 과학적 계산에서 표현을 선택하는
+방법</h3>
+<p>세포 영상의 원본은 uint16으로 보존하고 배경 보정에는 signed 정수 또는
+실수를 선택할 수 있다. 효소 반응 속도의 모델 계산에는 float64를 기준으로
+먼저 검증한 뒤, 대량 계산에 float32를 사용해도 오차 기준을 만족하는지
+평가할 수 있다. 분자 시뮬레이션이나 신경망 학습에서 저정밀도를 도입할
+때에도 필요한 범위와 오차, 누적 연산의 정밀도를 함께 검토해야 한다.
+속도와 메모리 절약만으로 판단해서는 안 된다.</p>
+<p>실험 결과가 0.30000000000000004로 출력되었다고 해서 실험 부피의
+정확도가 17자리라는 뜻은 아니다. 화면의 표시 자릿수는 보고 목적에 맞추고
+계산 과정에서는 필요한 정밀도를 유지한다. 연구 결과의 허용오차는 문제에
+따라 정하고 기준 해, 보존 법칙, 단위, 범위 및 실제 관측과의 비교를 통해
+검증한다. 이 관계는 Chapter 10에서 다시 통합한다.</p>
+<span id="정밀도와-연산-순서-수치해석으로-이어지는-작은-실험"></span><h3 id="fcc-ch02-h29">정밀도와 연산 순서 — 수치해석으로 이어지는 작은
+실험</h3>
+<p>수학에서 (a+b)+c = a+(b+c)이다. 유한 정밀도에서는 중간 반올림 때문에
+이 결합법칙이 반드시 성립하지 않는다. 예를 들어 큰 수에 작은 신호를
+더하고 큰 배경을 다시 빼면 작은 신호가 사라질 수 있다. 물리학의 에너지
+차이, 화학 반응 전후의 작은 변화량, 생물학의 큰 배경 신호 속 작은 변화를
+계산할 때 해당되는 문제이다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-20">프로그램 2-20. COMPLETE PROGRAM · FP32와 FP64에서 작은 변화량 및 연산
+순서 · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-4050d8281148c6251a74"><code>import numpy as np
+
+for dtype in (np.float32, np.float64):
+    a = dtype(100_000_000)
+    b = dtype(1)
+    print(dtype.__name__, (a + b) - a, (a - a) + b)
+a, b, c = 1e16, 1.0, -1e16
+print((a + b) + c, a + (c + b), (a + c) + b)</code></pre>
+<p>Example Output — 기존 v1.2 실행 기록</p>
+<pre class="output" id="fcc-a6a3ed48e9f0b1586249"><code>float32 0.0 1.0
+float64 1.0 1.0
+0.0 0.0 1.0</code></pre>
+<p><img alt="" data-alt-review="required" src="media/media/image123.png" style="width:3.856in;height:4.6in"/></p>
+<p class="figure-caption">그림 2-16. FP32의 인접 표현 가능 값과 작은 변화량의 손실</p>
+<p>이 구간의 FP32 표현 가능 수 간격은 8이다. FP64는 같은 크기에서 정수
+1의 차이를 구별할 수 있다. 모든 수치 계산에서 FP64가 정확한 해를
+보장하는 것은 아니다.</p>
+<p class="table-caption">표 2-17. 대표적인 부동소수점 형식과 과학 계산의 의미</p>
+<div class="table-scroll"><table data-source-block="782">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>형식</strong></th>
+<th style=";background-color:#DCE8F4"><strong>부호 / 지수 / 소수 필드 (bits)</strong></th>
+<th style=";background-color:#DCE8F4"><strong>의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FP64 (binary64)</td>
+<td>1 / 11 / 52</td>
+<td>높은 정밀도가 필요한 수치해석에 자주 사용</td>
+</tr>
+<tr class="even">
+<td>FP32 (binary32)</td>
+<td>1 / 8 / 23</td>
+<td>범용 수치 계산과 AI에 널리 활용</td>
+</tr>
+<tr class="odd">
+<td>FP16 (binary16)</td>
+<td>1 / 5 / 10</td>
+<td>작은 메모리·대역폭, 제한된 지수 범위</td>
+</tr>
+<tr class="even">
+<td>BF16 (bfloat16)</td>
+<td>1 / 8 / 7</td>
+<td>FP32와 유사한 지수 범위, 낮은 유효 정밀도</td>
+</tr>
+<tr class="odd">
+<td>FP8</td>
+<td>형식별 다름 (예: E4M3/E5M2)</td>
+<td>지원 장치 및 스케일링 조건에서 활용</td>
+</tr>
+</tbody>
+</table></div>
+<span id="저장-연산-누산-출력-정밀도"></span><h3 id="fcc-ch02-h30">저장, 연산, 누산, 출력 정밀도</h3>
+<p>데이터가 FP16이라고 하여 모든 연산이 FP16으로 실행되는 것은 아니다.
+예를 들어 FP16 입력을 곱하여 더 높은 정밀도로 누산하고 최종 결과를 FP16
+또는 FP32로 표현할 수 있다. 실제 조합은 하드웨어, 라이브러리, 커널 및
+연산 정책에 따라 달라진다.</p>
+<p><img alt="Mixed Precision을 이해하는 네 가지 정밀도" src="media/media/image248.png" style="width:6.06299in;height:2.5292in"/></p>
+<p class="figure-caption">그림 2-17. Mixed Precision을 이해하는 네 가지 정밀도</p>
+<p class="table-caption">표 2-18. 정밀도 선택의 관점</p>
+<div class="table-scroll"><table data-source-block="789">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>정밀도</strong></th>
+<th style=";background-color:#E3ECF5"><strong>고려 요소</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Storage</td>
+<td>메모리 용량, 파일 크기, 대역폭</td>
+</tr>
+<tr class="even">
+<td>Computation</td>
+<td>정확도, 처리량</td>
+</tr>
+<tr class="odd">
+<td>Accumulation</td>
+<td>합산 및 반복 연산 오차</td>
+</tr>
+<tr class="even">
+<td>Output</td>
+<td>후속 분석과 결과 보존 요구</td>
+</tr>
+</tbody>
+</table></div>
+<span id="이미-소실된-정보와-계산-과정의-오차"></span><h3 id="fcc-ch02-h31">이미 소실된 정보와 계산 과정의 오차</h3>
+<p>FP32 배열에 서로 다른 두 값을 저장할 때 이미 같은 근삿값으로
+변환되었다면 FP64로 타입을 높여도 원래의 차이를 복구하지 못한다. 누산의
+정밀도를 높이는 것은 이후 발생하는 오차를 줄이는 방법이다.</p>
+<p class="program-caption" data-program-id="fcc-program-2-21">프로그램 2-21. COMPLETE PROGRAM · 저장 정밀도에서 잃은 값의 복원 한계
+· 실행 확인 · NumPy</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code" id="fcc-483620c7b8b88558036b"><code>import numpy as np
+
+a = np.array([100_000_000, 100_000_001], dtype=np.float32)
+b = a.astype(np.float64)
+print("Stored:", a)
+print("Difference:", b[1] - b[0])
+assert b[1] == b[0]</code></pre>
+<p>Output</p>
+<pre class="output" id="fcc-bc53d9a9c85122e13f22"><code>Stored: [1.e+08 1.e+08]
+Difference: 0.0</code></pre>
+<p><img alt="FP32 저장에서 잃은 차이는 FP64 변환으로 되살아나지 않는다" src="media/media/image249.png" style="width:6.06299in;height:2.15675in"/></p>
+<p class="figure-caption">그림 2-18. FP32 저장에서 잃은 차이는 FP64 변환으로 되살아나지
+않는다</p>
+<p class="table-caption">표 2-19. 정보가 소실된 단계와 대응</p>
+<div class="table-scroll"><table data-source-block="799">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>단계</strong></th>
+<th style=";background-color:#E3ECF5"><strong>정밀도 향상의 효과</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>센서 측정</td>
+<td>이미 잃어버린 측정값의 정확한 복원 불가</td>
+</tr>
+<tr class="even">
+<td>저정밀도 저장</td>
+<td>이미 소실된 값 복원 불가</td>
+</tr>
+<tr class="odd">
+<td>이후 계산</td>
+<td>연산·누산 정밀도 향상으로 추가 오차 감소 가능</td>
+</tr>
+</tbody>
+</table></div>
+<p>Chapter 1의 ADC 포화, 손실 압축과 동일하게 원천 정보의 소실을 뒤의
+계산 성능으로 자동 해결할 수 없다. 계산 오류의 예방과 정보 보존은 함께
+고려해야 한다.</p>
+<p>과학적 수치 계산은 계산 정확도와 실행 비용 사이에서 균형을 찾는다.
+Mixed Precision은 연산별로 필요한 정밀도를 다르게 설정하여 메모리 비용과
+처리량을 개선할 수 있다. 일부 연산을 더 높은 정밀도로 축적하거나 손실
+스케일링을 사용하기도 한다. 낮은 정밀도가 모든 시뮬레이션에서 충분하다고
+가정하지 말고 기준 결과와 오차 허용 범위로 검증한다. 수치 불안정성과
+에너지 보존 문제는 반올림 외에 알고리즘, 시간 간격, 문제의 조건에도
+좌우된다. 수치적 선형대수, 보간, 수치 미분·적분, ODE Solver,
+수렴성·안정성·조건수는 Chapter 9~10과 후속 수학 학습으로 이어진다.</p>
+<span id="chapter-2를-마치며"></span><h2 id="fcc-ch02-h32">Chapter 2를 마치며</h2>
+<p>숫자는 수학적 값이며 컴퓨터는 선택한 표현과 연산 규칙을 통해 그 값을
+다룬다. 정수의 비트 폭, 부호 해석, 고정 소수점의 배율, 부동소수점의
+지수와 유효숫자는 모두 가능한 값과 오차에 영향을 준다. 다음 장에서는
+부울 논리에서 시작해 이러한 연산이 실제 컴퓨터 구조와 명령 실행으로
+어떻게 이어지는지 살펴본다.</p>
+<span id="chapter-summary-수치-표현에서-계산-신뢰성까지"></span><h3 id="fcc-ch02-h33">Chapter Summary — 수치 표현에서 계산
+신뢰성까지</h3>
+<p><img alt="수치 표현에서 과학적 검증으로 이어지는 학습 지도" src="media/media/image250.png" style="width:6.06299in;height:3.54561in"/></p>
+<p class="figure-caption">그림 2-19. 수치 표현에서 과학적 검증으로 이어지는 학습 지도</p>
+<p>Chapter 1의 Representation Fidelity와 Data Integrity는 올바른 데이터
+해석에 초점을 둔다. Chapter 2의 Numerical Reliability는 Rounding,
+Precision, Numerical Stability 및 계산 방법의 선택에 초점을 둔다. 두
+장은 Chapter 10의 Scientific Validity로 연결된다. 과학자가 표현 형식,
+연산 규칙, 수치 오차 및 허용오차를 구분하여 판단하는 능력이
+핵심이다.</p>
+<span id="직접-생각하고-확인해-보기"></span><h2 id="fcc-ch02-h34">직접 생각하고 확인해 보기</h2>
+<p>1. 11111111을 8비트 unsigned와 signed 2의 보수로 각각 해석하라.</p>
+<p>2. 0.125와 0.2 중 어느 쪽이 유한 이진 소수인지 분모를 이용해
+설명하라.</p>
+<p>3. 16비트 픽셀 100에서 120을 빼려면 어떤 계산 타입이 적합한가?</p>
+<p>4. 0 근처의 계산값을 비교하기 위한 절대 허용오차를 연구 사례 하나에서
+설계하라.</p>
+<span id="knowledge-guide"></span><h2 id="fcc-ch02-h35">Knowledge Guide</h2>
+<div class="table-scroll"><table class="learning-box" data-source-block="814">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#F0F3F6"><p><strong>Knowledge Guide | 공식 문서로 원리를
+확장하기</strong></p>
+<p>Python Tutorial의 부동소수점 설명은 0.1의 표현과 표시를, decimal
+문서는 십진 연산의 정밀도와 반올림을, math 문서는 허용오차 비교와
+안정적인 합산을 확인하는 데 유용하다. 아래 링크는 Python 3.13 계열의
+공식 문서이다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p>Floating-Point Arithmetic —
+https://docs.python.org/3.13/tutorial/floatingpoint.html</p>
+<p>Decimal — https://docs.python.org/3.13/library/decimal.html</p>
+<p>Mathematical functions —
+https://docs.python.org/3.13/library/math.html</p>
+<span id="chapter-2-faq"></span><h2 id="fcc-ch02-h36">Chapter 2 FAQ</h2>
+<p><strong>Q1. 컴퓨터는 정수도 근사하여 저장하는가?</strong></p>
+<p>정해진 정수 표현 범위 안에서는 정확하다. 범위를 벗어나거나 실수로
+변환할 때 별도 규칙이 적용된다. (2.2)</p>
+<p><strong>Q2. 2의 보수에서 왜 음수가 하나 더 많은가?</strong></p>
+<p>0은 음수가 아닌 패턴에 포함되므로 n비트에서 음수는 −2ⁿ⁻¹까지, 양수는
+2ⁿ⁻¹−1까지 표현한다. (2.3)</p>
+<p><strong>Q3. 고정 소수점은 부동소수점보다 언제나
+정확한가?</strong></p>
+<p>아니다. 배율과 범위 및 연산에 따라 달라진다. (2.4)</p>
+<p><strong>Q4. 0.1 + 0.2의 결과는 Python 버그인가?</strong></p>
+<p>일반적인 binary64 연산의 표현 및 반올림 결과이다. (2.5~2.7)</p>
+<p><strong>Q5. float64라면 모든 16자리 정수를 정확히
+저장하는가?</strong></p>
+<p>아니다. 2⁵³까지의 정수는 연속적으로 정확하게 나타낼 수 있지만 그보다
+큰 일부 정수는 표현할 수 없다. (2.7)</p>
+<p><strong>Q6. float의 64비트와 Python 객체의 크기는
+같은가?</strong></p>
+<p>아니다. 객체 관리 정보 등 추가 비용이 존재할 수 있다. (2.5)</p>
+<p><strong>Q7. NaN은 0이나 결측값과 같은가?</strong></p>
+<p>아니다. NaN은 특수 수치 표현이다. 결측 의미는 별도 계약으로 정한다.
+(2.6)</p>
+<p><strong>Q8. 모든 수치 비교에 같은 허용오차를 쓰면
+되는가?</strong></p>
+<p>아니다. 단위, 크기, 계산 및 연구 목적에 맞추어 결정한다. (2.10)</p>
+<p><strong>Q9. 높은 정밀도로 저장하면 측정 정확도도
+높아지는가?</strong></p>
+<p>아니다. 장비의 편향과 불확도는 별도로 평가해야 한다. (2.10)</p>
+<p><strong>Q10. CPU와 GPU 결과가 다르면 반드시 오류인가?</strong></p>
+<p>아니다. 연산 순서 및 정밀도 등의 차이를 먼저 조사하고 사전에 정한
+검증 기준을 적용한다. (2.10)</p>
+<span id="q11.-1e-6에서-e는-자연로그의-밑인가"></span><h3 id="fcc-ch02-h37">Q11. 1e-6에서 e는 자연로그의 밑인가?</h3>
+<p>아니다. 10의 거듭제곱을 표시하는 부동소수점 리터럴이다.</p>
+<span id="q12.-machine-epsilon은-가장-작은-양수인가"></span><h3 id="fcc-ch02-h38">Q12. Machine Epsilon은 가장 작은 양수인가?</h3>
+<p>아니다. 통상 1.0 다음의 큰 표현 가능 값과의 차이다.</p>
+<span id="q13.-fp32를-fp64로-변환하면-소실-정보가-복원되는가"></span><h3 id="fcc-ch02-h39">Q13. FP32를 FP64로 변환하면 소실 정보가
+복원되는가?</h3>
+<p>아니다. 새로운 표현으로 옮겨도 이미 사라진 차이는 복원되지
+않는다.</p>
+<span id="q14.-fp32-배열을-fp64로-누산할-수-있는가"></span><h3 id="fcc-ch02-h40">Q14. FP32 배열을 FP64로 누산할 수 있는가?</h3>
+<p>np.sum 또는 np.mean에서 dtype=np.float64를 지정할 수 있다. 원본
+저장과 누산을 구분한다.</p>
+<span id="q15.-kahan-summation은-일반-덧셈과-어떻게-다른가"></span><h3 id="fcc-ch02-h41">Q15. Kahan Summation은 일반 덧셈과 어떻게
+다른가?</h3>
+<p>중간 반올림으로 생긴 오차를 보정값으로 추적한다. 항상 정확한 합을
+보장하지는 않는다.</p>
+<span id="q16.-nan과-infinity를-어떻게-검사하는가"></span><h3 id="fcc-ch02-h42">Q16. NaN과 Infinity를 어떻게 검사하는가?</h3>
+<p>math.isnan/isinf/isfinite 및 NumPy 대응 함수를 사용한다.</p>
+<span id="q17.-nanmean은-모든-비정상-값을-제거하는가"></span><h3 id="fcc-ch02-h43">Q17. nanmean은 모든 비정상 값을 제거하는가?</h3>
+<p>아니다. NaN을 제외하지만 Inf는 남을 수 있다. 원인 및 QC 정책을
+확인한다.</p>
+<span id="q18.-같은-수식이-왜-다른-계산-결과를-만드는가"></span><h3 id="fcc-ch02-h44">Q18. 같은 수식이 왜 다른 계산 결과를
+만드는가?</h3>
+<p>유한 정밀도와 중간 반올림, 계산 순서가 다를 수 있다. 안정적인 표현을
+선택한다.</p>
+<span id="q19.-machine-epsilon을-모든-허용오차로-사용하면-되는가"></span><h3 id="fcc-ch02-h45">Q19. Machine Epsilon을 모든 허용오차로 사용하면
+되는가?</h3>
+<p>아니다. 단위, 규모, 알고리즘과 연구 목적을 고려한 허용오차가
+필요하다.</p>
+<span id="q20.-fp16과-bf16은-어떻게-다른가"></span><h3 id="fcc-ch02-h46">Q20. FP16과 BF16은 어떻게 다른가?</h3>
+<p>지수 및 소수부 비트 배분이 다르다. BF16은 지수 범위가 넓고 유효
+정밀도가 낮다.</p>
+</main><nav><a href="ch01.html">Previous</a> · <a href="index.html">Contents</a> · <a href="ch03.html">Next</a></nav></body></html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>References &amp; Knowledge Guide</title><link href="style.css" rel="stylesheet"/></head><body><aside class="notice">Public Review Edition v0.9 · 공개 검토판 | 지속 개정 중. 수식과 코드의 검증 범위는 검토판 안내를 참조하세요. <a href="review.html">검토판 안내</a> · <a href="errata.html">오류 제보</a></aside><nav><a href="section-f669ecf226.html">Previous</a> · <a href="index.html">Contents</a> · <a href="section-fa3349b9fe.html">Next</a></nav><details class="chapter-toc" open=""><summary>이 장의 목차</summary><nav aria-label="Chapter contents"><ul><li><a href="#fcc-96aa8f734ebed47c7e19">References &amp; Knowledge Guide</a></li><li><a href="#fcc-36182c4a1e3c65c08577">A. 책의 교육적·기술적 참고문헌</a></li><li><a href="#fcc-6dd62d8155d066f8da25">B. Information and Computation — Chapter 1–2</a></li><li><a href="#fcc-e33e1d64b79a153197ce">C. Computing Systems — Chapter 3–6</a></li><li><a href="#fcc-e899965b681ab4b134e7">D. Data, Programs and Algorithms — Chapter 7–9</a></li><li><a href="#fcc-295747e5d65a8b2e84ca">E. Scientific Computing and AI — Chapter 10</a></li><li><a href="#fcc-da32c20852c905c1f82a">F. 과학 데이터 자원 탐색 — Chapter 7</a></li><li><a href="#fcc-a1d36897e274bddabc6a">G. OpenWith에서의 다음 학습</a></li><li><a href="#fcc-6cc1d9f7a670a104174b">H. Chapter 6–10 확장 학습 자료</a></li></ul></nav></details><main><span id="references-knowledge-guide"></span><h1 id="fcc-96aa8f734ebed47c7e19">References &amp; Knowledge Guide</h1>
+<p>이 책은 전공 교과서 전체를 사전에 공부하도록 요구하지 않는다. 먼저
+본문의 이야기와 그림을 읽고, 연구에서 필요한 개념을 선택하여 아래 자료의
+관련 절을 찾아보는 것을 권한다. 상세 API와 제품별 명세는 버전이 바뀔 수
+있으므로 자신의 실행 환경과 맞는 문서를 확인한다. 아래의 공개 자료 및
+문헌은 독자적인 후속 학습을 위한 것이다. 원저의 그림이나 본문을 복제하지
+않는다.</p>
+<span id="a.-책의-교육적기술적-참고문헌"></span><h2 id="fcc-36182c4a1e3c65c08577">A. 책의 교육적·기술적 참고문헌</h2>
+<p><strong>Charles Petzold. Code: The Hidden Language of Computer
+Hardware and Software (2nd ed.)</strong> — 친숙한 질문에서 디지털 논리와
+계산 기계로 이어지는 이야기의 교육적 참고. Introduction, Chapter 1–3.
+본문의 예와 도식은 독립적으로 제작한다.</p>
+<p><strong>Randal E. Bryant and David R. O’Hallaron. Computer Systems: A
+Programmer’s Perspective (3rd ed.)</strong> — 프로그래머의 관점에서
+하드웨어, 메모리, 프로그램 성능 및 시스템을 통합적으로 이해하는 심화
+교재. Chapter 3–6, 8–9. 전문적인 C/기계어 실습은 선택 학습이다.</p>
+<blockquote>
+<p><a href="https://csapp.cs.cmu.edu/3e/students.html"><u>https://csapp.cs.cmu.edu/3e/students.html</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>Abraham Silberschatz, Peter B. Galvin, and Greg Gagne.
+Operating System Concepts (10th ed.)</strong> — 프로세스, 스레드,
+스케줄링, 가상 메모리, 파일 시스템 등 체계적인 OS 개념의 참고. Chapter
+4–6.</p>
+<blockquote>
+<p><a href="https://os-book.com/OS10/"><u>https://os-book.com/OS10/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>Samuel Williams, Andrew Waterman, and David Patterson.
+Roofline: An Insightful Visual Performance Model for Multicore
+Architectures (2009)</strong> — 연산 처리량과 메모리 대역폭으로 계산
+성능의 한계를 이해한다(3.12, 4.9). 심화 문헌 후보.</p>
+<p><strong>Wilkinson et al. The FAIR Guiding Principles for scientific
+data management and stewardship. Scientific Data 3, 160018
+(2016)</strong> — 발견·접근·상호운용·재사용의 원칙과 연구 데이터 관리의
+목적을 이해한다(7.9).</p>
+<blockquote>
+<p><a href="https://doi.org/10.1038/sdata.2016.18"><u>https://doi.org/10.1038/sdata.2016.18</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<span id="b.-information-and-computation-chapter-12"></span><h2 id="fcc-6dd62d8155d066f8da25">B. Information and Computation —
+Chapter 1–2</h2>
+<p><strong>Python 3.13 Unicode HOWTO (한국어)</strong> — 문자, 코드
+포인트, UTF-8 인코딩 및 byte의 차이를 확인한다(1.5–1.6).</p>
+<blockquote>
+<p><a href="https://docs.python.org/ko/3.13/howto/unicode.html"><u>https://docs.python.org/ko/3.13/howto/unicode.html</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>Python 3.13 Floating-Point Arithmetic: Issues and
+Limitations</strong> — 0.1+0.2의 원인, 반올림 및 수치 비교를
+이해한다(2.5–2.10).</p>
+<blockquote>
+<p><a href="https://docs.python.org/3.13/tutorial/floatingpoint.html"><u>https://docs.python.org/3.13/tutorial/floatingpoint.html</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>Python 3.13 Tutorial</strong> — 기초 Python 문법을 복습하거나
+본문의 작은 실험을 실행하기 위한 참고 자료.</p>
+<blockquote>
+<p><a href="https://docs.python.org/3.13/tutorial/"><u>https://docs.python.org/3.13/tutorial/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>Computer Science Field Guide</strong> — 데이터 표현, 인코딩,
+알고리즘의 입문 자료. 관련 단원을 선택하여 읽는다.</p>
+<blockquote>
+<p><a href="https://www.csfieldguide.org.nz/"><u>https://www.csfieldguide.org.nz/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<span id="c.-computing-systems-chapter-36"></span><h2 id="fcc-e33e1d64b79a153197ce">C. Computing Systems — Chapter
+3–6</h2>
+<p><strong>Nand2Tetris</strong> — 논리 게이트에서 컴퓨터와 소프트웨어로
+이어지는 실습 중심 자료. Chapter 3의 추가 학습 후보.</p>
+<blockquote>
+<p><a href="https://www.nand2tetris.org/"><u>https://www.nand2tetris.org/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>NumPy User Guide: Copies and Views</strong> — 원본 배열,
+view, copy의 관계를 이해한다(4.6, 4.8).</p>
+<blockquote>
+<p><a href="https://numpy.org/doc/stable/user/basics.copies.html"><u>https://numpy.org/doc/stable/user/basics.copies.html</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>NumPy Reference: ndarray.strides</strong> — 배열의 메모리
+배치와 축별 주소 이동량을 확인한다(4.8).</p>
+<blockquote>
+<p><a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.strides.html"><u>https://numpy.org/doc/stable/reference/generated/numpy.ndarray.strides.html</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>Linux Kernel Documentation — Memory Management
+Concepts</strong> — 가상 메모리와 페이지 관리의 개념을
+확장한다(5.5).</p>
+<blockquote>
+<p><a href="https://docs.kernel.org/admin-guide/mm/concepts.html"><u>https://docs.kernel.org/admin-guide/mm/concepts.html</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>Python 3.13 threading / multiprocessing</strong> — 스레드와
+프로세스 실행 모델 및 동기화를 심화한다(5.4, 6.3).</p>
+<blockquote>
+<p><a href="https://docs.python.org/3.13/library/threading.html"><u>https://docs.python.org/3.13/library/threading.html</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>Docker Documentation — What is a container?</strong> —
+컨테이너의 역할과 실행 환경의 격리를 학습한다(5.10).</p>
+<blockquote>
+<p><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/"><u>https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>MPI Forum — Documents</strong> — 메시지 전달 및 집단 통신의
+표준 범위를 확인한다(6.4, 6.9).</p>
+<blockquote>
+<p><a href="https://www.mpi-forum.org/docs/"><u>https://www.mpi-forum.org/docs/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>Slurm Quick Start User Guide</strong> — HPC 작업 제출, 자원
+할당 및 대기열의 기본 역할을 이해한다(6.5–6.6).</p>
+<blockquote>
+<p><a href="https://slurm.schedmd.com/quickstart.html"><u>https://slurm.schedmd.com/quickstart.html</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>Apache Spark 3.5.6 — Cluster Mode Overview</strong> — driver,
+executor, cluster manager 관계를 확인한다(6.8). 예시 판본이며 실제
+환경의 버전으로 교체해 읽는다.</p>
+<blockquote>
+<p><a href="https://spark.apache.org/docs/3.5.6/cluster-overview.html"><u>https://spark.apache.org/docs/3.5.6/cluster-overview.html</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>Kubernetes Concepts</strong> — 컨테이너 오케스트레이션과 계산
+환경의 구성 요소를 알아본다(6.8).</p>
+<blockquote>
+<p><a href="https://kubernetes.io/docs/concepts/"><u>https://kubernetes.io/docs/concepts/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<span id="d.-data-programs-and-algorithms-chapter-79"></span><h2 id="fcc-e899965b681ab4b134e7">D. Data, Programs and Algorithms —
+Chapter 7–9</h2>
+<p><strong>SQLite — Query Planning</strong> — 인덱스와 질의 계획이 검색
+비용을 바꾸는 이유를 살펴본다(7.4).</p>
+<blockquote>
+<p><a href="https://www.sqlite.org/queryplanner.html"><u>https://www.sqlite.org/queryplanner.html</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>SQLite — Foreign Key Support</strong> — 관계 제약을 정의하고
+실제로 활성화하는 방법을 확인한다(7.3–7.4).</p>
+<blockquote>
+<p><a href="https://www.sqlite.org/foreignkeys.html"><u>https://www.sqlite.org/foreignkeys.html</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>W3C RDF 1.1 Concepts and Abstract Syntax</strong> — RDF의
+triple, IRI, literal 등 표현 구조를 이해한다(7.6).</p>
+<blockquote>
+<p><a href="https://www.w3.org/TR/rdf11-concepts/"><u>https://www.w3.org/TR/rdf11-concepts/</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>W3C Data Catalog Vocabulary (DCAT), Version 3</strong> —
+데이터셋과 데이터 서비스의 메타데이터를 상호운용 가능한 방식으로
+설명하는 어휘(7.9).</p>
+<blockquote>
+<p><a href="https://www.w3.org/TR/vocab-dcat-3/"><u>https://www.w3.org/TR/vocab-dcat-3/</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>HDF Group — Introduction to HDF5</strong> — 그룹, 데이터셋 및
+배열 중심 저장의 기본 구조(7.8).</p>
+<blockquote>
+<p><a href="https://portal.hdfgroup.org/documentation/hdf5/latest/_intro_h_d_f5.html"><u>https://portal.hdfgroup.org/documentation/hdf5/latest/_intro_h_d_f5.html</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>Apache Parquet — Overview</strong> — 열 지향 파일 형식의
+목적과 기본 구조(7.8).</p>
+<blockquote>
+<p><a href="https://parquet.apache.org/docs/overview/"><u>https://parquet.apache.org/docs/overview/</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>Zarr Specifications</strong> — chunk 단위 배열 표현 및 저장
+규칙의 심화 후보(7.8).</p>
+<blockquote>
+<p><a href="https://zarr-specs.readthedocs.io/"><u>https://zarr-specs.readthedocs.io/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>Python 3.13 dis</strong> — CPython의 bytecode를 관찰한다.
+bytecode 명령은 구현체의 세부 사항이다(8.6).</p>
+<blockquote>
+<p><a href="https://docs.python.org/3.13/library/dis.html"><u>https://docs.python.org/3.13/library/dis.html</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>Python 3.13 typing</strong> — 타입 힌트와 런타임 동작의
+차이를 확인한다(8.8).</p>
+<blockquote>
+<p><a href="https://docs.python.org/3.13/library/typing.html"><u>https://docs.python.org/3.13/library/typing.html</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>JAX — Just-in-time compilation</strong> — tracing, 컴파일,
+입력 특화 및 제어 흐름의 제약을 알아본다(8.12).</p>
+<blockquote>
+<p><a href="https://docs.jax.dev/en/latest/jit-compilation.html"><u>https://docs.jax.dev/en/latest/jit-compilation.html</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>Python 3.13 bisect</strong> — 정렬된 배열의 이진 위치 탐색 및
+삽입 비용을 확인한다(9.11).</p>
+<blockquote>
+<p><a href="https://docs.python.org/ko/3.13/library/bisect.html"><u>https://docs.python.org/ko/3.13/library/bisect.html</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>Harvard CS50x</strong> — 알고리즘, 메모리 및 자료구조의
+기초를 선택적으로 심화한다(3–9). 전 과정의 사전 이수를 요구하지
+않는다.</p>
+<blockquote>
+<p><a href="https://cs50.harvard.edu/x/"><u>https://cs50.harvard.edu/x/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>MIT OpenCourseWare</strong> — 알고리즘, 컴퓨터 아키텍처, 수치
+계산 등의 공개 교육 자원. 자신의 필요에 맞는 강좌를 선택한다.</p>
+<blockquote>
+<p><a href="https://ocw.mit.edu/"><u>https://ocw.mit.edu/</u></a> [참고
+후보; 최종 링크 재확인]</p>
+</blockquote>
+<span id="e.-scientific-computing-and-ai-chapter-10"></span><h2 id="fcc-295747e5d65a8b2e84ca">E. Scientific Computing and AI —
+Chapter 10</h2>
+<p><strong>NumPy Broadcasting</strong> — 스칼라/배열 연산에서 shape가
+맞는 규칙과 큰 중간 배열에 대한 주의(9.9, 10.2).</p>
+<blockquote>
+<p><a href="https://numpy.org/doc/stable/user/basics.broadcasting.html"><u>https://numpy.org/doc/stable/user/basics.broadcasting.html</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>SciPy solve_ivp</strong> — 초기값 문제, 수치 방법, 오차 허용
+기준 및 결과의 성공 상태를 확인한다(10.5).</p>
+<blockquote>
+<p><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html"><u>https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>SciPy Optimization</strong> — 근 찾기, 목적함수 최소화,
+제약조건 등 수치 최적화 도구를 심화한다(9.13–9.14, 10.6).</p>
+<blockquote>
+<p><a href="https://docs.scipy.org/doc/scipy/tutorial/optimize.html"><u>https://docs.scipy.org/doc/scipy/tutorial/optimize.html</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>PyTorch Documentation</strong> — 텐서, 자동 미분 및 계산 장치
+사용의 후속 전문 학습 후보(10.9).</p>
+<blockquote>
+<p><a href="https://docs.pytorch.org/docs/stable/"><u>https://docs.pytorch.org/docs/stable/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<span id="f.-과학-데이터-자원-탐색-chapter-7"></span><h2 id="fcc-da32c20852c905c1f82a">F. 과학 데이터 자원 탐색 — Chapter
+7</h2>
+<p><strong>NIST Chemistry WebBook</strong> — 화학 물성, 스펙트럼 및 관련
+데이터의 제공 범위와 측정 조건을 확인한다.</p>
+<blockquote>
+<p><a href="https://webbook.nist.gov/chemistry/"><u>https://webbook.nist.gov/chemistry/</u></a>
+[공식 자료 확인]</p>
+</blockquote>
+<p><strong>CERN Open Data Portal</strong> — 입자물리의 공개 실험
+데이터와 분석 자료. 데이터별 접근 및 이용 조건 확인.</p>
+<blockquote>
+<p><a href="https://opendata.cern.ch/"><u>https://opendata.cern.ch/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>PubChem</strong> — 화합물 식별자, 구조 및 관련 정보. 출처별
+데이터와 화합물 개념의 구분 확인.</p>
+<blockquote>
+<p><a href="https://pubchem.ncbi.nlm.nih.gov/"><u>https://pubchem.ncbi.nlm.nih.gov/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>RCSB Protein Data Bank</strong> — 생체 고분자 구조 자료 및
+관련 정보. 구조 및 근거의 종류와 조건 확인.</p>
+<blockquote>
+<p><a href="https://www.rcsb.org/"><u>https://www.rcsb.org/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>UniProt</strong> — 단백질 서열과 기능 정보. accession,
+isoform, annotation의 근거 및 버전 확인.</p>
+<blockquote>
+<p><a href="https://www.uniprot.org/"><u>https://www.uniprot.org/</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<p><strong>NCBI Sequence Read Archive</strong> — 서열 읽기 데이터 및
+실험·시료·실행 식별자의 관계 확인.</p>
+<blockquote>
+<p><a href="https://www.ncbi.nlm.nih.gov/sra"><u>https://www.ncbi.nlm.nih.gov/sra</u></a>
+[참고 후보; 최종 링크 재확인]</p>
+</blockquote>
+<span id="g.-openwith에서의-다음-학습"></span><h2 id="fcc-a1d36897e274bddabc6a">G. OpenWith에서의 다음 학습</h2>
+<p>Open Knowledge의 Books &amp; Learning Guides는 이 책에서 형성한
+개념적 기반을 Python Programming Guide, NumPy Programming Guide 등 후속
+학습으로 연결한다. Technical Reference는 필요한 세부 기술을 찾아보는
+공간이며 Code &amp; Resources는 실행 예제 및 데이터 자원을 지원한다.
+Scientific AI Modeling, Scientific AI Programming, Scientific AI
+Engineering, Experiment Design &amp; Optimization, Agentic AI &amp;
+Self-Driving Labs는 연구 목적에 따른 전문 학습의 방향을 제공한다. 각
+콘텐츠는 준비되는 순서와 공개 상태가 다를 수 있다. 모든 내용을 차례대로
+학습해야 하는 것은 아니다.</p>
+<p><a href="http://www.openwith.net/index.php/open-knowledge/"><u>Open
+Knowledge</u></a> [공개 경로; 게시 상태는 별도 확인]</p>
+<p>이 검토본에서 공식 자료 확인으로 표시한 항목은 이번 집필 중 공식
+웹페이지 또는 공개 논문 기록을 확인한 항목이다. 그 밖의 링크와 세부
+판본은 출판 전 재검증 대상이다. 참고 교재의 전체 본문을 전수 검토한 것은
+아니다.</p>
+<span id="h.-chapter-610-확장-학습-자료"></span><h2 id="fcc-6cc1d9f7a670a104174b">H. Chapter 6–10 확장 학습 자료</h2>
+<p>Globus Docs — 관리형 대규모 데이터 전송과 접근 환경 (공식 문서
+확인)<br/>
+https://docs.globus.org/</p>
+<p>Slurm sbatch / sacct — 작업 제출과 자원 요청; accounting은
+https://slurm.schedmd.com/sacct.html (공식 문서 확인)<br/>
+https://slurm.schedmd.com/sbatch.html</p>
+<p>NVIDIA NCCL collective operations — GPU 집단 통신의 의미 (공식 문서
+확인)<br/>
+https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html</p>
+<p>PyTorch DDP — 분산 학습의 데이터 병렬화 (공식 문서 확인)<br/>
+https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html</p>
+<p>Dask DataFrame / Parquet — 분할 테이블 및 Parquet 읽기 (공식 문서
+확인)<br/>
+https://docs.dask.org/en/stable/dataframe-parquet.html</p>
+<p>RCSB PDB Data API — 공개 과학 데이터 Metadata 접근 (공식 문서
+확인)<br/>
+https://data.rcsb.org/</p>
+<p>SQLite EXPLAIN QUERY PLAN — 질의 실행 계획 및 인덱스 확인 (공식 문서
+확인)<br/>
+https://www.sqlite.org/eqp.html</p>
+<p>RDKit Getting Started — 분자 구조 및 Fingerprint 활용 (공식 문서
+확인)<br/>
+https://www.rdkit.org/docs/GettingStartedInPython.html</p>
+<p>Zarr Python — 과학 배열 저장 및 Chunk 접근 (공식 문서 확인)<br/>
+https://zarr.readthedocs.io/en/stable/</p>
+<p>GO FAIR Principles — 발견, 접근, 상호운용, 재사용 원칙 (공식 문서
+확인)<br/>
+https://www.go-fair.org/fair-principles/</p>
+<p>W3C PROV Overview — Provenance 표준 문서군 (공식 문서 확인)<br/>
+https://www.w3.org/TR/prov-overview/</p>
+<p>Python 3.13 Free-threading — CPython 실행 모델 (공식 문서 확인)<br/>
+https://docs.python.org/3.13/howto/free-threading-python.html</p>
+<p>PyO3 User Guide — Rust–Python 상호운용과 확장 모듈 (공식 문서
+확인)<br/>
+https://pyo3.rs/</p>
+<p>Numba JIT — 수치 코드의 특화 컴파일 (공식 문서 확인)<br/>
+https://numba.readthedocs.io/en/stable/user/jit.html</p>
+<p>JAX Benchmarking — 컴파일 및 비동기 실행을 분리한 성능 측정 (공식
+문서 확인)<br/>
+https://docs.jax.dev/en/latest/benchmarking.html</p>
+<p>NASA CFD Verification and Validation — 계산과 모델의
+Verification/Validation (공식 자료 확인)<br/>
+https://www.grc.nasa.gov/www/wind/valid/tutorial/tutorial.html</p>
+<p>AlphaFold2, Jumper et al. (2021) — 논문 링크 재확인 필요; 이번 직접
+원문 열람 실패<br/>
+https://doi.org/10.1038/s41586-021-03819-2</p>
+<p>Self-Driving Laboratories for Chemistry and Materials Science — 후속
+학습 후보; 이번 직접 원문 열람 실패<br/>
+https://doi.org/10.1021/acs.chemrev.4c00055</p>
+</main><nav><a href="section-f669ecf226.html">Previous</a> · <a href="index.html">Contents</a> · <a href="section-fa3349b9fe.html">Next</a></nav></body></html>

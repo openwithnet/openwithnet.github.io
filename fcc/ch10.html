@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Chapter 10</title><link href="style.css" rel="stylesheet"/></head><body><aside class="notice">Public Review Edition v0.9 · 공개 검토판 | 지속 개정 중. 수식과 코드의 검증 범위는 검토판 안내를 참조하세요. <a href="review.html">검토판 안내</a> · <a href="errata.html">오류 제보</a></aside><nav><a href="ch09.html">Previous</a> · <a href="index.html">Contents</a> · <a href="section-f669ecf226.html">Next</a></nav><details class="chapter-toc" open=""><summary>이 장의 목차</summary><nav aria-label="Chapter contents"><ul><li><a href="#fcc-478cd19018fbb2843dff">Chapter 10</a></li><li><a href="#fcc-ce0d9f559fed09d4cf5d">From Computation to Scientific Computing</a></li><li><a href="#fcc-8c59fe4890426c2cb0c1">Integrate for Scientific Discovery — 계산에서 과학적 근거로</a></li><li><a href="#fcc-8c5d34c7218ac8f4b551">10.1 Scientific Problems as Computational Problems</a></li><li><a href="#fcc-13d8a7d04b266848ba11">10.1.1 현상을 질문과 계산 문제로 바꾼다</a></li><li><a href="#fcc-a3a5c392665d6ab57794">10.1.2 계산 문제로 표현하면서 무엇을 남기고 무엇을 생략하는가?</a></li><li><a href="#fcc-8d5a7efe064bcdaf3934">10.1.3 모델의 가정과 적용 범위</a></li><li><a href="#fcc-9918be0380e33160fbed">10.1.4 과학적 추상화의 선택과 가정의 기록</a></li><li><a href="#fcc-697a48535c06e808cef7">10.2 Mathematical Model and Computational Model</a></li><li><a href="#fcc-4b361ba6d3ad043cb238">10.2.1 수학적 관계와 실제 계산 방법을 구분한다</a></li><li><a href="#fcc-486f4a1efe60f0fa2c12">10.2.2 Computational Model: 계산 가능한 표현과 알고리즘</a></li><li><a href="#fcc-5dddc4dd4ca8756781dd">10.2.3 수학적 모델과 계산 모델의 비용</a></li><li><a href="#fcc-651a001b3a98e05741b1">10.2.4 연속 공간에서 유한 격자로</a></li><li><a href="#fcc-307a4f6c4b1143b06aa6">10.3 Symbolic vs. Numerical Computation</a></li><li><a href="#fcc-784c46b13881ac1c191f">10.3.1 식 자체를 다루는 계산과 숫자를 다루는 계산</a></li><li><a href="#fcc-bb77ab1ee8c4b5f30b1e">10.3.2 두 방법은 경쟁 관계가 아니다</a></li><li><a href="#fcc-59c74b02e61923d5945d">10.3.3 기호 계산, 수치 미분, 자동 미분</a></li><li><a href="#fcc-cd5bfd8fc2e1683f7f63">10.3.4 미분 방법의 비교와 자동 미분</a></li><li><a href="#fcc-e4272d02f4cd83d0e6f5">10.4 Exact and Approximate Computation</a></li><li><a href="#fcc-62c60d194f89e0563bb1">10.4.1 정확한 답과 근사해의 의미</a></li><li><a href="#fcc-327d4079017ae428823a">10.4.2 왜 근사해가 과학 연구에서 유용한가?</a></li><li><a href="#fcc-f9c8dca8c4615c65df1a">10.4.3 Controlled Approximation과 Error Budget</a></li><li><a href="#fcc-a735d295a645c0eeeb7b">10.4.4 오차 예산은 연구 목표와 함께 설정한다</a></li><li><a href="#fcc-3ad36a90f4c8f26b5e13">10.5 Discretization</a></li><li><a href="#fcc-99a4f2035bab2a26f72c">10.5.1 연속적인 현상을 유한한 계산으로 바꾼다</a></li><li><a href="#fcc-9063829616caa3e6e5e3">10.5.2 시간 간격과 수치 오차</a></li><li><a href="#fcc-4be108181f790cd5758d">10.5.3 이산화 오차와 수치 안정성의 차이</a></li><li><a href="#fcc-ac6d483aea20a668c57f">10.5.4 이산화 간격과 시간 적분 안정성</a></li><li><a href="#fcc-d2b69e21ecaacb88b717">10.6 Simulation, Optimization and Learning</a></li><li><a href="#fcc-3e8892523bbd1e5557aa">10.6.1 계산의 목적을 구분한다</a></li><li><a href="#fcc-cf6c4be8b788ca1d83c4">10.6.2 측정값으로 파라미터를 추정한다</a></li><li><a href="#fcc-36262d7f40385dcf5b26">10.6.3 Forward/Inverse Problem과 Identifiability</a></li><li><a href="#fcc-938d3c06d25a44f299dd">10.6.4 파라미터 추정과 실험 설계</a></li><li><a href="#fcc-fdaa65152fc6790dc3ed">10.7 Computational Correctness</a></li><li><a href="#fcc-7ab21587177282d89bea">10.7.1 프로그램이 실행된다는 사실과 정확하다는 사실</a></li><li><a href="#fcc-05dff0f39f77a77335a3">10.7.2 테스트를 어떻게 설계할까?</a></li><li><a href="#fcc-06ed8d5d9b10f870039e">10.7.3 Software Verification과 Numerical Verification</a></li><li><a href="#fcc-89c8200622ea9e2b60c6">10.7.4 과학 모델에 필요한 테스트의 계층</a></li><li><a href="#fcc-5c95bf8f54dcbf33471a">10.8 Numerical and Scientific Validation</a></li><li><a href="#fcc-015e336acf55d5fa2a58">10.8.1 계산과 과학을 검증하는 서로 다른 질문</a></li><li><a href="#fcc-021d6173199889c43fef">10.8.2 실험과 계산 결과를 연결한다</a></li><li><a href="#fcc-43d4348f239453ed07db">10.8.3 Scientific Validation, OOD와 불확실성</a></li><li><a href="#fcc-1dfbc733bc2c2b15b90b">10.8.4 모델의 신뢰 범위와 독립 근거</a></li><li><a href="#fcc-c12238d7f734e5d28f1a">10.9 From Python to Scientific AI</a></li><li><a href="#fcc-c59fa6ce99de4cdb2a72">10.9.1 프로그래밍에서 과학적 AI로 확장한다</a></li><li><a href="#fcc-10e7c3bd15294ea74004">10.9.2 AI는 하나의 계산 방식만 의미하지 않는다</a></li><li><a href="#fcc-7477216b42b4ca2d4ac8">10.9.3 Scientific AI와 과학적 지식의 결합</a></li><li><a href="#fcc-30dc5d394ab9469cb5a4">10.9.4 Physics-informed Learning과 대리 모델의 역할</a></li><li><a href="#fcc-90f19d8c8856a3be46ee">10.10 Scientific Software Ecosystem and Workflows</a></li><li><a href="#fcc-539c127952f5d7def342">10.10.1 하나의 프로그램에서 지속적인 연구 작업으로</a></li><li><a href="#fcc-2e6d5c21667b18611fd7">10.10.2 Workflow, Provenance와 Reproducibility</a></li><li><a href="#fcc-2b0bfea58b5979945b80">10.10.3 다중 언어 생태계와 지속 가능한 Workflow</a></li><li><a href="#fcc-e7c5b9f3397f4dbafbaa">10.10.4 연구 소프트웨어의 역할과 실행 기록</a></li><li><a href="#fcc-7bd488a14e4367548e0a">10.11 Scientific AI and Future Research Systems</a></li><li><a href="#fcc-c809ce96c571699a6f88">10.11.1 빠른 근사 모델과 다음 실험의 선택</a></li><li><a href="#fcc-36465c36eb72195aafec">10.11.2 Bayesian Optimization, Agentic AI와 Self-Driving Labs</a></li><li><a href="#fcc-a834d45e3c3f50fa3d97">10.11.3 폐루프 연구 시스템과 인간의 책임</a></li><li><a href="#fcc-8e7b5f9daa3e0482d6bb">10.11.4 다음 실험 선택과 연구 시스템의 책임</a></li><li><a href="#fcc-30087bd6279a809eb40d">Chapter 10 — Summary</a></li><li><a href="#fcc-5916a5690cfc9098abc4">직접 생각하고 확인해 보기</a></li><li><a href="#fcc-5f0863ed3ad9a92a29f7">Knowledge Guide</a></li><li><a href="#fcc-77e03b2580b8e05c4868">Chapter 10 FAQ</a></li><li><a href="#fcc-26b5975e3e22a88bda3f">Q1. Scientific Computing은 AI와 같은가?</a></li><li><a href="#fcc-b14c030406b336c98ecc">Q2. 수학적 모델과 계산 모델의 차이는?</a></li><li><a href="#fcc-d169fe2f5ffd1fe49c97">Q3. 기호 계산은 항상 정확한가?</a></li><li><a href="#fcc-37a363f6bb2f73a06da7">Q4. 시간 간격을 작게 하면 항상 좋은가?</a></li><li><a href="#fcc-848da30c9b8cbc4da23c">Q5. 모형에 잘 맞으면 새로운 데이터도 설명하는가?</a></li><li><a href="#fcc-5ca1f441c131b80d49da">Q6. 코드 테스트가 통과하면 과학적으로 옳은가?</a></li><li><a href="#fcc-7a68d215d2209d7a293a">Q7. 난수 seed가 같으면 모든 장치에서 결과가 동일한가?</a></li><li><a href="#fcc-d0a2943719ca491760f8">Q8. BO와 SDL은 같은가?</a></li><li><a href="#fcc-8bbbc712a6b0407805ca">Q9. AI가 과학적 결정을 자동으로 내려도 되는가?</a></li><li><a href="#fcc-fa442253bc7498d9ccfd">Q10. 다음에는 무엇을 학습할까?</a></li><li><a href="#fcc-c63c89c157a7b03a0388">Q11. FP64가 모든 오차를 해결하는가?</a></li><li><a href="#fcc-c04be4f78012b0a986e7">Q12. PINN은 물리 법칙을 정확히 보존하는가?</a></li><li><a href="#fcc-2eb58efbf7d73511a291">Q13. Neural Surrogate는 언제 유리한가?</a></li></ul></nav></details><main><span id="chapter-10"></span><h1 id="fcc-478cd19018fbb2843dff">Chapter 10</h1>
+<span id="from-computation-to-scientific-computing"></span><h2 id="fcc-ce0d9f559fed09d4cf5d">From Computation to Scientific
+Computing</h2>
+<p>컴퓨터의 계산 결과를 과학적 사실로 믿어도 될까?</p>
+<p>실험실에서 효소 반응 속도를 측정한 연구자가 있다고 하자. 서로 다른
+기질 농도에서 얻은 측정값을 컴퓨터에 넣고 곡선을 그린다. Python 코드가
+오류 없이 실행되었고 모델은 측정점에 잘 맞는 것처럼 보인다. 이 계산
+결과를 이용해 다음 실험의 농도를 결정해도 될까? 여기에는 여러 종류의
+질문이 숨어 있다. 프로그램은 수식을 정확히 구현했는가? 근사 방법의
+오차는 충분히 작은가? 모델이 가정한 조건은 실제 실험에 부합하는가? 관측
+데이터와 파라미터의 불확실성은 얼마나 큰가? 계산의 성공과 과학적 설명의
+성공은 같은 것이 아니다.</p>
+<p>우리는 앞의 아홉 장에서 현실의 정보를 표현하고 수치 계산을 수행하는
+방법, 컴퓨터의 구조와 실행 환경, 네트워크와 데이터 시스템, 프로그래밍
+언어와 알고리즘을 살펴보았다. 이제 그 지식을 하나로 묶어 Scientific
+Computing 및 Scientific AI의 전체 흐름을 이해한다. 수학이나 과학 분야의
+전문 모델링을 모두 배우는 장은 아니다. 모델과 계산과 검증을 구분하고
+이후 전문 학습을 시작할 준비를 갖추는 것이 목표이다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image105.png" style="width:2.3458in;height:3.1in"/></p>
+<p class="figure-caption">그림 10-1. 과학적 계산은 현실의 현상에서 시작하여 결과를 다시 현실과
+비교하는 순환 과정이다.</p>
+<span id="integrate-for-scientific-discovery-계산에서-과학적-근거로"></span><h3 id="fcc-8c59fe4890426c2cb0c1">Integrate for Scientific Discovery —
+계산에서 과학적 근거로</h3>
+<p>계산이 성공했다고 과학적으로 성공한 것은 아니다. 이 장은 과학적 모델,
+수치 계산, Verification, Validation, AI 및 연구 Workflow를 통합한다.
+데이터·코드·모델·실험과 검증 결과를 지속 가능한 연구 역량으로 축적한다.
+앞선 장에서 배운 표현, 정밀도, 연산, 데이터 이동, 실행 환경, 확장,
+데이터 시스템, 언어 및 알고리즘을 실제 과학 연구에 연결한다.</p>
+<p>Modeling(모델링), Trustworthiness(신뢰성), Integration(통합)은 마지막
+장의 세 축이다. 자연현상을 추상화하고 계산 모델과 알고리즘 및 하드웨어를
+이용하여 계산하며, 결과의 검증과 불확실성 평가를 거쳐 실험 및 연구
+근거에 연결한다. 이 장의 목표는 Scientific Computing Literacy이다.</p>
+<span id="scientific-problems-as-computational-problems"></span><h2 id="fcc-8c5d34c7218ac8f4b551">10.1 Scientific Problems as
+Computational Problems</h2>
+<span id="현상을-질문과-계산-문제로-바꾼다"></span><h3 id="fcc-13d8a7d04b266848ba11">10.1.1 현상을 질문과 계산 문제로
+바꾼다</h3>
+<p>과학자는 관측과 실험에서 출발한다. 관측한 현상의 규칙성을 찾거나 그
+현상이 왜 발생하는지 설명하고, 아직 수행하지 않은 조건의 결과를
+예측하거나, 더 나은 조건을 탐색하려 한다. 이러한 질문을 계산으로
+다루려면 무엇을 관측하고 어떤 값을 예측할지, 입력과 출력은 무엇인지,
+어떤 조건을 고려하는지를 명확하게 정해야 한다. 물리학자가 입자의 운동을
+예측하려면 힘과 초기 위치, 속도 등을 정해야 한다. 화학자가 반응 속도를
+예측하려면 농도와 온도 및 반응 메커니즘 등의 조건을 고려해야 한다.
+생물학자가 효소 활성을 분석하려면 기질과 효소의 조건, 측정값의 의미와
+실험 범위를 정해야 한다.</p>
+<span id="계산-문제로-표현하면서-무엇을-남기고-무엇을-생략하는가"></span><h3 id="fcc-a3a5c392665d6ab57794">10.1.2 계산 문제로 표현하면서 무엇을
+남기고 무엇을 생략하는가?</h3>
+<p>모델링은 현상의 모든 요소를 컴퓨터에 넣는 작업이 아니다. 연구 질문에
+중요한 변수와 관계를 선택하고 나머지를 단순화하는 추상화의 과정이다.
+예를 들어 효소 반응의 초기 속도를 설명하려는 문제와 장시간의 기질 소모
+및 생성물 축적을 설명하려는 문제는 동일한 실험에서 출발할 수 있지만 다른
+모델이 필요할 수 있다. 모델의 적용 범위와 가정은 코드와 별도로 명확하게
+기록한다. Chapter 1의 표현, Chapter 7의 데이터 의미, Chapter 9의 계산
+문제 정식화가 여기에서 만난다.</p>
+<p class="table-caption">표 10-1. 과학적 질문과 계산 문제의 예</p>
+<div class="table-scroll"><table data-source-block="3686">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE9F4"><strong>분야</strong></th>
+<th style=";background-color:#DCE9F4"><strong>과학적 질문</strong></th>
+<th style=";background-color:#DCE9F4"><strong>계산 문제</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Physics</td>
+<td>힘을 받는 입자는 어떻게 움직이는가?</td>
+<td>초기 상태와 운동 방정식으로 궤적 계산</td>
+</tr>
+<tr class="even">
+<td>Chemistry</td>
+<td>조건에 따라 반응 수율은 어떻게 달라지는가?</td>
+<td>반응 모델 예측 및 조건 최적화</td>
+</tr>
+<tr class="odd">
+<td>Biology</td>
+<td>기질 농도에 따른 효소 활성은?</td>
+<td>속도 모델 평가 및 파라미터 추정</td>
+</tr>
+<tr class="even">
+<td>Materials Science</td>
+<td>어떤 구조가 더 안정한가?</td>
+<td>에너지 평가 및 제약된 탐색</td>
+</tr>
+</tbody>
+</table></div>
+<span id="모델의-가정과-적용-범위"></span><h3 id="fcc-8d5a7efe064bcdaf3934">10.1.3 모델의 가정과 적용 범위</h3>
+<p>현실의 모든 복잡성을 모델에 넣을 수 없으며 목적에 맞게 중요한 변수와
+상호작용을 선택한다. 마찰 없는 낙하 운동은 공기 저항이 중요한 상황에서
+부적절하다. 단일 세포의 정상 상태 가정은 급격한 자극이나 분화의 시간
+변화를 설명하지 못할 수 있다. 균일한 배양기 모델은 대규모 배양기의 공간
+농도 차이를 놓칠 수 있다. 이상기체와 연속체 모델에도 적용 조건이 있다.
+Michaelis–Menten 식은 초기 반응속도의 대수 모델이고 시간에 따른 기질과
+생성물 농도를 추정하려면 추가 동역학 모델이 필요할 수 있다. 가정,
+초기·경계 조건, 적용 범위(Domain of Validity)를 기록한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image185.png" style="width:3.54522in;height:4.6in"/></p>
+<p class="figure-caption">그림 10-2. 모델의 추상화와 적용 범위</p>
+<span id="과학적-추상화의-선택과-가정의-기록"></span><h3 id="fcc-9918be0380e33160fbed">10.1.4 과학적 추상화의 선택과 가정의
+기록</h3>
+<p class="table-caption">표 10-2. 대표 과학 모델과 적용 한계</p>
+<div class="table-scroll"><table data-source-block="3693">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>대상</strong></th>
+<th style=";background-color:#DCE8F4"><strong>가정</strong></th>
+<th style=";background-color:#DCE8F4"><strong>대표 적용 한계</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>낙하 운동</td>
+<td>일정한 중력 가속도, 공기 저항 무시</td>
+<td>공기 저항이 중요한 조건</td>
+</tr>
+<tr class="even">
+<td>효소 초기 반응</td>
+<td>Michaelis–Menten의 가정</td>
+<td>기질 저해·복잡한 조절이 중요한 조건</td>
+</tr>
+<tr class="odd">
+<td>유전자 발현</td>
+<td>정상 상태 가정</td>
+<td>급격한 자극 및 분화</td>
+</tr>
+<tr class="even">
+<td>세포 배양</td>
+<td>균일 혼합</td>
+<td>공간 농도 차이가 큰 배양기</td>
+</tr>
+<tr class="odd">
+<td>이상기체</td>
+<td>분자 부피와 상호작용 무시</td>
+<td>고압·저온 등 비이상 조건</td>
+</tr>
+<tr class="even">
+<td>연속체 모델</td>
+<td>물질을 연속 공간으로 표현</td>
+<td>원자 수준 세부 구조가 필요한 문제</td>
+</tr>
+</tbody>
+</table></div>
+<p>가정은 데이터와 모델의 적용 범위를 나타내는 연구 기록이다. 무엇을
+남기고 무엇을 생략했는지를 명시하면 모델이 설명할 수 있는 질문과 한계를
+이해할 수 있다. 같은 연구 대상이라도 초기 반응속도, 시간 동역학 또는
+공간적인 농도 분포에 대한 질문에 따라 다른 표현을 선택한다.</p>
+<span id="mathematical-model-and-computational-model"></span><h2 id="fcc-697a48535c06e808cef7">10.2 Mathematical Model and
+Computational Model</h2>
+<span id="수학적-관계와-실제-계산-방법을-구분한다"></span><h3 id="fcc-4b361ba6d3ad043cb238">10.2.1 수학적 관계와 실제 계산 방법을
+구분한다</h3>
+<p>수학적 모델(mathematical model)은 현상의 관계를 수학적으로 표현한
+것이다. Michaelis–Menten 식은 특정 가정 아래 효소의 초기 반응 속도 v와
+기질 농도 S의 관계를 표현하는 대표적인 모델이다. Vmax는 포화에 접근할
+때의 최대 속도이고 Km은 이 식에서 속도가 Vmax의 절반이 되는 기질
+농도이다. 단순한 형태의 모델에서는 Km&gt;0, Vmax≥0, S≥0인 조건을
+고려한다. Km이 모든 상황에서 효소의 결합 친화도 자체를 나타낸다고
+단정하지 않는다. 모델의 유도에 포함되는 반응 메커니즘과 가정, 실험
+조건을 확인해야 한다.</p>
+<p><math display="inline" id="fcc-d21d7c3b1368ee7f5ac8" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mo>max</mo></msub><mo>⋅</mo><mi>S</mi></mrow><mrow><msub><mi>K</mi><mi>m</mi></msub><mo>+</mo><mi>S</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">v = \frac{V_{\max} \cdot S}{K_{m} + S}</annotation></semantics></math></p>
+<p>예를 들어 Vmax=3 μmol/min, Km=2 mmol/L라는 가상의 파라미터를
+사용하자. S가 2 mmol/L일 때 속도는 1.5 μmol/min이 된다. S=0일 때 속도는
+0이고 S가 Km보다 충분히 크면 속도는 Vmax에 가까워진다. 여기서 Km과 S의
+단위는 동일해야 하며 속도의 단위는 Vmax의 단위와 같다. 이 수학적 관계는
+수치 연산을 어떻게 구성할지까지 정하지는 않는다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image106.png" style="width:5.4in;height:2.925in"/></p>
+<p class="figure-caption">그림 10-3. 가상의 Michaelis–Menten 곡선. S=Km에서 v=Vmax/2이다. 측정
+데이터가 아닌 모형 계산이다.</p>
+<span id="computational-model-계산-가능한-표현과-알고리즘"></span><h3 id="fcc-486f4a1efe60f0fa2c12">10.2.2 Computational Model: 계산
+가능한 표현과 알고리즘</h3>
+<p>계산 모델(computational model)은 이 수학적 관계를 실제 계산 가능한
+형태로 표현한 것이다. 농도를 하나의 float로 입력하거나 여러 농도를
+배열로 표현할 수 있다. 특정 수치 타입, 연산 순서, 알고리즘, 이산화 및
+경계조건을 선택한다. 이 책에서는 mathematical model과 computational
+model을 이러한 교육적 구분으로 사용하지만 실제 연구 문헌에서는 용어의
+범위가 겹칠 수 있다. 같은 수학 모델에 대해 여러 계산 모델과 구현이
+가능하다는 것이 핵심이다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image107.png" style="width:2.94258in;height:3.1in"/></p>
+<p class="figure-caption">그림 10-4. 동일한 효소 속도 모델의 계산 경로. 구현 선택이 수학 모델의
+변경을 의미하지는 않는다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-1">프로그램 10-1. COMPLETE PROGRAM — michaelis_menten.py</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+def scalar_rate(s, vmax, km):
+    return vmax * s / (km + s)
+s = np.array([0., 0.5, 1., 2., 5., 10.])
+vmax, km = 3.0, 2.0
+loop = np.array([scalar_rate(x, vmax, km) for x in s])
+array = vmax * s / (km + s)
+np.testing.assert_allclose(loop, array, rtol=1e-12)
+assert array[0] == 0 and array[3] == 1.5
+assert np.all(array &lt; vmax)
+print(np.column_stack([s, array]))</code></pre>
+<p class="output-label">Output (실행 확인 — 이번 CPU 환경)</p>
+<pre class="recorded-output"><code>[[ 0.          0.        ]
+ [ 0.5         0.6       ]
+ [ 1.          1.        ]
+ [ 2.          1.5       ]
+ [ 5.          2.14285714]
+ [10.          2.5       ]]</code></pre>
+<p>가상의 입력이다. Python 반복과 NumPy 배열 구현의 수치 결과를
+비교한다. 이는 해당 식의 구현 비교이며 실제 효소가 이 모형을 따른다는
+검증은 아니다.</p>
+<p>같은 수학식을 PyTorch나 JAX로 표현하면 배열과 텐서의 연산, 자동 미분,
+장치 실행 등 다른 기능을 결합할 수 있다. 라이브러리를 바꾼다고 실험
+가정이나 모델이 자동으로 개선되지는 않는다. dtype, 장치, 연산 순서 등이
+달라질 수 있으므로 비교와 검증이 필요하다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-2">프로그램 10-2. CODE SNIPPET — PyTorch / JAX의 배열 계산 표현 (개념
+설명용 부분 코드; 미실행)</p><p class="release-code-status" data-release-added="true">검토판 QA: 코드 조각 — 독립 실행 검증 대상 아님.</p>
+<pre class="source-code"><code>import torch
+import jax.numpy as jnp
+
+s_torch = torch.tensor([0., 2., 10.])
+v_torch = 3.0 * s_torch / (2.0 + s_torch)
+s_jax = jnp.array([0., 2., 10.])
+v_jax = 3.0 * s_jax / (2.0 + s_jax)</code></pre>
+<p>동일한 모형을 두 프레임워크에서 표현하는 교육용 코드이다. 별도 설치가
+필요하며 이 원고에서는 실행하지 않았다. 실제 연구에서는 명시적인 dtype,
+장치 및 허용 오차를 정한다.</p>
+<span id="수학적-모델과-계산-모델의-비용"></span><h3 id="fcc-5dddc4dd4ca8756781dd">10.2.3 수학적 모델과 계산 모델의
+비용</h3>
+<p>연속 확산 방정식 ∂C/∂t=D∇²C를 격자, 초기·경계 조건 및 수치 Solver로
+표현한다. 수학적 모델, 계산 모델, 소프트웨어 구현은 구분할 수 있으나
+문헌에서 용어의 범위는 겹칠 수 있다. 3차원에서 각 축의 격자 수를 두 배로
+늘리면 격자점은 8배 증가한다. 명시적 확산 계산에서 공간 간격을 절반으로
+줄일 때 시간 간격을 4분의 1로 줄여야 한다면 고정 물리적 시간에 대한
+연산량이 단순 모델에서 32배가 될 수 있다. 구체적인 격자별 메모리 비용은
+다음 절에서 살펴본다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image186.png" style="width:2.46603in;height:4.6in"/></p>
+<p class="figure-caption">그림 10-5. 수학적 표현에서 계산 결과로</p>
+<span id="연속-공간에서-유한-격자로"></span><h3 id="fcc-651a001b3a98e05741b1">10.2.4 연속 공간에서 유한 격자로</h3>
+<p><math display="block" id="fcc-490443b59cc2255c2979" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>C</mi></mrow><mrow><mi>∂</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>D</mi><msup><mi>∇</mi><mn>2</mn></msup><mi>C</mi></mrow><annotation encoding="application/x-tex">\frac{\partial C}{\partial t} = D\nabla^{2}C</annotation></semantics></math></p>
+<p><math display="block" id="fcc-b4c6072edda4a177dc29" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi>g</mi><mi>r</mi><mi>i</mi><mi>d</mi></mrow></msub><mo>=</mo><msub><mi>n</mi><mi>x</mi></msub><msub><mi>n</mi><mi>y</mi></msub><msub><mi>n</mi><mi>z</mi></msub><mo>,</mo><mspace width="1.0em"></mspace><mspace width="1.0em"></mspace><mi>M</mi><mo>=</mo><msub><mi>N</mi><mrow><mi>g</mi><mi>r</mi><mi>i</mi><mi>d</mi></mrow></msub><mspace width="0.167em"></mspace><mi>q</mi><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">N_{grid} = n_{x}n_{y}n_{z},\quad\quad M = N_{grid}\, q\, b</annotation></semantics></math></p>
+<p>여기서 q는 격자점마다 저장하는 상태 변수 수, b는 변수당 바이트
+수이다. q=5, b=4일 때 64³은 약 5.24MB, 128³은 41.94MB, 256³은 335.54MB,
+512³은 2.68GB, 1024³은 21.47GB이다. 실제 계산에는 추가적인 경계 데이터,
+행렬과 Solver의 작업 공간, Gradient 및 통신 버퍼가 필요할 수 있다. 과학
+모델이 같더라도 이산화와 Solver 선택에 의해 계산량과 메모리 비용이
+달라진다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image219.png" style="width:5.8in;height:2.80645in"/></p>
+<p class="figure-caption">그림 10-6. 동일한 연속 확산 현상을 서로 다른 공간 해상도로 표현한
+개념도</p>
+<span id="symbolic-vs.-numerical-computation"></span><h2 id="fcc-307a4f6c4b1143b06aa6">10.3 Symbolic vs. Numerical
+Computation</h2>
+<span id="식-자체를-다루는-계산과-숫자를-다루는-계산"></span><h3 id="fcc-784c46b13881ac1c191f">10.3.1 식 자체를 다루는 계산과 숫자를
+다루는 계산</h3>
+<p>Symbolic Computation은 수학적 기호와 식을 다루는 계산이다. 예를 들어
+식 x²+2x+1을 (x+1)²로 인수분해하거나 함수의 미분식을 구하는 작업이다.
+변수의 값이 정해지지 않아도 기호 조작을 수행할 수 있다. Numerical
+Computation은 구체적인 숫자나 배열을 입력으로 받아 수치 결과를 계산하는
+방식이다. 실제 수치 계산에는 Chapter 2에서 다룬 정밀도, 반올림, 오버플로
+등의 문제가 개입한다. 기호 계산도 모든 문제에서 닫힌 형태의 해를
+제공하지는 않으며 계산 비용이나 가정의 제약이 있다.</p>
+<span id="두-방법은-경쟁-관계가-아니다"></span><h3 id="fcc-bb77ab1ee8c4b5f30b1e">10.3.2 두 방법은 경쟁 관계가
+아니다</h3>
+<p>효소 모델의 기질 농도에 대한 미분식을 기호적으로 구한 뒤 특정
+농도에서 수치값을 평가할 수 있다. 모델의 파라미터가 많고 식이 복잡한
+경우에는 자동 미분(automatic differentiation)을 활용할 수도 있다. 자동
+미분은 계산의 연산 구조와 연쇄법칙을 이용해 도함수를 구하며 단순한
+기호식 전개나 유한차분과 구분된다. 유한차분은 입력값을 조금 변화시켜
+함수값의 변화로 기울기를 근사한다. 이 방법은 간단하지만 간격 선택에 따른
+절단 및 반올림 오차를 고려해야 한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image108.png" style="width:5.8in;height:1.64859in"/></p>
+<p class="figure-caption">그림 10-7. 미분이라는 같은 연구 계산에 여러 접근 방법이 있다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-3">프로그램 10-3. COMPLETE PROGRAM — derivative_comparison.py</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>def f(s):
+    return 3*s/(2+s)
+s, h = 2.0, 1e-5
+exact_derivative = 6/(2+s)**2
+finite_difference = (f(s+h)-f(s-h))/(2*h)
+assert abs(exact_derivative-finite_difference) &lt; 1e-8
+print(exact_derivative, finite_difference)</code></pre>
+<p class="output-label">Output (실행 확인 — 이번 CPU 환경)</p>
+<pre class="recorded-output"><code>0.375 0.3750000000302122</code></pre>
+<p>기호적으로 구한 미분식과 중앙 유한차분의 값을 비교한다. 기질 농도 S의
+단위가 정해지면 도함수의 단위는 속도 단위를 농도 단위로 나눈 것이다. h를
+지나치게 작게 하면 반올림 오차가 커질 수 있다.</p>
+<span id="기호-계산-수치-미분-자동-미분"></span><h3 id="fcc-59c74b02e61923d5945d">10.3.3 기호 계산, 수치 미분, 자동
+미분</h3>
+<p>SymPy의 기호 미분은 식을 변환하고 유한차분은 함수값의 차이로 미분값을
+근사한다. Automatic Differentiation(AD)은 기본 연산의 도함수와
+연쇄법칙을 계산 과정에 적용한다. 기호 미분과 수치 미분을 단순히 결합한
+방법은 아니다. AD는 유한차분 간격의 절단 오차를 피할 수 있지만
+부동소수점 오차는 존재한다. y=(wx+b)^2에서 u=wx, z=u+b, y=z²일 때
+∂y/∂w=2zx, ∂y/∂b=2z이다. Forward-mode는 입력이 적고 출력이 많은 경우,
+Reverse-mode는 출력이 적고 입력 파라미터가 많은 경우 유리할 수 있다.
+딥러닝 Backpropagation은 Reverse-mode AD와 밀접하다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image187.png" style="width:1.93864in;height:4.6in"/></p>
+<p class="figure-caption">그림 10-8. 자동 미분과 학습</p>
+<p>v=3S/(2+S)의 도함수는 6/(2+S)^2이며 S=2에서 0.375이다. SymPy diff,
+유한차분, PyTorch backward 및 JAX grad로 비교할 수 있다. Chapter 8의
+계산 그래프와 Chapter 9의 최적화가 결합하는 사례이다.</p>
+<span id="미분-방법의-비교와-자동-미분"></span><h3 id="fcc-cd5bfd8fc2e1683f7f63">10.3.4 미분 방법의 비교와 자동
+미분</h3>
+<p><math display="block" id="fcc-d8c8d594608d160e8e77" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>S</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>3</mn><mi>S</mi></mrow><mrow><mn>2</mn><mo>+</mo><mi>S</mi></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mspace width="1.0em"></mspace><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>S</mi></mrow></mfrac><mo>=</mo><mfrac><mn>6</mn><msup><mrow><mo form="prefix" stretchy="true">(</mo><mn>2</mn><mo>+</mo><mi>S</mi><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup></mfrac></mrow><annotation encoding="application/x-tex">v(S) = \frac{3S}{2 + S},\quad\quad\frac{dv}{dS} = \frac{6}{(2 + S)^{2}}</annotation></semantics></math></p>
+<p>앞 절의 미분 방법을 실제 계산으로 비교해 보자. Manual 및 Symbolic
+Differentiation은 미분식을 표현하며 Numerical Differentiation과 AD의
+계산 방식은 앞서 설명한 바와 같다. 함수의 미분 가능성 및 구현체가 정의한
+Subgradient 규칙에도 주의한다. AD가 모델 자체의 과학적 의미를 확인하는
+것은 아니다.</p>
+<p><math display="block" id="fcc-54bb3290fd6fb6915c43" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>w</mi><mi>x</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>z</mi><mo>=</mo><mi>u</mi><mo>+</mo><mi>b</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>y</mi><mo>=</mo><msup><mi>z</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">u = wx,\quad z = u + b,\quad y = z^{2}</annotation></semantics></math></p>
+<p><math display="block" id="fcc-ff4110b1c90c8897fff4" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>y</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mi>z</mi><mi>x</mi><mo>,</mo><mspace width="1.0em"></mspace><mspace width="1.0em"></mspace><mfrac><mrow><mi>∂</mi><mi>y</mi></mrow><mrow><mi>∂</mi><mi>b</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mi>z</mi></mrow><annotation encoding="application/x-tex">\frac{\partial y}{\partial w} = 2zx,\quad\quad\frac{\partial y}{\partial b} = 2z</annotation></semantics></math></p>
+<p>실습 환경: SymPy, PyTorch. 결과는 교육용 합성 데이터 및 해당 실행
+환경에 한정한다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-4">프로그램 10-4. COMPLETE PROGRAM · Symbolic, Finite Difference,
+PyTorch AD · 실행 확인 (기존 CPU 환경)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import sympy as sp
+import torch
+
+s=sp.symbols("s")
+v=3*s/(2+s)
+print("symbolic",sp.diff(v,s),sp.diff(v,s).subs(s,2))
+def rate(x): return 3*x/(2+x)
+h=1e-5
+print("finite difference",(rate(2+h)-rate(2-h))/(2*h))
+x=torch.tensor(2.0,dtype=torch.float64,requires_grad=True)
+y=rate(x); y.backward()
+print("automatic differentiation",x.grad.item())
+assert abs(x.grad.item()-0.375)&lt;1e-12</code></pre>
+<p class="output-label">Output (기존 검증 환경)</p>
+<pre class="recorded-output"><code>symbolic -3*s/(s + 2)**2 + 3/(s + 2) 3/8
+finite difference 0.3750000000302122
+automatic differentiation 0.375</code></pre>
+<span id="exact-and-approximate-computation"></span><h2 id="fcc-e4272d02f4cd83d0e6f5">10.4 Exact and Approximate
+Computation</h2>
+<span id="정확한-답과-근사해의-의미"></span><h3 id="fcc-62c60d194f89e0563bb1">10.4.1 정확한 답과 근사해의 의미</h3>
+<p>수학에서는 정확한 해를 식으로 표현할 수 있는 문제가 있다. 정수 연산은
+적절한 표현과 연산 범위에서는 정확할 수 있고 유리수도 분수로 표현하면
+일부 연산을 정확히 수행할 수 있다. 하지만 모든 실수를 유한한 비트로
+정확히 나타낼 수 있는 것은 아니다. 제곱근, 초월함수, 미분방정식 해 또는
+큰 규모의 최적화는 실제 계산에서 근사값을 이용하는 경우가 많다. 정확한
+수학식이 있어도 계산할 때 사용하는 유한 정밀도의 표현과 연산은 오차를
+만들 수 있다.</p>
+<span id="왜-근사해가-과학-연구에서-유용한가"></span><h3 id="fcc-327d4079017ae428823a">10.4.2 왜 근사해가 과학 연구에서
+유용한가?</h3>
+<p>과학자는 필요한 오차 수준을 정하고 계산 비용과 균형을 맞춘다. 측정
+자체에 불확실성이 큰 경우 모든 숫자를 높은 정밀도로 계산하는 것이 의미
+있는 개선이 아닐 수도 있다. 반대로 큰 값들의 작은 차이를 계산하거나
+장시간 반복되는 시뮬레이션에서는 작은 수치 오차가 결과에 큰 영향을 미칠
+수 있다. 절대 오차와 상대 오차, 수치적 안정성, 문제의
+조건(conditioning)을 구분해야 한다. 문제의 조건은 입력 변화에 대한 해의
+민감도이고 안정성은 계산 방법이 오차를 어떻게 전파하는지와 관련된다.
+측정 불확실성과 계산 오차는 함께 평가하되 동일한 개념으로 취급하지
+않는다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image109.png" style="width:2.09696in;height:3.1in"/></p>
+<p class="figure-caption">그림 10-9. Chapter 2의 0.1+0.2 사례를 여러 추상화 수준으로 다시
+바라본다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-5">프로그램 10-5. COMPLETE PROGRAM — exact_approx.py</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>from fractions import Fraction
+import math
+a = 0.1 + 0.2
+b = Fraction(1, 10) + Fraction(2, 10)
+assert b == Fraction(3, 10)
+assert math.isclose(a, 0.3, abs_tol=1e-15)
+print(repr(a), b)</code></pre>
+<p class="output-label">Output (실행 확인 — 이번 CPU 환경)</p>
+<pre class="recorded-output"><code>0.30000000000000004 3/10</code></pre>
+<p>Fraction은 이 유리수 계산을 정확하게 표현하지만 일반적으로 모든 실수
+계산을 분수만으로 표현할 수 있는 것은 아니다. 허용 오차는 연구 질문에
+따라 정해야 한다.</p>
+<span id="controlled-approximation과-error-budget"></span><h3 id="fcc-f9c8dca8c4615c65df1a">10.4.3 Controlled Approximation과
+Error Budget</h3>
+<p>수학적 Exactness, 알고리즘의 정확한 해, Numerical Accuracy,
+Scientific Accuracy를 구분한다. NP-hard 문제라도 작은 입력이나 특수
+구조에서는 정확해를 구할 수 있다. 가상 사례에서 모델 불일치 10^-2, 측정
+불확실성 10^-3, 수치 오차 10^-5이면 수치 오차만 10^-15까지 낮추는 것이
+전체 연구 정확도에 크게 기여하지 않을 수 있다. 이 값은 동일한 물리량으로
+환산된 가상의 크기이며 단순 합산할 수 있다는 뜻이 아니다.
+Ill-conditioned Problem, 장시간 적분, 작은 차이의 추정에는 높은 내부
+정밀도가 필요할 수 있다. 연구 목적의 허용오차, 모델 오차, 측정 불확실성,
+계산 비용을 함께 평가한다.</p>
+<span id="오차-예산은-연구-목표와-함께-설정한다"></span><h3 id="fcc-a735d295a645c0eeeb7b">10.4.4 오차 예산은 연구 목표와 함께
+설정한다</h3>
+<p>앞 절의 오차 예산에 파라미터 불확실성도 포함할 수 있다. 모델 불일치,
+측정·파라미터 불확실성, 수치 오차 및 부동소수점 반올림을 구분한다.
+이들이 서로 독립적이라는 보장이 없으므로 단순 합산하지 않는다.
+Precision, Accuracy, Uncertainty, Tolerance의 의미를 구분하고 출력의
+유효 숫자를 연구 목적에 맞게 해석한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image220.png" style="width:5.8in;height:2.80645in"/></p>
+<p class="figure-caption">그림 10-10. 오차 예산의 가상 크기 비교 — 로그 축, 단순 합산 아님</p>
+<span id="discretization"></span><h2 id="fcc-3ad36a90f4c8f26b5e13">10.5 Discretization</h2>
+<span id="연속적인-현상을-유한한-계산으로-바꾼다"></span><h3 id="fcc-99a4f2035bab2a26f72c">10.5.1 연속적인 현상을 유한한 계산으로
+바꾼다</h3>
+<p>시간과 공간이 연속적인 현상을 컴퓨터로 계산하려면 적절한 유한 표현이
+필요할 때가 많다. Chapter 1에서 아날로그 신호를 일정 간격으로 측정하는
+sampling을 다루었다. Discretization(이산화)은 연속적인 수학 모델이나
+문제를 유한한 단계, 격자 또는 자유도로 근사하여 계산할 수 있게 만드는
+과정이다. 관측값을 샘플링하는 문제와 수학 모델을 이산화하는 문제는
+관련되지만 동일하지 않다. 예를 들어 온도 분포의 시간 변화를 계산하려면
+공간을 격자로 나누고 시간 간격에 따라 온도를 갱신할 수 있다.</p>
+<span id="시간-간격과-수치-오차"></span><h3 id="fcc-9063829616caa3e6e5e3">10.5.2 시간 간격과 수치 오차</h3>
+<p>간단한 일차 반응의 농도 변화 dC/dt = −kC를 생각해 보자. k&gt;0이면
+해는 C(t)=C(0) exp(−kt)이다. 그러나 복잡한 모델에서는 이런 해를 구하기
+어려울 수 있다. Euler 방법은 현재 변화율에 작은 시간 간격 Δt를 곱해 다음
+상태를 근사한다. Δt가 너무 크면 실제 현상과 크게 어긋나거나 이 예처럼
+음수가 될 수 없는 농도가 음수로 계산될 수도 있다. 작은 간격은 오차를
+줄이는 데 도움이 될 수 있지만 계산 횟수 증가 및 반올림 오차 등 다른
+비용도 고려한다. 모든 수치 방법이 모든 간격에서 안정한 것은 아니다. 아래
+식의 n은 이산 시간 단계의 인덱스이고 k는 반응 속도 상수이다.</p>
+<p><math display="inline" id="fcc-e80f90d0fe20765af463" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>C</mi><mi>n</mi></msub><mo>−</mo><mi>k</mi><msub><mi>C</mi><mi>n</mi></msub><mi>Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">C_{n + 1} = C_{n} - kC_{n}\Delta t</annotation></semantics></math></p>
+<p class="program-caption" data-program-id="fcc-program-10-6">프로그램 10-6. COMPLETE PROGRAM — euler_decay.py</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import math
+def euler(dt, steps, k=1.0, c0=1.0):
+    c = c0
+    for _ in range(steps):
+        c = c - k*c*dt
+    return c
+exact = math.exp(-1.0)
+coarse = euler(0.1, 10)
+fine = euler(0.01, 100)
+assert abs(fine-exact) &lt; abs(coarse-exact)
+print("exact", exact, "coarse", coarse, "fine", fine)</code></pre>
+<p class="output-label">Output (실행 확인 — 이번 CPU 환경)</p>
+<pre class="recorded-output"><code>exact 0.36787944117144233 coarse 0.3486784401 fine 0.3660323412732296</code></pre>
+<p>가상 일차 반응 k=1, 초기 농도 1, 종료 시간 1의 무차원화된 예이다. 이
+예에서 간격을 줄이면 해석적 해에 가까워진다. 일반적인 수치 문제에 대한
+안정성을 증명한 것은 아니다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image110.png" style="width:5.4in;height:2.88in"/></p>
+<p class="figure-caption">그림 10-11. 해석적 해와 Euler 근사 해의 비교. 동일 모델에 다른 시간
+간격을 적용한 계산이다.</p>
+<p>실제 과학 계산에서는 더 정확하거나 안정적인 수치 적분 방법 및 적응적
+시간 간격을 사용한다. SciPy의 solve_ivp와 같은 라이브러리는 초기값
+문제를 여러 수치 방법으로 풀 수 있다. 적절한 solver와 허용 오차, 성공
+상태, 경계 및 제약을 확인한다. 공간 이산화에서도 격자 크기, 경계조건,
+수치 방법을 바꾸면서 해의 변화를 관찰할 필요가 있다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-7">프로그램 10-7. COMPLETE PROGRAM — scipy_solver.py</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+from scipy.integrate import solve_ivp
+t = np.linspace(0, 1, 11)
+sol = solve_ivp(lambda t, y: -y, (0, 1), [1.0],
+                t_eval=t, rtol=1e-9, atol=1e-12)
+assert sol.success
+np.testing.assert_allclose(sol.y[0], np.exp(-t),
+                           rtol=1e-7, atol=1e-10)
+print(sol.y[0][-1])</code></pre>
+<p class="output-label">Output (실행 확인 — 이번 CPU 환경)</p>
+<pre class="recorded-output"><code>0.3678794412493779</code></pre>
+<p>해석적 해가 알려진 가상 모형을 SciPy solver로 계산하여 검증한다.
+복잡한 모델에는 다른 solver와 테스트가 필요할 수 있다.</p>
+<p>마찰 없는 용수철 조화진동자의 운동방정식은 m x'' = −kx이고 x'=v,
+v'=−kx/m이다. 에너지는 E=mv²/2+kx²/2로 보존된다. m=k=1이면 Explicit
+Euler의 갱신 x_next=x+hv, v_next=v−hx를 에너지 식에 대입하여
+E_next=(1+h²)E를 얻는다. h&gt;0에서 E_n=(1+h²)^n E_0이므로 실제
+자연계에는 없는 에너지 증가가 계산에서 나타난다. 이는 코드 버그가 아니라
+수치 알고리즘의 특성이다.</p>
+<p>Velocity Verlet는 가속도 a(x)를 사용하여 v_half=v+h a(x)/2,
+x_next=x+h v_half, v_next=v_half+h a(x_next)/2의 세 단계로 계산한다.
+적절한 Hamiltonian 계와 안정적인 시간 간격에서 symplectic integrator는
+기하학적 구조를 보존하고 장기 에너지 오차가 제한적으로 진동할 수 있다.
+원래 에너지를 매 순간 정확히 보존하는 것은 아니다. 분자 동역학과 천체
+역학의 장기 계산에서 중요하다.</p>
+<p>반면 닫힌 1:1 반응계 A→B에서 flux를 A에서 빼고 B에 더하면 반올림
+오차를 제외하고 A+B가 보존된다. Euler가 모든 보존량을 항상 위반하는 것은
+아니다. 시간 간격이 크면 농도 비음수 조건과 안정성이 서로 다르게 실패할
+수 있다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-8">프로그램 10-8. COMPLETE PROGRAM — energy_conservation.py</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+import matplotlib.pyplot as plt
+h, steps = 0.15, 200
+x, v, X, V = 1., 0., 1., 0.
+def energy(x,v): return 0.5*(x*x+v*v)
+e, w = [energy(x,v)], [energy(X,V)]
+for _ in range(steps):
+    x,v = x+h*v, v-h*x
+    V -= h*X/2
+    X += h*V
+    V -= h*X/2
+    e.append(energy(x,v)); w.append(energy(X,V))
+t = np.arange(steps+1)*h
+print(f"Euler E/E0: {e[-1]/e[0]:.6f}")
+print(f"Verlet E/E0: {w[-1]/w[0]:.6f}")
+assert np.allclose(e[-1]/e[0], (1+h*h)**steps)
+plt.plot(t,e,label="Explicit Euler")
+plt.plot(t,w,label="Velocity Verlet")
+plt.axhline(0.5,linestyle="--",label="Exact energy")
+plt.xlabel("Time"); plt.ylabel("Energy"); plt.yscale("log")
+plt.legend(); plt.tight_layout(); plt.savefig("energy_conservation.png",dpi=180)</code></pre>
+<p class="output-label">Output (실행 확인 — 이번 CPU 환경)</p>
+<pre class="recorded-output"><code>Euler E/E0: 85.637373
+Verlet E/E0: 0.994561</code></pre>
+<p><img alt="" data-alt-review="required" src="media/media/image318.png" style="width:5.45in;height:4.0875in"/></p>
+<p class="figure-caption">그림 10-12. 조화진동자의 Explicit Euler와 Velocity Verlet 에너지 비교
+(h=0.15, 200회)</p>
+<p>보존과 안정성은 구별한다. 일차 감소 반응의 농도 갱신
+C_next=(1−kh)C에서 양의 초기 농도와 k&gt;0을 가정하면 비음수 조건은
+0≤kh≤1이고 점근적 안정 조건은 0&lt;kh&lt;2이다. 1&lt;kh&lt;2에서는
+진폭이 줄어들어도 음의 농도가 나타날 수 있다. 조화진동자에서 에너지
+증가가 나타나는 Euler 예와 닫힌 반응계의 선형 보존량 예는 서로 다른
+수치적 성질을 보여 준다.</p>
+<span id="이산화-오차와-수치-안정성의-차이"></span><h3 id="fcc-4be108181f790cd5758d">10.5.3 이산화 오차와 수치 안정성의
+차이</h3>
+<p>중앙 유한차분 [f(x+h)-f(x-h)]/(2h)는 충분히 매끄러운 함수에서 O(h²)의
+절단 오차를 갖는다. 지나치게 작은 h에서는 두 함수값의 소거와 반올림의
+영향이 증가할 수 있다. 단순 모델 E(h)=Ah²+Bε/h는 U자형 총오차를
+설명한다. 모든 수치 적분이 이 곡선을 갖는 것은 아니다. 시간 간격이 너무
+큰 경우 명시적 적분의 안정성 조건을 위반할 수 있다. 너무 작은 경우에는
+비용과 반올림 문제가 증가할 수 있으므로 서로 구분한다.</p>
+<p>1차원 명시적 확산 차분 C_i^(n+1)=C_i^n+r(C_(i-1)^n-2C_i^n+C_(i+1)^n),
+r=DΔt/(Δx)²의 대표 안정성 조건은 r≤1/2이다. 공간 간격을 절반으로 줄이면
+허용 시간 간격은 4분의 1로 감소한다. 이 식은 특정 방정식과 이산화 방법의
+조건이지 보편적인 CFL 공식이 아니다. Chapter 9의 Euler 실습은 알고리즘의
+수렴을, 여기서는 물리 모델에 맞는 간격 및 오차 예산을 이해하는 데
+활용한다.</p>
+<span id="이산화-간격과-시간-적분-안정성"></span><h3 id="fcc-ac6d483aea20a668c57f">10.5.4 이산화 간격과 시간 적분
+안정성</h3>
+<p><math display="block" id="fcc-621ed83addc68273d2d6" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>≈</mo><mfrac><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>−</mo><mi>h</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><mrow><mn>2</mn><mi>h</mi></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mspace width="1.0em"></mspace><mi>E</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>h</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>≈</mo><mi>A</mi><msup><mi>h</mi><mn>2</mn></msup><mo>+</mo><mi>B</mi><mfrac><mi>ϵ</mi><mi>h</mi></mfrac></mrow><annotation encoding="application/x-tex">f\prime(x) \approx \frac{f(x + h) - f(x - h)}{2h},\quad\quad E(h) \approx Ah^{2} + B\frac{\epsilon}{h}</annotation></semantics></math></p>
+<p><math display="block" id="fcc-d73b09a31d446810253b" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>C</mi><mi>i</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><msubsup><mi>C</mi><mi>i</mi><mi>n</mi></msubsup><mo>+</mo><mi>r</mi><mrow><mo form="prefix" stretchy="true">(</mo><msubsup><mi>C</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mo>−</mo><mn>2</mn><msubsup><mi>C</mi><mi>i</mi><mi>n</mi></msubsup><mo>+</mo><msubsup><mi>C</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mo form="postfix" stretchy="true">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mspace width="1.0em"></mspace><mi>r</mi><mo>=</mo><mfrac><mrow><mi>D</mi><mi>Δ</mi><mi>t</mi></mrow><msup><mrow><mo form="prefix" stretchy="true">(</mo><mi>Δ</mi><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup></mfrac></mrow><annotation encoding="application/x-tex">C_{i}^{n + 1} = C_{i}^{n} + r\left( C_{i - 1}^{n} - 2C_{i}^{n} + C_{i + 1}^{n} \right),\quad\quad r = \frac{D\Delta t}{(\Delta x)^{2}}</annotation></semantics></math></p>
+<p>앞 절의 명시적 1차원 확산 이산화의 안정성 조건과 중앙 유한차분의
+U자형 오차 모형을 아래 실습과 그림으로 확인한다. CFL이라는 용어는 특히
+정보의 전파와 격자·시간 간격의 관계를 나타내는 안정성 관련 조건으로
+사용되며 모든 시간 적분기의 단일 공식은 아니다. 시간 간격의 감소가
+반드시 발산을 유발하는 것이 아니다. 시간 적분의 간격, 공간 해상도, 비용
+및 수치 안정성의 관계를 별도로 검토한다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-9">프로그램 10-9. COMPLETE PROGRAM · 중앙 유한차분과 유한 정밀도 · 실행
+확인 (기존 CPU 환경)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import math
+
+for exponent in (-1,-3,-5,-7,-9,-11,-13,-15):
+    h=10.0**exponent
+    derivative=(math.sin(1+h)-math.sin(1-h))/(2*h)
+    print(f"{h:.0e}",f"{abs(derivative-math.cos(1)):.3e}")</code></pre>
+<p class="output-label">Output (기존 검증 환경)</p>
+<pre class="recorded-output"><code>1e-01 9.001e-04
+1e-03 9.005e-08
+1e-05 1.114e-11
+1e-07 1.943e-10
+1e-09 2.970e-09
+1e-11 1.169e-06
+1e-13 1.788e-04
+1e-15 1.481e-02</code></pre>
+<p><img alt="" data-alt-review="required" src="media/media/image197.png" style="width:5.8in;height:2.80645in"/></p>
+<p class="figure-caption">그림 10-13. 중앙 유한차분의 이상화된 U자형 오차 모델</p>
+<span id="simulation-optimization-and-learning"></span><h2 id="fcc-d2b69e21ecaacb88b717">10.6 Simulation, Optimization and
+Learning</h2>
+<span id="계산의-목적을-구분한다"></span><h3 id="fcc-3e8892523bbd1e5557aa">10.6.1 계산의 목적을 구분한다</h3>
+<p>Chapter 9에서는 과학적 문제를 여러 종류의 계산 문제로 정식화할 수
+있다고 설명했다. Simulation은 모델 및 조건에 따라 현상의 거동을
+계산한다. Numerical Solver는 방정식이나 초기값·경계값 문제 등의 해를
+근사할 수 있다. Optimization은 목적함수와 제약을 정의하고 좋은 해를
+찾는다. Statistical Inference는 관측 데이터로부터 모수나 불확실성,
+가설에 관한 정보를 추론한다. Machine Learning은 데이터로부터 예측이나
+다른 작업을 수행하는 모델을 학습한다. Search는 가능한 후보나 관계를
+탐색하는 넓은 계산 방법이다. 실제 연구에서는 여러 방식이 결합된다. 모든
+Scientific Computing이 optimization은 아니며 모든 머신러닝이 기전적
+모형을 대체하는 것도 아니다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image111.png" style="width:2.76389in;height:3.1in"/></p>
+<p class="figure-caption">그림 10-14. Simulation, Optimization, Inference와 Learning의 연결.
+각각의 목적은 다르지만 연구 과정에서 함께 사용될 수 있다.</p>
+<span id="측정값으로-파라미터를-추정한다"></span><h3 id="fcc-cf6c4be8b788ca1d83c4">10.6.2 측정값으로 파라미터를
+추정한다</h3>
+<p>앞에서 사용한 Michaelis–Menten 모델의 Vmax와 Km을 모른다고 하자. 여러
+농도에서 측정한 속도가 있다면 모델 예측과 측정값의 차이가 작아지는
+파라미터를 찾을 수 있다. 가장 간단한 예로 잔차의 제곱합(sum of squared
+residuals)을 목적함수로 사용할 수 있다. 측정 오차의 크기와 분포에 따라
+가중치나 다른 추정 방법을 사용해야 할 수 있다. 측정값에 잘 맞는
+파라미터가 유일하지 않을 수 있으며 추정의 불확실성을 분석해야 한다.
+동일한 데이터를 학습과 검증 모두에 사용하면 새로운 조건에서의 예측력을
+과대평가할 수 있다.</p>
+<p><math display="inline" id="fcc-bc1cdadeeb8e669015c2" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo form="prefix" stretchy="true">(</mo><msub><mi>V</mi><mo>max</mo></msub><mo>,</mo><msub><mi>K</mi><mi>m</mi></msub><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msup><mrow><mo form="prefix" stretchy="true">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow></msub><mrow><mo form="prefix" stretchy="true">(</mo><msub><mi>S</mi><mi>i</mi></msub><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L(V_{\max},K_m)=\sum_i(v_i-v_{\mathrm{model}}(S_i))^2</annotation></semantics></math></p>
+<p class="program-caption" data-program-id="fcc-program-10-10">프로그램 10-10. COMPLETE PROGRAM — fit_parameters.py</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+from scipy.optimize import least_squares
+s = np.array([0.5, 1., 2., 4., 8.])
+y = 3*s/(2+s)  # synthetic noiseless observations
+def residual(p):
+    vmax, km = p
+    return vmax*s/(km+s) - y
+fit = least_squares(residual, x0=[2., 1.],
+                    bounds=([0., 1e-9], [np.inf, np.inf]))
+assert fit.success
+np.testing.assert_allclose(fit.x, [3., 2.], rtol=1e-6)
+print("Vmax, Km", fit.x)</code></pre>
+<p class="output-label">Output (실행 확인 — 이번 CPU 환경)</p>
+<pre class="recorded-output"><code>Vmax, Km [3. 2.]</code></pre>
+<p>실제 측정이 아니라 정확히 같은 모델에서 생성한 가상 무잡음
+데이터이다. 해당 구현의 파라미터 추정 능력을 확인하는 작은 실험이며 실험
+데이터에서의 식별 가능성이나 모델 타당성을 보증하지 않는다.</p>
+<p class="table-caption">표 10-3. 계산 목적의 비교</p>
+<div class="table-scroll"><table data-source-block="3827">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE9F4"><strong>계산 방식</strong></th>
+<th style=";background-color:#DCE9F4"><strong>주된 질문</strong></th>
+<th style=";background-color:#DCE9F4"><strong>예</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Simulation</td>
+<td>조건을 주면 어떻게 변화하는가?</td>
+<td>반응 속도와 시간별 농도</td>
+</tr>
+<tr class="even">
+<td>Numerical solver</td>
+<td>방정식의 해는 무엇인가?</td>
+<td>ODE 적분, 방정식 근</td>
+</tr>
+<tr class="odd">
+<td>Optimization</td>
+<td>어떤 변수에서 목적이 개선되는가?</td>
+<td>조건 최적화, 손실 최소화</td>
+</tr>
+<tr class="even">
+<td>Statistical inference</td>
+<td>관측으로 무엇을 추론할 수 있는가?</td>
+<td>모수 추정과 불확실성</td>
+</tr>
+<tr class="odd">
+<td>Learning</td>
+<td>데이터로 어떤 모델을 학습하는가?</td>
+<td>영상 분류, 분자 특성 예측</td>
+</tr>
+<tr class="even">
+<td>Search</td>
+<td>어떤 후보와 관계를 찾을까?</td>
+<td>분자·구조·경로 탐색</td>
+</tr>
+</tbody>
+</table></div>
+<span id="forwardinverse-problem과-identifiability"></span><h3 id="fcc-36262d7f40385dcf5b26">10.6.3 Forward/Inverse Problem과
+Identifiability</h3>
+<p>Forward Problem은 조건과 모델 파라미터에서 관측값을 예측하고 Inverse
+Problem은 관측값에서 원인이나 파라미터를 추정한다. Simulation,
+Optimization, Learning은 계산의 목적과 방법이며 Forward/Inverse와 다른
+분류 축이다. 최적화는 실험 설계에도 쓰이며 ML은 순방향 예측 모델을
+학습할 수도 있다. 동일 모델의 무잡음 합성 데이터, 노이즈 데이터, 다른
+반응 메커니즘으로 생성한 데이터에 대한 Parameter Estimation을 비교하면
+모델 부적합과 최적화 실패를 구분할 수 있다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image188.png" style="width:3.74543in;height:4.6in"/></p>
+<p class="figure-caption">그림 10-15. 시뮬레이션과 역문제의 관계</p>
+<p>Michaelis–Menten에서 S≪Km이면 v≈(Vmax/Km)S이다. 낮은 농도 범위에서는
+Vmax와 Km의 비율이 같은 여러 파라미터가 유사한 결과를 생성하므로
+Practical Identifiability가 낮을 수 있다. 독립적인 조건과 적절한 실험
+설계를 통해 구별할 수 있는 데이터를 확보한다. 이 문제는 다음 실험 선택
+및 BO와 연결된다.</p>
+<span id="파라미터-추정과-실험-설계"></span><h3 id="fcc-938d3c06d25a44f299dd">10.6.4 파라미터 추정과 실험 설계</h3>
+<p><math display="block" id="fcc-ac8642f2cff059e14100" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>F</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>,</mo><mi>θ</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mspace width="1.0em"></mspace><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mo>arg</mo><munder><mo>min</mo><mi>θ</mi></munder><munderover><mo>∑</mo><mi>i</mi><mrow></mrow></munderover><msup><mrow><mo form="prefix" stretchy="true">[</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>F</mi><mrow><mo form="prefix" stretchy="true">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>θ</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" stretchy="true">]</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">y = F(x,\theta),\quad\quad\widehat{\theta} = \arg\min_{\theta}\sum_{i}^{}\left\lbrack y_{i} - F\left( x_{i},\theta \right) \right\rbrack^{2}</annotation></semantics></math></p>
+<p>위 식은 Least Squares의 간단한 형태이다. 측정 노이즈의 분포,
+이분산성, 상관관계 등을 고려하면 다른 목적 함수나 가중치를 사용할 수
+있다. 동일 모델에서 생성한 합성 데이터로 파라미터 회복을 먼저 검증하고
+노이즈를 추가한 후 실제 모델의 구조가 잘못되었을 때의 결과를 살펴본다.
+이 과정은 Verification 및 Validation의 차이를 드러내기 위한 것이다.</p>
+<p><math display="block" id="fcc-f52154331f12ffb92bc4" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>S</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mo>max</mo></msub><mi>S</mi></mrow><mrow><msub><mi>K</mi><mi>m</mi></msub><mo>+</mo><mi>S</mi></mrow></mfrac><mo>≈</mo><mfrac><msub><mi>V</mi><mo>max</mo></msub><msub><mi>K</mi><mi>m</mi></msub></mfrac><mi>S</mi><mspace width="1.0em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><mi>S</mi><mo>≪</mo><msub><mi>K</mi><mi>m</mi></msub><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">v(S) = \frac{V_{\max}S}{K_{m} + S} \approx \frac{V_{\max}}{K_{m}}S\quad\left( S \ll K_{m} \right)</annotation></semantics></math></p>
+<p>앞 절의 Practical Identifiability 문제를 해결하려면 높은 농도 등
+모델의 차이가 나타나는 영역에서 추가 관측을 고려할 수 있다. 단, 실제
+연구에서는 안전한 실험 조건과 가정, 측정 정밀도를 고려한다. 모델이
+데이터를 잘 적합시키는 것과 개별 파라미터가 충분히 식별되는 것은 다르다.
+실험 설계는 이런 불확실성을 줄이기 위한 수단이다.</p>
+<p>실습 환경: NumPy, SciPy. 결과는 교육용 합성 데이터 및 해당 실행
+환경에 한정한다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-11">프로그램 10-11. COMPLETE PROGRAM · Noisy Data, Parameter Fit와 Model
+Mismatch · 실행 확인 (기존 CPU 환경)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+from scipy.optimize import curve_fit
+
+rng=np.random.default_rng(42)
+x=np.linspace(0.2,8,25)
+holdout=np.linspace(10,24,12)
+def mm(s,v,k): return v*s/(k+s)
+def inhibition(s,v,k,ki=12): return v*s/(k+s+s*s/ki)
+for name,train,test in [
+    ("ideal",mm(x,3,2),mm(holdout,3,2)),
+    ("noisy",mm(x,3,2)+rng.normal(0,.03,len(x)),mm(holdout,3,2)),
+    ("mismatch",inhibition(x,3,2),inhibition(holdout,3,2)),
+]:
+    p,_=curve_fit(mm,x,train,p0=[2,1],bounds=(0,np.inf))
+    rmse=np.sqrt(np.mean((mm(holdout,*p)-test)**2))
+    print(name,"parameters",p,"holdout RMSE",round(rmse,5))</code></pre>
+<p class="output-label">Output (기존 검증 환경)</p>
+<pre class="recorded-output"><code>ideal parameters [3. 2.] holdout RMSE 0.0
+noisy parameters [3.01686916 2.03749549] holdout RMSE 0.00958
+mismatch parameters [1.87462969 0.81108773] holdout RMSE 0.61117</code></pre>
+<p><img alt="" data-alt-review="required" src="media/media/image221.png" style="width:5.8in;height:2.80645in"/></p>
+<p class="figure-caption">그림 10-16. Vmax/Km이 동일한 여러 모델의 낮은 농도에서의 유사성과
+식별 가능성</p>
+<span id="computational-correctness"></span><h2 id="fcc-fdaa65152fc6790dc3ed">10.7 Computational Correctness</h2>
+<span id="프로그램이-실행된다는-사실과-정확하다는-사실"></span><h3 id="fcc-7ab21587177282d89bea">10.7.1 프로그램이 실행된다는 사실과
+정확하다는 사실</h3>
+<p>프로그램이 오류 메시지 없이 종료되면 성공이라고 생각하기 쉽다. 하지만
+코드가 잘못된 식을 구현했거나 입력의 단위를 혼동하거나 일부 데이터를
+누락했다면 출력이 그럴듯해 보여도 틀릴 수 있다. Computational
+correctness는 문제의 정의, 프로그램의 계산 결과, 수치 방법의 조건 등이
+정해진 요구사항을 만족하는가를 확인하는 관점이다. 이 장에서는 계산
+정확성이라는 넓은 표현을 사용하며 Software Verification과 Numerical
+Verification을 구분한다. 정확성의 조건은 연구 질문의 요구사항에 따라
+달라진다.</p>
+<span id="테스트를-어떻게-설계할까"></span><h3 id="fcc-05dff0f39f77a77335a3">10.7.2 테스트를 어떻게 설계할까?</h3>
+<p>계산 함수의 구현은 값이 알려진 작은 사례로 시작해 검사할 수 있다.
+예를 들어 Michaelis–Menten 모델에서 S=0이면 속도가 0이고 S=Km이면
+Vmax/2가 된다. 물리 모델에서는 보존 법칙이나 대칭성을 검사할 수 있고,
+화학 반응 계산에서는 질량 또는 원소 수의 보존을 확인할 수 있다.
+생물학에서는 예측 범위와 측정 단위, QC 기준을 검사할 수 있다. 이런
+테스트는 구현 오류를 발견할 수 있지만 테스트가 통과했다는 사실만으로
+모든 입력에 대한 정확성을 증명하지는 않는다. 정상 사례뿐 아니라 경계값,
+잘못된 입력, 결측값 및 극단적인 파라미터를 고려한다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-12">프로그램 10-12. COMPLETE PROGRAM — model_checks.py</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import math
+def rate(s, vmax, km):
+    if not all(math.isfinite(x) for x in (s,vmax,km)):
+        raise ValueError("nonfinite")
+    if s &lt; 0 or vmax &lt; 0 or km &lt;= 0:
+        raise ValueError("invalid domain")
+    return vmax * (s/(km+s))
+assert rate(0, 3, 2) == 0
+assert rate(2, 3, 2) == 1.5
+assert rate(10, 3, 2) &lt; 3
+for bad in (-1, float("nan")):
+    try:
+        rate(bad, 3, 2)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("input not rejected")
+print("domain and boundary checks passed")</code></pre>
+<p class="output-label">Output (실행 확인 — 이번 CPU 환경)</p>
+<pre class="recorded-output"><code>domain and boundary checks passed</code></pre>
+<p>기본적인 정의역 및 경계 테스트이다. 매우 큰 유한 입력의 연산 범위,
+단위 및 실제 데이터 검증은 별도이다.</p>
+<span id="software-verification과-numerical-verification"></span><h3 id="fcc-06ed8d5d9b10f870039e">10.7.3 Software Verification과
+Numerical Verification</h3>
+<p>프로그램의 실행 성공은 검증의 시작이다. Software Verification은
+사양과 알고리즘을 구현했는가, Numerical Verification은 수치해가 정해진
+수학적 문제의 해에 충분히 가까운가를 묻는다. Scientific Validation은
+실제 현상 및 의도된 목적에 적합한가를 묻는다. 각 단계의 성공은 다음
+단계를 보장하지 않는다.</p>
+<p class="table-caption">표 10-4. 과학 코드 검증 방법</p>
+<div class="table-scroll"><table data-source-block="3858">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>방법</strong></th>
+<th style=";background-color:#DCE8F4"><strong>검증 사례</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unit test</td>
+<td>S=Km에서 Vmax/2, 잘못된 입력 처리</td>
+</tr>
+<tr class="even">
+<td>Analytical benchmark</td>
+<td>일차 반응의 해석적 지수 감소</td>
+</tr>
+<tr class="odd">
+<td>Invariant / symmetry</td>
+<td>해당 조건에서 질량 보존, 에너지 회전 불변성</td>
+</tr>
+<tr class="even">
+<td>Convergence test</td>
+<td>간격을 절반으로 줄일 때 예상 오차 감소</td>
+</tr>
+<tr class="odd">
+<td>Boundary test</td>
+<td>음수, 0, NaN, Shape, 단위</td>
+</tr>
+<tr class="even">
+<td>Regression test</td>
+<td>코드 변경 후 의도하지 않은 결과 변화</td>
+</tr>
+<tr class="odd">
+<td>Cross-implementation</td>
+<td>독립 구현 또는 기준 계산과 대조</td>
+</tr>
+</tbody>
+</table></div>
+<p>분자의 에너지와 힘 예측은 회전 불변성(Invariance)과
+등변성(Equivariance) 검증의 대표 사례이다. 두 개념의 수식은 다음 절에서
+비교한다. 외력이나 열린 시스템, 경계 조건에 따라 보존 법칙 또는 대칭성이
+적용되지 않을 수 있다. Euler로 y′=−y, y(0)=1을 t=1까지 적분하면 h=0.1,
+0.05, 0.025, 0.0125의 절대 오차는 약 0.019201, 0.009394, 0.004647,
+0.002311이다. 이 조건에서 1차 수렴 특성을 확인하지만 과학적 모델의
+타당성은 증명하지 않는다.</p>
+<span id="과학-모델에-필요한-테스트의-계층"></span><h3 id="fcc-89c8200622ea9e2b60c6">10.7.4 과학 모델에 필요한 테스트의
+계층</h3>
+<p><math display="block" id="fcc-9dee3ab325691f36f9cf" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>R</mi><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mspace width="1.0em"></mspace><mtext mathvariant="normal">(invariance)</mtext></mrow><annotation encoding="application/x-tex">f(Rx) = f(x)\quad\text{(invariance)}</annotation></semantics></math></p>
+<p><math display="block" id="fcc-24cbd70692353d532134" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>R</mi><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>R</mi><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mspace width="1.0em"></mspace><mtext mathvariant="normal">(equivariance for a vector output)</mtext></mrow><annotation encoding="application/x-tex">f(Rx) = Rf(x)\quad\text{(equivariance for a vector output)}</annotation></semantics></math></p>
+<p>특정 회전 R에 대해 스칼라 에너지가 변하지 않아야 할 수 있고, 힘과
+같이 방향을 가진 출력은 회전에 맞추어 변환되어야 할 수 있다. 실제 대칭
+조건 및 외부 환경, 경계조건에 따라 달라진다. 보존 법칙 검사는 모델이
+해당 보존 조건을 만족하는 상황에 적용한다. 수렴성 테스트는 간격을 줄일
+때 예상 오차 차수를 확인하고, 해석해 비교와 독립 구현 비교를 통해 계산
+오류를 발견하는 데 도움을 준다. 이 모든 Verification을 통과해도 실제
+연구 대상의 타당성이 확인된 것은 아니다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-13">프로그램 10-13. COMPLETE PROGRAM · Euler 수렴성 검증 · 실행 확인
+(기존 CPU 환경)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import math
+
+for n in (10,20,40,80):
+    h=1/n
+    y=1.0
+    for _ in range(n): y-=h*y
+    error=abs(y-math.exp(-1))
+    print(n,f"{h:.5f}",f"{y:.6f}",f"{error:.6f}")</code></pre>
+<p class="output-label">Output (기존 검증 환경)</p>
+<pre class="recorded-output"><code>10 0.10000 0.348678 0.019201
+20 0.05000 0.358486 0.009394
+40 0.02500 0.363232 0.004647
+80 0.01250 0.365568 0.002311</code></pre>
+<p>실습 환경: NumPy; executable without external test runner. 결과는
+교육용 합성 데이터 및 해당 실행 환경에 한정한다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-14">프로그램 10-14. COMPLETE PROGRAM · 해석해, 경계 조건 및 회전 대칭의
+단위 테스트 · 실행 확인 (기존 CPU 환경)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+
+
+def rate(s,vmax=3.0,km=2.0):
+    if s &lt; 0 or km &lt;= 0: raise ValueError("invalid parameter")
+    return vmax*s/(km+s)
+assert rate(0)==0
+assert rate(2)==1.5
+try:
+    rate(-1)
+except ValueError:
+    pass
+else:
+    raise AssertionError("negative concentration accepted")
+x=np.array([1.,2.])
+r=np.array([[0.,-1.],[1.,0.]])
+energy=lambda p: np.dot(p,p)
+force=lambda p: -2*p
+np.testing.assert_allclose(energy(r@x),energy(x))
+np.testing.assert_allclose(force(r@x),r@force(x))
+print("unit and symmetry checks PASS")</code></pre>
+<p class="output-label">Output (기존 검증 환경)</p>
+<pre class="recorded-output"><code>unit and symmetry checks PASS</code></pre>
+<p><img alt="" data-alt-review="required" src="media/media/image222.png" style="width:5.8in;height:2.80645in"/></p>
+<p class="figure-caption">그림 10-17. Euler Method의 1차 수렴 특성 확인 — 계산 모델에서 얻은
+값</p>
+<span id="numerical-and-scientific-validation"></span><h2 id="fcc-5c95bf8f54dcbf33471a">10.8 Numerical and Scientific
+Validation</h2>
+<span id="계산과-과학을-검증하는-서로-다른-질문"></span><h3 id="fcc-015e336acf55d5fa2a58">10.8.1 계산과 과학을 검증하는 서로
+다른 질문</h3>
+<p>Software Verification은 프로그램이 정해진 사양과 알고리즘을 올바르게
+구현하는지를 확인한다. Numerical Verification은 수치적인 해가 수학적
+모델의 해에 충분히 가까운지를 확인한다. 해석적 해와 비교하거나 시간
+간격, 격자 크기, 허용 오차 등을 바꾸어 해의 수렴과 민감도를 평가할 수
+있다. Scientific Validation은 모델이 의도된 실제 현상과 실험 조건에서
+충분히 적합한지를 독립적인 관측 또는 실험과 비교하여 판단한다. 분야에
+따라 verification과 validation의 용어 범위가 다를 수 있지만 구현, 수치
+계산, 과학적 타당성이라는 세 가지 질문을 구분하는 것이 중요하다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image112.png" style="width:5.8in;height:2.98047in"/></p>
+<p class="figure-caption">그림 10-18. 세 가지 검증 수준. 한 수준에서의 통과가 다른 수준의
+통과를 보장하지 않는다.</p>
+<span id="실험과-계산-결과를-연결한다"></span><h3 id="fcc-021d6173199889c43fef">10.8.2 실험과 계산 결과를
+연결한다</h3>
+<p>가령 일차 반응 A→B에서 외부로 물질이 유입·유출되지 않고 A 한 단위가 B
+한 단위로 변환되는 모형을 생각하자. 단순한 계산 과정에서 A가 감소하고
+B가 증가하되 A+B는 일정해야 한다. 이 보존 조건은 계산 구현을 검증하는 데
+유용하다. 그러나 실제 실험에서 다른 생성물이 있거나 부반응이 존재한다면
+A+B가 일정한 모형 자체가 부적절할 수 있다. 계산은 모델을 잘 풀었더라도
+모델은 실제 현상을 충분히 설명하지 못할 수 있다. 반대로 실험에서 관측한
+값이 모형과 다르다고 모두 코드 오류라고 단정할 수는 없다. 측정 오차,
+조건, 모형의 가정과 수치 계산을 단계적으로 확인한다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-15">프로그램 10-15. COMPLETE PROGRAM — mass_balance.py</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import math
+a, b = 1.0, 0.0
+k, dt = 0.5, 0.01
+for _ in range(100):
+    flux = k*a*dt
+    a -= flux
+    b += flux
+    assert a &gt;= 0 and b &gt;= 0
+    assert math.isclose(a+b, 1.0, abs_tol=1e-12)
+print(a, b, a+b)</code></pre>
+<p class="output-label">Output (실행 확인 — 이번 CPU 환경)</p>
+<pre class="recorded-output"><code>0.605770436490728 0.394229563509272 1.0</code></pre>
+<p>가상의 닫힌 1:1 반응계, 무차원화된 농도이다. 단순 Euler 갱신의 보존
+조건을 확인한다. 실제 화학 반응의 질량 보존은 분자량, 화학량론, 유입 및
+유출 등까지 고려한다.</p>
+<p>Scientific Validation은 과학 분야의 전문적인 판단을 필요로 한다. 예를
+들어 효소 모델의 가상 학습 데이터를 사용한 fit_parameters.py가 정확한
+파라미터를 회복하더라도 독립적으로 측정한 효소 속도를 설명할 수 있는지는
+알 수 없다. 실험 범위 안에서의 보간과 새로운 조건에서의 외삽을 구분하고,
+관측 오차와 모델 불확실성 및 데이터 선택의 영향을 평가한다. 새로운
+조건에서 예측을 수행한 뒤 실험으로 확인하는 것이 중요하다. 모델이 모든
+현실을 완벽히 표현한다는 보증이 아니라 의도된 사용 목적에서 얼마나
+유용하고 타당한지를 검토하는 것이다.</p>
+<p class="table-caption">표 10-5. 연구 결과의 신뢰성을 확인하는 질문</p>
+<div class="table-scroll"><table data-source-block="3890">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE9F4"><strong>구분</strong></th>
+<th style=";background-color:#DCE9F4"><strong>대표적인 질문</strong></th>
+<th style=";background-color:#DCE9F4"><strong>확인 방법</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Software verification</td>
+<td>코드가 정의한 식을 구현하는가?</td>
+<td>단위 테스트, 경계·입력 검증</td>
+</tr>
+<tr class="even">
+<td>Numerical verification</td>
+<td>근사 해가 충분히 정확한가?</td>
+<td>해석해 비교, 간격·격자·허용오차 변경</td>
+</tr>
+<tr class="odd">
+<td>Scientific validation</td>
+<td>모형이 현상을 적절히 표현하는가?</td>
+<td>독립 실험, 예측 비교, 적용 범위</td>
+</tr>
+<tr class="even">
+<td>Reproducibility</td>
+<td>같은 조건을 다시 구성할 수 있는가?</td>
+<td>데이터·코드·환경·실행 기록</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table class="learning-box" data-source-block="3891">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><p><strong>Fundamental Concept | 핵심 개념 — Computational
+correctness is not scientific correctness</strong></p>
+<p>계산 결과가 소수점 아래 많은 자리를 표시한다고 실제 측정값이 그
+정도로 정확하다는 의미는 아니다. 모델의 가정과 검증 결과, 단위, 측정 및
+수치 오차, 불확실성을 함께 이해해야 한다. AI 모델의 높은 학습 점수도
+독립적 연구 검증을 대체하지 못한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="scientific-validation-ood와-불확실성"></span><h3 id="fcc-43d4348f239453ed07db">10.8.3 Scientific Validation, OOD와
+불확실성</h3>
+<p>Verification과 Validation의 구분은 앞 절의 세 가지 검증 질문과
+연결된다. 일반 Michaelis–Menten 모델의 모든 테스트가 통과하더라도 실제로
+기질 저해가 존재하면 높은 농도에서 잘못된 예측을 할 수 있다. 다음 절에서
+두 반응속도 모형을 수식으로 비교하고 독립 실험 및 사용 범위를
+검증한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image189.png" style="width:6.35in;height:0.36794in"/></p>
+<p class="figure-caption">그림 10-19. 실행 성공과 검증의 독립성</p>
+<p>Interpolation/Extrapolation은 관측 범위와 관련되고
+In-distribution/OOD는 데이터 분포와 관련된다. OOD는 단순 외삽과 같지
+않다. 새로운 장비에서 생성된 세포 영상은 값 범위가 유사하더라도 분포가
+달라질 수 있다. 과적합이 없는 모델도 OOD에서 실패한다. UQ는 측정,
+파라미터, 내재 변동성(Aleatoric), 지식 부족(Epistemic), 모델 구조 및
+수치 오차 등 불확실성의 정량적 평가를 지원한다. 분류는 겹칠 수 있고
+예측구간의 Calibration도 검증해야 한다. 잘못된 모델도 완벽히 재현할 수
+있으므로 재현성과 타당성을 분리한다.</p>
+<span id="모델의-신뢰-범위와-독립-근거"></span><h3 id="fcc-1dfbc733bc2c2b15b90b">10.8.4 모델의 신뢰 범위와 독립
+근거</h3>
+<p><math display="block" id="fcc-ed6e92715f99bcb7c462" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>M</mi><mi>M</mi></mrow></msub><mrow><mo form="prefix" stretchy="true">(</mo><mi>S</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mo>max</mo></msub><mi>S</mi></mrow><mrow><msub><mi>K</mi><mi>m</mi></msub><mo>+</mo><mi>S</mi></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mspace width="1.0em"></mspace><msub><mi>v</mi><mrow><mi>i</mi><mi>n</mi><mi>h</mi></mrow></msub><mrow><mo form="prefix" stretchy="true">(</mo><mi>S</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mo>max</mo></msub><mi>S</mi></mrow><mrow><msub><mi>K</mi><mi>m</mi></msub><mo>+</mo><mi>S</mi><mo>+</mo><msup><mi>S</mi><mn>2</mn></msup><mi>/</mi><msub><mi>K</mi><mi>i</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">v_{MM}(S) = \frac{V_{\max}S}{K_{m} + S},\quad\quad v_{inh}(S) = \frac{V_{\max}S}{K_{m} + S + S^{2}/K_{i}}</annotation></semantics></math></p>
+<p>두 식은 교육용 비교 모델이다. 단순 Michaelis–Menten 모델의 코드
+검증이 통과하더라도 기질 저해가 중요한 실제 현상에서는 Scientific
+Validation에 실패할 수 있다. 모델 가정, 적용 범위 및 독립 실험과
+비교하는 허용 기준을 명시한다. 앞 절에서 설명한 외삽과 OOD의 차이를
+기억하자. 새로운 실험 장비, 다른 Batch, 새로운 표적이나 시료 등의
+Distribution Shift도 검증해야 한다.</p>
+<p class="table-caption">표 10-6. 불확실성의 대표적 구분</p>
+<div class="table-scroll"><table data-source-block="3901">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>유형</strong></th>
+<th style=";background-color:#DCE8F4"><strong>예</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Measurement</td>
+<td>장비 정밀도, 노이즈</td>
+</tr>
+<tr class="even">
+<td>Parameter</td>
+<td>제한된 관측에서 파라미터 추정</td>
+</tr>
+<tr class="odd">
+<td>Aleatoric</td>
+<td>현상 또는 데이터의 내재 변동성</td>
+</tr>
+<tr class="even">
+<td>Epistemic</td>
+<td>지식 또는 관측 부족</td>
+</tr>
+<tr class="odd">
+<td>Model-form</td>
+<td>모델 구조 및 가정의 불완전성</td>
+</tr>
+<tr class="even">
+<td>Numerical</td>
+<td>수치 계산 오차 및 그 영향</td>
+</tr>
+</tbody>
+</table></div>
+<p>이 구분은 교육적 분류이며 중첩될 수 있다. 예측 불확실성 구간의
+Coverage와 Calibration을 평가한다. 모델이 신뢰도 높게 잘못 예측할 수
+있으므로 높은 자신감이 과학적 근거는 아니다. 잘못된 모델도 동일한
+환경에서 완벽히 재실행할 수 있다. Reproducibility와 Scientific
+Validation의 책임을 분리하고 독립적인 데이터 및 실험을 확보한다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-16">프로그램 10-16. COMPLETE PROGRAM · 검증된 식과 모델 불일치의 차이 ·
+실행 확인 (기존 CPU 환경)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>def rate(s,vmax=3,km=2):
+    return vmax*s/(km+s)
+def inhibited(s,vmax=3,km=2,ki=12):
+    return vmax*s/(km+s+s*s/ki)
+assert rate(0)==0 and rate(2)==1.5
+for s in (0,1,2,6,12,24):
+    print(s,round(rate(s),4),round(inhibited(s),4))
+print("Unit checks pass; scientific validation is separate.")</code></pre>
+<p class="output-label">Output (기존 검증 환경)</p>
+<pre class="recorded-output"><code>0 0.0 0.0
+1 1.0 0.973
+2 1.5 1.3846
+6 2.25 1.6364
+12 2.5714 1.3846
+24 2.7692 0.973
+Unit checks pass; scientific validation is separate.</code></pre>
+<p><img alt="" data-alt-review="required" src="media/media/image198.png" style="width:5.8in;height:2.80645in"/></p>
+<p class="figure-caption">그림 10-20. 가상의 기질 저해 모델과 단순 모델의 예측 차이</p>
+<p><img alt="" data-alt-review="required" src="media/media/image223.png" style="width:5.8in;height:2.80645in"/></p>
+<p class="figure-caption">그림 10-21. 관측 범위 밖의 예측 불확실성 개념도 — 실제 추정 구간이
+아님</p>
+<p>Software Verification은 구현이 사양과 일치하는지, Numerical
+Verification은 수학적 문제를 수치적으로 충분히 정확하게 풀었는지,
+Scientific Validation은 모델이 실제 현상을 목적에 맞게 설명하는지
+확인한다. 단위 테스트가 통과해도 수치해나 자연현상의 타당성을 보장하지
+않는다. 수렴성 분석과 해석해 비교가 통과해도 모델 가정이 부적절할 수
+있다. 독립 관측 데이터에 대한 validation도 모든 새로운 조건에서의 성능을
+보장하지 않는다. Representation error, implementation error, numerical
+error, model discrepancy는 동시에 발생할 수 있으며 더 큰 신경망을
+학습시키는 것이 항상 해결책은 아니다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image320.png" style="width:5.45in;height:3.7303in"/></p>
+<p class="figure-caption">그림 10-22. 구현·수치해·과학 모델의 서로 다른 검증 질문</p>
+<div class="table-scroll"><table data-source-block="3915">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>오류 유형</th>
+<th>예</th>
+<th>관련 장</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Representation</td>
+<td>단위, dtype, shape</td>
+<td>1, 2, 7, 8</td>
+</tr>
+<tr class="even">
+<td>Implementation</td>
+<td>수식 구현 및 코드 버그</td>
+<td>8, 9</td>
+</tr>
+<tr class="odd">
+<td>Numerical</td>
+<td>이산화, 반올림, 불안정성</td>
+<td>2, 9, 10</td>
+</tr>
+<tr class="even">
+<td>Model Discrepancy</td>
+<td>모델 가정과 실제 현상 불일치</td>
+<td>10</td>
+</tr>
+</tbody>
+</table></div>
+<span id="from-python-to-scientific-ai"></span><h2 id="fcc-c12238d7f734e5d28f1a">10.9 From Python to Scientific AI</h2>
+<span id="프로그래밍에서-과학적-ai로-확장한다"></span><h3 id="fcc-c59fa6ce99de4cdb2a72">10.9.1 프로그래밍에서 과학적 AI로
+확장한다</h3>
+<p>이 책에서 Python을 이용하여 여러 개념을 실험했다. Python은 과학
+계산의 의미를 표현하는 한 가지 언어이다. NumPy는 수치 배열과 관련 연산을
+제공하고 SciPy는 다양한 과학 계산 알고리즘을 제공한다. PyTorch와 JAX
+등의 도구는 배열 또는 텐서 연산, 자동 미분, 가속 계산 등의 기능을
+제공한다. 많은 과학적 모델이 수학적 관계와 데이터, 파라미터, 손실함수,
+계산 그래프의 형태로 표현될 수 있다는 점에서 이러한 도구들은 Scientific
+Computing과 Scientific AI의 연결을 돕는다.</p>
+<span id="ai는-하나의-계산-방식만-의미하지-않는다"></span><h3 id="fcc-10e7c3bd15294ea74004">10.9.2 AI는 하나의 계산 방식만
+의미하지 않는다</h3>
+<p>Scientific AI에는 데이터에서 현상의 규칙을 학습하는 모델뿐 아니라
+물리 법칙, 기전적 모델, 지식, 구조적 제약을 결합하는 접근이 포함될 수
+있다. 예를 들어 반응 모델의 파라미터를 데이터로 추정하거나 복잡한
+시뮬레이션의 결과를 빠르게 근사하는 surrogate 모델을 학습할 수 있다.
+생명과학에서 현미경 영상의 특징을 학습하고 화학에서 분자 특성을 예측하고
+물리학에서 PDE 해를 근사하는 연구가 이러한 방향에 속한다. 데이터 기반
+예측 모델이 반드시 기전적 설명을 제공하는 것은 아니다. 어떤 과학적
+문제에 어떤 모델이 적합한지, 가정과 제약이 무엇인지, 새로운 데이터로
+어떻게 검증할지를 생각해야 한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image113.png" style="width:4.98232in;height:3.1in"/></p>
+<p class="figure-caption">그림 10-23. 연구 목적에 따라 기전적 계산, 데이터 기반 학습, 두 방식의
+결합을 선택할 수 있다.</p>
+<span id="scientific-ai와-과학적-지식의-결합"></span><h3 id="fcc-7477216b42b4ca2d4ac8">10.9.3 Scientific AI와 과학적 지식의
+결합</h3>
+<p>Mechanistic Model은 알려진 법칙 및 기전을 활용하고 Data-driven
+Model은 데이터로부터 관계를 학습하며 Hybrid Model은 이들을 결합한다.
+Foundation Model은 사전학습 및 활용 규모, PINN은 물리 제약을 학습에
+반영하는 접근, Equivariant GNN은 그래프와 대칭성을 반영하는 설계,
+Surrogate는 고비용 계산을 근사하는 역할이다. 이들은 배타적인 분류가
+아니며 하나의 모델이 여러 성격을 가질 수 있다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image190.png" style="width:6.35in;height:1.38896in"/></p>
+<p class="figure-caption">그림 10-24. 과학적 지식과 데이터의 결합</p>
+<p>일차 반응 dC/dt=-kC에 대한 PINN은 신경망 C_hat(t;θ)의 예측값과 관측
+데이터의 차이, 초기조건 오차, 방정식 잔차 dC_hat/dt+kC_hat의 제곱 평균을
+결합한 Loss를 사용할 수 있다. 자동 미분과 최적화가 이 계산을 지원한다.
+물리 잔차를 Loss에 포함한다고 모든 제약을 정확히 만족하거나 일반화가
+보장되는 것은 아니다.</p>
+<p>Neural Surrogate는 DFT, CFD, FEM 등의 고비용 Solver로 생성한 데이터
+또는 실험 데이터에서 빠른 근사 모델을 학습할 수 있다. 추론 0.01초는 특정
+조건을 가정한 예시이지 일반적인 성능 보장이 아니다. 직접 계산과 초기
+데이터·학습 비용을 포함한 대리 모델의 손익분기점은 다음 절의 수식 및
+그림에서 비교한다. 검증과 재학습 비용, 장치와 병렬 실행시간을 별도로
+고려하고 적용 범위 밖에서는 고정밀 계산 또는 실제 실험으로 확인한다.</p>
+<span id="physics-informed-learning과-대리-모델의-역할"></span><h3 id="fcc-30dc5d394ab9469cb5a4">10.9.4 Physics-informed Learning과
+대리 모델의 역할</h3>
+<p><math display="block" id="fcc-36fffd5db104049f897b" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℒ</mi><mo>=</mo><msub><mi>λ</mi><mi>d</mi></msub><msub><mi>ℒ</mi><mrow><mi>d</mi><mi>a</mi><mi>t</mi><mi>a</mi></mrow></msub><mo>+</mo><msub><mi>λ</mi><mi>p</mi></msub><msub><mi>ℒ</mi><mrow><mi>p</mi><mi>h</mi><mi>y</mi><mi>s</mi><mi>i</mi><mi>c</mi><mi>s</mi></mrow></msub><mo>+</mo><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>ℒ</mi><mrow><mi>i</mi><mi>n</mi><mi>i</mi><mi>t</mi><mi>i</mi><mi>a</mi><mi>l</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathcal{L} = \lambda_{d}\mathcal{L}_{data} + \lambda_{p}\mathcal{L}_{physics} + \lambda_{i}\mathcal{L}_{initial}</annotation></semantics></math></p>
+<p><math display="block" id="fcc-e5bbaa6e201d5082cded" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℒ</mi><mrow><mi>p</mi><mi>h</mi><mi>y</mi><mi>s</mi><mi>i</mi><mi>c</mi><mi>s</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msup><mrow><mo form="prefix" stretchy="true">(</mo><mfrac><mrow><mi>d</mi><mover><mi>C</mi><mo accent="true">̂</mo></mover><mrow><mo form="prefix" stretchy="true">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo form="postfix" stretchy="true">)</mo></mrow></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>+</mo><mi>k</mi><mover><mi>C</mi><mo accent="true">̂</mo></mover><mrow><mo form="prefix" stretchy="true">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\mathcal{L}_{physics} = \frac{1}{N}\sum_{i = 1}^{N}\left( \frac{d\widehat{C}\left( t_{i} \right)}{dt} + k\widehat{C}\left( t_{i} \right) \right)^{2}</annotation></semantics></math></p>
+<p>위 예에서 PINN은 관측값뿐 아니라 일차 반응의 ODE 잔차 및 초기 조건을
+Loss에 포함한다. 가중치, 단위, 샘플링 위치 및 학습 과정이 결과에 영향을
+준다. UDE(Universal Differential Equation)는 기존 기전적 방정식과 학습
+가능한 항의 결합을 나타내는 대표적 Hybrid Modeling 접근이다. Equivariant
+GNN은 대칭 및 그래프 구조를 활용할 수 있다. Foundation Model은 학습 및
+활용 범위의 관점으로서 물리적 제약이나 Surrogate 역할과 공존할 수 있다.
+PINN이나 Foundation Model이 과학적 타당성의 자동 보증을 제공하지
+않는다.</p>
+<p><math display="block" id="fcc-7eda10f8bdf7dcc510f0" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>d</mi><mi>i</mi><mi>r</mi><mi>e</mi><mi>c</mi><mi>t</mi></mrow></msub><mo>=</mo><mi>Q</mi><mspace width="0.167em"></mspace><msub><mi>t</mi><mrow><mi>s</mi><mi>i</mi><mi>m</mi><mi>u</mi><mi>l</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi></mrow></msub><mo>,</mo><mspace width="1.0em"></mspace><mspace width="1.0em"></mspace><msub><mi>T</mi><mrow><mi>s</mi><mi>u</mi><mi>r</mi><mi>r</mi><mi>o</mi><mi>g</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow></msub><mo>=</mo><msub><mi>T</mi><mrow><mi>d</mi><mi>a</mi><mi>t</mi><mi>a</mi></mrow></msub><mo>+</mo><msub><mi>T</mi><mrow><mi>t</mi><mi>r</mi><mi>a</mi><mi>i</mi><mi>n</mi><mi>i</mi><mi>n</mi><mi>g</mi></mrow></msub><mo>+</mo><mi>Q</mi><mspace width="0.167em"></mspace><msub><mi>t</mi><mrow><mi>i</mi><mi>n</mi><mi>f</mi><mi>e</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>e</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{direct} = Q\, t_{simulation},\quad\quad T_{surrogate} = T_{data} + T_{training} + Q\, t_{inference}</annotation></semantics></math></p>
+<p>이 단순 모델에서 비용이 큰 시뮬레이션을 대리하는 모델의 초기 학습
+비용과 반복 예측의 이점을 비교한다. 검증 및 재학습 비용, 외삽 위험,
+고정밀 Solver의 편향과 실제 실험 데이터의 차이를 고려한다. AI를 기존
+과학 모델의 대체재 하나로 보기보다 계산, 예측, 역문제 및 실험 설계를
+보완하는 접근으로 이해한다.</p>
+<p>실습 환경: PyTorch CPU. 결과는 교육용 합성 데이터 및 해당 실행 환경에
+한정한다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-17">프로그램 10-17. COMPLETE PROGRAM · 단순 ODE의 Physics Loss를 계산하는
+AD · 실행 확인 (기존 CPU 환경)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import torch
+
+k=1.0
+t=torch.linspace(0,1,10,dtype=torch.float64).requires_grad_()
+# Analytical expression illustrates the residual; not a trained PINN.
+c=torch.exp(-k*t)
+dc_dt=torch.autograd.grad(c.sum(),t,create_graph=True)[0]
+residual=dc_dt+k*c
+loss=(residual**2).mean()
+print("physics residual loss",loss.item())
+assert loss.item()&lt;1e-20</code></pre>
+<p class="output-label">Output (기존 검증 환경)</p>
+<pre class="recorded-output"><code>physics residual loss 0.0</code></pre>
+<p><img alt="" data-alt-review="required" src="media/media/image224.png" style="width:5.8in;height:2.80645in"/></p>
+<p class="figure-caption">그림 10-25. 대리 모델의 학습 투자 비용과 반복 계산 비용의 절충</p>
+<p><img alt="" data-alt-review="required" src="media/media/image225.png" style="width:6.35in;height:3.65152in"/></p>
+<p class="figure-caption">그림 10-26. 물리 방정식의 잔차를 포함한 학습의 논리적 구조</p>
+<p>가상의 일차 반응 PINN의 대표적 구조이며 실제 학습 결과나 물리 법칙
+만족 보장이 아니다.</p>
+<p>Neural Surrogate는 고비용 Solver나 실험 자료로부터 입력과 출력의
+관계를 학습하지만 Solver의 가정 및 편향도 학습할 수 있다. 학습 분포 밖의
+온도·압력·농도에서는 질량 보존, 운동량, 열역학 조건, 비음수 조건 등을
+위반할 수 있다. 예를 들어 Michaelis–Menten 식 Vmax S/(Km+S)와 기질 저해
+모형 Vmax S/(Km+S+S²/Ki)는 제한된 농도 범위에서 비슷해도 높은 농도에서
+다른 예측을 한다. 이는 실제 학습된 신경망 실패 실험이 아니라 외삽 위험을
+설명하는 모형 비교다.</p>
+<p>Active Fallback은 Surrogate의 예측을 무조건 채택하지 않고 Trust &amp;
+Validity Gate에서 적용 범위, OOD, 불확실성, calibration, 보존 법칙,
+물리적 제약 및 연구 목적의 허용 오차를 확인하는 전략이다. 수용 기준을
+충족하면 빠른 근사 결과를 사용하고 그렇지 않으면 고정밀 Solver, 독립
+실험 또는 전문가 검토로 전환한다. Solver 역시 검증이 필요하다. 결과에는
+모델·데이터·검증 상태 및 provenance를 기록하고 독립적으로 검증된 새
+자료만 모델 갱신에 활용한다. 모델이 OOD 입력에서 과신할 수 있으므로
+σ(x)&gt;τ만으로 안전을 보장하지 않는다. 임계값은 검증 데이터와 실패
+위험에 따라 정하며 성능을 위해 검증 기준을 무리하게 완화하지 않는다.</p>
+<p>전체 평가 횟수 Q, 학습 및 데이터 생성 비용 C, Solver 비용 ts, 추론
+비용 ti, Gate 비용 tg, Fallback 비율 p에서 모든 요청이 먼저 Surrogate와
+Gate를 거친다는 순차 비용 모형은 T_hybrid=C+Q(ti+tg+p·ts)이다. 직접
+Solver의 Q·ts와 비교한 손익분기점은 Q*=C/[(1−p)ts−ti−tg]이며 분모가
+양수인 경우만 성립한다. 재학습, 병렬 처리, 별도 실험 비용은 이 모형에서
+제외한다. 예를 들어 Solver 1시간, C=1000시간, 추론 0.01초, Gate 0.1초,
+Fallback 10%, Q=5000이면 직접 계산 5000시간, Hybrid 약 1500.15시간이다.
+이는 가상의 분석 비용이지 성능 benchmark가 아니다.</p>
+<div class="table-scroll"><table data-source-block="3948">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>검증 방법</th>
+<th>확인 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Uncertainty / Calibration</td>
+<td>오차와 불확실성의 관계</td>
+</tr>
+<tr class="even">
+<td>OOD Detection</td>
+<td>학습 분포 및 적용 범위</td>
+</tr>
+<tr class="odd">
+<td>Conservation / Constraint</td>
+<td>보존량 및 물리적 허용 조건</td>
+</tr>
+<tr class="even">
+<td>Independent Validation</td>
+<td>독립 시뮬레이션 및 실험 근거</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="" data-alt-review="required" src="media/media/image319.png" style="width:5.45in;height:6.02886in"/></p>
+<p class="figure-caption">그림 10-27. Active Fallback의 검증 Gate와 근거 기록</p>
+<div class="table-scroll"><table data-source-block="3951">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>분야</th>
+<th>학습 범위 밖 조건</th>
+<th>가능한 실패</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>생물학</td>
+<td>기질 농도·pH</td>
+<td>기질 저해·기전 변화</td>
+</tr>
+<tr class="even">
+<td>화학</td>
+<td>온도·압력·조성</td>
+<td>음의 농도, 화학량론 위반</td>
+</tr>
+<tr class="odd">
+<td>물리학</td>
+<td>경계 조건·유동 영역</td>
+<td>질량·운동량·에너지 위반</td>
+</tr>
+<tr class="even">
+<td>재료과학</td>
+<td>결정 구조·온도</td>
+<td>상전이 예측 실패</td>
+</tr>
+<tr class="odd">
+<td>신약 연구</td>
+<td>새로운 화학 구조</td>
+<td>활성·독성 예측 실패</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table data-source-block="3952">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>장</th>
+<th>초기 투자</th>
+<th>반복 실행의 이점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7</td>
+<td>Database Index</td>
+<td>빠른 반복 질의</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>JIT Compilation</td>
+<td>빠른 반복 계산</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Sorting</td>
+<td>빠른 반복 탐색</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Surrogate 학습 및 검증</td>
+<td>빠른 반복 시뮬레이션</td>
+</tr>
+</tbody>
+</table></div>
+<span id="scientific-software-ecosystem-and-workflows"></span><h2 id="fcc-90f19d8c8856a3be46ee">10.10 Scientific Software Ecosystem
+and Workflows</h2>
+<span id="하나의-프로그램에서-지속적인-연구-작업으로"></span><h3 id="fcc-539c127952f5d7def342">10.10.1 하나의 프로그램에서 지속적인
+연구 작업으로</h3>
+<p>Library는 다른 프로그램에서 재사용할 기능을 제공한다. Framework는
+일정한 구조, 실행 방식 및 확장 지점을 제공하여 프로그램을 조직하도록
+돕는 경우가 많다. 두 용어의 경계는 엄격하지 않다. 과학적 계산 환경은
+언어, 라이브러리, 컴파일러, 운영체제, 장치 드라이버 및 하드웨어가 결합된
+생태계이다. 여기에 데이터 시스템, 원격 계산 및 연구 절차가 더해진다.
+연구실에서 여러 사람이 동일한 분석을 반복한다면 개별 노트북에서 작동하는
+코드 하나만으로는 연구가 지속되기 어렵다. 입력 데이터, 모델, 코드와 결과
+사이의 관계를 유지하는 연구 workflow가 필요하다.</p>
+<span id="workflow-provenance와-reproducibility"></span><h3 id="fcc-2e6d5c21667b18611fd7">10.10.2 Workflow, Provenance와
+Reproducibility</h3>
+<p>Workflow는 데이터를 읽고 검증하고 처리하고 계산하고 결과를 저장하는
+일련의 작업과 의존 관계를 표현한다. 각 단계의 입력과 출력이 명확하면
+중간 결과를 다시 사용할 수 있고 실패한 단계를 찾을 수 있다. Chapter 7의
+데이터 식별자, 데이터 버전, provenance가 여기에서 필요해진다. 연구자는
+어떤 데이터 release와 코드 버전, 실행 환경 및 파라미터를 이용했는지
+기록한다. 난수를 사용하는 경우 seed와 난수 발생 방식도 기록한다. 다른
+컴퓨터에서 결과를 비교할 때는 하드웨어와 라이브러리, 수치 허용 오차의
+차이를 고려한다. 재현 가능하다는 것이 자동으로 과학적으로 옳다는 의미는
+아니다. 같은 오류를 반복 재현할 수도 있다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image114.png" style="width:4.07754in;height:3.1in"/></p>
+<p class="figure-caption">그림 10-28. 연구 작업의 계산 경로와 근거의 연결. 각 단계의
+입력·출력·버전을 기록한다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-18">프로그램 10-18. COMPLETE PROGRAM — run_manifest.py</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import hashlib, json, platform, sys
+import numpy as np
+data = b"s,value\n2,1.5\n"
+manifest = {
+    "input_sha256": hashlib.sha256(data).hexdigest(),
+    "model": "michaelis-menten-demo-v1",
+    "parameters": {"vmax": 3.0, "km": 2.0},
+    "python": sys.version.split()[0],
+    "numpy": np.__version__,
+    "platform": platform.platform(),
+    "random_seed": None,
+}
+assert manifest["input_sha256"] == hashlib.sha256(data).hexdigest()
+print(json.dumps(manifest, indent=2))</code></pre>
+<p class="output-label">Output (실행 확인 — 이번 CPU 환경)</p>
+<pre class="recorded-output"><code>{
+  "input_sha256": "2cd96188eb7d2778f2e1b566de914584c7eaaacee510261294fd628a885e49a2",
+  "model": "michaelis-menten-demo-v1",
+  "parameters": {
+    "vmax": 3.0,
+    "km": 2.0
+  },
+  "python": "3.13.5",
+  "numpy": "2.3.5",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "random_seed": null
+}</code></pre>
+<p>기초 실행 기록의 예이다. 실제 연구에서는 코드 commit, 데이터 release,
+단위, 장비 조건, QC, 출력 checksum, 실행 ID 및 상태를 포함하도록
+확장한다.</p>
+<p>이러한 지식은 OpenWith의 AI Engineering for Scientists와 연결된다.
+모델을 훈련하고 논문 결과를 출력하는 것만으로는 이후의 연구가 자동으로
+지속되는 것은 아니다. 데이터를 관리하고 계산 프로그램을 재사용하며 실행
+조건을 기록하고 과학적 검증 결과를 함께 축적할 수 있는 연구 시스템이
+필요하다. 모델링의 목적과 연구 시스템 엔지니어링의 목적은 다르지만 서로
+보완한다.</p>
+<span id="다중-언어-생태계와-지속-가능한-workflow"></span><h3 id="fcc-2b0bfea58b5979945b80">10.10.3 다중 언어 생태계와 지속 가능한
+Workflow</h3>
+<p class="table-caption">표 10-7. Scientific Software의 역할</p>
+<div class="table-scroll"><table data-source-block="3968">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>도구</strong></th>
+<th style=";background-color:#DCE8F4"><strong>사용자 인터페이스</strong></th>
+<th style=";background-color:#DCE8F4"><strong>대표 내부 기술</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NumPy</td>
+<td>Python 배열 API</td>
+<td>C, BLAS/LAPACK 연동</td>
+</tr>
+<tr class="even">
+<td>SciPy</td>
+<td>과학 계산 API</td>
+<td>Python, C/C++, Fortran</td>
+</tr>
+<tr class="odd">
+<td>PyTorch</td>
+<td>Tensor 및 모델 API</td>
+<td>C++ 엔진, GPU kernels, Autograd, Compiler</td>
+</tr>
+<tr class="even">
+<td>JAX</td>
+<td>배열 및 함수 변환</td>
+<td>Jaxpr, XLA 계열 컴파일</td>
+</tr>
+<tr class="odd">
+<td>Polars</td>
+<td>Python 등 API</td>
+<td>Rust 데이터 처리 엔진</td>
+</tr>
+<tr class="even">
+<td>PyO3/maturin</td>
+<td>Python–Rust 연결</td>
+<td>Binding 및 빌드/패키징</td>
+</tr>
+<tr class="odd">
+<td>mpi4py</td>
+<td>Python MPI API</td>
+<td>Native MPI 구현체</td>
+</tr>
+<tr class="even">
+<td>Linux</td>
+<td>Shell, System API</td>
+<td>Kernel과 시스템 도구</td>
+</tr>
+</tbody>
+</table></div>
+<p>프로그래밍 언어, 구현체, Library, Framework, Compiler, Runtime,
+Workflow Engine, Computing Platform은 다른 역할이며 하나의 도구가 여러
+기능을 가질 수 있다. Chapter 8의 API/ABI/FFI, Ownership, 데이터 표현 및
+언어별 책임을 실제 시스템으로 연결한다. 일반 NumPy 연산은 자동 GPU
+실행을 의미하지 않는다. C는 Linux 시스템 및 저수준 기능, Shell은 운영
+자동화, C++는 계산 엔진과 완전한 고성능 시스템, Fortran은 수치 계산,
+Rust는 안전한 시스템 및 통합, Go는 인프라의 대표 역할을 가진다. 역할은
+겹칠 수 있으며 구체 구현은 버전별로 확인한다.</p>
+<p>탐색 Notebook은 유용하지만 개인의 대화형 상태가 연구 결과의 유일한
+기반이 되어서는 안 된다. 재사용 함수, 명시적 계약과 테스트, 패키지,
+Workflow, 지속 가능한 연구 시스템으로 필요에 따라 발전시킨다. Git,
+Dependency Lock, Conda/Container, 데이터 버전과 Manifest, pytest, CI,
+Snakemake/Nextflow를 결합한다. 외부 API, 접근 권한, 하드웨어, 난수, 병렬
+Reduction 차이 때문에 완벽한 재현성이 자동 보장되지는 않는다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image191.png" style="width:4.30701in;height:4.6in"/></p>
+<p class="figure-caption">그림 10-29. 연구 결과를 재현하는 Workflow</p>
+<p class="program-caption" data-program-id="fcc-program-10-19">프로그램 10-19. CODE SNIPPET · Run Manifest의 교육용 예 — 가상의
+상태</p><p class="release-code-status" data-release-added="true">검토판 QA: 코드 조각 — 독립 실행 검증 대상 아님.</p>
+<pre class="source-code"><code>{
+  "run_id": "KINETICS-RUN-001",
+  "dataset_release": "enzyme-data-v1.2",
+  "code_version": "git-commit-id",
+  "environment_id": "kinetics-env-v2",
+  "parameters": {"vmax": 3.0, "km": 2.0},
+  "verification": "PASSED",
+  "scientific_validation": "PENDING",
+  "execution_status": "SUCCEEDED"
+}</code></pre>
+<p>개념 설명용 부분 코드 — 독립 실행 및 외부 환경 검증 대상이
+아니다.</p>
+<p>실행 성공, 계산 검증 및 과학적 검증은 별도 상태이다. 데이터와 코드의
+버전, 단위, 실행 조건, 검증 근거와 실패 기록을 함께 축적한다.</p>
+<span id="연구-소프트웨어의-역할과-실행-기록"></span><h3 id="fcc-e7c5b9f3397f4dbafbaa">10.10.4 연구 소프트웨어의 역할과 실행
+기록</h3>
+<p class="table-caption">표 10-8. Research Software Engineering의 구성 요소</p>
+<div class="table-scroll"><table data-source-block="3980">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>구성</strong></th>
+<th style=";background-color:#DCE8F4"><strong>해결하는 문제</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Git</td>
+<td>소스 코드 버전 및 변경 이력</td>
+</tr>
+<tr class="even">
+<td>Conda / pip / Lockfile</td>
+<td>라이브러리 의존성 및 버전</td>
+</tr>
+<tr class="odd">
+<td>Container</td>
+<td>지원되는 실행 환경의 격리 및 재구성</td>
+</tr>
+<tr class="even">
+<td>Dataset Release / DVC</td>
+<td>입력과 산출물의 데이터 버전</td>
+</tr>
+<tr class="odd">
+<td>pytest / CI</td>
+<td>변경 이후 계산 계약의 재검증</td>
+</tr>
+<tr class="even">
+<td>Snakemake / Nextflow</td>
+<td>작업 의존성, 실행 및 자원 조율</td>
+</tr>
+<tr class="odd">
+<td>Run Manifest</td>
+<td>한 번의 실행 조건, 파라미터, 상태, 산출물</td>
+</tr>
+<tr class="even">
+<td>Documentation</td>
+<td>다른 연구자와 미래의 재사용 가능성</td>
+</tr>
+</tbody>
+</table></div>
+<p>위 연구 소프트웨어 구성 요소를 이용하여 탐색 Notebook의 계산을 검증
+가능한 함수와 모듈로 발전시키고 필요한 입력, 환경 및 실행 기록을
+분리한다. 일관된 입력에서 테스트를 실행하고 계산 근거와 독립 Validation
+결과를 기록한다. 일 년 뒤 재실행할 때 외부 API, 데이터 접근, 장치 및
+수치 구현의 차이를 확인한다. Versioning과 자동화만으로 과학적 재현성이
+보장되지는 않는다.</p>
+<span id="scientific-ai-and-future-research-systems"></span><h2 id="fcc-7bd488a14e4367548e0a">10.11 Scientific AI and Future
+Research Systems</h2>
+<span id="빠른-근사-모델과-다음-실험의-선택"></span><h3 id="fcc-c809ce96c571699a6f88">10.11.1 빠른 근사 모델과 다음 실험의
+선택</h3>
+<p>시뮬레이션이나 실제 실험의 비용이 매우 크다면 매번 모든 조건을
+평가하기 어렵다. Surrogate model은 비싼 계산이나 실험의 일부 특성을
+빠르게 근사하도록 구성된 모델이다. 예를 들어 몇 가지 배양 조건에서
+측정한 생산량을 이용해 다른 조건에서의 생산량을 예측하는 모델을 만들 수
+있다. 이 모형은 새로운 실험의 우선순위를 정하는 데 도움을 줄 수 있다.
+그러나 학습 데이터에 없는 조건에서 예측이 부정확할 수 있고 불확실성
+추정도 적절한 가정과 검증이 필요하다. 근사 모델은 실제 현상 또는 고정밀
+계산의 확인을 완전히 대체하는 것이 아니다.</p>
+<span id="bayesian-optimization-agentic-ai와-self-driving-labs"></span><h3 id="fcc-36465c36eb72195aafec">10.11.2 Bayesian Optimization, Agentic
+AI와 Self-Driving Labs</h3>
+<p>Bayesian Optimization(BO)은 비용이 큰 목적함수를 적은 평가로
+탐색하려는 방법의 하나이다. 관측된 데이터로부터 목적함수의 대리 모형과
+불확실성을 구성하고, 획득 함수(acquisition function) 등을 이용해 다음
+평가 후보를 선택한다. 이미 좋은 결과가 예상되는 곳을 활용하는
+exploitation과 정보가 부족한 곳을 탐색하는 exploration을 균형 있게
+고려할 수 있다. 목적함수와 제약, 측정 노이즈 및 예산, 실제 실험에서
+허용되는 조건을 명확하게 정해야 한다. BO 자체가 실험 장비를 자동으로
+조작하는 기술은 아니다.</p>
+<p>Agentic AI는 목표를 달성하기 위해 AI가 정보를 찾고 도구를 선택하며
+작업을 수행하는 시스템 구조와 관련된다. 하나 이상의 에이전트가 데이터
+검색, 계산 실행, 결과 분석 및 다음 작업 계획에 도움을 줄 수 있다.
+Agentic AI가 과학적 모델의 정확성이나 연구 윤리를 자동으로 보장하는 것은
+아니다. 도구 호출의 허용 범위, 검증 조건, 접근 권한 및 중요한 결정에
+대한 사람의 승인 과정이 필요하다. Self-Driving Lab(SDL)은 실험 설계,
+장비 제어, 측정, 데이터 분석, 다음 실험의 선택 등을 연결하는 연구
+시스템을 가리킨다. 연구 환경에 따라 자동화 정도는 다를 수 있다. ML이나
+BO는 그 구성 요소가 될 수 있으며 모든 SDL에 특정 알고리즘이 반드시
+필요한 것은 아니다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image115.png" style="width:2.90338in;height:3.1in"/></p>
+<p class="figure-caption">그림 10-30. 폐루프 연구의 단순화된 구조. 사람의 승인과 안전·QC 조건을
+포함한다.</p>
+<p>이러한 연구 시스템을 제대로 이해하려면 지금까지 살펴본 모든 기반
+지식이 다시 등장한다. 측정값은 올바르게 디지털 표현되어야 하고 수치
+모델은 적절한 타입과 알고리즘으로 계산되어야 한다. CPU와 GPU, 메모리 및
+HPC가 계산을 실행하고 데이터 시스템은 기록과 근거를 보존한다. 프로그래밍
+언어와 라이브러리는 모델 및 계산 작업을 표현하며 알고리즘은 다음 조건을
+탐색한다. 운영체제와 네트워크, 데이터 계약과 검증은 장비 및 연구
+서비스의 안전하고 지속적인 연결을 지원한다. 이 책의 기초 개념이 독립된
+지식 목록이 아니라 서로 연결된 이유가 여기에 있다.</p>
+<p class="table-caption">표 10-9. Foundations에서 후속 학습으로의 연결</p>
+<div class="table-scroll"><table data-source-block="3993">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE9F4"><strong>기초 개념</strong></th>
+<th style=";background-color:#DCE9F4"><strong>후속 학습</strong></th>
+<th style=";background-color:#DCE9F4"><strong>연구 질문</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>정보·수치 표현</td>
+<td>Python / NumPy Programming Guide</td>
+<td>값과 배열을 어떻게 표현하는가?</td>
+</tr>
+<tr class="even">
+<td>아키텍처·실행 환경</td>
+<td>Scientific AI Programming</td>
+<td>계산을 어떻게 구현하고 가속하는가?</td>
+</tr>
+<tr class="odd">
+<td>데이터 모델·네트워크·워크플로</td>
+<td>AI Engineering for Scientists</td>
+<td>연구 시스템을 어떻게 지속적으로 운영하는가?</td>
+</tr>
+<tr class="even">
+<td>알고리즘·모델·검증</td>
+<td>Scientific AI Modeling</td>
+<td>현상을 어떻게 설명하고 예측하는가?</td>
+</tr>
+<tr class="odd">
+<td>최적화·측정·불확실성</td>
+<td>Experiment Design &amp; Optimization</td>
+<td>다음 실험을 어떻게 선택하는가?</td>
+</tr>
+<tr class="even">
+<td>폐루프와 도구 연계</td>
+<td>Agentic AI &amp; Self-Driving Labs</td>
+<td>계산과 실험을 어떻게 안전하게 연결하는가?</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table class="learning-box" data-source-block="3994">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E8F3F5"><p><strong>Scientific Application | 마지막 핵심 연결 — Foundations는
+출발점이다</strong></p>
+<p>이 책은 컴퓨터과학의 모든 분야를 완전히 습득하기 위한 것이 아니다.
+연구자가 기술의 역할과 한계를 인식하고 필요한 후속 학습을 시작할 준비를
+갖추기 위한 것이다. 기술 변화가 빠르더라도 표현, 계산, 추상화, 알고리즘,
+실행 환경 및 검증의 기본적인 사고 방식은 새로운 도구를 이해하는 데
+반복해서 활용할 수 있다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="폐루프-연구-시스템과-인간의-책임"></span><h3 id="fcc-a834d45e3c3f50fa3d97">10.11.3 폐루프 연구 시스템과 인간의
+책임</h3>
+<p>Active Learning은 정보 가치 등을 활용하여 모델 학습에 유용한 다음
+관측을 선택하고 Bayesian Optimization은 주로 비용이 큰 목적 함수의 좋은
+값을 찾기 위한 다음 평가를 선택한다. 두 접근은 결합할 수 있지만 목표가
+동일하지는 않다. BO의 반복은 초기 실험, 대리 모델, Acquisition Function,
+다음 실험 선택, 평가와 측정, 모델 갱신으로 구성된다. 최대화 UCB의 수식은
+다음 절에서 다룬다. 가상 후보 A 평균 80·표준편차 4, B 평균 72·표준편차
+15, C 평균 60·표준편차 25라면 κ=0에서 A, κ=1에서 B, κ=3에서 C가 높은
+점수를 갖는다. 실제 실험에는 안전, 예산과 제약이 필요하다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image192.png" style="width:2.8082in;height:4.6in"/></p>
+<p class="figure-caption">그림 10-31. 폐루프 과학 연구의 반복</p>
+<p>Agentic AI는 문헌·데이터 검색, 계획, 도구 호출 및 작업 조율을 지원할
+수 있다. Workflow Engine은 명시적인 작업 의존성 및 실행을 관리하고,
+LIMS는 시료·실험·측정 기록을 관리하며, 장비 제어와 로봇은 물리 실험을
+수행한다. SDL은 이들 기술을 결합하는 연구 시스템이며 모든 SDL이 Agentic
+AI나 같은 자율성 수준을 요구하지 않는다. AI가 제안한 계획은 안전 범위,
+접근 권한, 위험 및 필요한 승인을 검토한 후 승인된 실행 경로로 전달한다.
+장비 Interlock, 예외 처리, 중지 및 실패 기록을 관리한다. 실험 결과는
+QC와 과학적 검증을 거쳐 데이터와 지식 플랫폼으로 환류한다. 전통 과학도
+가설과 실험의 반복을 수행하며 폐루프 자동화는 이를 더욱 긴밀하게
+연결한다.</p>
+<p class="table-caption">표 10-10. 폐루프 연구의 책임 구분</p>
+<div class="table-scroll"><table data-source-block="4001">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>구성 요소</strong></th>
+<th style=";background-color:#DCE8F4"><strong>역할</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scientific model / surrogate</td>
+<td>예측, 근사, 불확실성 평가</td>
+</tr>
+<tr class="even">
+<td>BO / Active Learning</td>
+<td>다음 평가 또는 학습 데이터 선택</td>
+</tr>
+<tr class="odd">
+<td>Agentic AI / workflow</td>
+<td>계획과 승인된 도구 호출 및 실행 조율</td>
+</tr>
+<tr class="even">
+<td>LIMS / data platform</td>
+<td>시료, 측정, ID, Provenance, 검증 기록</td>
+</tr>
+<tr class="odd">
+<td>Robotics / instrumentation</td>
+<td>물리적 실험 수행 및 안전 제어</td>
+</tr>
+<tr class="even">
+<td>Human scientist / organization</td>
+<td>연구 목적, 위험, 윤리, 승인, 해석, 책임</td>
+</tr>
+</tbody>
+</table></div>
+<p>통합 사례: 효소 반응의 과학적 질문에서 Michaelis–Menten 식을 선택하고
+수치 모델을 구현하여 Vmax/Km을 추정한다. 해석해와 입력 조건, 수렴성 검증
+후 독립 실험에서 타당성을 평가한다. 기질 저해, pH, 온도 등 새로운 조건을
+반영할 때는 확장된 모델이 필요하다. 검증된 대리 모델과 BO로 다음 조건을
+제안하고 승인된 실험을 수행한다. 데이터 버전과 Run Manifest에 결과 및
+검증 상태를 기록하고 연구 계획을 갱신한다. 화학 합성, 물리 시뮬레이션,
+소재 설계에도 유사한 구조를 적용할 수 있다. 전체 실험 자동화의 실제
+구축은 AI Engineering for Scientists의 심화 영역이다.</p>
+<p>Model → Tool → Workflow → System은 모델의 계산 기능이 재사용 가능한
+도구, 작업 연결, 사람·데이터·장비·정책을 포함하는 연구 시스템으로
+발전하는 관점을 나타낸다. AI는 새로운 가설의 후보를 제시할 수 있지만
+연구 질문의 가치, 증거의 적합성, 안전과 윤리, 결과에 대한 책임은 인간과
+연구 공동체가 관리해야 한다.</p>
+<p>Understand the Computation. Question the Model. Validate the
+Evidence. Advance the Science. 계산을 이해하고, 모델에 질문하며, 근거를
+검증하여 과학을 발전시킨다.</p>
+<span id="다음-실험-선택과-연구-시스템의-책임"></span><h3 id="fcc-8e7b5f9daa3e0482d6bb">10.11.4 다음 실험 선택과 연구 시스템의
+책임</h3>
+<p><math display="block" id="fcc-c6d50375597eb7e9e433" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>μ</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><mi>κ</mi><mi>σ</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">a(x) = \mu(x) + \kappa\sigma(x)</annotation></semantics></math></p>
+<p>이 단순 UCB 형태는 예측 평균 μ와 예측 표준편차 등 불확실성 척도 σ를
+사용하여 최대화 후보의 탐색과 활용을 조절한다. κ가 클수록 불확실성이 큰
+후보에 더 많은 가치를 부여한다. 실제 Bayesian Optimization에서 Expected
+Improvement, UCB 및 다른 Acquisition Function은 다양한 가정 및 제약에
+따라 선택된다. Active Learning은 모델의 정보 획득을 중요하게 다루므로
+목적 함수의 개선을 추구하는 BO와 역할이 다르지만 결합할 수 있다.</p>
+<p class="table-caption">표 10-11. 폐루프 연구에서의 자율성 및 책임</p>
+<div class="table-scroll"><table data-source-block="4010">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>업무</strong></th>
+<th style=";background-color:#DCE8F4"><strong>자동화 지원</strong></th>
+<th style=";background-color:#DCE8F4"><strong>책임과 검토</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>문헌·가설</td>
+<td>검색, 요약, 후보 생성</td>
+<td>근거와 연구 방향 판단</td>
+</tr>
+<tr class="even">
+<td>코드·모델</td>
+<td>생성, 학습, 실행</td>
+<td>Verification 및 Validation</td>
+</tr>
+<tr class="odd">
+<td>다음 실험</td>
+<td>BO/Active Learning 추천</td>
+<td>목적, 예산, 위험, 제약 검토</td>
+</tr>
+<tr class="even">
+<td>실험 장비</td>
+<td>승인된 실행, 측정</td>
+<td>권한, Interlock, 안전, 중지</td>
+</tr>
+<tr class="odd">
+<td>결과 해석</td>
+<td>통계 분석, 설명 지원</td>
+<td>독립 근거와 과학적 결론</td>
+</tr>
+</tbody>
+</table></div>
+<p>자율 실험의 수준은 연구 분야와 위험에 따라 달라진다. 모델과 도구,
+Workflow, System은 서로 다른 책임을 가진다. Agentic AI는 가변적인 계획을
+구성할 수 있고 기존 Workflow Engine은 명시적인 작업 의존성과 재실행을
+관리한다. 검증된 도구와 제한된 권한을 이용하고 위험에 맞는 승인 및 실행
+감사를 적용한다. SDL에서는 LIMS, 데이터 플랫폼, 장비와 안전 관리, 계산
+모델과 의사결정이 연결된다. 인간 과학자의 역할은 AI가 수행하지 못하는
+작업만 담당하는 것이 아니라 연구의 목적과 근거, 윤리적 및 과학적 판단의
+책임을 지는 데 있다.</p>
+<div class="table-scroll"><table data-source-block="4013">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DFEDE4"><p><strong>Take-home Message · Scientific Relevance–Driven
+Learning</strong></p>
+<p>우리는 문자와 비트에서 출발하여 숫자와 정밀도, 계산 엔진, 데이터
+이동, 실행 환경, 네트워크, 과학 데이터, 언어와 알고리즘을 이해했다. 이제
+과학적 모델을 계산하고, 계산 결과를 검증하며, 실제 실험으로 타당성을
+확인하고, 다음 연구로 이어지는 시스템을 이해할 준비를 갖추었다. 기술은
+계속 발전하겠지만 무엇을 계산하는지, 어떤 가정을 사용하는지, 결과를
+얼마나 신뢰할 수 있는지 판단하는 역량은 더욱 중요하다. Understand the
+Computation. Question the Model. Validate the Evidence. Advance the
+Science.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p class="program-caption" data-program-id="fcc-program-10-20">프로그램 10-20. COMPLETE PROGRAM · UCB 점수에 따른 후보 선택 · 실행
+확인 (기존 CPU 환경)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>candidates={"A":(80,4),"B":(72,15),"C":(60,25)}
+for kappa in (0,1,3):
+    scores={k:mu+kappa*sd for k,(mu,sd) in candidates.items()}
+    print(kappa,scores,max(scores,key=scores.get))</code></pre>
+<p class="output-label">Output (기존 검증 환경)</p>
+<pre class="recorded-output"><code>0 {'A': 80, 'B': 72, 'C': 60} A
+1 {'A': 84, 'B': 87, 'C': 85} B
+3 {'A': 92, 'B': 117, 'C': 135} C</code></pre>
+<p>실습 환경: NumPy only; synthetic experiment. 결과는 교육용 합성
+데이터 및 해당 실행 환경에 한정한다.</p>
+<p class="program-caption" data-program-id="fcc-program-10-21">프로그램 10-21. COMPLETE PROGRAM · 합성 목적 함수의 가상 BO 루프 ·
+실행 확인 (기존 CPU 환경)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+
+# A synthetic one-dimensional objective, not a lab protocol.
+def objective(x): return np.sin(7*x)+0.4*x
+
+def kernel(a,b):
+    return np.exp(-((a[:,None]-b[None,:])**2)/(2*.18**2))
+grid=np.linspace(0,1,101)
+x=np.array([0.,0.5,1.])
+y=objective(x)
+for _ in range(5):
+    k=kernel(x,x)+1e-6*np.eye(len(x))
+    cross=kernel(x,grid)
+    mean=cross.T@np.linalg.solve(k,y)
+    var=np.maximum(1-np.sum(cross*np.linalg.solve(k,cross),axis=0),0)
+    score=mean+1.0*np.sqrt(var)
+    score[np.min(np.abs(grid[:,None]-x[None,:]),axis=1)&lt;1e-10]=-np.inf
+    next_x=grid[np.argmax(score)]
+    x=np.append(x,next_x)
+    y=np.append(y,objective(next_x))
+    print("next",round(next_x,2),"best",round(float(y.max()),4))</code></pre>
+<p class="output-label">Output (기존 검증 환경)</p>
+<pre class="recorded-output"><code>next 0.87 best 1.057
+next 0.99 best 1.057
+next 0.98 best 1.057
+next 0.97 best 1.057
+next 0.25 best 1.084</code></pre>
+<p><img alt="" data-alt-review="required" src="media/media/image226.png" style="width:5.8in;height:2.80645in"/></p>
+<p class="figure-caption">그림 10-32. 합성 목적 함수에 대한 가상 GP/UCB의 다음 실험 선택</p>
+<p><img alt="" data-alt-review="required" src="media/media/image227.png" style="width:5.48526in;height:4.6in"/></p>
+<p class="figure-caption">그림 10-33. 과학 연구의 Closed-loop 참조 아키텍처</p>
+<p>실제 연구 시스템에서 인간의 승인 수준과 자율성은 위험 및 분야에 따라
+달라진다.</p>
+<span id="chapter-10-summary"></span><h2 id="fcc-30087bd6279a809eb40d">Chapter 10 — Summary</h2>
+<p>Modeling · Trustworthiness · Integration: 자연현상을 추상화하고
+계산하며 수치 정확성, 독립 근거와 불확실성을 검증하고 연구 workflow에
+연결한다. Model → Tool → Workflow → System은 연구 목적에 필요한 수준에서
+발전시키며 모든 연구에 완전 자동화가 필요한 것은 아니다.</p>
+<span id="직접-생각하고-확인해-보기"></span><h2 id="fcc-5916a5690cfc9098abc4">직접 생각하고 확인해 보기</h2>
+<p>실습: michaelis_menten.py에 1e308 또는 -5.0을 입력하는 경우를
+확인하여 과학적 정의역과 수치 안정성을 구분한다. euler_decay.py의
+dt=1.5, 2.5에서 비음수성과 안정성의 차이를 관찰한다. 자신의 연구에서
+Software Verification, Numerical Verification, Scientific Validation의
+기준을 각각 기록한다. energy_conservation.py에서 h를 바꾸어 장기 에너지
+오차를 비교한다.</p>
+<p>종합 실습: Michaelis–Menten 예제의 Km과 Vmax를 바꾸어 곡선이 어떻게
+변하는지 확인한다. 단위를 문서에 명시하고, 가상의 측정 오차를 추가해
+추정된 파라미터가 어떻게 달라지는지 관찰한다. 별도의 가상 검증 조건에서
+모델 예측을 비교한다. 이 과정의 입력, 코드와 파라미터, 실행 환경, 결과
+및 검증 기준을 기록해 보자. 이 실습은 실제 효소 실험을 대체하지 않는다.
+학습 목적의 가상 모형이다.</p>
+<span id="knowledge-guide"></span><h2 id="fcc-5f0863ed3ad9a92a29f7">Knowledge Guide</h2>
+<p>Knowledge Guide: SciPy solve_ivp
+(https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html)
+— 초기값 문제의 수치 방법과 성공 상태. SciPy Optimization
+(https://docs.scipy.org/doc/scipy/tutorial/optimize.html) — 최적화 및 근
+찾기. NumPy Broadcasting
+(https://numpy.org/doc/stable/user/basics.broadcasting.html) — 여러 농도
+조건의 배열 계산. 후속 학습은 전권 Knowledge Guide의 연구 분야별 연결을
+참조한다.</p>
+<span id="chapter-10-faq"></span><h2 id="fcc-77e03b2580b8e05c4868">Chapter 10 FAQ</h2>
+<span id="q1.-scientific-computing은-ai와-같은가"></span><h3 id="fcc-26b5975e3e22a88bda3f">Q1. Scientific Computing은 AI와
+같은가?</h3>
+<p>아니다. 수치 계산, 시뮬레이션 등 넓은 계산 기술을 포함하며 AI와
+결합될 수 있다.</p>
+<span id="q2.-수학적-모델과-계산-모델의-차이는"></span><h3 id="fcc-b14c030406b336c98ecc">Q2. 수학적 모델과 계산 모델의
+차이는?</h3>
+<p>관계의 수학적 표현과 이를 실제로 계산하도록 구성한 표현 및 알고리즘을
+구분한다.</p>
+<span id="q3.-기호-계산은-항상-정확한가"></span><h3 id="fcc-d169fe2f5ffd1fe49c97">Q3. 기호 계산은 항상 정확한가?</h3>
+<p>조건과 표현에 따라 다르며 모든 문제의 정확한 해를 구할 수 있는 것은
+아니다.</p>
+<span id="q4.-시간-간격을-작게-하면-항상-좋은가"></span><h3 id="fcc-37a363f6bb2f73a06da7">Q4. 시간 간격을 작게 하면 항상
+좋은가?</h3>
+<p>이산화 오차, 안정성, 계산 비용 및 반올림 오차를 함께 고려한다.</p>
+<p>지나치게 큰 시간 간격의 안정성 문제와 지나치게 작은 간격의
+비용·반올림 문제를 구분한다. 중앙 유한차분의 U자형 오차 모델은 대표
+예이지 모든 Solver의 일반 공식은 아니다.</p>
+<span id="q5.-모형에-잘-맞으면-새로운-데이터도-설명하는가"></span><h3 id="fcc-848da30c9b8cbc4da23c">Q5. 모형에 잘 맞으면 새로운 데이터도
+설명하는가?</h3>
+<p>독립 검증과 적용 범위 평가가 필요하다.</p>
+<p>OOD와 외삽은 동일하지 않다. 독립 실험, 데이터 분포, 모델 가정,
+불확실성 구간의 Calibration을 평가한다.</p>
+<span id="q6.-코드-테스트가-통과하면-과학적으로-옳은가"></span><h3 id="fcc-5ca1f441c131b80d49da">Q6. 코드 테스트가 통과하면 과학적으로
+옳은가?</h3>
+<p>구현의 일부를 확인한 것이며 수치 및 과학적 검증이 별도로
+필요하다.</p>
+<p>Software Verification, Numerical Verification, Scientific
+Validation의 기준과 기록을 분리한다. 실행 성공과 과학적 타당성은
+별개다.</p>
+<span id="q7.-난수-seed가-같으면-모든-장치에서-결과가-동일한가"></span><h3 id="fcc-7a68d215d2209d7a293a">Q7. 난수 seed가 같으면 모든 장치에서
+결과가 동일한가?</h3>
+<p>실행 환경 및 연산 방식의 차이도 영향을 준다.</p>
+<span id="q8.-bo와-sdl은-같은가"></span><h3 id="fcc-d0a2943719ca491760f8">Q8. BO와 SDL은 같은가?</h3>
+<p>BO는 최적화 방법이고 SDL은 실험 및 계산의 통합 연구 시스템이다.</p>
+<p>BO는 다음 평가를 선택하는 알고리즘이고 SDL은 데이터, 모델, 실험 장비,
+안전과 실행 관리를 연결하는 연구 시스템이다.</p>
+<span id="q9.-ai가-과학적-결정을-자동으로-내려도-되는가"></span><h3 id="fcc-8bbbc712a6b0407805ca">Q9. AI가 과학적 결정을 자동으로 내려도
+되는가?</h3>
+<p>안전, 적용 범위, 근거, 검증 및 사람의 승인 조건을 설계해야 한다.</p>
+<p>AI는 연구 계획 및 도구 호출을 지원하지만 목적, 권한, 위험, 윤리,
+근거와 과학적 결론은 인간 및 연구 조직의 책임 아래 관리한다.</p>
+<span id="q10.-다음에는-무엇을-학습할까"></span><h3 id="fcc-fa442253bc7498d9ccfd">Q10. 다음에는 무엇을 학습할까?</h3>
+<p>연구 목적에 맞추어 Python/NumPy, 모델링, 프로그래밍, 엔지니어링, 실험
+설계 자료를 선택한다.</p>
+<span id="q11.-fp64가-모든-오차를-해결하는가"></span><h3 id="fcc-c63c89c157a7b03a0388">Q11. FP64가 모든 오차를
+해결하는가?</h3>
+<p>아니다. 모델 가정 오류, 측정 잡음, 이산화 오차가 지배적이면 연산
+정밀도만 높여도 전체 정확도는 개선되지 않는다.</p>
+<span id="q12.-pinn은-물리-법칙을-정확히-보존하는가"></span><h3 id="fcc-c04be4f78012b0a986e7">Q12. PINN은 물리 법칙을 정확히
+보존하는가?</h3>
+<p>일반적인 PINN은 잔차를 손실 함수에 포함하여 오차를 줄이도록 유도한다.
+모든 지점에서 경계 조건과 보존 법칙을 엄밀히 만족한다고 보장하지 않는다.
+엄밀한 구조 또는 제약을 부여하는 별도의 방법과 검증이 필요하다.</p>
+<span id="q13.-neural-surrogate는-언제-유리한가"></span><h3 id="fcc-2eb58efbf7d73511a291">Q13. Neural Surrogate는 언제
+유리한가?</h3>
+<p>데이터 생성 및 학습 비용을 포함한 손익분기점을 넘어 반복 추론이
+필요하고, 검증된 적용 범위에서 요구 정확도를 충족할 때 유리하다. 외삽
+영역에서는 고정밀 계산이나 독립 실험이 필요할 수 있다.</p>
+<p>맺음말: 우리는 처음에 키보드의 문자와 비트 패턴으로부터 출발했다.
+이제 한 과학적 질문이 어떻게 정보 표현, 모델, 코드, 계산 자원, 데이터
+시스템과 검증을 통해 연구 결과로 이어지는지 살펴보았다. 미래의
+Scientific Computing과 AI 기술은 계속 변할 것이다. 그 변화를 새로운
+제품의 이름으로만 받아들이기보다 어떤 문제를 해결하는 기술이고 어떤
+가정에서 작동하며 연구의 결과를 어떻게 검증할 것인지 질문할 수 있다면 이
+책의 목적은 달성된 것이다.</p>
+</main><nav><a href="ch09.html">Previous</a> · <a href="index.html">Contents</a> · <a href="section-f669ecf226.html">Next</a></nav></body></html>

@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Chapter 1</title><link href="style.css" rel="stylesheet"/></head><body><aside class="notice">Public Review Edition v0.9 · 공개 검토판 | 지속 개정 중. 수식과 코드의 검증 범위는 검토판 안내를 참조하세요. <a href="review.html">검토판 안내</a> · <a href="errata.html">오류 제보</a></aside><nav><a href="intro.html">Previous</a> · <a href="index.html">Contents</a> · <a href="ch02.html">Next</a></nav><details class="chapter-toc" open=""><summary>이 장의 목차</summary><nav aria-label="Chapter contents"><ul><li><a href="#fcc-5f194db9caafe95c22f0">Chapter 1</a></li><li><a href="#fcc-b493782ff23937e3379b">Information, Representation and Encoding</a></li><li><a href="#fcc-737acd4b144fd9bb6086">1.1 Data, Information and Knowledge</a></li><li><a href="#fcc-0eb5724479ceea25a373">1.2 Abstraction and Representation</a></li><li><a href="#fcc-80c710a265bdc15d88a3">1.2.1 Value, Type and Representation</a></li><li><a href="#fcc-2a6a4dcdb9e56a555745">1.3 Bits, Bytes and Raw Data</a></li><li><a href="#fcc-57049ac1d19cfe721acb">1.3.1 Raw Data와 Raw Bytes</a></li><li><a href="#fcc-28e11e4c8fecd0233e85">1.4 Binary, Decimal and Hexadecimal</a></li><li><a href="#fcc-a9f5ecd60bd653b5b3cb">1.5 Types, Encoding and Interpretation</a></li><li><a href="#fcc-1ceaaf39eb257fe39daf">1.5.1 Primitive Type, Built-in Type and Abstract Data Type</a></li><li><a href="#fcc-5a3b94d84f5ded500b54">1.5.2 타입과 바이트 표현의 계약</a></li><li><a href="#fcc-9fa0dd99f233d9296a71">결측치와 센티넬 값 — 수치와 측정 상태를 구별한다</a></li><li><a href="#fcc-e90f8fe8d0bbaceac83a">1.6 Characters, Strings and Text Encoding</a></li><li><a href="#fcc-d95167e8ecbd14f3f04d">1.6.1 문자, 코드 포인트, 코드 단위, 글리프</a></li><li><a href="#fcc-7ae6e28a766099c7aa34">1.6.2 Unicode와 UTF-8, UTF-16, UTF-32</a></li><li><a href="#fcc-072153e3db5c8b65eca5">실험실 CSV의 한글 깨짐과 인코딩 계약</a></li><li><a href="#fcc-45883823ec5312a84026">1.6.3 Python의 str, bytes, bytearray</a></li><li><a href="#fcc-32b7803fa41212958e58">1.6.4 같은 글자처럼 보여도 같은 문자열인가?</a></li><li><a href="#fcc-599d964cc4890dd9e9e9">1.7 Analog, Digital and Digitization</a></li><li><a href="#fcc-b664e15c863389bf3e7f">1.8 Sampling, Quantization and Resolution</a></li><li><a href="#fcc-24e0dae72be28e7dc578">동적 범위, 잡음 및 포화</a></li><li><a href="#fcc-32e0e2125e0986c0ccbd">1.9 Serialization, Data Models and File Formats</a></li><li><a href="#fcc-b9013a6cb040c2fd0849">1.9.1 메모리 내부 모델과 외부 표현</a></li><li><a href="#fcc-9e5123ba539052526e54">1.9.2 Round-trip: 무엇이 보존되는가?</a></li><li><a href="#fcc-f63cbc8835804d23a565">1.9.3 File Type은 무엇을 의미하는가?</a></li><li><a href="#fcc-90ffba3d1af619c73b1a">1.9.4 파일을 실제 바이트로 읽어 보기</a></li><li><a href="#fcc-db0bb9482ba11f30f585">1.9.5 Self-describing format과 Schema</a></li><li><a href="#fcc-d32ee312e281fbbaea4e">과학 영상의 손실 압축과 다차원 파일 형식</a></li><li><a href="#fcc-aba022f607f2ec6e3ef4">1.9.6 과학 데이터에서 보존해야 하는 것</a></li><li><a href="#fcc-6ee534eff44f5765edd4">다차원 배열의 배치 순서와 표현 계약</a></li><li><a href="#fcc-2067181cf8b579c4deee">Checksum, Hash 및 데이터 무결성</a></li><li><a href="#fcc-7bc793bd53b00c67f406">1.10 Scientific Information Representation</a></li><li><a href="#fcc-aaffad404d41e57d3088">Chapter 1을 마치며</a></li><li><a href="#fcc-022df90abb283d7c5a3a">Chapter Summary — 표현에서 과학적 근거까지</a></li><li><a href="#fcc-833e1dbe02ec9a1465a8">직접 생각하고 확인해 보기</a></li><li><a href="#fcc-f7fdf0cec6cc52ed1307">추가 공식 문서</a></li><li><a href="#fcc-076a879661578fac18ba">Chapter 1 FAQ</a></li><li><a href="#fcc-61fd891bbab32fecf196">Q1. 컴퓨터에는 정말 0과 1만 존재하는가?</a></li><li><a href="#fcc-1c8602ae2369734772ea">Q2. 같은 비트 패턴이 어떻게 서로 다른 데이터를 나타낼 수 있는가?</a></li><li><a href="#fcc-cf8c6db66366c25f9da8">Q3. Raw bytes에도 Data Type이 존재하는가?</a></li><li><a href="#fcc-9bf752107bc63ba9a3f8">Q4. Type과 Representation은 어떻게 다른가?</a></li><li><a href="#fcc-79d3e05603446206352e">Q5. Unicode와 UTF-8은 무엇이 다른가?</a></li><li><a href="#fcc-e560bdd71bbca8323967">Q6. 문자열의 길이와 바이트 수는 왜 다른가?</a></li><li><a href="#fcc-3343d365486ea4815321">Q7. Python의 str은 내부적으로 UTF-8을 사용하는가?</a></li><li><a href="#fcc-4e8cf5cb4d7490fac898">Q8. 문자열이 깨지는 것과 글자가 표시되지 않는 것은 같은 문제인가?</a></li><li><a href="#fcc-9ce18e00b4326bd22a9e">Q9. Text File과 Binary File은 근본적으로 무엇이 다른가?</a></li><li><a href="#fcc-8ea26da20c800f61117f">Q10. 파일 확장자만 변경하면 파일 형식도 변경되는가?</a></li><li><a href="#fcc-a09d82c78519d7729961">Q11. 컴퓨터는 파일의 종류를 어떻게 알아내는가?</a></li><li><a href="#fcc-0c5f973694ecb2ba4622">Q12. Encoding과 Serialization은 무엇이 다른가?</a></li><li><a href="#fcc-99c24b5fa77daea80939">Q13. 메모리의 데이터를 그대로 파일에 저장하면 안 되는가?</a></li><li><a href="#fcc-1fe6f236f54eaea6278b">Q14. 직렬화와 역직렬화를 거치면 원본이 완벽하게 복원되는가?</a></li><li><a href="#fcc-24b8a8bd11d6b17b4442">Q15. 과학 데이터의 숫자만 정확히 저장하면 충분하지 않은가?</a></li><li><a href="#fcc-f7f6b3b6fb48996d6096">Q16. 결측치를 0으로 저장하면 왜 문제가 되는가?</a></li><li><a href="#fcc-876421cd70321a0bf1e1">Q17. Excel에서 정상인 CSV가 Python에서 왜 깨지는가?</a></li><li><a href="#fcc-d642e2b776e01cb62c57">Q18. 16비트 센서는 8비트 센서보다 항상 정확한가?</a></li><li><a href="#fcc-53a8be816b5ef4a18c70">Q19. 포화된 형광 영상은 AI로 복원할 수 있는가?</a></li><li><a href="#fcc-29837e583100b7d127a1">Q20. 눈으로 같은 JPEG와 TIFF는 정량적으로 같은가?</a></li><li><a href="#fcc-c19c68142c4b4a150e79">Q21. 같은 배열이 다른 프로그램에서 다르게 복원되는 이유는?</a></li><li><a href="#fcc-7bdb2e25ac93e6140015">Q22. SHA-256이 일치하면 과학적 신뢰성도 보장되는가?</a></li></ul></nav></details><main><span id="chapter-1"></span><h1 id="fcc-5f194db9caafe95c22f0">Chapter 1</h1>
+<span id="information-representation-and-encoding"></span><h2 id="fcc-b493782ff23937e3379b">Information, Representation and
+Encoding</h2>
+<p>컴퓨터는 어떻게 문자와 이미지를 이해할까?</p>
+<p>키보드에서 A를 입력하면 화면에 A가 나타난다. 너무 익숙한 일이어서 그
+사이에 무슨 일이 있었는지 묻지 않는다. 그런데 컴퓨터 안에도 실제로 A
+모양의 작은 그림이 들어 있을까? 화면에 보이는 A의 모양은 글꼴을 바꾸면
+달라진다. 그래도 우리가 작성한 문자는 여전히 A이다.</p>
+<p>이 작은 관찰에서 두 가지를 구분할 수 있다. 무엇을 표현하는가와 그것을
+어떻게 나타내는가이다. 키 입력은 운영체제와 입력 처리 과정을 거쳐 문자
+정보가 될 수 있고, 문자 정보는 특정 규칙에 따라 바이트로 저장되며,
+화면에서는 글꼴의 글리프(glyph)로 그려진다. 키 자체, 문자, 저장된
+바이트, 화면의 픽셀은 서로 다른 표현 수준이다.</p>
+<p>UTF-8로 저장한 대문자 A의 바이트는 01000001이다. 그런데 이 패턴은
+A만을 뜻하지 않는다. 부호 없는 정수로 읽으면 65이고, 8비트 회색조 영상의
+픽셀 값으로 읽어도 65이다. 하나의 패턴이 여러 가지 의미를 가질 수 있다는
+사실이 정보 표현의 출발점이다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image5.png" style="width:3.68756in;height:2.7559in"/></p>
+<p class="figure-caption">그림 1-1. 하나의 비트 패턴과 여러 해석. 16진수는 같은 패턴의
+표기법이지 별도의 데이터 의미가 아니다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="141">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><p><strong>Fundamental Concept | What Does a Bit Mean?</strong></p>
+<p>비트 패턴만으로는 데이터의 의미를 결정할 수 없다. 데이터 타입,
+인코딩, 구조, 단위 및 실험 맥락이 해석의 규칙을 제공한다. 어떤 값이
+컴퓨터에서 유효한 숫자라고 해서 과학적으로 타당한 측정값이라는 뜻은
+아니다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="data-information-and-knowledge"></span><h2 id="fcc-737acd4b144fd9bb6086">1.1 Data, Information and
+Knowledge</h2>
+<p>연구 노트에 37.0이라는 값만 적혀 있다고 하자. 배양 온도인지, 반응
+시간인지, 질량인지 알 수 없다. 37.0 °C라고 쓰면 온도라는 정보가
+생기지만, 아직 어떤 시료를 언제 측정했는지 알 수 없다. 시료 ID, 측정
+시각, 장비, 단위와 측정 절차를 함께 기록하면 그 수치를 연구의 맥락
+속에서 해석할 수 있다.</p>
+<p>Data(데이터), Information(정보), Knowledge(지식)는 분야마다 정의가
+조금씩 다르다. 여기에서는 계산과 과학적 해석의 관계를 이해하기 위한
+구분으로 사용한다. 데이터는 기록된 값 또는 기호이며, 정보는 맥락과 해석
+규칙을 갖추어 의미를 전달하는 데이터이다. 지식은 정보를 기존의 이해와
+증거에 연결하여 설명하거나 판단할 수 있게 된 상태를 가리킨다. 이 구분은
+자동으로 성립하는 계층이 아니다. 정보가 많아도 해석이 잘못되면 지식이
+되지 않는다.</p>
+<p class="table-caption">표 1-1. 데이터와 정보, 지식의 구분</p>
+<div class="table-scroll"><table data-source-block="147">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>수준</strong></th>
+<th style=";background-color:#EAF1F8"><strong>배양 실험의 예</strong></th>
+<th style=";background-color:#EAF1F8"><strong>추가로 필요한 것</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data</td>
+<td>37.0</td>
+<td>타입과 의미</td>
+</tr>
+<tr class="even">
+<td>Information</td>
+<td>시료 B01, 37.0 °C, 10:00</td>
+<td>측정 조건과 신뢰성</td>
+</tr>
+<tr class="odd">
+<td>Knowledge</td>
+<td>검증된 조건에서 온도가 성장에 미치는 영향</td>
+<td>반복 실험, 모델, 근거</td>
+</tr>
+</tbody>
+</table></div>
+<p>데이터를 다루는 프로그램은 숫자를 읽고 평균을 계산할 수 있다. 하지만
+섭씨와 화씨가 섞여 있다면 그대로 평균을 내는 것은 의미가 없다. 값이 비어
+있는 경우를 0으로 처리하면 실제로 온도가 0도였던 것처럼 계산될 수도
+있다. 데이터에 관한 정보인 메타데이터(metadata)가 중요해지는
+이유이다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="150">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E8F3F5"><p><strong>Scientific Application | 수치의 맥락을
+보존한다</strong></p>
+<p>실험 결과의 재사용을 위해서는 측정값뿐 아니라 단위, 시료 ID, 장비 및
+처리 절차를 보존해야 한다. 데이터베이스나 AI 모델의 규모가 커질수록
+이러한 의미를 일관되게 유지하는 일이 중요하다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="abstraction-and-representation"></span><h2 id="fcc-0eb5724479ceea25a373">1.2 Abstraction and
+Representation</h2>
+<p>지도는 도시 그 자체가 아니다. 도로 지도는 도로와 교차로를 강조하고,
+지하철 노선도는 거리와 방향을 단순화하여 환승 관계를 강조한다. 목적에
+따라 어떤 특성을 남기고 어떤 특성을 생략하는가를 결정하는 것이
+추상화이다. 그 결과를 기호, 숫자, 표, 배열과 같은 형태로 나타내는 것이
+표현(representation)이다.</p>
+<p>현미경 사진은 세포의 모든 특성을 담지 않는다. 특정 조명, 광학계,
+센서, 촬영 조건에서 얻은 밝기 또는 색 정보의 배열이다. 같은 세포를 면적,
+원형도, 밝기 평균이라는 세 가지 수치로 나타내면 또 다른 표현이 된다.
+이러한 특징 벡터(feature vector)는 비교와 분류에 편리하지만 원래의 픽셀
+배열을 완전히 복원할 수는 없다.</p>
+<p>추상화는 단순히 정보를 줄이는 일만은 아니다. 관심 있는 관계를
+드러내어 계산할 수 있게 한다. 분자의 결합 관계를 그래프로 표현하면
+연결성을 탐색하기 쉽다. 시계열을 배열로 표현하면 변화율이나 평균을
+계산하기 쉽다. 각 표현은 가능한 연산과 잃어버리는 정보가 다르다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image6.png" style="width:6.29921in;height:1.68599in"/></p>
+<p class="figure-caption">그림 1-2. 동일한 영상에서 얻는 서로 다른 표현. 특징 벡터와 마스크는
+목적에 따른 파생 표현이며 일반적으로 원 영상을 복원할 수 없다.</p>
+<p>Segmentation Mask(분할 마스크)는 영상의 각 픽셀이 어느 영역 또는
+객체에 속하는지 표시하는 배열이다. 이진 마스크(Binary Mask)에서는 배경
+0과 세포 1로 표시할 수 있고, Instance Label Mask에서는 세포마다 서로
+다른 정수 라벨을 부여할 수 있다. Semantic Segmentation은 픽셀의 클래스,
+Instance Segmentation은 개별 객체의 구분에 초점을 둔다. 마스크는 원본의
+모든 밝기 정보를 보존하는 것이 아니라 분석에 필요한 영역 정보를
+나타낸다.</p>
+<p>표현과 인코딩은 밀접하지만 구별하면 편리하다. 표현은 어떤 구조와
+기호로 대상을 나타낼지에 관한 선택이다. 인코딩은 그러한 기호나 값을 특정
+코드로 변환하는 규칙이다. 예를 들어 DNA를 네 글자로 표현하고 그 글자를
+UTF-8 바이트로 저장하는 것은 두 가지 결정이다. DNA를 직접 2비트 코드로
+표현하는 방법도 있다. 뒤에서 이 사례를 다시 살펴본다.</p>
+<div class="table-scroll"><table data-source-block="160">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FCF0E7"><p><strong>Pitfall &amp; Design Consideration | 편리한 표현이 항상
+충분한 표현은 아니다</strong></p>
+<p>분류에 유용한 특징 벡터가 형태학적 재분석에도 충분하다고 가정해서는
+안 된다. 무엇을 보존하고 무엇을 잃는지, 원자료를 다시 사용할 필요가
+있는지를 먼저 판단한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<div class="table-scroll"><table class="learning-box" data-source-block="162">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E8F0F8"><p><strong>Fundamental Concept | 추상화, 표현, 인코딩 (Abstraction,
+Representation, Encoding)</strong></p>
+<p>추상화(Abstraction)는 목적에 필요한 특성을 선택하고 불필요한 세부
+사항을 생략하는 것이다. 표현(Representation)은 대상이나 정보를 기호, 값,
+배열, 그래프 등의 구조로 나타내는 것이다. 인코딩(Encoding)은 정해진
+규칙에 따라 정보나 값을 코드로 표현하거나 다른 코드로 변환하는 과정이다.
+세 개념은 문맥에 따라 겹칠 수 있으며, 반드시 엄격한 단계 순서로 구분되는
+것은 아니다. DNA를 ACGT로 표현한 뒤 UTF-8 바이트로 저장할 수도 있고
+2비트 코드로 직접 나타낼 수도 있다. 어떤 표현이든 목적에 필요한 의미와
+복원 규칙을 함께 고려해야 한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<div class="table-scroll"><table class="learning-box" data-source-block="164">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E8F0F8"><p><strong>Fundamental Concept | 특징 표현(Feature Representation)과
+특징 벡터(Feature Vector)</strong></p>
+<p>특징 표현은 대상의 분석이나 학습에 필요한 특성을 선택하여 계산할 수
+있는 형태로 표현하는 것이다. 특징 벡터는 여러 특징값을 일정한 순서로
+배열한 벡터이다. 세포의 면적, 원형도, 평균 밝기를 [area, circularity,
+intensity]로 나타내면 특징 벡터가 된다. 특징 표현은 더 넓은 개념으로
+행렬, 텐서, 그래프도 될 수 있다. 특징값만으로 원래 세포 영상을
+일반적으로 복원할 수 없으므로 목적과 정보 손실을 고려한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p><img alt="" data-alt-review="required" src="media/media/image116.png" style="width:6.35in;height:2.17714in"/></p>
+<p class="figure-caption">그림 1-3. 원본 영상, 이진 마스크, 개별 객체 라벨의 차이</p>
+<p>동일한 원본으로부터 목적이 다른 두 종류의 분할 표현을 얻을 수
+있다.</p>
+<span id="value-type-and-representation"></span><h3 id="fcc-80c710a265bdc15d88a3">1.2.1 Value, Type and
+Representation</h3>
+<p>지도에 그려진 빨간 점을 보고 병원이라고 읽는 사람과 관측 지점이라고
+읽는 사람은 서로 다른 범례를 사용한 것이다. 컴퓨터에서 범례에 해당하는
+것은 타입과 데이터 모델, 표현 규칙이다. 예를 들어 배양 온도 37.0이라는
+의미를 실수 값으로 추상화하고, 그 값을 부동소수점 타입으로 다루며, 특정
+바이트 표현으로 기록할 수 있다. 각 선택은 독립적이지 않지만 같은 개념도
+아니다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image13.png" style="width:2.51053in;height:3.66142in"/></p>
+<p class="figure-caption">그림 1-4. 의미, 값, 타입 및 구체적 표현의 관계. 타입은 값의 해석과
+연산을 규정하며 표현은 이를 구현한다.</p>
+<p class="table-caption">표 1-2. 값, 타입, 표현 및 해석에 필요한 개념</p>
+<div class="table-scroll"><table data-source-block="174">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>개념</strong></th>
+<th style=";background-color:#EAF1F8"><strong>정의 및 역할</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Value</td>
+<td>추상적인 값. 예: 정수 65.</td>
+</tr>
+<tr class="even">
+<td>Type</td>
+<td>값의 집합과 허용되는 연산 등을 규정하는 체계.</td>
+</tr>
+<tr class="odd">
+<td>Representation</td>
+<td>값을 구체적으로 나타내는 방법.</td>
+</tr>
+<tr class="even">
+<td>Object</td>
+<td>언어 실행 환경에서 다루는 데이터 실체.</td>
+</tr>
+<tr class="odd">
+<td>Encoding</td>
+<td>정해진 규칙에 따라 표현으로 변환하는 과정.</td>
+</tr>
+<tr class="even">
+<td>Raw bytes</td>
+<td>해석 규칙을 적용하기 전의 바이트 수준 데이터.</td>
+</tr>
+<tr class="odd">
+<td>Metadata</td>
+<td>타입, 구조, 단위, 의미 등을 설명하는 정보.</td>
+</tr>
+</tbody>
+</table></div>
+<p>타입을 형식적으로 생각하면 가능한 값의 영역과 그 값에 대한 연산의
+규칙을 포함한다. 예를 들어 정수에는 덧셈이 정의되지만 DNA 염기의 이름을
+더하는 연산은 일반적으로 의미가 없다. 문자열의 덧셈은 Python에서 연결을
+뜻한다. 같은 기호 +라도 피연산자의 타입에 따라 의미가 달라진다. 타입은
+단순한 저장 크기의 이름이 아니다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="177">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E8F0F8"><p><strong>Fundamental Concept | 타입(Type, Data Type)</strong></p>
+<p>타입은 가능한 값의 집합과 그 값에 허용되는 연산 및 해석 규칙을
+규정하는 개념이다. 저장 크기나 비트 배치와 밀접하지만 동일하지 않다.
+정수 65, 문자열 "65", UTF-8 바이트 b"65"는 유사한 내용을 전달할 수
+있어도 연산의 의미와 표현이 다르다. 컴퓨터는 타입과 표현에 관한 계약을
+이용하여 데이터를 해석한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="bits-bytes-and-raw-data"></span><h2 id="fcc-2a6a4dcdb9e56a555745">1.3 Bits, Bytes and Raw Data</h2>
+<p>전등 두 개가 각각 켜지거나 꺼질 수 있다면 네 가지 상태를 표현할 수
+있다. 전등 세 개라면 여덟 가지이다. 상태 하나를 추가할 때마다 가능한
+조합이 두 배가 된다. 컴퓨터는 이러한 두 상태의 구별을 기본 단위로
+활용한다. 실제 회로의 전압은 연속적인 물리량이지만 일정한 범위의 전압을
+논리적 0과 1로 구분한다. 저장 장치도 전하, 자기 상태 등 서로 다른 물리적
+방법으로 비트를 구현한다.</p>
+<p>Bit(binary digit)는 0 또는 1의 값을 갖는 정보 표현의 단위이다. 현대의
+일반적인 컴퓨터에서 8비트를 묶은 단위를 byte라고 한다. 8비트로 가능한
+패턴은 256개이다. 여기서 256은 표현할 수 있는 상태의 개수이지 가장 큰
+부호 없는 정수 값이 아니다. 0도 하나의 상태를 차지하므로 범위는 0부터
+255까지이다.</p>
+<p class="table-caption">표 1-3. 비트 수와 가능한 상태</p>
+<div class="table-scroll"><table data-source-block="183">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>비트 수</strong></th>
+<th style=";background-color:#EAF1F8"><strong>상태 수</strong></th>
+<th style=";background-color:#EAF1F8"><strong>부호 없는 정수 범위</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>2</td>
+<td>0–1</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>4</td>
+<td>0–3</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>16</td>
+<td>0–15</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>256</td>
+<td>0–255</td>
+</tr>
+<tr class="odd">
+<td>16</td>
+<td>65,536</td>
+<td>0–65,535</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table data-source-block="185">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FBF3E2"><p><strong>Mathematical Insight | n개의 비트가 만드는
+상태</strong></p>
+<p>각 자리마다 두 가지 선택이 독립적으로 가능하므로 n비트의 패턴 수는
+2ⁿ이다. 모두 정수에 대응시키면 0부터 2ⁿ − 1까지 나타낼 수 있다. 문자나
+범주를 표현할 경우에는 각 패턴에 다른 의미를 부여할 수도 있다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p>저장 용량을 말할 때 bit와 byte는 구별해야 한다. 1 byte는 8 bit이지만
+네트워크 전송률에는 보통 bit/s를, 파일 크기에는 byte를 쓴다. 또한 1 kB는
+1,000 B, 1 KiB는 1,024 B이다. 예를 들어 1,024 × 1,024개의 픽셀을 픽셀당
+1 byte로 기록하면 픽셀 데이터만 1 MiB이다. 파일 헤더, 메타데이터, 압축
+여부에 따라 실제 파일 크기는 달라진다.</p>
+<span id="raw-data와-raw-bytes"></span><h3 id="fcc-57049ac1d19cfe721acb">1.3.1 Raw Data와 Raw Bytes</h3>
+<p>바이트 자체가 언제나 특정한 타입이나 과학적 의미를 내포하는 것은
+아니다. 0x41이라는 한 바이트는 부호 없는 정수 65, ASCII의 A, 두 개의
+플래그가 설정된 비트 집합, 또는 네 염기 CAAC로 읽을 수 있다. 마지막 예는
+A=00, C=01, G=10, T=11이라는 약속을 전제로 한다. 메모리의 바이트에 타입
+표시가 반드시 붙어 있는 것은 아니지만, 프로그램의 객체나 파일 헤더에
+타입 정보를 별도로 기록할 수 있다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image14.png" style="width:5.98425in;height:2.10258in"/></p>
+<p class="figure-caption">그림 1-5. 동일한 0x41의 네 가지 해석. DNA 코드는 예시의 매핑을
+가정한다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="192">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><p><strong>Fundamental Concept | Raw라는 말은 관점에 따라
+달라진다</strong></p>
+<p>Raw data는 아직 분석이나 처리하지 않은 관측 데이터라는 의미로도
+쓰인다. Raw bytes는 바이트 수준의 표현을 강조한다. Raw type이라는 말은
+언어별로 다른 뜻을 가질 수 있으므로 일반적인 타입 분류의 정식 용어로
+사용하지 않는다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="binary-decimal-and-hexadecimal"></span><h2 id="fcc-28e11e4c8fecd0233e85">1.4 Binary, Decimal and
+Hexadecimal</h2>
+<p>십진수 365를 보면 우리는 3개의 백, 6개의 십, 5개의 일로 읽는다.
+자리의 값이 10의 거듭제곱으로 정해지기 때문이다. 이진수에서도 원리는
+같고 밑(base)만 2로 바뀐다. 01000001에서 왼쪽 첫 번째 자리는 128, 다음은
+64이며 마지막 자리는 1이다. 1이 들어 있는 두 자리의 값만 더하면 65가
+된다.</p>
+<p class="table-caption">표 1-4. 01000001의 자리값</p>
+<div class="table-scroll"><table data-source-block="197">
+<colgroup>
+<col style="width: 12%"/>
+<col style="width: 12%"/>
+<col style="width: 12%"/>
+<col style="width: 12%"/>
+<col style="width: 12%"/>
+<col style="width: 12%"/>
+<col style="width: 12%"/>
+<col style="width: 12%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>2⁷</strong></th>
+<th style=";background-color:#EAF1F8"><strong>2⁶</strong></th>
+<th style=";background-color:#EAF1F8"><strong>2⁵</strong></th>
+<th style=";background-color:#EAF1F8"><strong>2⁴</strong></th>
+<th style=";background-color:#EAF1F8"><strong>2³</strong></th>
+<th style=";background-color:#EAF1F8"><strong>2²</strong></th>
+<th style=";background-color:#EAF1F8"><strong>2¹</strong></th>
+<th style=";background-color:#EAF1F8"><strong>2⁰</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>128</td>
+<td>64</td>
+<td>32</td>
+<td>16</td>
+<td>8</td>
+<td>4</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>16진수(hexadecimal)는 0–9와 A–F의 열여섯 기호를 쓴다. 16은 2의
+4제곱이므로 네 비트를 한 자리로 표현할 수 있다. 0100은 4, 0001은 1이
+되어 0x41이 된다. 0x는 Python 등에서 16진수 표기임을 알려 주는
+접두어이다. 십진수 65, 이진수 0b1000001, 16진수 0x41은 같은 정수의 서로
+다른 표기이다.</p>
+<p class="program-caption" data-program-id="fcc-program-1-1">프로그램 1-1. COMPLETE PROGRAM · Python 3.13.5 실행 확인</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>data = b"A"
+print(data)
+print(data[0])
+print(bin(data[0]))
+print(hex(data[0]))
+print(format(data[0], "08b"))</code></pre><pre class="recorded-output"><code>Output
+b'A'
+65
+0b1000001
+0x41
+01000001</code></pre>
+<p>b"A"는 한 바이트를 포함하는 Python bytes 객체이다. data[0]은 첫
+바이트를 정수 65로 반환한다. bin()은 최소한의 이진수 문자열을 만들기
+때문에 앞의 0을 생략한다. format()의 08b는 8자리 이진수로 표시하고
+부족한 앞자리를 0으로 채운다. 이 출력 형식의 차이는 실제 저장 데이터가
+바뀌었다는 뜻이 아니다.</p>
+<span id="types-encoding-and-interpretation"></span><h2 id="fcc-a9f5ecd60bd653b5b3cb">1.5 Types, Encoding and
+Interpretation</h2>
+<p>두 사람이 숫자 1을 ‘실험 성공’, 숫자 0을 ‘실험 실패’로 약속한다면
+매우 짧은 메시지를 주고받을 수 있다. 하지만 상대방이 반대 규칙을
+사용한다면 같은 메시지에서 정반대의 결론을 얻는다. Encoding(인코딩)은
+정보를 정해진 코드로 변환하는 일이고, Decoding(디코딩)은 그 코드로부터
+원래의 기호나 값을 얻는 일이다. Interpretation(해석)은 복원된 값의
+의미를 해당 맥락에서 판단하는 일이다.</p>
+<p>DNA 염기서열은 좋은 예이다. 실제 DNA는 화학적 구조를 가진 분자이다.
+A, C, G, T는 DNA 내 네 종류의 염기를 나타내는 관례적 기호이며, 자유
+상태의 adenine 분자 자체나 DNA 분자 전체와 동일하지 않다. ACGT라는
+기호열을 컴퓨터에 전달하는 데에도 여러 표현 방법이 있다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image7.png" style="width:5.54278in;height:2.75591in"/></p>
+<p class="figure-caption">그림 1-6. DNA 표현의 여러 수준. 네 가지 오른쪽 표현은 목적에 따른
+대안이며 필수적인 순차 변환 과정은 아니다. UTF-8 값은 16진수이다.</p>
+<p>UTF-8는 기호를 바이트로 변환한다. 네 종류만 존재한다고 가정하면 A=00,
+C=01, G=10, T=11이라는 2비트 규칙도 정할 수 있다. 이 규칙으로 ACGT는
+00011011이라는 하나의 바이트에 들어간다. 그러나 N과 같은 모호한 염기
+기호를 포함하거나 실제 서열 길이, 읽기 방향, 품질 점수를 보존하려면
+별도의 규칙과 메타데이터가 필요하다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="209">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#F0EBF7"><p><strong>Technical Deep Dive | 가역성(Reversibility)과 정보
+손실(Information Loss)</strong></p>
+<p>정확한 인코딩과 디코딩 규칙을 공유하면 원 기호열을 복원할 수 있다.
+반면 측정값을 몇 개의 범주로 축약하거나 특징 벡터만 남기는 변환은
+일반적으로 가역적이지 않다. 압축과 정보 손실도 동일한 개념은 아니다.
+무손실 압축은 원 데이터를 복원할 수 있다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="primitive-type-built-in-type-and-abstract-data-type"></span><h3 id="fcc-1ceaaf39eb257fe39daf">1.5.1 Primitive Type, Built-in Type
+and Abstract Data Type</h3>
+<p>Primitive type은 언어가 기본 단위로 취급하는 타입을 뜻하지만 언어마다
+정의가 다르다. Built-in type은 언어 또는 표준 실행 환경에서 직접
+제공하는 타입이다. Python의 int, str, bytes, list, dict는 내장 타입이며
+Python에서 값은 객체로 다루어진다. C의 정수형과 Python의 int를 동일한
+메모리 구조로 가정해서는 안 된다. Python int는 고정 32비트 정수로
+제한되지 않는다.</p>
+<p>데이터 모델은 배열, 레코드, 그래프 등의 논리적 구조와 관계를
+표현한다. 이러한 모델을 실제 메모리에 배치하는 방식은 별도의 구현
+결정이다.</p>
+<p>ADT(Abstract Data Type, 추상 데이터 타입)는 내부에서 어떤 자료구조를
+사용하는지보다 외부에서 어떤 동작을 제공하고 그 동작이 어떤 의미를
+갖는지를 먼저 정의한다. 스택(Stack)은 마지막에 넣은 값을 먼저 꺼내는
+LIFO(Last In, First Out) 규칙을 갖는다. push는 값을 추가하고 pop은
+마지막 값을 제거하며 peek는 마지막 값을 확인한다. 사용자는 이 동작을
+이용하는 데 내부 자료구조를 알 필요가 없다. 배열을 이용한 스택과 연결
+리스트를 이용한 스택은 같은 ADT를 구현할 수 있다. 이 구분은 Interface와
+Implementation, Encapsulation 및 Chapter 9의 자료구조를 이해하는 기초가
+된다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image117.png" style="width:6.35in;height:3.42845in"/></p>
+<p class="figure-caption">그림 1-7. 하나의 ADT와 서로 다른 구현</p>
+<span id="타입과-바이트-표현의-계약"></span><h3 id="fcc-5a3b94d84f5ded500b54">1.5.2 타입과 바이트 표현의 계약</h3>
+<p>타입과 구체적 표현을 구분하는 가장 간단한 실험은 정수 65를 서로 다른
+방식으로 기록하는 것이다. 문자열 "65"와 정수 65는 같은 개념을 전달할 수
+있지만 같은 타입의 값은 아니다. Python 표준 라이브러리 struct는 정해진
+바이너리 형식에 따라 숫자를 바이트로 변환한다.</p>
+<p class="program-caption" data-program-id="fcc-program-1-2">프로그램 1-2. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import struct
+
+value = 65
+print(str(value).encode("ascii").hex(" "))
+print(struct.pack("&gt;B", value).hex(" "))
+print(struct.pack("&gt;I", value).hex(" "))
+print(struct.pack("&lt;I", value).hex(" "))</code></pre><pre class="recorded-output"><code>Output
+36 35
+41
+00 00 00 41
+41 00 00 00</code></pre>
+<p class="table-caption">표 1-5. 정수 65를 나타내는 서로 다른 바이트 표현</p>
+<div class="table-scroll"><table data-source-block="223">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>방식</strong></th>
+<th style=";background-color:#EAF1F8"><strong>16진수</strong></th>
+<th style=";background-color:#EAF1F8"><strong>크기</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ASCII 문자열 "65"</td>
+<td>36 35</td>
+<td>2 B</td>
+</tr>
+<tr class="even">
+<td>unsigned 8-bit</td>
+<td>41</td>
+<td>1 B</td>
+</tr>
+<tr class="odd">
+<td>unsigned 32-bit, big-endian</td>
+<td>00 00 00 41</td>
+<td>4 B</td>
+</tr>
+<tr class="even">
+<td>unsigned 32-bit, little-endian</td>
+<td>41 00 00 00</td>
+<td>4 B</td>
+</tr>
+</tbody>
+</table></div>
+<p>B는 부호 없는 1바이트 정수, I는 이 표준 형식에서 부호 없는 4바이트
+정수이다. &gt;와 &lt;는 각각 큰 자리 바이트부터 저장하는 big-endian과
+작은 자리 바이트부터 저장하는 little-endian을 지정한다. 바이트 순서는
+비트 자체를 뒤집는 것이 아니다. NumPy dtype이 수치의 종류와 크기, 바이트
+순서 등을 나타내는 이유도 여기에 있다.</p>
+<span id="결측치와-센티넬-값-수치와-측정-상태를-구별한다"></span><h3 id="fcc-9fa0dd99f233d9296a71">결측치와 센티넬 값 — 수치와 측정
+상태를 구별한다</h3>
+<p>실험에서 측정 실패, 누락 또는 품질관리 탈락은 수치 0과 다른 상태이다.
+결측값을 0이나 -999로 채우고 일반 수치와 동일한 연산을 하면 평균과
+표준편차가 왜곡된다. 센티넬 값 자체가 잘못된 것은 아니다. 일부 과학
+데이터 형식은 _FillValue 등의 명시적 계약을 제공한다. 문제는 값을
+구별하는 계약 없이 계산하는 것이다.</p>
+<p class="table-caption">표 1-6. 결측 및 값 부재를 표현하는 방법</p>
+<div class="table-scroll"><table data-source-block="229">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>표현</strong></th>
+<th style=";background-color:#E3ECF5"><strong>의미 및 주의</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>유효 수치; 결측을 뜻하지 않음</td>
+</tr>
+<tr class="even">
+<td>-999</td>
+<td>계약에 따라 결측을 나타내는 센티넬</td>
+</tr>
+<tr class="odd">
+<td>NaN</td>
+<td>IEEE 754 부동소수점 특수값; 결측 표현에도 활용</td>
+</tr>
+<tr class="even">
+<td>None</td>
+<td>Python에서 값 부재 등을 나타내는 객체</td>
+</tr>
+<tr class="odd">
+<td>NULL</td>
+<td>SQL에서 값이 알려지지 않았거나 존재하지 않는 상태 등을 표현</td>
+</tr>
+<tr class="even">
+<td>NA</td>
+<td>R, pandas 등에서 사용하는 결측 표현; 구현별 차이</td>
+</tr>
+<tr class="odd">
+<td>Validity Mask</td>
+<td>값의 유효 여부를 별도 배열/비트맵으로 기록</td>
+</tr>
+</tbody>
+</table></div>
+<p>세포 생존율의 가상 측정값이 95, 92, 결측, 91, 94%라고 하자. 유효한 네
+값의 평균은 93.0%이다. 결측치를 0으로 바꾸면 74.4%, -999를 일반 수치로
+넣으면 −125.4%가 된다. 평균 알고리즘은 정확하게 수행되었지만 입력 표현과
+의미가 잘못되어 과학적으로 무의미한 결과를 만든다.</p>
+<p><img alt="결측치 표현에 따른 세포 생존율 평균의 변화 — 가상 사례" src="media/media/image229.png" style="width:6.06299in;height:2.37115in"/></p>
+<p class="figure-caption">그림 1-8. 결측치 표현에 따른 세포 생존율 평균의 변화 — 가상 사례</p>
+<p class="program-caption" data-program-id="fcc-program-1-3">프로그램 1-3. COMPLETE PROGRAM · 결측치를 제외한 평균 · 실행 확인</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>from statistics import mean
+from math import nan, isnan
+
+values = [95.0, 92.0, nan, 91.0, 94.0]
+valid_values = [x for x in values if not isnan(x)]
+print("Valid observations:", len(valid_values))
+print("Mean:", mean(valid_values))</code></pre>
+<p class="output-label">Output</p>
+<pre class="recorded-output"><code>Valid observations: 4
+Mean: 93.0</code></pre>
+<p class="table-caption">표 1-7. 과학적 측정 상태의 구분</p>
+<div class="table-scroll"><table data-source-block="238">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>상태</strong></th>
+<th style=";background-color:#E3ECF5"><strong>의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Actual zero</td>
+<td>실제 0으로 관측</td>
+</tr>
+<tr class="even">
+<td>Not Measured</td>
+<td>측정하지 않음</td>
+</tr>
+<tr class="odd">
+<td>Measurement Failure</td>
+<td>장비 오류</td>
+</tr>
+<tr class="even">
+<td>Below LOD</td>
+<td>검출한계 미만</td>
+</tr>
+<tr class="odd">
+<td>Below LOQ</td>
+<td>정량한계 미만</td>
+</tr>
+<tr class="even">
+<td>QC Rejected</td>
+<td>품질관리 기준 미달</td>
+</tr>
+<tr class="odd">
+<td>Not Applicable</td>
+<td>해당 항목 적용 불가</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table data-source-block="239">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FFF4E2"><p><strong>Pitfall &amp; Design Consideration | 결측 제거는 과학적
+판단을 대신하지 않는다</strong></p>
+<p>결측 발생 원인에 따라 결측 제외 평균도 편향될 수 있다. 검출한계 미만,
+측정 실패, 미측정, QC 탈락을 모두 NaN으로 바꾸면 원인 정보가 사라진다.
+값과 상태를 함께 보존하고 분석 정책을 명시한다. Chapter 2에서는 NaN의
+연산, Chapter 7에서는 NULL과 데이터 모델링을 다룬다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p><img alt="32비트 정수 0x12345678의 주소 증가 방향 바이트 순서 비교" src="media/media/image230.png" style="width:6.06299in;height:1.59916in"/></p>
+<p class="figure-caption">그림 1-9. 32비트 정수 0x12345678의 주소 증가 방향 바이트 순서
+비교</p>
+<span id="characters-strings-and-text-encoding"></span><h2 id="fcc-e90f8fe8d0bbaceac83a">1.6 Characters, Strings and Text
+Encoding</h2>
+<p>초기의 문자 코드 가운데 ASCII는 7비트, 즉 128개의 코드 값을 사용한다.
+영어 알파벳과 숫자, 구두점, 제어 문자 등을 나타내며 대문자 A는 65이다.
+그러나 한글, 한자, 아랍 문자 등 세계의 다양한 문자를 표현하려면 더 넓은
+체계가 필요하다.</p>
+<p>Unicode는 문자와 코드 포인트(code point), 문자 속성 등을 정의하는
+표준이다. 대문자 A의 코드 포인트는 U+0041이고 한글 ‘가’는 U+AC00이다.
+코드 포인트를 실제 바이트로 변환하는 방법 중 하나가 UTF-8이다. UTF-8은
+유효한 Unicode 스칼라 값을 1~4바이트로 표현하며 ASCII 범위의 문자는
+동일한 한 바이트를 사용한다. 따라서 Unicode와 UTF-8은 같은 것이
+아니다.</p>
+<p class="table-caption">표 1-8. 문자·코드 포인트·UTF-8</p>
+<div class="table-scroll"><table data-source-block="246">
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>문자</strong></th>
+<th style=";background-color:#EAF1F8"><strong>코드 포인트</strong></th>
+<th style=";background-color:#EAF1F8"><strong>UTF-8 (hex)</strong></th>
+<th style=";background-color:#EAF1F8"><strong>바이트 수</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>U+0041</td>
+<td>41</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>가</td>
+<td>U+AC00</td>
+<td>EA B0 80</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>한</td>
+<td>U+D55C</td>
+<td>ED 95 9C</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>GRINNING FACE (U+1F600)</td>
+<td>U+1F600</td>
+<td>F0 9F 98 80</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<p class="program-caption" data-program-id="fcc-program-1-4">프로그램 1-4. COMPLETE PROGRAM · Python 3.13.5 실행 확인</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>text = "A가"
+raw = text.encode("utf-8")
+print(len(text), len(raw))
+print(raw.hex(" "))
+print(raw.decode("utf-8"))
+assert raw.decode("utf-8") == text</code></pre><pre class="recorded-output"><code>Output
+2 4
+41 ea b0 80
+A가</code></pre>
+<p>Python의 str은 Unicode 문자열이고 bytes는 바이트의 시퀀스이다.
+len(text)는 코드 포인트 수를 반환하므로 위 예에서는 2, len(raw)는 바이트
+수이므로 4이다. 화면에서 사람이 한 글자로 인식하는 단위가 항상 코드
+포인트 하나인 것은 아니다. 결합 문자나 조합형 한글처럼 여러 코드
+포인트로 하나의 글자 모양을 구성할 수도 있다.</p>
+<p>실험실에서 받은 CSV 파일을 읽었는데 시료 이름이 깨져 보인 경험이
+있는가? 파일의 바이트가 손상되지 않았더라도 작성할 때 사용한 문자
+인코딩과 읽을 때 사용한 인코딩이 다르면 잘못된 문자가 나타나거나 디코딩
+오류가 발생한다. 글꼴에 해당 글리프가 없는 경우는 또 다른 문제이다.
+글꼴을 바꾸는 것으로 잘못 디코딩된 문자열이 복구되지는 않는다.</p>
+<div class="table-scroll"><table data-source-block="252">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FCF0E7"><p><strong>Pitfall &amp; Design Consideration | 문자 수, 바이트 수,
+화면의 글자 수</strong></p>
+<p>문자열의 길이를 파일 저장 크기로 간주하면 한글과 다국어 데이터에서
+오류가 발생한다. Python의 str 내부 메모리 표현도 UTF-8 바이트열과
+동일하다고 가정하지 않는다. 파일 입출력 시 encoding="utf-8"과 같이 실제
+인코딩을 명시하고, 기존 파일은 원래 인코딩을 확인한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="문자-코드-포인트-코드-단위-글리프"></span><h3 id="fcc-d95167e8ecbd14f3f04d">1.6.1 문자, 코드 포인트, 코드 단위,
+글리프</h3>
+<p>한글 ‘가’를 화면에 표시하는 문제를 생각해 보자. 먼저 어떤 문자 정보를
+다룰지 정하고, 그 정보를 Unicode 코드 포인트 U+AC00으로 식별한다.
+UTF-8을 선택하면 EA B0 80이라는 세 바이트가 만들어진다. 화면에 글자를
+그리는 과정에서는 글꼴과 문자 조판이 별도로 관여한다. 파일 속에 글자
+모양 자체가 들어 있다고 생각하면 문자 인코딩과 렌더링을 혼동하게
+된다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image15.png" style="width:5.15145in;height:3.66142in"/></p>
+<p class="figure-caption">그림 1-10. 문자의 표현과 렌더링. 가(U+AC00)를 UTF-8로 인코딩한
+예.</p>
+<p class="table-caption">표 1-9. 텍스트 표현의 개념</p>
+<div class="table-scroll"><table data-source-block="259">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>개념</strong></th>
+<th style=";background-color:#EAF1F8"><strong>의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Character</td>
+<td>추상적인 문자.</td>
+</tr>
+<tr class="even">
+<td>Code point</td>
+<td>Unicode 코드 공간에서의 값. 모든 코드 포인트가 문자에 할당된 것은
+아니다.</td>
+</tr>
+<tr class="odd">
+<td>Code unit</td>
+<td>인코딩이 사용하는 기본 단위. UTF-8은 8비트, UTF-16은
+16비트이다.</td>
+</tr>
+<tr class="even">
+<td>Byte</td>
+<td>8비트의 데이터 단위.</td>
+</tr>
+<tr class="odd">
+<td>String</td>
+<td>문자열을 나타내는 논리적 데이터.</td>
+</tr>
+<tr class="even">
+<td>Glyph</td>
+<td>글꼴과 조판을 통해 표시되는 시각적 형태.</td>
+</tr>
+<tr class="odd">
+<td>Grapheme cluster</td>
+<td>사용자가 한 글자로 인식하는 단위의 근사적 경계.</td>
+</tr>
+</tbody>
+</table></div>
+<span id="unicode와-utf-8-utf-16-utf-32"></span><h3 id="fcc-7ae6e28a766099c7aa34">1.6.2 Unicode와 UTF-8, UTF-16,
+UTF-32</h3>
+<p>ASCII는 7비트 코드로 128개 값을 정의한다. Unicode는 더 큰 코드 공간과
+문자 속성을 정의하는 표준이고, UTF는 유효한 Unicode 스칼라 값을 코드
+단위로 표현하는 방식이다. UTF-8은 1~4개의 8비트 코드 단위, UTF-16은 한
+개 또는 두 개의 16비트 코드 단위, UTF-32는 한 개의 32비트 코드 단위를
+사용한다. UTF-16 및 UTF-32를 바이트로 기록하려면 바이트 순서도 정해야
+한다.</p>
+<p class="table-caption">표 1-10. ASCII와 Unicode 인코딩 비교 (16진수, BOM 제외)</p>
+<div class="table-scroll"><table data-source-block="264">
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>체계</strong></th>
+<th style=";background-color:#EAF1F8"><strong>A</strong></th>
+<th style=";background-color:#EAF1F8"><strong>가</strong></th>
+<th style=";background-color:#EAF1F8"><strong>U+1F600</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Code point</td>
+<td>U+0041</td>
+<td>U+AC00</td>
+<td>U+1F600</td>
+</tr>
+<tr class="even">
+<td>ASCII</td>
+<td>41</td>
+<td>표현 불가</td>
+<td>표현 불가</td>
+</tr>
+<tr class="odd">
+<td>UTF-8</td>
+<td>41</td>
+<td>EA B0 80</td>
+<td>F0 9F 98 80</td>
+</tr>
+<tr class="even">
+<td>UTF-16BE</td>
+<td>00 41</td>
+<td>AC 00</td>
+<td>D8 3D DE 00</td>
+</tr>
+<tr class="odd">
+<td>UTF-32BE</td>
+<td>00 00 00 41</td>
+<td>00 00 AC 00</td>
+<td>00 01 F6 00</td>
+</tr>
+</tbody>
+</table></div>
+<p>UTF-16의 D83D DE00은 보충 평면 문자를 나타내는 surrogate pair이다.
+Unicode의 surrogate 코드 포인트 자체는 스칼라 값이 아니므로 UTF-8의
+정상적인 문자 인코딩 대상으로 사용할 수 없다. BOM(Byte Order Mark)은
+일부 텍스트 형식에서 바이트 순서 등을 알려 주는 표지로 이용된다.
+UTF-8에는 바이트 순서 문제가 없고 BOM이 필수도 아니다.</p>
+<p>Surrogate Code Point는 U+D800~U+DFFF의 예약된 코드 포인트 범위를
+가리킨다. 이 범위는 정상적인 Unicode 스칼라 값이 아니다. UTF-16에서
+U+10000 이상의 스칼라 값은 두 개의 16비트 코드 단위로 표현된다. 앞쪽
+High Surrogate(U+D800~U+DBFF)와 뒤쪽 Low Surrogate(U+DC00~U+DFFF)를 합쳐
+Surrogate Pair라고 한다. 예를 들어 U+1F600(웃는 얼굴)은 UTF-16에서
+D83D와 DE00의 두 코드 단위가 된다. 서로 떨어진 surrogate 하나만으로는
+정상적인 문자를 표현하지 못한다. UTF-8은 이 문자를 다른 바이트 표현으로
+저장하며 surrogate pair를 사용하지 않는다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image118.png" style="width:6.35in;height:2.65118in"/></p>
+<p class="figure-caption">그림 1-11. UTF-16에서 보충 평면 문자의 표현</p>
+<span id="실험실-csv의-한글-깨짐과-인코딩-계약"></span><h3 id="fcc-072153e3db5c8b65eca5">실험실 CSV의 한글 깨짐과 인코딩
+계약</h3>
+<p>한국어 Windows 환경의 실험 장비나 Excel에서 저장한 CSV는 CP949 또는
+EUC-KR 계열을 사용할 수 있다. Excel 버전, 운영체제, 지역 설정과 저장
+옵션에 따라 인코딩이 달라진다. Python 3.13의 open()도 인코딩을 생략하면
+환경의 로캘과 UTF-8 Mode 등에 영향을 받으므로 언제나 UTF-8이라고
+가정하지 않는다. CP949 파일을 UTF-8로 해석하면 UnicodeDecodeError가
+발생하거나 잘못된 문자가 만들어질 수 있다.</p>
+<p class="table-caption">표 1-11. 텍스트 교환에서 만나는 인코딩</p>
+<div class="table-scroll"><table data-source-block="273">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>형식</strong></th>
+<th style=";background-color:#E3ECF5"><strong>특징</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EUC-KR</td>
+<td>기존 한글 데이터 및 시스템</td>
+</tr>
+<tr class="even">
+<td>CP949</td>
+<td>EUC-KR보다 넓은 한글 표현을 지원하는 Windows 계열 인코딩</td>
+</tr>
+<tr class="odd">
+<td>UTF-8</td>
+<td>플랫폼 간 데이터 교환</td>
+</tr>
+<tr class="even">
+<td>UTF-8-SIG</td>
+<td>UTF-8 바이트열 시작에 EF BB BF BOM을 추가하는 방식; 별개의 문자
+집합이 아님</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="장비 CSV의 인코딩을 확인한 후 디코딩한다" src="media/media/image231.png" style="width:6.06299in;height:2.021in"/></p>
+<p class="figure-caption">그림 1-12. 장비 CSV의 인코딩을 확인한 후 디코딩한다</p>
+<p class="program-caption" data-program-id="fcc-program-1-5">프로그램 1-5. COMPLETE PROGRAM · CP949와 UTF-8의 차이 · 실행 확인</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>text = "시료명,온도\n배양액 A,37.0"
+raw = text.encode("cp949")
+try:
+    print(raw.decode("utf-8"))
+except UnicodeDecodeError:
+    print("Incorrect encoding")
+print(raw.decode("cp949"))
+utf8_bom = text.encode("utf-8-sig")
+print(utf8_bom[:3].hex(" "))</code></pre>
+<p class="output-label">Output</p>
+<pre class="recorded-output"><code>Incorrect encoding
+시료명,온도
+배양액 A,37.0
+ef bb bf</code></pre>
+<p>CODE SNIPPET — 실제 CSV 파일이 필요한 예시</p>
+<p>import csv<br/>
+<br/>
+with open("experiment.csv", encoding="cp949", newline="") as f:<br/>
+rows = list(csv.reader(f))</p>
+<div class="table-scroll"><table data-source-block="282">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FFF4E2"><p><strong>Pitfall &amp; Design Consideration | 문자 깨짐을 조용히
+무시하지 않는다</strong></p>
+<p>errors="ignore"를 습관적으로 사용하면 시료명이나 식별자의 일부가
+사라져 서로 다른 시료가 동일한 것으로 해석될 수 있다. 원본 파일을
+보존하고 생성 환경의 인코딩을 기록한 뒤, 필요한 경우 UTF-8로 명시적
+변환을 수행한다. 글리프 렌더링 문제는 인코딩 문제와 구별한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="python의-str-bytes-bytearray"></span><h3 id="fcc-45883823ec5312a84026">1.6.3 Python의 str, bytes,
+bytearray</h3>
+<p><img alt="" data-alt-review="required" src="media/media/image16.png" style="width:5.98425in;height:1.10579in"/></p>
+<p class="figure-caption">그림 1-13. Python 문자열과 바이트열 사이의 변환. 동일한 인코딩 규칙을
+공유해야 한다.</p>
+<p class="program-caption" data-program-id="fcc-program-1-6">프로그램 1-6. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>text = "A가"
+raw = text.encode("utf-8")
+print(type(text))
+print(type(raw))
+print(len(text))
+print(len(raw))
+print(text[0])
+print(raw[0])
+print(raw.hex(" "))
+print(raw.decode("utf-8"))</code></pre><pre class="recorded-output"><code>Output
+&lt;class 'str'&gt;
+&lt;class 'bytes'&gt;
+2
+4
+A
+65
+41 ea b0 80
+A가</code></pre>
+<p class="table-caption">표 1-12. Python 문자열과 바이너리 시퀀스의 차이</p>
+<div class="table-scroll"><table data-source-block="290">
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>속성</strong></th>
+<th style=";background-color:#EAF1F8"><strong>str</strong></th>
+<th style=";background-color:#EAF1F8"><strong>bytes</strong></th>
+<th style=";background-color:#EAF1F8"><strong>bytearray</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>원소</td>
+<td>Unicode 코드 포인트</td>
+<td>0~255 정수</td>
+<td>0~255 정수</td>
+</tr>
+<tr class="even">
+<td>인덱싱</td>
+<td>str</td>
+<td>int</td>
+<td>int</td>
+</tr>
+<tr class="odd">
+<td>변경</td>
+<td>불변</td>
+<td>불변</td>
+<td>가변</td>
+</tr>
+<tr class="even">
+<td>길이</td>
+<td>코드 포인트 수</td>
+<td>바이트 수</td>
+<td>바이트 수</td>
+</tr>
+<tr class="odd">
+<td>용도</td>
+<td>텍스트 처리</td>
+<td>바이너리 데이터</td>
+<td>바이너리 수정</td>
+</tr>
+</tbody>
+</table></div>
+<p>text[0]은 길이 1인 문자열 A를 반환하지만 raw[0]은 첫 번째 바이트의
+정수 값 65를 반환한다. bytearray는 바이트를 직접 수정할 수 있는
+타입이다. bytes와 bytearray는 반드시 유효한 문자 인코딩을 담는 것은
+아니다. 이미지나 센서 데이터를 담을 수도 있다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="293">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#F0EBF7"><p><strong>Technical Deep Dive | Python 문자열은 UTF-8
+배열인가?</strong></p>
+<p>Python의 언어 수준에서 str은 Unicode 코드 포인트의 불변 시퀀스이다.
+CPython은 PEP 393의 유연한 문자열 표현을 사용하여 문자열의 내용에 따라
+내부 코드 단위 크기를 선택할 수 있다. 이는 구현 세부 사항이며 UTF-8 외부
+표현과 동일하지 않다. 메모리 사용량에는 객체 관리 정보도
+포함된다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="같은-글자처럼-보여도-같은-문자열인가"></span><h3 id="fcc-32b7803fa41212958e58">1.6.4 같은 글자처럼 보여도 같은
+문자열인가?</h3>
+<p>가를 하나의 코드 포인트 U+AC00으로 나타낼 수도 있고, 초성 U+1100과
+중성 U+1161을 조합하여 나타낼 수도 있다. 화면에서는 같아 보이더라도 코드
+포인트의 배열이 다르므로 길이와 비교 결과가 다를 수 있다. Unicode
+normalization은 정의된 동등성에 따라 문자열을 정규화하는 과정이다. NFC는
+가능한 경우 정준 조합을, NFD는 정준 분해를 사용한다.</p>
+<p>NFC(Normalization Form Canonical Composition)는 정준 분해 후 가능한
+조합을 수행하는 정규화 방식이다. NFD(Normalization Form Canonical
+Decomposition)는 정준 분해를 수행한다. 한글 가는 NFC에서 U+AC00 한 코드
+포인트, NFD에서 U+1100 + U+1161 두 코드 포인트가 된다. 검색할 때는
+동일하게 정규화한 값을 비교할 수 있지만 과학 기록의 원문 자체를 보존하는
+요구와는 구분한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image119.png" style="width:6.35in;height:3.65101in"/></p>
+<p class="figure-caption">그림 1-14. 같은 한글의 NFC와 NFD 표현</p>
+<p class="program-caption" data-program-id="fcc-program-1-7">프로그램 1-7. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import unicodedata as ud
+
+a = "가"
+b = "\u1100\u1161"
+print(len(a), len(b), a == b)
+print(ud.normalize("NFC", b) == a)
+print(a.encode("utf-8").hex(" "))
+print(b.encode("utf-8").hex(" "))</code></pre><pre class="recorded-output"><code>Output
+1 2 False
+True
+ea b0 80
+e1 84 80 e1 85 a1</code></pre>
+<p>시료 이름이나 연구자 이름을 검색할 때 이러한 차이가 중요할 수 있다.
+다만 모든 문자열을 무조건 정규화하는 것은 원래 기록을 보존해야 하는
+상황과 충돌할 수 있다. 원본과 검색용 정규화 표현을 구분하는 것도 하나의
+설계 방법이다. 사용자가 인식하는 글자 수는 결합 문자, 이모지 연결 등으로
+인해 코드 포인트 수와 다를 수 있다.</p>
+<span id="analog-digital-and-digitization"></span><h2 id="fcc-599d964cc4890dd9e9e9">1.7 Analog, Digital and
+Digitization</h2>
+<p>온도, 빛의 세기, 전압은 연속적으로 변할 수 있는 물리량이다. 이를
+표현하는 신호가 연속적인 범위의 값을 취하면 아날로그(analog) 신호라
+한다. 디지털 표현은 구별되는 이산적인 값 또는 기호를 사용한다. 센서에서
+얻은 연속 신호를 컴퓨터가 처리할 수 있는 숫자열로 바꾸는 과정을
+디지털화(digitization)라고 한다.</p>
+<p>예를 들어 배양조 온도를 매초 기록한다면 시간축에서 모든 순간의 온도를
+저장하는 것이 아니라 1초 간격으로 관측한다. 센서와 변환 장치가 0.1 °C
+단위로 값을 나타낸다면 관측된 값 역시 제한된 수준으로 표현된다. 시간축을
+이산화하는 sampling과 값의 수준을 이산화하는 quantization은 서로 다른
+과정이다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image8.png" style="width:6.29921in;height:0.4438in"/></p>
+<p class="figure-caption">그림 1-15. 센서 측정의 단순화된 흐름. ADC는 analog-to-digital
+converter이며 보정은 장비와 실험 절차에 따라 달라진다.</p>
+<p>ADC(Analog-to-Digital Converter, 아날로그-디지털 변환기)는 센서에서
+얻은 연속적인 전압 등 아날로그 신호를 디지털 수치로 바꾸는 장치이다.
+측정 회로와 표본화 및 양자화 조건에 따라 표현 가능한 값이 제한된다.
+분광기, 현미경 카메라, 전기생리학 측정 장치 등에서 이러한 변환이
+이루어진다. ADC 출력 숫자와 실제 물리량 사이에는 교정(Calibration)
+규칙과 단위가 필요할 수 있다.</p>
+<p>디지털화 이후의 숫자는 센서가 관측한 결과이지 물리량 그 자체가
+아니다. 측정 장비의 특성, 보정, 잡음과 단위는 데이터 해석에 여전히
+중요하다.</p>
+<span id="sampling-quantization-and-resolution"></span><h2 id="fcc-b664e15c863389bf3e7f">1.8 Sampling, Quantization and
+Resolution</h2>
+<p>사진을 확대하면 어느 순간 픽셀의 경계가 보인다. 음악을 녹음할 때도
+연속적인 소리를 일정 간격으로 측정한다. 공간 또는 시간의 표본 간격을
+얼마나 촘촘하게 선택하느냐에 따라 보존할 수 있는 변화의 범위가
+달라진다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image9.png" style="width:6.29921in;height:1.76378in"/></p>
+<p class="figure-caption">그림 1-16. 연속 신호, 표본화, 양자화. 예시에서는 0~1 범위를 8개
+수준으로 나누고 가장 가까운 수준에 대응시켰다.</p>
+<p>표본화 주파수는 단위 시간당 표본 수이다. 이상적인 대역 제한 신호를
+복원하려면 표본화 주파수가 신호의 최고 주파수의 두 배보다 커야 한다는
+것이 Nyquist–Shannon 표본화 정리의 핵심이다. 실제 장비에서는 고주파
+성분을 줄이는 필터와 여유 있는 표본화 주파수가 필요하다. 그렇지 않으면
+빠른 변화가 느린 변화로 나타나는 aliasing이 발생할 수 있다.</p>
+<p>양자화에서는 가능한 값의 개수가 제한된다. 예를 들어 0~1 V를 양 끝점을
+포함하는 256개 수준으로 나타내면 인접 수준 간격은 1/255 V, 약 3.92
+mV이다. 가장 가까운 수준으로 반올림하고 범위를 벗어나지 않는 이상적
+모델에서는 최대 양자화 오차가 약 1.96 mV이다. 실제 ADC는 전이 구간과
+기준 전압의 정의에 따라 LSB 간격을 다르게 정의할 수 있다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="317">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF4ED"><p><strong>Scientific Background | Resolution은 Accuracy와
+다르다</strong></p>
+<p>센서 출력이 0.01 °C 단위라고 해서 참값과의 차이가 0.01 °C 이내라는
+뜻은 아니다. 분해능은 구별 가능한 변화의 크기, 정확도는 참값 또는
+기준값과의 일치 정도에 관한 개념이다. 장비의 잡음, 보정 오차 및 광학적
+한계는 비트 수를 늘리는 것만으로 해결되지 않는다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p>양자화(Quantization)는 연속적이거나 더 세밀한 값을 제한된 표현
+수준으로 대응시키는 과정이다. 예를 들어 8비트 부호 없는 값은 256개
+수준을 표현할 수 있다. 수준 간의 간격이 일정한 균일 양자화에서는 가장
+가까운 수준으로 대응시킬 때 양자화 오차가 발생한다. 측정 장비의 정확도는
+양자화 해상도 외에도 센서 잡음, 교정, 비선형성 등 여러 요인에 좌우된다.
+AI에서 모델 가중치와 활성값을 INT8 또는 INT4 등으로 표현하는 양자화도
+제한된 표현 수준을 활용하지만 목적과 구체적인 변환 방법이 다르다.
+FP16/BF16 정밀도 변환과 정수 기반 양자화를 무조건 동일한 기술로 간주하지
+않는다.</p>
+<span id="동적-범위-잡음-및-포화"></span><h3 id="fcc-24e0dae72be28e7dc578">동적 범위, 잡음 및 포화</h3>
+<p>양자화 분해능과 동적 범위는 다르다. 동적 범위(Dynamic Range)는 최대
+유효 신호와 최소 검출 가능 신호의 비율로 이해할 수 있으며, 구체적인
+정의는 측정 시스템에 따라 달라진다. 영상 센서에서는 포화 용량과 읽기
+잡음 등이 영향을 미친다. 16비트 파일이라고 해서 센서가 실제로 16비트의
+유효 정보를 제공하는 것은 아니다.</p>
+<p class="table-caption">표 1-13. 측정 장비에서 구별해야 하는 개념</p>
+<div class="table-scroll"><table data-source-block="323">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>개념</strong></th>
+<th style=";background-color:#E3ECF5"><strong>의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input Range</td>
+<td>ADC가 받아들일 수 있는 입력 범위</td>
+</tr>
+<tr class="even">
+<td>Bit Depth</td>
+<td>표현에 사용되는 비트 수</td>
+</tr>
+<tr class="odd">
+<td>Quantization Resolution</td>
+<td>인접 표현 수준의 간격</td>
+</tr>
+<tr class="even">
+<td>Dynamic Range</td>
+<td>최대 유효 신호/최소 검출 가능 신호</td>
+</tr>
+<tr class="odd">
+<td>Noise Floor</td>
+<td>검출을 제한하는 잡음 수준</td>
+</tr>
+<tr class="even">
+<td>Saturation</td>
+<td>센서 또는 회로의 표현 한계 초과</td>
+</tr>
+<tr class="odd">
+<td>Clipping</td>
+<td>범위 밖 값이 경계값 등으로 잘려 기록되는 현상</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="8비트 출력의 포화 — 서로 다른 강도가 동일한 255로 기록된다. 이상화된 모델." src="media/media/image232.png" style="width:6.06299in;height:2.73388in"/></p>
+<p class="figure-caption">그림 1-17. 8비트 출력의 포화 — 서로 다른 강도가 동일한 255로
+기록된다. 이상화된 모델.</p>
+<p><img alt="형광 현미경 노출의 개념 실험 — 노출 증가와 포화. 이상적인 선형 센서 가정." src="media/media/image233.png" style="width:6.06299in;height:2.76893in"/></p>
+<p class="figure-caption">그림 1-18. 형광 현미경 노출의 개념 실험 — 노출 증가와 포화. 이상적인
+선형 센서 가정.</p>
+<p>가상의 8비트 형광 영상에서 노출을 늘렸을 때 서로 다른 밝기가 모두
+255로 기록될 수 있다. 이미 포화된 측정값만으로 원래의 실제 밝기를
+정확하게 복원할 수 없다. AI가 추정하는 것은 추가 가정에 따른 추정이지
+원래 측정값의 자동 복원이 아니다. 생명과학의 형광 현미경 및 Western
+blot, 화학의 흡광도 및 질량분석 검출기, 물리학의 광센서·방사선 검출기,
+재료과학의 분광 영상·X-ray 검출기에도 같은 주의가 필요하다.</p>
+<p>측정 양자화와 AI 모델 양자화는 제한된 표현 수준을 이용하지만 목적과
+구체적인 방법은 다르다. INT8·INT4 정수 양자화와 FP16·BF16 부동소수점
+표현을 동일시하지 않는다. Chapter 2에서는 비트 구조와 정밀도, 연산
+오차를 더 깊게 다룬다.</p>
+<p class="table-caption">표 1-14. 측정 양자화와 AI 모델 양자화의 비교</p>
+<div class="table-scroll"><table data-source-block="331">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>구분</strong></th>
+<th style=";background-color:#DCE8F4"><strong>측정 및 신호</strong></th>
+<th style=";background-color:#DCE8F4"><strong>AI 모델</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>대상</td>
+<td>연속적인 신호나 측정값</td>
+<td>가중치, 활성값 등</td>
+</tr>
+<tr class="even">
+<td>목적</td>
+<td>디지털 표현</td>
+<td>메모리 및 계산 비용 절감 가능성</td>
+</tr>
+<tr class="odd">
+<td>사례</td>
+<td>8비트·16비트 영상</td>
+<td>INT8·INT4 모델</td>
+</tr>
+<tr class="even">
+<td>주의</td>
+<td>센서 오차, 표현 범위, 양자화 오차</td>
+<td>정확도, scale, zero-point, 지원 하드웨어</td>
+</tr>
+</tbody>
+</table></div>
+<span id="serialization-data-models-and-file-formats"></span><h2 id="fcc-32e0e2125e0986c0ccbd">1.9 Serialization, Data Models and
+File Formats</h2>
+<p>Python에서 실험 기록을 하나의 객체로 만들었다고 하자. 프로그램을
+종료하고 다시 실행하거나 다른 컴퓨터로 보내려면 그 객체를 저장하거나
+전송할 수 있는 표현으로 변환해야 한다. Serialization(직렬화)은 데이터
+구조를 저장 또는 전송할 수 있는 형태로 변환하는 과정이다.
+Deserialization은 그 형태를 다시 읽어 데이터 구조를 구성하는
+과정이다.</p>
+<p>파일 형식(file format)은 파일 내부의 구조와 값의 해석 규칙을
+정의한다. 문자 인코딩은 텍스트를 바이트로 바꾸는 규칙이다. 예를 들어
+JSON은 객체, 배열, 숫자, 문자열 등의 구조를 나타내는 텍스트 형식이며, 그
+텍스트를 UTF-8로 인코딩해 파일에 기록할 수 있다. CSV는 표 형태를
+텍스트로 교환하기 편리하지만 열 타입이나 단위를 자체적으로 강제하지
+않는다.</p>
+<p class="program-caption" data-program-id="fcc-program-1-8">프로그램 1-8. COMPLETE PROGRAM · Python 3.13.5 실행 확인</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import json
+
+record = {"sample": "B01", "value": 37.0, "unit": "C"}
+text = json.dumps(record)
+raw = text.encode("utf-8")
+restored = json.loads(raw.decode("utf-8"))
+print(text)
+print(restored == record)
+assert restored == record</code></pre><pre class="recorded-output"><code>Output
+{"sample": "B01", "value": 37.0, "unit": "C"}
+True</code></pre>
+<p>이 실험은 Python 딕셔너리를 JSON 텍스트로 직렬화한 뒤 UTF-8 바이트로
+인코딩하고, 반대 과정을 거쳐 같은 값을 복원한다. 모든 Python 객체가
+JSON으로 그대로 표현되는 것은 아니다. 배열 타입, 날짜, 특수한 수치, 객체
+간 참조 등은 추가 규칙이 필요할 수 있다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="339">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#F0EBF7"><p><strong>Technical Deep Dive | 바이트 순서와 형식의
+계약</strong></p>
+<p>16비트 정수 0x1234는 big-endian 순서에서 12 34, little-endian
+순서에서 34 12라는 두 바이트로 기록된다(16진수). 여러 바이트를 숫자로
+복원하려면 타입, 길이, 바이트 순서를 알아야 한다. 형식 규격은 이런
+약속을 공유하기 위한 것이다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="메모리-내부-모델과-외부-표현"></span><h3 id="fcc-b9013a6cb040c2fd0849">1.9.1 메모리 내부 모델과 외부
+표현</h3>
+<p>프로그램에서 딕셔너리를 작성한다고 해서 메모리 속에 Python 소스
+텍스트가 그대로 놓이는 것은 아니다. 실행 환경은 딕셔너리 객체와 키 및 값
+객체를 관리하고 이들 사이의 참조 관계를 구성한다. 프로그램을 종료하면 그
+객체의 주소를 다음 프로그램에서 그대로 사용할 수 없다. 다른 언어,
+운영체제, 컴퓨터에서 같은 의미를 읽으려면 공통의 외부 표현이
+필요하다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image17.png" style="width:5.98425in;height:3.26314in"/></p>
+<p class="figure-caption">그림 1-19. JSON 텍스트 직렬화와 문자 인코딩의 구분. 바이너리
+직렬화에는 텍스트 중간 단계가 없을 수 있다.</p>
+<p class="program-caption" data-program-id="fcc-program-1-9">프로그램 1-9. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import json
+
+sample = {"id": "S001", "od600": 0.82, "valid": True}
+text = json.dumps(sample, separators=(",", ":"))
+raw = text.encode("utf-8")
+print(text)
+print(raw.hex(" "))
+print(json.loads(raw.decode("utf-8")))</code></pre><pre class="recorded-output"><code>Output
+{"id":"S001","od600":0.82,"valid":true}
+7b 22 69 64 22 3a 22 53 30 30 31 22 2c 22 6f 64 36 30 30 22 3a 30 2e 38 32 2c 22 76 61 6c 69 64 22 3a 74 72 75 65 7d
+{'id': 'S001', 'od600': 0.82, 'valid': True}</code></pre>
+<p>JSON은 Python의 dict 자체를 저장하는 것이 아니라 JSON 데이터 모델의
+객체로 변환한다. True는 JSON의 true가 된다. 문자열을 UTF-8로 인코딩하면
+디스크나 네트워크에 전달할 바이트가 만들어진다. 역직렬화 시 파서는
+문법을 분석하여 새로운 Python 객체를 구성한다. 직렬화와 인코딩이라는
+용어는 넓은 의미에서는 겹칠 수 있으나 여기에서는 구조 변환과 문자 표현
+변환을 구분하여 설명한다.</p>
+<p class="table-caption">표 1-15. 외부 데이터 표현과 관련된 기술</p>
+<div class="table-scroll"><table data-source-block="350">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>기술</strong></th>
+<th style=";background-color:#EAF1F8"><strong>목적 및 예</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Serialization</td>
+<td><p>구조를 저장·전송 가능한 표현으로 변환: JSON, MessagePack</p>
+<p>객체나 구조를 파일 또는 네트워크로 옮길 수 있는 표현으로 바꾼다. 외부
+표현이 원래의 타입·관계까지 모두 보존하는지는 형식의 계약에 달려
+있다.</p></td>
+</tr>
+<tr class="even">
+<td>Deserialization</td>
+<td><p>외부 표현으로부터 데이터 구조 구성: JSON parser</p>
+<p>파서가 외부 표현을 읽어 사용할 수 있는 구조를 만든다. 스키마, 버전,
+호환성, 입력 신뢰성을 확인한다.</p></td>
+</tr>
+<tr class="odd">
+<td>Character encoding</td>
+<td><p>문자와 바이트 표현 변환: UTF-8</p>
+<p>문자 코드 포인트를 바이트 표현에 대응시킨다. 읽는 쪽이 같은 규칙을
+사용해야 의미를 복원한다.</p></td>
+</tr>
+<tr class="even">
+<td>Binary encoding</td>
+<td><p>값을 바이너리 규칙으로 표현: 정수, IEEE 754</p>
+<p>정수의 비트 폭, 부호, byte order, 부동소수점 규격 등을 합의해야
+동일한 값으로 해석한다.</p></td>
+</tr>
+<tr class="odd">
+<td>Compression</td>
+<td><p>표현 크기 감소: gzip, zstd</p>
+<p>무손실 압축은 원본을 복원하지만 손실 압축은 일부 정보를 버린다.
+압축률과 압축 해제 비용을 함께 고려한다.</p></td>
+</tr>
+<tr class="even">
+<td>Encryption</td>
+<td><p>허가 없는 해석 방지: AES</p>
+<p>암호와 키를 이용해 권한 없는 해석을 어렵게 한다. 무결성 및 인증은
+적절한 암호화 방식과 관리가 필요하다.</p></td>
+</tr>
+<tr class="odd">
+<td>File format</td>
+<td><p>파일 구성과 해석 규칙: PNG, TIFF, HDF5</p>
+<p>형식 규격은 구조와 필드, 해석 방법을 정한다. 확장자만 바꿔서는 형식이
+변하지 않는다.</p></td>
+</tr>
+<tr class="even">
+<td>Schema</td>
+<td><p>구조, 타입, 제약 정의: JSON Schema</p>
+<p>필드 이름, 타입, 필수 여부, 범위 등을 정의한다. 스키마 버전과 검증은
+데이터 교환의 계약에 해당한다.</p></td>
+</tr>
+</tbody>
+</table></div>
+<span id="round-trip-무엇이-보존되는가"></span><h3 id="fcc-9e5123ba539052526e54">1.9.2 Round-trip: 무엇이
+보존되는가?</h3>
+<p class="program-caption" data-program-id="fcc-program-1-10">프로그램 1-10. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import json
+
+original = (10, 20, 30)
+serialized = json.dumps(original)
+restored = json.loads(serialized)
+print(original, type(original))
+print(serialized, type(serialized))
+print(restored, type(restored))</code></pre><pre class="recorded-output"><code>Output
+(10, 20, 30) &lt;class 'tuple'&gt;
+[10, 20, 30] &lt;class 'str'&gt;
+[10, 20, 30] &lt;class 'list'&gt;</code></pre>
+<p>세 원소는 보존되었지만 tuple은 list로 바뀌었다. JSON 배열에는
+Python의 tuple과 list를 구별할 정보가 없기 때문이다. 같은 값이라는
+표현은 어떤 동등성 기준을 사용하느냐에 따라 달라진다. 같은 객체를
+가리키는 참조 관계도 일반적인 JSON으로는 자동 보존되지 않는다. 수치
+정밀도 역시 읽는 구현의 숫자 타입에 따라 달라질 수 있다.</p>
+<p class="table-caption">표 1-16. 직렬화의 왕복 변환에서 확인할 보존 조건</p>
+<div class="table-scroll"><table data-source-block="358">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>기준</strong></th>
+<th style=";background-color:#EAF1F8"><strong>확인할 사항</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Value preservation</td>
+<td>값이 같게 복원되는가?</td>
+</tr>
+<tr class="even">
+<td>Type preservation</td>
+<td>tuple, list, dtype 등을 구별하는가?</td>
+</tr>
+<tr class="odd">
+<td>Structure preservation</td>
+<td>차원, 키, 중첩 구조를 보존하는가?</td>
+</tr>
+<tr class="even">
+<td>Numerical precision</td>
+<td>유효 숫자 및 특수값을 보존하는가?</td>
+</tr>
+<tr class="odd">
+<td>Object identity / reference</td>
+<td>공유 참조나 순환 참조를 재구성하는가?</td>
+</tr>
+<tr class="even">
+<td>Semantic preservation</td>
+<td>단위, 좌표계, 측정 의미를 보존하는가?</td>
+</tr>
+<tr class="odd">
+<td>Round-trip compatibility</td>
+<td>다른 구현과 버전에서도 계약을 유지하는가?</td>
+</tr>
+</tbody>
+</table></div>
+<span id="file-type은-무엇을-의미하는가"></span><h3 id="fcc-f63cbc8835804d23a565">1.9.3 File Type은 무엇을
+의미하는가?</h3>
+<p>Windows 탐색기에서 파일 이름 뒤의 .png를 .txt로 바꾸면 아이콘과 연결
+프로그램이 달라질 수 있다. 그렇다고 이미지 데이터가 텍스트로 바뀌지는
+않는다. File type이라는 말은 사용자 인터페이스에서 확장자나 연결
+프로그램을 뜻하기도 하고, 데이터의 실제 형식이나 전송 시 media type을
+뜻하기도 한다. 이들을 구분해야 파일을 올바르게 읽을 수 있다.</p>
+<p class="table-caption">표 1-17. 파일의 종류를 나타내는 여러 개념</p>
+<div class="table-scroll"><table data-source-block="363">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>개념</strong></th>
+<th style=";background-color:#EAF1F8"><strong>예 및 의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data type</td>
+<td><p>int32, float64, str — 값의 타입</p>
+<p>허용 값과 연산을 정의한다. 같은 값도 서로 다른 타입으로 표현될 수
+있다.</p></td>
+</tr>
+<tr class="even">
+<td>Data model</td>
+<td><p>Array, Table, Tree — 논리 구조</p>
+<p>객체와 관계를 어떤 논리적 구조로 표현할지 결정한다. 저장장치의 물리적
+배치와 구별한다.</p></td>
+</tr>
+<tr class="odd">
+<td>Encoding</td>
+<td><p>UTF-8, UTF-16 — 표현 변환 규칙</p>
+<p>기호나 값을 코드로 바꾸는 규칙이다. 문자열 인코딩과 수치 바이너리
+인코딩 모두 가능하다.</p></td>
+</tr>
+<tr class="even">
+<td>Serialization format</td>
+<td><p>JSON, MessagePack — 구조의 외부 표현</p>
+<p>구조를 외부에서 읽거나 전달할 수 있는 형태로 표현한다. 타입·참조 보존
+여부는 형식마다 다르다.</p></td>
+</tr>
+<tr class="odd">
+<td>File format</td>
+<td><p>PNG, TIFF, HDF5 — 파일 내부의 구성 및 해석 규칙</p>
+<p>파일 내부 구조와 해석 규칙이다. 헤더, 데이터 블록, 메타데이터 등이
+규격에 따라 구성될 수 있다.</p></td>
+</tr>
+<tr class="even">
+<td>File extension</td>
+<td><p>.txt, .json, .png — 이름에 붙는 관례</p>
+<p>파일명에 붙이는 관례로 실제 내부 바이트와 일치하지 않을 수
+있다.</p></td>
+</tr>
+<tr class="odd">
+<td>Media type</td>
+<td><p>text/plain, image/png — 표준화된 종류 식별자</p>
+<p>HTTP 등에서 데이터 종류를 전달하는 식별자이다. 실제 데이터의 유효성
+검증을 대체하지 않는다.</p></td>
+</tr>
+<tr class="even">
+<td>File signature</td>
+<td><p>Magic number — 형식 식별용 바이트 패턴</p>
+<p>일부 포맷의 첫 바이트 등에서 형식을 알아보는 표지이다. 모든 파일이
+서명을 갖는 것은 아니다.</p></td>
+</tr>
+<tr class="odd">
+<td>Schema</td>
+<td><p>JSON Schema, Arrow Schema — 구조와 타입 및 제약</p>
+<p>데이터의 필드, 타입, 구조 및 제약을 검증할 수 있는 계약이다. 규격에
+따른 버전 호환성도 중요하다.</p></td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="" data-alt-review="required" src="media/media/image18.png" style="width:5.73728in;height:3.66142in"/></p>
+<p class="figure-caption">그림 1-20. 파일 확장자와 실제 파일 형식은 별개이다. 파서는 형식
+규격을 적용한다.</p>
+<p class="table-caption">표 1-18. 파일을 바이트로 읽었을 때 보이는 예</p>
+<div class="table-scroll"><table data-source-block="368">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>파일</strong></th>
+<th style=";background-color:#EAF1F8"><strong>처음 바이트(16진수)</strong></th>
+<th style=";background-color:#EAF1F8"><strong>해석</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>sample.txt</td>
+<td>41 EA B0 80</td>
+<td>A가, UTF-8 텍스트</td>
+</tr>
+<tr class="even">
+<td>sample.json</td>
+<td>7B 22 69 64 22 3A 31 7D</td>
+<td>{"id":1}, JSON 텍스트</td>
+</tr>
+<tr class="odd">
+<td>sample.png</td>
+<td>89 50 4E 47 0D 0A 1A 0A ...</td>
+<td>PNG signature 및 chunk</td>
+</tr>
+<tr class="even">
+<td>sample.npy</td>
+<td>93 4E 55 4D 50 59 01 00 ...</td>
+<td>NPY magic, 버전, 헤더, 배열</td>
+</tr>
+</tbody>
+</table></div>
+<p>Header는 파일의 구조와 해석에 필요한 정보를 담는 부분이고 payload는
+실제 전달하려는 데이터에 해당한다. Metadata는 헤더 또는 다른 구조에
+포함될 수 있다. 모든 형식에 고정 헤더나 magic number가 존재하는 것은
+아니다. CSV나 일반 텍스트는 서명 없이 내용과 외부 정보를 통해 식별해야
+할 수 있다. 서명이 맞는다고 파일 전체가 유효하다고 단정할 수도 없다.
+파서는 구조, 길이, 제약과 버전을 검증해야 한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image120.png" style="width:6.35in;height:0.87056in"/></p>
+<p class="figure-caption">그림 1-21. Header와 Payload의 개념적 구조</p>
+<p>모든 파일에 고정 헤더가 존재하는 것은 아니며, metadata가 별도의
+블록이나 인덱스에 놓일 수도 있다.</p>
+<span id="파일을-실제-바이트로-읽어-보기"></span><h3 id="fcc-90ffba3d1af619c73b1a">1.9.4 파일을 실제 바이트로 읽어
+보기</h3>
+<p>다음 실험은 임시 디렉터리에 작은 텍스트와 JSON 파일을 작성한 후
+바이너리 모드로 읽는다. 파일 확장자를 바꾸어도 바이트가 그대로인지 직접
+확인할 수 있다. 기존 사용자 파일을 변경하지 않는다.</p>
+<p class="program-caption" data-program-id="fcc-program-1-11">프로그램 1-11. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as directory:
+    path = Path(directory) / "sample.txt"
+    path.write_text("A가", encoding="utf-8")
+    with path.open("rb") as f:
+        header = f.read(32)
+    print(header.hex(" "))
+    renamed = path.rename(path.with_suffix(".bin"))
+    print(renamed.read_bytes() == header)
+    j = Path(directory) / "sample.json"
+    j.write_text('{"id":1}', encoding="utf-8")
+    print(j.read_bytes().hex(" "))</code></pre><pre class="recorded-output"><code>Output
+41 ea b0 80
+True
+7b 22 69 64 22 3a 31 7d</code></pre>
+<p>이미 존재하는 PNG를 조사하려면 다음 코드를 이용한다. sample.png가
+현재 작업 디렉터리에 존재해야 하므로 독립 실행 예제는 아니다.</p>
+<p>SNIPPET — sample.png 필요, 독립 실행 불가</p>
+<p>from pathlib import Path<br/>
+with Path("sample.png").open("rb") as f:<br/>
+header = f.read(32)<br/>
+print(header)<br/>
+print(header.hex(" "))</p>
+<p>텍스트 모드에서는 Python이 바이트와 문자열을 인코딩·디코딩하며 줄바꿈
+변환도 수행할 수 있다. 바이너리 모드 rb에서는 bytes를 읽는다. Windows의
+파일 연결(File Association)은 확장자와 응용 프로그램의 연결이며 파일
+내용의 변환이 아니다. Linux에서는 file sample.png로 형식을 추정하고 xxd
+-l 32 sample.png로 처음 32바이트를 16진수로 조사할 수 있다. 해당 도구의
+설치 여부와 판별 결과는 환경에 따라 달라진다.</p>
+<span id="self-describing-format과-schema"></span><h3 id="fcc-db0bb9482ba11f30f585">1.9.5 Self-describing format과
+Schema</h3>
+<p>형식 내부에 타입과 구조를 기술하는 형식은 외부 스키마만 사용하는
+방식보다 데이터 해석에 필요한 정보를 파일 안에서 더 많이 얻을 수 있다.
+그러나 self-describing이라는 말이 과학적 의미까지 자동으로 보존한다는
+뜻은 아니다. 예를 들어 배열의 dtype과 shape가 기록되어 있어도 픽셀
+크기와 측정 단위는 연구자가 별도로 기록해야 한다. 반대로 Protocol
+Buffers처럼 메시지 스키마를 공유하는 형식에서는 수신 측이 적절한
+스키마를 알아야 한다. 버전 변경 시 필드 추가·삭제와 호환성 규칙을
+검토해야 한다.</p>
+<p class="table-caption">표 1-19. 직렬화 및 과학 데이터 저장 방식</p>
+<div class="table-scroll"><table data-source-block="386">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>방식</strong></th>
+<th style=";background-color:#EAF1F8"><strong>주요 성격</strong></th>
+<th style=";background-color:#EAF1F8"><strong>타입·구조</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CSV</td>
+<td>표 형태 텍스트</td>
+<td>제한적</td>
+</tr>
+<tr class="even">
+<td>JSON</td>
+<td>구조화 텍스트</td>
+<td>JSON 모델</td>
+</tr>
+<tr class="odd">
+<td>Pickle</td>
+<td>Python 객체 직렬화</td>
+<td>다양한 타입·참조 관계</td>
+</tr>
+<tr class="even">
+<td>MessagePack</td>
+<td>바이너리 직렬화</td>
+<td>기본 데이터 타입</td>
+</tr>
+<tr class="odd">
+<td>Protocol Buffers</td>
+<td>스키마 기반 바이너리</td>
+<td>정의된 메시지 타입</td>
+</tr>
+<tr class="even">
+<td>NumPy NPY</td>
+<td>배열 저장</td>
+<td>dtype, shape, 배열 순서</td>
+</tr>
+<tr class="odd">
+<td>Apache Arrow</td>
+<td>열 지향 메모리 표현 및 IPC</td>
+<td>풍부한 타입과 스키마</td>
+</tr>
+<tr class="even">
+<td>HDF5</td>
+<td>계층적 과학 데이터 저장</td>
+<td>배열 타입, 차원, 속성</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table data-source-block="388">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FCF0E7"><p><strong>Pitfall &amp; Design Consideration | 신뢰할 수 없는
+Pickle은 읽지 않는다</strong></p>
+<p>Pickle은 역직렬화 과정에서 임의 코드 실행이 가능하므로 신뢰할 수 없는
+출처의 파일을 열어서는 안 된다. 형식이 단순히 바이너리라는 이유로 더
+안전한 것도 아니다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p class="table-caption">표 1-20. 신뢰할 수 없는 Pickle을 대신하는 데이터 저장 선택지</p>
+<div class="table-scroll"><table data-source-block="391">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>데이터 또는 목적</strong></th>
+<th style=";background-color:#DCE8F4"><strong>대안</strong></th>
+<th style=";background-color:#DCE8F4"><strong>설명 및 주의</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>일반 구조화 데이터</td>
+<td>JSON</td>
+<td>언어 간 교환에 유리하며 임의 Python 객체는 자동 복원하지
+않는다.</td>
+</tr>
+<tr class="even">
+<td>측정 테이블</td>
+<td>CSV, Parquet</td>
+<td>표 데이터 교환 또는 대규모 열 중심 분석에 활용한다.</td>
+</tr>
+<tr class="odd">
+<td>NumPy 배열</td>
+<td>NPY, NPZ</td>
+<td>shape와 dtype을 보존. 신뢰할 수 없는 입력은 allow_pickle=False로
+처리한다.</td>
+</tr>
+<tr class="even">
+<td>대규모 배열</td>
+<td>HDF5, Zarr</td>
+<td>다차원 배열과 부분 접근을 지원한다.</td>
+</tr>
+<tr class="odd">
+<td>모델 텐서 가중치</td>
+<td>Safetensors</td>
+<td>임의 코드 실행을 전제로 하지 않는 텐서 저장 형식이다.</td>
+</tr>
+<tr class="even">
+<td>관계형 연구 데이터</td>
+<td>SQLite</td>
+<td>스키마와 질의를 이용해 구조화하여 저장한다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pickle은 신뢰할 수 있는 Python 내부 환경에서 객체를 저장하고 복원할
+때 유용할 수 있다. 그러나 신뢰할 수 없는 pickle 데이터를 역직렬화하면
+임의 코드 실행이 가능하므로 절대 무조건 로드하지 않는다. 위 대안 역시
+모든 보안 위험을 제거하거나 모든 Python 객체를 보존하는 것은 아니다.
+목적에 맞는 데이터 모델을 정하고 입력 형식과 크기를 검증한다.</p>
+<span id="과학-영상의-손실-압축과-다차원-파일-형식"></span><h3 id="fcc-d32ee312e281fbbaea4e">과학 영상의 손실 압축과 다차원 파일
+형식</h3>
+<p>무손실 압축(Lossless Compression)은 원래 값을 정확히 복원한다.
+일반적인 JPEG 손실 압축(Lossy Compression)은 주파수 성분 변환과 양자화
+등의 과정에서 정보를 잃는다. 고주파 성분만을 제거한다고 설명할 수는
+없다. 사람의 눈에 거의 같은 영상도 픽셀별 수치가 달라질 수 있어 세포
+경계 검출, 면적·원형도, 형광 강도, Texture Feature 및 AI 학습에 영향을
+준다. 원시 측정 데이터와 발표용 이미지를 별도로 보존한다.</p>
+<p><img alt="압축 전후의 값 보존 비교 — 수치는 개념 설명용" src="media/media/image234.png" style="width:6.06299in;height:2.16289in"/></p>
+<p class="figure-caption">그림 1-22. 압축 전후의 값 보존 비교 — 수치는 개념 설명용</p>
+<p class="table-caption">표 1-21. 과학 영상과 다차원 데이터의 형식</p>
+<div class="table-scroll"><table data-source-block="399">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>형식</strong></th>
+<th style=";background-color:#E3ECF5"><strong>특징 및 응용</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>JPEG</td>
+<td>일반적으로 손실 압축; 발표·미리보기</td>
+</tr>
+<tr class="even">
+<td>PNG</td>
+<td>무손실 압축; 마스크 및 일반 2D 영상</td>
+</tr>
+<tr class="odd">
+<td>TIFF</td>
+<td>여러 비트 깊이 및 압축 방식; 정량 영상</td>
+</tr>
+<tr class="even">
+<td>OME-TIFF</td>
+<td>TIFF와 OME 메타데이터; 다차원 현미경 영상</td>
+</tr>
+<tr class="odd">
+<td>HDF5</td>
+<td>계층적 다차원 데이터; 실험 및 시뮬레이션</td>
+</tr>
+<tr class="even">
+<td>Zarr</td>
+<td>Chunk 기반 배열; 부분 접근, 병렬·클라우드 분석</td>
+</tr>
+<tr class="odd">
+<td>OME-Zarr</td>
+<td>생명과학 영상의 다차원 구조, 메타데이터</td>
+</tr>
+<tr class="even">
+<td>NetCDF</td>
+<td>차원·변수·속성; 기후, 해양, 물리 시뮬레이션</td>
+</tr>
+<tr class="odd">
+<td>NPY / NPZ</td>
+<td>NumPy 배열 저장 및 복원</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table data-source-block="400">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FFF4E2"><p><strong>Pitfall &amp; Design Consideration | 형식만으로 무손실
+보존을 보장할 수 없다</strong></p>
+<p>TIFF, HDF5, Zarr를 사용하더라도 압축 옵션, dtype 변환 및 메타데이터
+기록 방식에 따라 손실이 발생할 수 있다. 정량 분석용 원시 데이터는 무손실
+저장 정책과 round-trip 검증으로 보호한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p><img alt="다차원 과학 영상은 픽셀 배열과 해석 정보의 결합이다" src="media/media/image235.png" style="width:6.06299in;height:2.021in"/></p>
+<p class="figure-caption">그림 1-23. 다차원 과학 영상은 픽셀 배열과 해석 정보의 결합이다</p>
+<p>Shape가 (T,C,Z,Y,X)=(10,3,20,1024,1024)인 배열의 값만 보존하고 채널의
+의미, 픽셀 크기, Z 간격, 시간 간격을 잃으면 과학적인 해석이 달라질 수
+있다. Self-describing 형식은 구조를 보존하는 데 도움이 되지만 측정의
+의미까지 자동으로 보장하지 않는다. Chapter 4에서는 Chunk와 I/O 성능,
+Chapter 7에서는 데이터와 메타데이터의 관리에 초점을 맞춘다.</p>
+<span id="과학-데이터에서-보존해야-하는-것"></span><h3 id="fcc-aba022f607f2ec6e3ef4">1.9.6 과학 데이터에서 보존해야 하는
+것</h3>
+<p>1024 × 1024 크기의 16비트 현미경 영상은 픽셀 배열만 2,097,152바이트(2
+MiB)를 차지한다. 이 데이터가 모두 복원되더라도 어떤 이미지인지 충분히 알
+수 있는 것은 아니다. 데이터 타입과 배열의 차원, 바이트 순서가 있어야
+수치 배열을 정확히 읽고, 픽셀의 물리적 크기와 촬영 조건이 있어야 연구
+데이터로 활용할 수 있다.</p>
+<p class="table-caption">표 1-22. 현미경 영상의 표현과 의미를 복원하기 위한 정보</p>
+<div class="table-scroll"><table data-source-block="407">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>항목</strong></th>
+<th style=";background-color:#EAF1F8"><strong>예</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shape</td>
+<td><p>(1024, 1024)</p>
+<p>배열의 차원과 각 축의 원소 개수를 정의한다. 높이와 너비의 순서를
+합의하지 않으면 같은 바이트를 다른 영상으로 해석할 수 있다.</p></td>
+</tr>
+<tr class="even">
+<td>Data type</td>
+<td><p>uint16</p>
+<p>픽셀 값의 가능한 범위와 원소 크기를 결정한다. uint16은 2바이트 부호
+없는 정수이며 실제 센서 해상도와는 구별된다.</p></td>
+</tr>
+<tr class="odd">
+<td>Byte order</td>
+<td><p>Little-endian</p>
+<p>여러 바이트로 구성된 값을 어떤 순서로 배치하는지 나타낸다. 읽는 쪽의
+규칙이 다르면 픽셀 값이 변할 수 있다.</p></td>
+</tr>
+<tr class="even">
+<td>Array order</td>
+<td><p>Row-major</p>
+<p>다차원 배열을 선형 바이트열에 배치하는 순서이다. shape, dtype과 함께
+복원에 필요하다.</p></td>
+</tr>
+<tr class="odd">
+<td>Pixel size</td>
+<td><p>0.325 µm</p>
+<p>한 픽셀이 실제 공간에서 나타내는 길이이다. 면적·거리 분석의 과학적
+의미를 복원하는 데 필요하다.</p></td>
+</tr>
+<tr class="even">
+<td>Channel</td>
+<td><p>GFP</p>
+<p>어떤 형광 표지 또는 측정 채널의 신호인지 알려 준다. 채널 의미와 배열
+축 순서를 함께 기록한다.</p></td>
+</tr>
+<tr class="odd">
+<td>Exposure time</td>
+<td><p>100 ms</p>
+<p>센서가 신호를 적분한 시간이다. 밝기 비교와 실험 조건 해석에 필요하며
+다른 설정도 함께 고려한다.</p></td>
+</tr>
+<tr class="even">
+<td>Acquisition timestamp</td>
+<td><p>측정 일시</p>
+<p>측정의 시간 및 시간대를 기록한다. 시계열 정렬, 실험 순서와 provenance
+확인에 도움이 된다.</p></td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table class="learning-box" data-source-block="409">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E8F3F5"><p><strong>Scientific Application | 숫자 보존과 과학적 의미 보존은
+다르다</strong></p>
+<p>과학 데이터 직렬화는 값뿐 아니라 구조와 해석에 필요한 정보를 보존해야
+한다. 저장된 픽셀 수치의 동일성과 재현 가능한 과학적 측정의 동일성은
+별개의 검증 대상이다. NumPy Programming Guide에서는 배열 표현을, AI
+Engineering for Scientists에서는 연구 데이터 모델링과 데이터베이스를 더
+깊게 다룬다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="다차원-배열의-배치-순서와-표현-계약"></span><h3 id="fcc-6ee534eff44f5765edd4">다차원 배열의 배치 순서와 표현
+계약</h3>
+<p>다차원 배열은 파일이나 메모리에서 선형 바이트열로 표현된다. 일반적인
+NumPy 연속 배열과 C의 다차원 배열은 행 우선(C order), Fortran·MATLAB·R의
+일반적 배열은 열 우선 방식을 사용한다. Python 언어 자체가 행 우선을
+규정하는 것은 아니다. NumPy는 F order와 비연속 Strided Array도 지원한다.
+배치 순서를 잘못 해석하면 단순한 전치 이상의 잘못된 원소 재배치가 발생할
+수 있다.</p>
+<p><img alt="동일한 2×3 배열 [[1,2,3],[4,5,6]]의 두 선형 배치" src="media/media/image236.png" style="width:6.06299in;height:1.59916in"/></p>
+<p class="figure-caption">그림 1-24. 동일한 2×3 배열 [[1,2,3],[4,5,6]]의 두 선형 배치</p>
+<p class="program-caption" data-program-id="fcc-program-1-12">프로그램 1-12. COMPLETE PROGRAM · 배열 순서와 잘못된 복원 · 실행 확인
+· NumPy</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+
+a = np.array([[1, 2, 3], [4, 5, 6]], dtype=np.int32)
+print("Original:")
+print(a)
+print("C order:")
+print(a.ravel(order="C"))
+print("Fortran order:")
+print(a.ravel(order="F"))
+raw = a.ravel(order="C")
+wrong = raw.reshape((2, 3), order="F")
+print("Incorrect interpretation:")
+print(wrong)
+assert not np.array_equal(a, wrong)</code></pre>
+<p class="output-label">Output</p>
+<pre class="recorded-output"><code>Original:
+[[1 2 3]
+ [4 5 6]]
+C order:
+[1 2 3 4 5 6]
+Fortran order:
+[1 4 2 5 3 6]
+Incorrect interpretation:
+[[1 3 5]
+ [2 4 6]]</code></pre>
+<p>값 자체는 손실되지 않았지만 해석 규칙이 불일치하여 정보가 잘못
+복원되었다. dtype, shape, byte order, array order, axis order, units를
+함께 규정해야 한다. Chapter 4에서는 Stride, Contiguous Memory와 Cache
+Locality를, Chapter 8에서는 언어 간 데이터 교환을 다룬다.</p>
+<p class="table-caption">표 1-23. 배열을 복원하는 표현 계약</p>
+<div class="table-scroll"><table data-source-block="421">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>항목</strong></th>
+<th style=";background-color:#E3ECF5"><strong>규정하는 것</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>dtype</td>
+<td>원소 타입과 크기</td>
+</tr>
+<tr class="even">
+<td>shape</td>
+<td>각 차원의 길이</td>
+</tr>
+<tr class="odd">
+<td>byte order</td>
+<td>원소 내부 바이트 순서</td>
+</tr>
+<tr class="even">
+<td>array order</td>
+<td>원소의 배치 순서</td>
+</tr>
+<tr class="odd">
+<td>axis order</td>
+<td>각 차원의 과학적 의미</td>
+</tr>
+<tr class="even">
+<td>units</td>
+<td>수치의 물리적 의미</td>
+</tr>
+</tbody>
+</table></div>
+<span id="checksum-hash-및-데이터-무결성"></span><h3 id="fcc-2067181cf8b579c4deee">Checksum, Hash 및 데이터 무결성</h3>
+<p>대용량 파일을 전송하거나 백업할 때 원본과 복사본의 검사값을 비교한다.
+Checksum과 CRC는 오류 검출을 위한 기술이며, SHA-256과 같은 Cryptographic
+Hash는 강력한 바이트 수준 비교에 활용된다. 전자서명은 신뢰할 수 있는
+공개키 등을 통해 무결성과 서명자 진위를 확인한다.</p>
+<p class="table-caption">표 1-24. 오류 검출과 무결성 검증 기술</p>
+<div class="table-scroll"><table data-source-block="425">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>기술</strong></th>
+<th style=";background-color:#E3ECF5"><strong>대표 방식과 목적</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Checksum</td>
+<td>단순 합산 검사값 등; 오류 검출</td>
+</tr>
+<tr class="even">
+<td>CRC</td>
+<td>CRC32; 전송 및 저장 오류 검출</td>
+</tr>
+<tr class="odd">
+<td>Cryptographic Hash</td>
+<td>SHA-256; 바이트 수준 동일성 확인</td>
+</tr>
+<tr class="even">
+<td>Digital Signature</td>
+<td>전자서명; 무결성과 서명자 진위 확인</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="원본과 복사본의 SHA-256 비교" src="media/media/image237.png" style="width:6.06299in;height:2.021in"/></p>
+<p class="figure-caption">그림 1-25. 원본과 복사본의 SHA-256 비교</p>
+<p class="program-caption" data-program-id="fcc-program-1-13">프로그램 1-13. COMPLETE PROGRAM · 한 바이트 변경과 SHA-256 · 실행
+확인</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import hashlib
+
+original = b"ACGTACGT"
+modified = b"ACGTACGA"
+hash1 = hashlib.sha256(original).hexdigest()
+hash2 = hashlib.sha256(modified).hexdigest()
+print("Original:", hash1)
+print("Modified:", hash2)
+print("Identical:", hash1 == hash2)</code></pre>
+<p class="output-label">Output</p>
+<pre class="recorded-output"><code>Original: b28b7e7e6b70661dfee15d5290c4bca097ca145f721c4fbc4de73ad1d1660b8b
+Modified: 9a812189ad64a7b37c4e1921fb88a4bed519ece0f0988e3ca8126480211e1c64
+Identical: False</code></pre>
+<p>CODE SNIPPET — 실제 대용량 파일 필요; 전체 파일을 메모리에 올리지
+않고 계산</p>
+<p>import hashlib<br/>
+<br/>
+with open("experiment.tiff", "rb") as f:<br/>
+digest = hashlib.file_digest(f, "sha256")<br/>
+print(digest.hexdigest())</p>
+<p>해시 일치는 실용적으로 매우 높은 신뢰도로 바이트 동일성을 확인하지만
+충돌이 이론적으로 불가능하지는 않다. 신뢰할 수 없는 출처에서 파일과
+해시를 함께 받으면 진위는 보장되지 않는다. 포화된 영상이나 잘못된 단위를
+포함한 데이터의 해시도 정상적으로 일치할 수 있다. 바이트 무결성과 과학적
+타당성은 별개이다.</p>
+<span id="scientific-information-representation"></span><h2 id="fcc-7bc793bd53b00c67f406">1.10 Scientific Information
+Representation</h2>
+<p>이제 DNA 사례로 돌아가 보자. DNA의 화학적 실체에서 얻은 서열을
+ACGT라는 기호로 나타낸 뒤, 저장 또는 계산 목적에 따라 다른 표현을 선택할
+수 있다. UTF-8 문자 표현은 사람이 읽고 교환하기 쉽다. 2비트 표현은 네
+염기만 존재하는 경우 저장 공간을 줄인다. 하지만 머신러닝에서는 숫자 0,
+1, 2, 3을 그대로 연속적인 수치처럼 사용하는 것이 부적절할 수 있다. 염기
+사이에 그러한 크기 순서나 거리가 있다는 의미는 아니기 때문이다.</p>
+<p>One-hot encoding은 네 염기를 서로 다른 네 차원 단위벡터로 나타낸다.
+A는 (1,0,0,0), C는 (0,1,0,0), G는 (0,0,1,0), T는 (0,0,0,1)이다. Learned
+embedding은 학습 가능한 벡터 테이블 등을 이용하여 각 기호를 d차원 실수
+벡터로 표현한다. 벡터의 값은 학습 목적에 따라 달라지며, 문맥을 반영하는
+모델에서는 같은 염기도 주변 서열에 따라 다른 표현을 얻을 수 있다.</p>
+<p class="table-caption">표 1-25. DNA의 저장 및 모델 입력 표현</p>
+<div class="table-scroll"><table data-source-block="439">
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>염기</strong></th>
+<th style=";background-color:#EAF1F8"><strong>UTF-8 (binary)</strong></th>
+<th style=";background-color:#EAF1F8"><strong>2-bit</strong></th>
+<th style=";background-color:#EAF1F8"><strong>One-hot</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>01000001</td>
+<td>00</td>
+<td>1 0 0 0</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td>01000011</td>
+<td>01</td>
+<td>0 1 0 0</td>
+</tr>
+<tr class="odd">
+<td>G</td>
+<td>01000111</td>
+<td>10</td>
+<td>0 0 1 0</td>
+</tr>
+<tr class="even">
+<td>T</td>
+<td>01010100</td>
+<td>11</td>
+<td>0 0 0 1</td>
+</tr>
+</tbody>
+</table></div>
+<p class="program-caption" data-program-id="fcc-program-1-14">프로그램 1-14. COMPLETE PROGRAM · Python 3.13.5 실행 확인</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>sequence = "ACGT"
+mapping = dict(zip("ACGT", range(4)))
+packed = 0
+for base in sequence:
+    packed = (packed &lt;&lt; 2) | mapping[base]
+print(format(packed, "08b"))
+restored = "".join("ACGT"[(packed &gt;&gt; shift) &amp; 3]
+                   for shift in (6, 4, 2, 0))
+print(restored)
+assert restored == sequence</code></pre><pre class="recorded-output"><code>Output
+00011011
+ACGT</code></pre>
+<p>&lt;&lt; 2는 기존 비트를 왼쪽으로 두 자리 옮기고, |는 새 코드를
+결합한다. 복원할 때 &gt;&gt;와 &amp; 3으로 두 비트씩 추출한다. 이 예제는
+길이가 4이고 네 염기만 존재한다는 가정에 한정된다. 일반 파일 형식은
+길이, 패딩과 모호한 염기의 처리 방법도 정의해야 한다.</p>
+<p>표현 방식은 저장 공간뿐 아니라 계산의 형태에도 영향을 미친다. 길이
+1,000,000의 ACGT 서열을 가정하면 UTF-8은 순수 서열에 1,000,000바이트를,
+2비트 표현은 250,000바이트를 쓴다. One-hot을 32비트 실수 배열로 저장하면
+1,000,000 × 4 × 4 = 16,000,000바이트이다. 128차원 float32 embedding을
+모든 위치에 물질화하면 512,000,000바이트가 된다. 실제 모델은 필요한
+표현을 배치별로 계산할 수 있으므로 항상 이 전체 크기를 메모리에 유지하는
+것은 아니다.</p>
+<p class="table-caption">표 1-26. 과학적 정보의 다양한 표현</p>
+<div class="table-scroll"><table data-source-block="446">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>대상</strong></th>
+<th style=";background-color:#EAF1F8"><strong>대표 표현</strong></th>
+<th style=";background-color:#EAF1F8"><strong>보존할 맥락</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DNA 서열</td>
+<td>문자열, 정수 코드, 텐서</td>
+<td>방향, 길이, 모호성, 품질</td>
+</tr>
+<tr class="even">
+<td>현미경 영상</td>
+<td>2D/3D 다차원 배열</td>
+<td>픽셀 크기, 채널, 노출</td>
+</tr>
+<tr class="odd">
+<td>반응 시계열</td>
+<td>시간과 값의 배열</td>
+<td>단위, 시간 기준, 결측</td>
+</tr>
+<tr class="even">
+<td>분자 구조</td>
+<td>좌표, 원자·결합 그래프</td>
+<td>원소, 결합, 좌표 단위</td>
+</tr>
+</tbody>
+</table></div>
+<p>화학의 분자 그래프는 원자를 정점으로, 결합을 간선으로 나타낼 수
+있지만 3차원 배치가 중요한 경우 좌표도 필요하다. 물리학의 온도장이나
+재료과학의 미세구조 영상도 격자 간격과 좌표계가 없으면 공간적인 의미를
+해석하기 어렵다. 어느 분야에서나 계산에 편리한 표현과 과학적 의미를
+충분히 보존하는 표현을 함께 고려해야 한다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="449">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E8F3F5"><p><strong>Scientific Application | 모델 입력은 원자료의 대체물이
+아니다</strong></p>
+<p>저장 표현과 학습 표현은 목적이 다르다. 모델 입력을 생성한 규칙, 단위,
+전처리 조건 및 버전을 원자료와 연결해 보존하면 후속 연구에서 같은 계산을
+재현하고 표현 방식을 변경할 수 있다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p>이처럼 저장 표현과 계산 표현을 나누어 생각하면 같은 데이터를 새로운
+모델에 적용할 때 원자료를 다시 얻을 필요가 줄어든다. 파일 형식, dtype,
+shape, 단위 및 전처리 규칙은 서로 다른 층의 계약이다. DNA의 2비트 코드,
+영상의 uint16 픽셀, 모델의 float32 텐서는 각각 목적에 맞게 선택된
+표현이며 하나의 표현이 모든 목적에 최선인 것은 아니다.</p>
+<span id="chapter-1을-마치며"></span><h2 id="fcc-aaffad404d41e57d3088">Chapter 1을 마치며</h2>
+<p>처음의 질문으로 돌아가 보자. 컴퓨터 안에는 A라는 문자 모양이 그대로
+존재하는가? 문자 정보는 규칙에 따라 표현되며, 화면에 그려지는 모습은
+별도의 과정이다. 하나의 바이트 패턴은 정수, 문자, 픽셀 값 등으로 해석될
+수 있다. 컴퓨터가 과학적 데이터를 처리하는 과정도 같은 원리에
+기반한다.</p>
+<p>이 장에서 얻은 가장 중요한 관점은 데이터와 의미, 표현과 인코딩,
+문자와 바이트, 표본화와 양자화를 구분하는 것이다. 어떤 표현을 선택하면
+어떤 정보를 보존하며, 어떤 연산이 가능하고, 무엇을 잃게 되는지 질문할 수
+있어야 한다. 다음 장에서는 숫자 자체의 표현으로 이동한다. 왜 0.1 + 0.2가
+정확히 0.3으로 나타나지 않는지 살펴볼 것이다.</p>
+<span id="chapter-summary-표현에서-과학적-근거까지"></span><h3 id="fcc-022df90abb283d7c5a3a">Chapter Summary — 표현에서 과학적
+근거까지</h3>
+<p>데이터와 정보: 수치와 타입, 단위, 측정 조건의 관계를 이해한다. 표현과
+인코딩: 같은 비트 패턴도 표현 계약에 따라 달리 해석된다. 디지털화:
+표본화, 양자화, 잡음 및 포화의 한계를 고려한다. 직렬화: 값뿐 아니라
+구조와 해석 정보를 보존하고, 배치 순서와 무결성을 검증한다.</p>
+<p><img alt="물리적 실체에서 과학적 근거까지 — 단순화한 학습 지도" src="media/media/image238.png" style="width:6.06299in;height:4.55611in"/></p>
+<p class="figure-caption">그림 1-26. 물리적 실체에서 과학적 근거까지 — 단순화한 학습 지도</p>
+<p class="table-caption">표 1-27. 서로 다른 검증 관점</p>
+<div class="table-scroll"><table data-source-block="460">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>관점</strong></th>
+<th style=";background-color:#E3ECF5"><strong>질문</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Representation Fidelity</td>
+<td>연구 대상의 의미를 얼마나 충실히 표현하는가?</td>
+</tr>
+<tr class="even">
+<td>Data Integrity</td>
+<td>저장·전송 과정에서 데이터가 변하지 않았는가?</td>
+</tr>
+<tr class="odd">
+<td>Numerical Reliability</td>
+<td>계산 결과를 수치적으로 신뢰할 수 있는가?</td>
+</tr>
+<tr class="even">
+<td>Scientific Validity</td>
+<td>계산과 분석이 실제 현상을 타당하게 설명하는가?</td>
+</tr>
+</tbody>
+</table></div>
+<p>모든 연구가 반드시 동일한 순서로 진행되는 것은 아니다. 이 그림은 각
+단계에서 새로운 표현과 정보 손실 또는 의미 왜곡이 발생할 수 있음을 보여
+준다. Chapter 1의 표현 충실성과 데이터 무결성은 Chapter 2의 수치 신뢰성,
+Chapter 10의 과학적 타당성으로 이어진다.</p>
+<span id="직접-생각하고-확인해-보기"></span><h3 id="fcc-833e1dbe02ec9a1465a8">직접 생각하고 확인해 보기</h3>
+<p>1. 01000001을 문자와 부호 없는 정수로 각각 해석하라. 두 해석을
+구별하기 위해 프로그램이 알아야 할 정보는 무엇인가?</p>
+<p>2. Python에서 "한글"을 UTF-8로 인코딩하고 문자 수와 바이트 수를
+비교하라.</p>
+<p>3. 같은 시계열을 1초 간격과 10초 간격으로 기록하면 어떤 변화가 사라질
+수 있는가?</p>
+<p>4. DNA의 2비트 코드에 N을 추가하려면 어떻게 해야 하는가? 고정 길이
+3비트 방식과 예외 정보를 따로 보존하는 방식을 비교해 보라.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="467">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#F0F3F6"><p><strong>Knowledge Guide | 필요할 때 찾아볼 공식 문서</strong></p>
+<p>Unicode HOWTO는 문자, 코드 포인트, 인코딩, 파일 입출력의 관계를 더
+깊게 이해하는 데 적합하다. Built-in Types의 Binary Sequence Types는
+bytes의 인덱싱과 변환을, json 문서는 직렬화와 역직렬화의 세부 규칙을
+설명한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p>Python 3.13 유니코드 HOWTO (한국어) — <a href="https://docs.python.org/ko/3.13/howto/unicode.html">https://docs.python.org/ko/3.13/howto/unicode.html</a></p>
+<p>Python 3.13 Built-in Types / Binary Sequence Types — <a href="https://docs.python.org/3.13/library/stdtypes.html#binary-sequence-types-bytes-bytearray-memoryview">https://docs.python.org/3.13/library/stdtypes.html#binary-sequence-types-bytes-bytearray-memoryview</a></p>
+<p>Python 3.13 JSON encoder and decoder — <a href="https://docs.python.org/3.13/library/json.html">https://docs.python.org/3.13/library/json.html</a></p>
+<span id="추가-공식-문서"></span><h3 id="fcc-f7fdf0cec6cc52ed1307">추가 공식 문서</h3>
+<p>Python struct — https://docs.python.org/3.13/library/struct.html</p>
+<p>Python unicodedata —
+https://docs.python.org/3.13/library/unicodedata.html</p>
+<p>PEP 393 — https://peps.python.org/pep-0393/</p>
+<p>Python pickle — https://docs.python.org/3.13/library/pickle.html</p>
+<p>Unicode Standard — https://www.unicode.org/versions/latest/</p>
+<p>NumPy NPY format —
+https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html</p>
+<span id="chapter-1-faq"></span><h2 id="fcc-076a879661578fac18ba">Chapter 1 FAQ</h2>
+<span id="q1.-컴퓨터에는-정말-0과-1만-존재하는가"></span><h3 id="fcc-61fd891bbab32fecf196">Q1. 컴퓨터에는 정말 0과 1만
+존재하는가?</h3>
+<p>디지털 논리에서는 0과 1을 기본 기호로 사용한다. 실제 전압이나 전하
+등은 물리량이며, 회로가 정해진 범위를 논리 상태로 해석한다. (1.3)</p>
+<span id="q2.-같은-비트-패턴이-어떻게-서로-다른-데이터를-나타낼-수-있는가"></span><h3 id="fcc-1c8602ae2369734772ea">Q2. 같은 비트 패턴이 어떻게 서로 다른
+데이터를 나타낼 수 있는가?</h3>
+<p>0x41은 정수 65, ASCII A, 픽셀 밝기 등으로 해석된다. 표현 규칙과
+맥락이 다르기 때문이다. (1.3, 1.5)</p>
+<span id="q3.-raw-bytes에도-data-type이-존재하는가"></span><h3 id="fcc-cf8c6db66366c25f9da8">Q3. Raw bytes에도 Data Type이
+존재하는가?</h3>
+<p>바이트열을 담는 객체에는 bytes 같은 타입이 있을 수 있지만 그 내부의
+바이트만으로 원래의 값의 타입을 확정할 수는 없다. (1.3)</p>
+<span id="q4.-type과-representation은-어떻게-다른가"></span><h3 id="fcc-9bf752107bc63ba9a3f8">Q4. Type과 Representation은 어떻게
+다른가?</h3>
+<p>타입은 가능한 값과 연산의 규칙을, 표현은 구체적인 저장 및 처리 방법을
+규정한다. 정수 65는 여러 크기와 바이트 순서로 표현될 수 있다. (1.2,
+1.5)</p>
+<span id="q5.-unicode와-utf-8은-무엇이-다른가"></span><h3 id="fcc-79d3e05603446206352e">Q5. Unicode와 UTF-8은 무엇이
+다른가?</h3>
+<p>Unicode는 코드 공간과 문자 속성 등을 정의하고 UTF-8은 유효한 스칼라
+값을 바이트열로 나타내는 방식이다. (1.6)</p>
+<span id="q6.-문자열의-길이와-바이트-수는-왜-다른가"></span><h3 id="fcc-e560bdd71bbca8323967">Q6. 문자열의 길이와 바이트 수는 왜
+다른가?</h3>
+<p>Python str의 길이는 코드 포인트 수이고 UTF-8 바이트 수는 코드
+포인트에 따라 달라진다. 사용자 인식 글자 수도 별개이다. (1.6)</p>
+<span id="q7.-python의-str은-내부적으로-utf-8을-사용하는가"></span><h3 id="fcc-3343d365486ea4815321">Q7. Python의 str은 내부적으로 UTF-8을
+사용하는가?</h3>
+<p>언어 규격은 str을 Unicode 문자열로 정의한다. CPython의 내부 표현은
+내용에 따라 달라질 수 있고 UTF-8 인코딩 결과와 동일하다고 가정할 수
+없다. (1.6.3)</p>
+<span id="q8.-문자열이-깨지는-것과-글자가-표시되지-않는-것은-같은-문제인가"></span><h3 id="fcc-4e8cf5cb4d7490fac898">Q8. 문자열이 깨지는 것과 글자가
+표시되지 않는 것은 같은 문제인가?</h3>
+<p>아니다. 디코딩 규칙 불일치로 다른 문자가 만들어질 수 있고, 정상
+문자열이라도 글꼴에 글리프가 없을 수 있다. 각각 원인을 찾아야 한다.
+(1.6)</p>
+<span id="q9.-text-file과-binary-file은-근본적으로-무엇이-다른가"></span><h3 id="fcc-9ce18e00b4326bd22a9e">Q9. Text File과 Binary File은
+근본적으로 무엇이 다른가?</h3>
+<p>모두 바이트로 저장된다. 텍스트 파일은 문자 인코딩을 통해 읽는
+표현이고 바이너리 파일은 보통 별도의 구조 규격으로 해석한다. 텍스트와
+바이너리의 경계는 형식의 목적에 따른다. (1.9)</p>
+<span id="q10.-파일-확장자만-변경하면-파일-형식도-변경되는가"></span><h3 id="fcc-8ea26da20c800f61117f">Q10. 파일 확장자만 변경하면 파일
+형식도 변경되는가?</h3>
+<p>아니다. 이름과 연결 프로그램의 관례만 변경될 수 있다. 실제 형식
+변환에는 데이터를 읽어 새로운 규격으로 작성하는 과정이 필요하다.
+(1.9.3)</p>
+<span id="q11.-컴퓨터는-파일의-종류를-어떻게-알아내는가"></span><h3 id="fcc-a09d82c78519d7729961">Q11. 컴퓨터는 파일의 종류를 어떻게
+알아내는가?</h3>
+<p>확장자, media type, signature, 내용 분석 등을 사용한다. 정확한 판별과
+유효성 검증은 형식의 파서와 규격을 필요로 한다. (1.9.3)</p>
+<span id="q12.-encoding과-serialization은-무엇이-다른가"></span><h3 id="fcc-0c5f973694ecb2ba4622">Q12. Encoding과 Serialization은 무엇이
+다른가?</h3>
+<p>넓은 의미에서는 둘 다 표현 변환이다. 이 장에서는 구조를 외부 표현으로
+바꾸는 직렬화와 문자나 값을 코드로 변환하는 인코딩을 구분한다.
+(1.9.1)</p>
+<span id="q13.-메모리의-데이터를-그대로-파일에-저장하면-안-되는가"></span><h3 id="fcc-99c24b5fa77daea80939">Q13. 메모리의 데이터를 그대로 파일에
+저장하면 안 되는가?</h3>
+<p>고정된 배열처럼 조건을 명확히 정의하면 가능하다. 일반 객체는 주소,
+참조, 실행 환경의 내부 구조에 의존하므로 이식 가능한 외부 표현과 복원
+규칙이 필요하다. (1.9.1)</p>
+<span id="q14.-직렬화와-역직렬화를-거치면-원본이-완벽하게-복원되는가"></span><h3 id="fcc-1fe6f236f54eaea6278b">Q14. 직렬화와 역직렬화를 거치면 원본이
+완벽하게 복원되는가?</h3>
+<p>형식의 데이터 모델과 보존 계약에 달려 있다. JSON에서 tuple이 list로
+바뀌는 예처럼 값과 타입 보존은 서로 다르다. (1.9.2)</p>
+<span id="q15.-과학-데이터의-숫자만-정확히-저장하면-충분하지-않은가"></span><h3 id="fcc-24b8a8bd11d6b17b4442">Q15. 과학 데이터의 숫자만 정확히
+저장하면 충분하지 않은가?</h3>
+<p>수치가 동일해도 단위, 차원, 좌표계, 측정 조건을 잃으면 과학적 의미가
+달라진다. 원자료와 해석 정보를 함께 보존해야 한다. (1.9.6)</p>
+<span id="q16.-결측치를-0으로-저장하면-왜-문제가-되는가"></span><h3 id="fcc-f7f6b3b6fb48996d6096">Q16. 결측치를 0으로 저장하면 왜 문제가
+되는가?</h3>
+<p>0은 유효한 수치이며 결측은 측정 상태이다. 둘을 구별하지 않으면 평균과
+통계가 왜곡된다. 결측 원인과 처리 정책도 기록한다.</p>
+<span id="q17.-excel에서-정상인-csv가-python에서-왜-깨지는가"></span><h3 id="fcc-876421cd70321a0bf1e1">Q17. Excel에서 정상인 CSV가 Python에서
+왜 깨지는가?</h3>
+<p>파일의 실제 인코딩과 읽기 인코딩이 다를 수 있다. CP949, UTF-8,
+UTF-8-SIG 등을 파일 계약에 따라 지정한다.</p>
+<span id="q18.-16비트-센서는-8비트-센서보다-항상-정확한가"></span><h3 id="fcc-d642e2b776e01cb62c57">Q18. 16비트 센서는 8비트 센서보다 항상
+정확한가?</h3>
+<p>분해능을 높일 수 있지만 잡음, 교정, 비선형성 등은 별개이므로 정확도를
+보장하지 않는다.</p>
+<span id="q19.-포화된-형광-영상은-ai로-복원할-수-있는가"></span><h3 id="fcc-53a8be816b5ef4a18c70">Q19. 포화된 형광 영상은 AI로 복원할 수
+있는가?</h3>
+<p>추정은 가능할 수 있지만 포화된 값만으로 실제 밝기를 정확히 복원할 수
+없다.</p>
+<span id="q20.-눈으로-같은-jpeg와-tiff는-정량적으로-같은가"></span><h3 id="fcc-29837e583100b7d127a1">Q20. 눈으로 같은 JPEG와 TIFF는
+정량적으로 같은가?</h3>
+<p>손실 압축이나 타입 변환으로 수치가 달라질 수 있다. 원본의 무손실
+보존과 검증이 필요하다.</p>
+<span id="q21.-같은-배열이-다른-프로그램에서-다르게-복원되는-이유는"></span><h3 id="fcc-c19c68142c4b4a150e79">Q21. 같은 배열이 다른 프로그램에서
+다르게 복원되는 이유는?</h3>
+<p>dtype, shape, byte order, array order 등의 불일치가 원인일 수
+있다.</p>
+<span id="q22.-sha-256이-일치하면-과학적-신뢰성도-보장되는가"></span><h3 id="fcc-7bdb2e25ac93e6140015">Q22. SHA-256이 일치하면 과학적
+신뢰성도 보장되는가?</h3>
+<p>아니다. 바이트 무결성과 측정·모델의 과학적 타당성은 별개의
+문제이다.</p>
+</main><nav><a href="intro.html">Previous</a> · <a href="index.html">Contents</a> · <a href="ch02.html">Next</a></nav></body></html>

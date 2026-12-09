@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Chapter 7</title><link href="style.css" rel="stylesheet"/></head><body><aside class="notice">Public Review Edition v0.9 · 공개 검토판 | 지속 개정 중. 수식과 코드의 검증 범위는 검토판 안내를 참조하세요. <a href="review.html">검토판 안내</a> · <a href="errata.html">오류 제보</a></aside><nav><a href="ch06.html">Previous</a> · <a href="index.html">Contents</a> · <a href="ch08.html">Next</a></nav><details class="chapter-toc" open=""><summary>이 장의 목차</summary><nav aria-label="Chapter contents"><ul><li><a href="#fcc-ab5f4c220b2cbfeeca43">Chapter 7</a></li><li><a href="#fcc-2d348827779640d6594b">Data and Database Systems</a></li><li><a href="#fcc-6da85e4f3a49cfe9edf0">Organize Scientific Data — 형태, 질문, 의미</a></li><li><a href="#fcc-8b982b83681acc5c5911">7.1 From Files to Data Systems</a></li><li><a href="#fcc-05032451e9fdf9fa9c93">7.1.1 파일, DB, DBMS, 과학 데이터 자원</a></li><li><a href="#fcc-28712df5604f942ccd5d">7.1.2 파일로 충분한 경우와 데이터 시스템이 필요한 경우</a></li><li><a href="#fcc-ee31d0883492915729b7">7.1.3 파일 더미에서 연구 자산으로</a></li><li><a href="#fcc-daec5abd7206c6dea3f4">7.1.4 가상 연구실의 데이터 전환 시나리오</a></li><li><a href="#fcc-06659302c81d65ccb290">7.2 Data Models, Schema and Identifiers</a></li><li><a href="#fcc-8b8ebbf15b95025702f1">7.2.1 데이터 모델과 스키마</a></li><li><a href="#fcc-2f4325e0050942d49c4a">7.2.2 식별자, 관계와 메타데이터</a></li><li><a href="#fcc-c379ad1f543d7a734419">7.2.3 Schema와 지속 가능한 식별자</a></li><li><a href="#fcc-84eb780129617b1c6dc6">7.2.4 정체성과 의미에 관한 데이터 계약</a></li><li><a href="#fcc-ea5afe0259b35a869b5e">7.3 Relational Databases and Relationships</a></li><li><a href="#fcc-d2017b8381dd1c827048">7.3.1 관계형 테이블</a></li><li><a href="#fcc-cdc6a6b8df5a18f9c0d8">7.3.2 Primary key, Foreign key와 ER 관계</a></li><li><a href="#fcc-62a47542e045d7588056">7.3.3 연구 데이터의 관계와 정규화</a></li><li><a href="#fcc-1d749c2864b21f518cd4">7.3.4 ER 모델에서 관계와 제약을 읽는 방법</a></li><li><a href="#fcc-7bc13c19220a935bb648">7.4 Queries, SQL, Indexes and Transactions</a></li><li><a href="#fcc-19e3771c10e4a7848856">7.4.1 SELECT와 JOIN</a></li><li><a href="#fcc-c8da33e2022ad543775c">SQL NULL — 값이 없다는 것은 0이라는 뜻이 아니다</a></li><li><a href="#fcc-31ac49a49f879f09f780">7.4.2 인덱스와 트랜잭션</a></li><li><a href="#fcc-feedeb2599f992e90288">7.4.3 질의 엔진, 인덱스와 트랜잭션</a></li><li><a href="#fcc-b0818c8152d921d75642">7.4.4 SQL 엔진으로 필요한 데이터만 가져온다</a></li><li><a href="#fcc-a21ca9e266ddb5f31e74">7.5 NoSQL and Object-Oriented Databases</a></li><li><a href="#fcc-33aca712971eb95545b8">7.5.1 Key–Value Store: 식별자로 값을 찾는다</a></li><li><a href="#fcc-17bc07b692591a3cb6a3">7.5.2 Document, Wide-column, OODB 및 Object-relational</a></li><li><a href="#fcc-f4ecc6952ba7fcbe71aa">7.5.3 가변 구조와 NoSQL의 역할</a></li><li><a href="#fcc-54e5a1e5154035a6d8ce">7.5.4 가변적인 문서도 검증할 수 있다</a></li><li><a href="#fcc-1240c9c5a3ea5b3dfcfc">7.6 Graph Databases, RDF and Knowledge Graphs</a></li><li><a href="#fcc-ecb9611cd5207ff6b3f5">7.6.1 Property Graph: 관계를 따라 탐색한다</a></li><li><a href="#fcc-6e0cca8f3cc4e9d41e04">7.6.2 RDF Triple과 Knowledge Graph</a></li><li><a href="#fcc-e03fa7c065f2b557c86a">7.6.3 관계의 검색과 근거를 연결하기</a></li><li><a href="#fcc-2dd3aaa4297c52ea94d0">7.6.4 지식 그래프의 다단계 탐색과 근거</a></li><li><a href="#fcc-b8d70eabb715034396d9">7.7 Vector Search and Embeddings</a></li><li><a href="#fcc-de0e9441dc52504da01b">7.7.1 Embedding: 의미 또는 특징을 수치 벡터로 표현한다</a></li><li><a href="#fcc-ab8ac03b06fb0bf69b28">7.7.2 Similarity, Vector Index와 의미의 한계</a></li><li><a href="#fcc-d76f0e5bb97b230537d9">7.7.3 벡터 표현과 유사성 검색</a></li><li><a href="#fcc-b9991aa37c63e37bc081">7.7.4 분자 유사성과 임베딩 공간의 차이</a></li><li><a href="#fcc-e633e2cf56182ff17471">7.8 Scientific File, Array, Columnar and Object Storage</a></li><li><a href="#fcc-4ebbf6f212665ad595ab">7.8.1 다차원 배열을 저장하는 HDF5와 Zarr</a></li><li><a href="#fcc-f47b74f236553e2f05ab">7.8.2 Columnar Storage, Parquet와 Object Storage</a></li><li><a href="#fcc-e66044cd8cb322f97903">7.8.3 Scientific Storage와 Hybrid Architecture</a></li><li><a href="#fcc-cdfa98a01dc576e37636">7.8.4 동일한 관측값에 대한 저장 표현 비교</a></li><li><a href="#fcc-52901ba86f6cce192c3b">7.9 Metadata, Data Catalog, Ontology and Provenance</a></li><li><a href="#fcc-f33818a26146be2e5837">7.9.1 Data Catalog는 무엇을 관리하는가?</a></li><li><a href="#fcc-5bfb3e20f4b4259049fd">7.9.2 Ontology, Provenance와 FAIR</a></li><li><a href="#fcc-4258c717b675d74c0df2">7.9.3 Metadata, Ontology, Provenance와 AI 신뢰도</a></li><li><a href="#fcc-889c9032c98adc493687">7.9.4 Metadata와 데이터 계보의 구체적 기록</a></li><li><a href="#fcc-3d88888867fad2389333">7.10 Scientific Data Resources and Interoperability</a></li><li><a href="#fcc-ad38aaeef5c078bce5f1">7.10.1 과학 데이터 자원: 분야별 연구 질문</a></li><li><a href="#fcc-4570cbb7b6b82361463d">7.10.2 식별자, 버전, API와 상호운용성</a></li><li><a href="#fcc-cd1a0afcb42e002a382a">7.10.3 FAIR와 세계 과학 데이터의 연결</a></li><li><a href="#fcc-69a5e7d3335c616cccdb">7.10.4 과학 데이터 상호운용성의 여러 수준</a></li><li><a href="#fcc-3e24dadb48fbf230c83f">7.11 Choosing a Data System</a></li><li><a href="#fcc-fa9f685d9c0cc22af344">7.11.1 기술보다 먼저 질문을 정한다</a></li><li><a href="#fcc-50e4a6bbc79ea2bc89ac">7.11.2 규모, 변화, 혼합 아키텍처</a></li><li><a href="#fcc-55e0e957b2a9cf4ea471">SQLite의 동시 쓰기 한계와 서버형 DBMS</a></li><li><a href="#fcc-a98c774319ed01d1ccc8">7.11.3 데이터 시스템 선택과 통합 사례</a></li><li><a href="#fcc-bdb2f61c5a2c8fa2cd90">7.11.4 통합 사례 — 데이터 시스템이 연구 자산으로 연결되는 방식</a></li><li><a href="#fcc-462f0309ca1545a43d90">Chapter Summary / Take-home Message</a></li><li><a href="#fcc-65a93979e34f53412247">직접 생각하고 확인해 보기</a></li><li><a href="#fcc-1269132bebbfd8a17a80">Knowledge Guide</a></li><li><a href="#fcc-674fc79f051ae126a8e2">Chapter 7 FAQ</a></li><li><a href="#fcc-43f56511bf35e4b88614">Q1. CSV도 데이터베이스인가?</a></li><li><a href="#fcc-bc6de44f4c3659f7fc79">Q2. 스키마가 없는 DB가 편리하지 않은가?</a></li><li><a href="#fcc-7a042b01795981524617">Q3. 모든 파일을 DB에 넣어야 하나?</a></li><li><a href="#fcc-76bb8b071337a5837b79">Q4. NoSQL은 SQL보다 빠른가?</a></li><li><a href="#fcc-d5230ff4ea6e01483bd9">Q5. OODB와 ORM은 같은가?</a></li><li><a href="#fcc-e2e32a0ac597d4cc1f30">Q6. RDF와 지식 그래프는 같은가?</a></li><li><a href="#fcc-8ce61bc5fff39e5f6bc1">Q7. 벡터 검색 결과가 과학적으로 타당한가?</a></li><li><a href="#fcc-1f0eea6faf232642f69b">Q8. Data Catalog가 원본을 보관하는가?</a></li><li><a href="#fcc-537b1b68ad82101f827a">Q9. FAIR는 모든 연구 데이터를 공개한다는 뜻인가?</a></li><li><a href="#fcc-42cbb12df6a89a2dd9bd">Q10. 어떤 DB부터 공부하면 좋을까?</a></li><li><a href="#fcc-537b6397dace3a0bd7d4">Q11. NULL을 0으로 바꿔도 되는가?</a></li><li><a href="#fcc-3318c38ea97601c2e6d7">Q12. SQLite에 많은 Worker가 동시에 기록하면 어떻게 되는가?</a></li><li><a href="#fcc-d90a785c290f736dd9eb">다음 장으로</a></li></ul></nav></details><main><span id="chapter-7"></span><h1 id="fcc-ab5f4c220b2cbfeeca43">Chapter 7</h1>
+<span id="data-and-database-systems"></span><h2 id="fcc-2d348827779640d6594b">Data and Database Systems</h2>
+<p>연구실의 수많은 데이터는 어떻게 다시 찾아 연결할까?</p>
+<p>지난 장에서 여러 계산 노드에 현미경 영상 1,000장을 나누어 분석했다.
+계산이 끝나면 특징값과 영상, 실행 로그가 남는다. 다음 달 다른 연구자가
+같은 시료의 영상을 찾으려 한다. 파일 이름만으로 시료, 배양 조건, 측정
+단위, 분석 프로그램 버전을 알아낼 수 있을까? 물리학자의 관측 기록이나
+화학자의 반응 수율도 마찬가지이다. 이제 관심은 계산을 끝내는 것에서
+결과를 다시 발견하고 연결하는 것으로 이동한다.</p>
+<p>이 장의 목표는 데이터베이스 관리자가 되는 것이 아니다. 데이터의
+구조와 의미, 저장 및 검색 방식의 차이를 이해하고 자신의 연구에 적합한
+데이터 시스템을 선택할 준비를 갖추는 것이다. 관계형 모델의 작은 실습부터
+시작하여 현대 과학 데이터 자원의 전체 지도를 살펴본다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image73.png" style="width:5.8in;height:0.55777in"/></p>
+<p class="figure-caption">그림 7-1. 실험 결과가 재사용 가능한 데이터 자산이 되기까지.</p>
+<span id="organize-scientific-data-형태-질문-의미"></span><h3 id="fcc-6da85e4f3a49cfe9edf0">Organize Scientific Data — 형태, 질문,
+의미</h3>
+<p>데이터의 형태는 표현 방식의 중요한 단서이고 접근 패턴은 시스템 설계를
+결정하며 과학적 의미는 재사용을 가능하게 한다. 이 장은 제품 사용법보다
+Data Shape, Access Pattern, Scientific Semantics의 관계를 이해하는
+Scientific Data System Literacy에 초점을 둔다.</p>
+<p>이 장의 핵심 관점은 Representation(표현), Organization(조직화),
+Integrity(무결성과 일관성)이다. Chapter 4의 물리적인 데이터 이동 및
+저장, Chapter 5의 실행 환경, Chapter 6의 여러 컴퓨터에 의한 계산에서 더
+나아가 과학적 관측과 지식을 어떻게 표현하고 저장하고 질의하며 의미 및
+출처를 보존할지 살펴본다. 연구 데이터는 단순한 모델 입력 숫자가 아니라
+실험 조건, 측정값, Sample ID, Instrument ID, QC 상태, 분석 결과,
+유전자와 단백질의 관계를 함께 포함한다.</p>
+<span id="from-files-to-data-systems"></span><h2 id="fcc-8b982b83681acc5c5911">7.1 From Files to Data Systems</h2>
+<span id="파일-db-dbms-과학-데이터-자원"></span><h3 id="fcc-05032451e9fdf9fa9c93">7.1.1 파일, DB, DBMS, 과학 데이터
+자원</h3>
+<p>Chapter 1에서 직렬화란 데이터를 저장하거나 전송할 수 있는 표현으로
+바꾸는 과정이라고 했다. CSV 파일은 표 형태의 데이터를 문자로 표현하고
+TIFF는 영상의 표현을 저장한다. 파일을 폴더에 잘 정리하는 것만으로도 작은
+연구는 충분히 관리할 수 있다. 그러나 여러 연구자가 동시에 데이터를
+수정하거나 여러 조건을 조합해 반복적으로 검색하려면 파일 이름과
+폴더만으로는 어려워진다. 데이터베이스는 특정 목적에 따라 조직된 데이터의
+집합이고 DBMS(Database Management System)는 그 데이터를 정의하고
+검색하고 변경하며 관리하는 소프트웨어이다. 파일 자체도 조직된 데이터
+집합의 일부가 될 수 있다. DBMS 역시 내부적으로 파일이나 다른 저장
+서비스를 사용한다.</p>
+<p>Scientific Database와 Database Technology는 서로 다른 분류 차원이다.
+PDB, UniProt, PubChem은 단백질 구조, 단백질 서열과 기능, 화학 물질
+정보를 제공하는 과학 데이터 자원이다. PostgreSQL이나 MongoDB는 데이터
+관리 기술이다. 과학 데이터 자원은 여러 저장 기술, 검색 엔진, API와 웹
+서비스를 조합할 수 있으며 외부 화면만 보고 내부 DBMS를 단정할 수
+없다.</p>
+<p class="table-caption">표 7-1. 데이터 자원과 기술의 구분</p>
+<div class="table-scroll"><table data-source-block="2500">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE9F4"><strong>개념</strong></th>
+<th style=";background-color:#DCE9F4"><strong>예</strong></th>
+<th style=";background-color:#DCE9F4"><strong>역할</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scientific data resource</td>
+<td>PDB, UniProt, PubChem</td>
+<td>과학적 정보 제공</td>
+</tr>
+<tr class="even">
+<td>DBMS</td>
+<td>SQLite, PostgreSQL, MongoDB</td>
+<td>저장·검색·변경 관리</td>
+</tr>
+<tr class="odd">
+<td>File format</td>
+<td>CSV, TIFF, HDF5</td>
+<td>데이터 표현 규칙</td>
+</tr>
+<tr class="even">
+<td>Storage service</td>
+<td>File system, object storage</td>
+<td>바이트 및 객체 보관</td>
+</tr>
+<tr class="odd">
+<td>Data catalog</td>
+<td>Dataset inventory</td>
+<td>데이터 자산 발견과 설명</td>
+</tr>
+</tbody>
+</table></div>
+<span id="파일로-충분한-경우와-데이터-시스템이-필요한-경우"></span><h3 id="fcc-28712df5604f942ccd5d">7.1.2 파일로 충분한 경우와 데이터
+시스템이 필요한 경우</h3>
+<p>실험 한 번에서 얻은 CSV 파일을 연구자 한 명이 분석한다면 파일과 작은
+설명 문서가 가장 간단할 수 있다. 하지만 시료마다 여러 영상과 측정값이
+있고 서로 다른 실험에서 같은 시료를 사용한다면 시료 ID로 연결할 필요가
+있다. 데이터베이스의 가치는 파일을 모두 안에 집어넣는 데 있지 않다. 어떤
+데이터가 어떤 실험에서 만들어졌고 어디에 보관되어 있는지를 일관되게
+표현하고 검색할 수 있는 데 있다. 영상 원본은 파일로 유지하고 실험 기록과
+경로를 DB에서 관리하는 방식도 가능하다.</p>
+<span id="파일-더미에서-연구-자산으로"></span><h3 id="fcc-ee31d0883492915729b7">7.1.3 파일 더미에서 연구 자산으로</h3>
+<p>가상의 연구실에서 박사과정 학생이 4년간 모아둔
+experiment_final_v2_real.csv와 Excel 파일을 통합하려 한다. 파일마다
+Sample 이름, 열 이름, 단위, 결측 표시가 다르고 원본을 누가 수정했는지 알
+수 없다. 이런 실패는 저장 공간 부족이 아니라 데이터 계약과 식별자 관리의
+부족이다. 데이터 정리 비용이 연구의 큰 부분을 차지할 수 있지만 특정 80%
+수치를 보편적 사실로 제시하지 않는다. 단일 연구자의 작고 안정된 파일은
+충분한 경우도 있다. 데이터베이스는 검색, 제약, 동시 접근, 변경 이력
+관리의 필요에 따라 도입한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image172.png" style="width:3.54522in;height:4.6in"/></p>
+<p class="figure-caption">그림 7-2. 파일 마이그레이션의 단계</p>
+<p>원본 파일을 동결하고 해시를 기록한다. ID를 임의로 추정하여 병합하지
+말고 매핑 실패를 별도 기록한다. 행 수, 값, 단위, 식별자 관계를 대조하고
+검증을 통과한 데이터 버전을 등록한다.</p>
+<span id="가상-연구실의-데이터-전환-시나리오"></span><h3 id="fcc-daec5abd7206c6dea3f4">7.1.4 가상 연구실의 데이터 전환
+시나리오</h3>
+<p>3년 동안 서로 다른 학생이 작성한 Excel 표에 sample, sample_name,
+cell_id라는 열이 혼재하고 농도가 µM과 mM으로 기록되어 있다고 가정하자.
+마지막 학생은 동일한 문자열을 같은 시료로 간주하고 모든 데이터를 합치려
+하지만 실제 시료와 측정 단위가 일치한다는 근거가 없다. 이 가상 사례에서
+시간을 가장 많이 소비하는 일은 SQL 작성이 아니라 자료의 정체성과 의미를
+재구성하는 작업이다.</p>
+<p class="table-caption">표 7-2. 마이그레이션에서 생성하는 증거</p>
+<div class="table-scroll"><table data-source-block="2511">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>단계</strong></th>
+<th style=";background-color:#DCE8F4"><strong>기록 및 검증</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Inventory</td>
+<td>파일 목록, 생성자, 형식, 크기, 누락</td>
+</tr>
+<tr class="even">
+<td>Preserve</td>
+<td>원본 동결, SHA-256, 접근 정책</td>
+</tr>
+<tr class="odd">
+<td>Identify</td>
+<td>Experiment/Sample ID, 외부 ID Mapping</td>
+</tr>
+<tr class="even">
+<td>Standardize</td>
+<td>열 이름, dtype, 단위, 결측 규칙</td>
+</tr>
+<tr class="odd">
+<td>Validate</td>
+<td>스키마와 과학적 QC, 매핑 충돌 로그</td>
+</tr>
+<tr class="even">
+<td>Load</td>
+<td>관계형 DB 또는 적합한 배열·파일 저장소</td>
+</tr>
+<tr class="odd">
+<td>Reconcile</td>
+<td>원본 및 변환 후 행 수, 값, 단위 대조</td>
+</tr>
+<tr class="even">
+<td>Publish</td>
+<td>Dataset release, Catalog, Provenance</td>
+</tr>
+</tbody>
+</table></div>
+<p>명확하지 않은 과거 조건을 임의로 만들어 넣지 않는다. Unknown과 Not
+Applicable, Not Measured 등의 의미를 구분한다. 데이터가 처음부터 일정한
+형태로 수집되면 나중의 통합 비용을 줄일 수 있다. 설계의 목표는 모든
+파일을 DB에 집어넣는 것이 아니라 연구자가 결과를 찾아 해석하고 검증 및
+재사용할 수 있게 하는 것이다.</p>
+<span id="data-models-schema-and-identifiers"></span><h2 id="fcc-06659302c81d65ccb290">7.2 Data Models, Schema and
+Identifiers</h2>
+<span id="데이터-모델과-스키마"></span><h3 id="fcc-8b8ebbf15b95025702f1">7.2.1 데이터 모델과 스키마</h3>
+<p>한 시료에 대한 정보를 표로 표현할 수도 있고, 시료와 처리 조건을
+중첩된 문서로 표현할 수도 있으며, 시료와 실험 사이의 관계를 그래프로
+표현할 수도 있다. 데이터 모델은 어떤 종류의 구조와 관계를 통해 데이터를
+표현하고 조작할 것인지에 관한 방식이다. 스키마(schema)는 그 모델을
+이용한 구체적인 구조와 제약의 정의이다. 예를 들어 측정값은 실수이고 측정
+시각은 날짜와 시간이며 시료 ID는 반드시 존재해야 한다는 규칙이 스키마에
+포함될 수 있다. 스키마가 있어도 과학적으로 올바른 단위나 실험 조건이
+자동으로 보장되는 것은 아니다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image74.png" style="width:5.8in;height:1.52198in"/></p>
+<p class="figure-caption">그림 7-3. 하나의 연구 개념을 서로 다른 데이터 모델로 표현할 수
+있다.</p>
+<span id="식별자-관계와-메타데이터"></span><h3 id="fcc-2f4325e0050942d49c4a">7.2.2 식별자, 관계와 메타데이터</h3>
+<p>시료의 이름은 사람이 읽기 쉽게 붙인 명칭이다. 서로 다른 연구자가
+Control이라는 이름을 쓸 수 있으므로 이름만으로는 식별하기 어렵다.
+식별자(identifier)는 특정 범위에서 대상을 구별하는 값이다. 내부 ID와
+외부 데이터 자원의 accession을 구분하고 어떤 기관과 버전에서
+부여되었는지를 기록해야 한다. 관계(relationship)는 시료가 어느 실험에
+참여했는지, 화합물이 어떤 반응에 사용되었는지처럼 대상 사이의 연결을
+나타낸다. 메타데이터(metadata)는 데이터의 의미, 단위, 생성 조건, 출처,
+접근 방법 등을 설명하는 데이터이다. 예컨대 0.42라는 수치만으로 OD600인지
+농도인지 알 수 없다. 단위 없는 숫자와 조건 없는 영상은 해석하기
+어렵다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="2521">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><p><strong>Fundamental Concept | 핵심 개념 — 값과 의미</strong></p>
+<p>스키마는 값이 어떤 구조를 가져야 하는지 정의하고, 식별자는 대상을
+연결하며, 메타데이터는 그 값이 무엇을 의미하는지 알려 준다. 세 가지는
+서로 보완한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p class="program-caption" data-program-id="fcc-program-7-1">프로그램 7-1. COMPLETE PROGRAM — metadata_record.py · 실행 확인
+(Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import json
+record = {"sample_id": "S01", "metric": "OD600",
+          "value": 0.42, "wavelength_nm": 600}
+text = json.dumps(record)
+assert json.loads(text) == record
+print(text)</code></pre>
+<p class="output-label">Output — 현재 실행 환경의 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>{"sample_id": "S01", "metric": "OD600", "value": 0.42, "wavelength_nm": 600}</code></pre>
+<p>가상 측정 기록이다. JSON으로 왕복 변환해도 필드의 과학적 의미나 측정
+품질까지 검증되는 것은 아니다.</p>
+<span id="schema와-지속-가능한-식별자"></span><h3 id="fcc-c379ad1f543d7a734419">7.2.3 Schema와 지속 가능한 식별자</h3>
+<p>Schema-on-Write는 기록 시 데이터 계약을 검사하는 접근이고
+Schema-on-Read는 읽거나 분석할 때 구조를 적용하는 접근이다. 후자도
+검증이 필요하다. UUID는 분산 환경에서 고유 식별자 생성에 유용하고 DOI는
+등록된 자원에 대한 지속 식별자, Accession은 특정 데이터 자원에서
+관리하는 식별자이다. 식별자는 범위와 버전, 발급 기관을 함께 고려한다.
+TP53은 유전자 기호, p53은 단백질 명칭으로도 사용되므로 문자열을 단순
+치환하여 같은 Entity로 판단하면 안 된다. 종, 유전자·단백질 구분, 공식
+식별자 및 근거를 매핑 테이블에 기록한다.</p>
+<span id="정체성과-의미에-관한-데이터-계약"></span><h3 id="fcc-84eb780129617b1c6dc6">7.2.4 정체성과 의미에 관한 데이터
+계약</h3>
+<p class="table-caption">표 7-3. 과학 데이터 Schema 예시</p>
+<div class="table-scroll"><table data-source-block="2531">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>필드</strong></th>
+<th style=";background-color:#DCE8F4"><strong>표현과 제약</strong></th>
+<th style=";background-color:#DCE8F4"><strong>의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>sample_id</td>
+<td>문자열, unique, not null</td>
+<td>연구실에서 발급한 시료 식별자</td>
+</tr>
+<tr class="even">
+<td>experiment_id</td>
+<td>외래키</td>
+<td>시료를 생성하거나 분석한 실험</td>
+</tr>
+<tr class="odd">
+<td>organism_taxon</td>
+<td>공식 ID</td>
+<td>종 및 분류 정보</td>
+</tr>
+<tr class="even">
+<td>concentration_value</td>
+<td>수치, 유효 범위 검사</td>
+<td>측정 또는 조건 설정의 농도</td>
+</tr>
+<tr class="odd">
+<td>concentration_unit</td>
+<td>정의된 단위</td>
+<td>µM, mM 등 명시</td>
+</tr>
+<tr class="even">
+<td>instrument_id</td>
+<td>식별자</td>
+<td>측정 장치</td>
+</tr>
+<tr class="odd">
+<td>qc_status</td>
+<td>정의된 상태 집합</td>
+<td>검증 통과·실패·미평가</td>
+</tr>
+</tbody>
+</table></div>
+<p>Schema-on-Write와 Schema-on-Read를 선택하더라도 이러한 데이터 계약은
+필요하다. 식별자가 다르면 동일한 대상이라는 매핑 근거가 필요하고,
+문자열이 같더라도 다른 대상을 가리킬 수 있다. TP53 유전자와 p53 단백질의
+예처럼 Entity Type과 종을 명시한다. DOI와 Accession은 발급 기관과 버전의
+규칙을 확인한다. 단위 변환과 ID Mapping은 독립적으로 검증하고 원래 값을
+보존한다.</p>
+<span id="relational-databases-and-relationships"></span><h2 id="fcc-ea5afe0259b35a869b5e">7.3 Relational Databases and
+Relationships</h2>
+<span id="관계형-테이블"></span><h3 id="fcc-d2017b8381dd1c827048">7.3.1 관계형 테이블</h3>
+<p>관계형 데이터 모델에서는 데이터를 관계(relation)로 표현한다. 실제 SQL
+시스템에서는 주로 테이블을 사용한다. 행은 기록, 열은 속성을 나타낸다.
+같은 시료에 측정값이 여러 개 존재할 때 시료 이름과 처리 조건을 측정
+행마다 복사하면 정보가 중복되고 수정 시 불일치가 생길 수 있다. 시료
+테이블과 측정 테이블을 분리하고 ID로 연결하면 같은 정보를 여러 번
+기록하지 않아도 된다. 관계형 모델의 이론적 relation과 SQL 테이블은 중복
+행이나 NULL 처리 등에서 차이가 있지만 이 장에서는 기본 구조에
+집중한다.</p>
+<p class="table-caption">표 7-4. 시료 테이블의 예</p>
+<div class="table-scroll"><table data-source-block="2538">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE9F4"><strong>sample_id</strong></th>
+<th style=";background-color:#DCE9F4"><strong>treatment</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S01</td>
+<td>Control</td>
+</tr>
+<tr class="even">
+<td>S02</td>
+<td>Drug A</td>
+</tr>
+</tbody>
+</table></div>
+<p class="table-caption">표 7-5. 측정 테이블의 예</p>
+<div class="table-scroll"><table data-source-block="2540">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE9F4"><strong>measurement_id</strong></th>
+<th style=";background-color:#DCE9F4"><strong>sample_id</strong></th>
+<th style=";background-color:#DCE9F4"><strong>OD600</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M01</td>
+<td>S01</td>
+<td>0.42</td>
+</tr>
+<tr class="even">
+<td>M02</td>
+<td>S01</td>
+<td>0.45</td>
+</tr>
+<tr class="odd">
+<td>M03</td>
+<td>S02</td>
+<td>0.30</td>
+</tr>
+</tbody>
+</table></div>
+<span id="primary-key-foreign-key와-er-관계"></span><h3 id="fcc-cdc6a6b8df5a18f9c0d8">7.3.2 Primary key, Foreign key와 ER
+관계</h3>
+<p>기본키(primary key)는 테이블의 행을 유일하게 식별하는 키이다.
+외래키(foreign key)는 다른 테이블의 키 등을 참조하여 관계의 무결성을
+유지하도록 하는 제약이다. 시료 한 개에 측정값 여러 개가 연결되는 관계는
+일대다 관계(1:N)이다. 여러 화합물이 여러 반응에 사용되는 다대다
+관계(N:M)는 연결 테이블을 사용해 표현할 수 있다. ER(Entity–Relationship)
+모델은 이러한 대상과 관계를 설계 단계에서 나타내는 방법이다.</p>
+<p>정규화(normalization)는 데이터의 중복과 변경 이상을 줄이기 위해
+관계를 구성하는 원칙이다. 상세한 정규형은 후속 과정에서 다룬다.
+현실에서는 조회 성능이나 분석 요구에 맞춰 일부 중복을 의도적으로
+허용하기도 한다. 중요한 것은 어떤 데이터가 원본이고 어떻게 일관성을
+유지하는지 명확히 하는 것이다.</p>
+<span id="연구-데이터의-관계와-정규화"></span><h3 id="fcc-62a47542e045d7588056">7.3.3 연구 데이터의 관계와 정규화</h3>
+<p>거대한 Excel 표에서 실험 조건을 측정값마다 반복하면 갱신 시 여러 곳을
+동시에 변경해야 하는 문제가 발생한다. 관계형 모델에서는 Experiment,
+Sample, Measurement를 각각 정의하고 기본키와 외래키로 연결한다. 한
+환자에게 여러 시료가 연결되는 관계는 1:N, 여러 화합물이 여러 표적과
+상호작용하는 관계는 N:M이며 연결 테이블에 활성값, assay 조건 및 출처를
+기록할 수 있다. 정규화는 중복과 갱신 이상을 줄이는 구조 설계이며 분석용
+데이터에는 의도적인 비정규화가 적합할 수 있다.</p>
+<span id="er-모델에서-관계와-제약을-읽는-방법"></span><h3 id="fcc-1d749c2864b21f518cd4">7.3.4 ER 모델에서 관계와 제약을 읽는
+방법</h3>
+<p class="table-caption">표 7-6. 가상의 관계형 실험 데이터</p>
+<div class="table-scroll"><table data-source-block="2548">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>테이블</strong></th>
+<th style=";background-color:#DCE8F4"><strong>기본키</strong></th>
+<th style=";background-color:#DCE8F4"><strong>관계 및 주요 속성</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Experiments</td>
+<td>experiment_id</td>
+<td>실험 조건, protocol_version</td>
+</tr>
+<tr class="even">
+<td>Samples</td>
+<td>sample_id</td>
+<td>experiment_id FK, patient_id FK, specimen_type</td>
+</tr>
+<tr class="odd">
+<td>Measurements</td>
+<td>measurement_id</td>
+<td>sample_id FK, analyte_id, value, unit</td>
+</tr>
+<tr class="even">
+<td>Compounds</td>
+<td>compound_id</td>
+<td>화합물 ID, 구조 표현</td>
+</tr>
+<tr class="odd">
+<td>Targets</td>
+<td>target_id</td>
+<td>단백질 ID, species</td>
+</tr>
+<tr class="even">
+<td>Interactions</td>
+<td>interaction_id</td>
+<td>compound_id FK, target_id FK, assay, evidence_id</td>
+</tr>
+</tbody>
+</table></div>
+<p>관계형 설계에서 기본키는 행의 정체성을 나타내고 외래키는 참조 관계의
+무결성을 검사할 수 있다. Compound와 Target의 N:M 관계는 Interactions
+연결 테이블을 통해 두 개의 1:N 관계로 표현할 수 있다. 동일한 화합물과
+표적 쌍에도 서로 다른 Assay, 실험 조건, 출처가 존재할 수 있으므로 유일성
+제약의 범위를 연구 계약에 맞춘다. 정규화는 동일한 실험 조건을 측정값마다
+변경하는 문제를 줄인다. 분석용 비정규화 테이블은 기준 데이터에서
+재생성하고 생성 버전을 기록한다.</p>
+<p><img alt="관계의 이해에서 완성형 ERD로 발전하는 예: (a) 시료와 측정의 1:N, (b) 실험–시료–측정, (c) 화합물–표적의 N:M을 연결 테이블로 표현. 교육용 축약 스키마이다." src="media/media/image300.png" style="width:3.29075in;height:4.25197in"/></p>
+<p class="figure-caption">그림 7-4. 관계의 이해에서 완성형 ERD로 발전하는 예: (a) 시료와 측정의
+1:N, (b) 실험–시료–측정, (c) 화합물–표적의 N:M을 연결 테이블로 표현.
+교육용 축약 스키마이다.</p>
+<p>Interaction은 Compound와 Target 사이의 N:M 관계를 표현하며 assay 및
+evidence 속성을 가질 수 있다.</p>
+<p class="table-caption">표 7-7. Cardinality, Normalization, ERD의 구분</p>
+<div class="table-scroll"><table data-source-block="2555">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>개념</strong></th>
+<th style=";background-color:#E3ECF5"><strong>역할</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cardinality</td>
+<td>개체 사이의 관계 수와 참여 조건</td>
+</tr>
+<tr class="even">
+<td>Normalization</td>
+<td>불필요한 중복과 갱신 이상을 줄이도록 관계 스키마 설계</td>
+</tr>
+<tr class="odd">
+<td>ERD</td>
+<td>개체, 속성 및 관계를 시각적으로 표현</td>
+</tr>
+</tbody>
+</table></div>
+<p>1:N과 N:M 관계를 표현했다고 자동으로 정규화가 이루어진 것은 아니다.
+각 단계의 고유 개념을 구분하고 키, 관계 및 제약을 함께 확인한다.</p>
+<span id="queries-sql-indexes-and-transactions"></span><h2 id="fcc-7bc13c19220a935bb648">7.4 Queries, SQL, Indexes and
+Transactions</h2>
+<span id="select와-join"></span><h3 id="fcc-19e3771c10e4a7848856">7.4.1 SELECT와 JOIN</h3>
+<p>SQL은 관계형 데이터베이스에서 데이터를 정의하고 조회하고 변경하는
+언어이다. SELECT는 필요한 열과 행을 지정하며 WHERE는 조건을 표현하고
+JOIN은 테이블 사이의 관계를 이용해 결과를 결합한다. 연구자는 모든 파일을
+열어 보지 않고도 특정 처리 조건의 측정값을 찾을 수 있다. SQL은 무엇을
+얻으려는지 표현하는 선언적 방식이며 실제 접근 순서나 알고리즘은 DBMS의
+질의 최적화기가 선택할 수 있다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-2">프로그램 7-2. COMPLETE PROGRAM — sample_join.py · 실행 확인 (Python
+3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import sqlite3
+with sqlite3.connect(":memory:") as db:
+    db.execute("PRAGMA foreign_keys=ON")
+    db.executescript("""
+    CREATE TABLE sample(id TEXT PRIMARY KEY, treatment TEXT);
+    CREATE TABLE measurement(id TEXT PRIMARY KEY,
+      sample_id TEXT REFERENCES sample(id), od REAL);
+    INSERT INTO sample VALUES ('S01','Control'),('S02','Drug A');
+    INSERT INTO measurement VALUES
+      ('M01','S01',0.42),('M02','S01',0.45),('M03','S02',0.30);
+    """)
+    rows = db.execute("""SELECT s.id, m.od FROM sample s
+      JOIN measurement m ON s.id=m.sample_id
+      WHERE s.treatment=? ORDER BY m.id""", ("Control",)).fetchall()
+assert rows == [("S01", 0.42), ("S01", 0.45)]
+print(rows)</code></pre>
+<p class="output-label">Output — 현재 실행 환경의 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>[('S01', 0.42), ('S01', 0.45)]</code></pre>
+<p>SQLite의 메모리 DB를 사용한다. 외부 서버가 필요하지 않다. 매개변수
+바인딩을 사용하여 검색 조건을 SQL 문자열과 분리한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image76.png" style="width:5.8in;height:3.0849in"/></p>
+<p class="figure-caption">그림 7-5. JOIN은 관련 있는 행을 키로 연결한다.</p>
+<span id="sql-null-값이-없다는-것은-0이라는-뜻이-아니다"></span><h3 id="fcc-c8da33e2022ad543775c">SQL NULL — 값이 없다는 것은 0이라는
+뜻이 아니다</h3>
+<p>미생물 성장 실험에서 실제로 측정한 OD600이 0인 시료와 측정 실패로
+값을 모르는 시료는 과학적으로 다르다. SQL NULL은 숫자 0이나 빈 문자열과
+다르며 그 자체만으로 미측정, 측정 실패, 검출한계 미만 등의 결측 원인을
+구분하지 못한다. Metadata 또는 QC 상태로 결측의 이유를 기록해야
+한다.</p>
+<p class="table-caption">표 7-8. 교육용 OD600 관측 및 결측 상태</p>
+<div class="table-scroll"><table data-source-block="2570">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>Sample ID</strong></th>
+<th style=";background-color:#E3ECF5"><strong>OD600</strong></th>
+<th style=";background-color:#E3ECF5"><strong>측정 상태</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S001</td>
+<td>0.42</td>
+<td>정상 측정</td>
+</tr>
+<tr class="even">
+<td>S002</td>
+<td>0.68</td>
+<td>정상 측정</td>
+</tr>
+<tr class="odd">
+<td>S003</td>
+<td>0.00</td>
+<td>정상 측정</td>
+</tr>
+<tr class="even">
+<td>S004</td>
+<td>NULL</td>
+<td>측정 실패</td>
+</tr>
+<tr class="odd">
+<td>S005</td>
+<td>NULL</td>
+<td>미측정</td>
+</tr>
+</tbody>
+</table></div>
+<p>SQL은 일반적인 비교 연산에서 TRUE, FALSE, UNKNOWN의 3치 논리를
+사용한다. WHERE od != 0.42에서 S002와 S003만 반환된다. NULL의 비교
+결과는 UNKNOWN이므로 WHERE 조건을 통과하지 못한다. NULL = NULL이나 NULL
+!= NULL도 TRUE가 아니다. 결측을 찾으려면 IS NULL, 결측이 아닌 행을
+찾으려면 IS NOT NULL을 사용한다.</p>
+<p><img alt="SQL WHERE는 TRUE인 행만 반환한다. FALSE와 UNKNOWN은 제외된다." src="media/media/image301.png" style="width:5.98425in;height:2.714in"/></p>
+<p class="figure-caption">그림 7-6. SQL WHERE는 TRUE인 행만 반환한다. FALSE와 UNKNOWN은
+제외된다.</p>
+<p class="table-caption">표 7-9. SQL의 NULL 비교와 논리</p>
+<div class="table-scroll"><table data-source-block="2575">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>표현</strong></th>
+<th style=";background-color:#E3ECF5"><strong>결과</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0 = 0</td>
+<td>TRUE</td>
+</tr>
+<tr class="even">
+<td>0 = 1</td>
+<td>FALSE</td>
+</tr>
+<tr class="odd">
+<td>NULL = 0</td>
+<td>UNKNOWN</td>
+</tr>
+<tr class="even">
+<td>NULL = NULL</td>
+<td>UNKNOWN</td>
+</tr>
+<tr class="odd">
+<td>NULL != 0</td>
+<td>UNKNOWN</td>
+</tr>
+<tr class="even">
+<td>NOT (NULL = 0)</td>
+<td>UNKNOWN</td>
+</tr>
+<tr class="odd">
+<td>NULL IS NULL</td>
+<td>TRUE</td>
+</tr>
+<tr class="even">
+<td>NULL IS NOT NULL</td>
+<td>FALSE</td>
+</tr>
+</tbody>
+</table></div>
+<p>COUNT(*)는 전체 행을 세지만 COUNT(od), SUM(od), AVG(od)는 NULL을
+제외한다. 예제에서는 전체 5행, 유효한 측정값 3행, 합 1.10, 평균
+0.3667이다. 모든 값이 NULL이라면 SUM과 AVG의 결과는 NULL이다. NULL을
+0으로 치환하여 계산하면 평균은 0.2200으로 약 40% 감소한다. 결측을
+제외하는 것이 항상 과학적으로 적절한 것도 아니다. 결측의 원인과 패턴이
+결과에 편향을 일으킬 수 있다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image302.png" style="width:5.90551in;height:1.81384in"/></p>
+<p class="figure-caption">그림 7-7. NULL을 무조건 0으로 바꾸는 경우 평균이 왜곡될 수 있다. 가상
+OD600 사례.</p>
+<p class="program-caption" data-program-id="fcc-program-7-3">프로그램 7-3. COMPLETE PROGRAM · sql_null_demo.py — 3치 논리와 집계 ·
+실행 확인</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import sqlite3
+
+with sqlite3.connect(":memory:") as con:
+    con.execute("""CREATE TABLE measurements (
+        sample_id TEXT PRIMARY KEY, od REAL)""")
+    con.executemany("INSERT INTO measurements VALUES (?, ?)", [
+        ("S001", 0.42), ("S002", 0.68), ("S003", 0.00),
+        ("S004", None), ("S005", None)])
+    queries = {
+        "OD != 0.42": "SELECT sample_id FROM measurements "
+                      "WHERE od != 0.42 ORDER BY sample_id",
+        "Missing values": "SELECT sample_id FROM measurements "
+                          "WHERE od IS NULL ORDER BY sample_id",
+        "Aggregation": "SELECT COUNT(*), COUNT(od), "
+                       "ROUND(AVG(od), 4) FROM measurements",
+        "Replace NULL with zero": "SELECT ROUND(AVG(COALESCE(od, 0)), 4) "
+                                  "FROM measurements"}
+    for label, sql in queries.items():
+        print(label, ":", con.execute(sql).fetchall())
+    assert con.execute(queries["Aggregation"]).fetchone() == (5, 3, 0.3667)</code></pre>
+<p class="output-label">Output — 실행 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>OD != 0.42 : [('S002',), ('S003',)]
+Missing values : [('S004',), ('S005',)]
+Aggregation : [(5, 3, 0.3667)]
+Replace NULL with zero : [(0.22,)]</code></pre>
+<div class="table-scroll"><table data-source-block="2583">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF2F8"><p><strong>Scientific Insight | Verification과
+Validation</strong></p>
+<p>질의 문법이 정확하고 코드가 정상 실행되어도 결측을 잘못 제외하거나
+0으로 치환하면 과학적으로 잘못된 결론에 이를 수 있다. 기술적 정확성과
+과학적 타당성을 함께 검토한다. Chapter 10과 연결된다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="인덱스와-트랜잭션"></span><h3 id="fcc-31ac49a49f879f09f780">7.4.2 인덱스와 트랜잭션</h3>
+<p>Index는 검색 효율을, Transaction은 관련 변경의 일관성을 다룬다.
+수백만 건의 측정값에서 특정 Sample을 찾는 문제와 측정값 및 Sample 분석
+상태를 함께 기록하다가 중간 오류가 발생하는 문제는 다르다. 실행 계획이
+달라졌다는 사실과 실제 시간이 줄었다는 사실도 구분한다. 인덱스는 추가
+공간과 쓰기 유지 비용을 요구하며 항상 선택되는 것은 아니다.</p>
+<p>책의 색인을 이용하면 처음부터 모든 페이지를 읽지 않아도 원하는 항목을
+찾을 수 있다. DB 인덱스(index)는 검색에 필요한 보조 자료구조이다. 많은
+관계형 DBMS에서 B-tree 계열 인덱스가 범위 검색과 정렬에 쓰인다. 인덱스는
+저장 공간을 차지하고 데이터 변경 때 유지 비용이 발생한다. 모든 질의에
+인덱스가 유리한 것은 아니며 결과가 대부분의 행에 해당하면 전체 스캔이
+효율적일 수도 있다. Chapter 9에서 탐색 알고리즘과 복잡도를 다시
+살펴본다.</p>
+<p>아래 §7.4.4의 통합 실험에서 인덱스 생성 전후 질의 계획과 반환 결과를
+비교한다. 계획은 DBMS 버전과 데이터에 따라 달라진다.</p>
+<p>트랜잭션(transaction)은 여러 데이터 변경을 하나의 논리적 작업 단위로
+처리하는 개념이다. 예를 들어 실험 기록과 측정 기록을 함께 등록하다가
+중간에 오류가 발생하면 일부만 남아서는 곤란하다. ACID는
+Atomicity(원자성), Consistency(정의된 제약의 일관성), Isolation(동시
+작업 간 격리), Durability(확정 결과의 지속성)를 뜻한다. 실제 격리 수준과
+지속성은 설정 및 시스템에 따라 달라질 수 있다. 여기서 consistency는
+과학적 진실성의 보증이 아니며 백업도 별도로 필요하다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-4">프로그램 7-4. COMPLETE PROGRAM — transaction_demo.py · 실행 확인
+(Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE run(id TEXT PRIMARY KEY)")
+try:
+    with db:
+        db.execute("INSERT INTO run VALUES (?)", ("R01",))
+        db.execute("INSERT INTO run VALUES (?)", ("R01",))
+except sqlite3.IntegrityError:
+    pass
+assert db.execute("SELECT COUNT(*) FROM run").fetchone() == (0,)
+print("Both inserts rolled back")
+db.close()</code></pre>
+<p class="output-label">Output — 현재 실행 환경의 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>Both inserts rolled back</code></pre>
+<p>중복 키 오류가 발생하면 같은 트랜잭션의 앞선 삽입도 취소된다. 메모리
+DB이므로 영속성 자체를 시험하는 예제는 아니다.</p>
+<span id="질의-엔진-인덱스와-트랜잭션"></span><h3 id="fcc-feedeb2599f992e90288">7.4.3 질의 엔진, 인덱스와
+트랜잭션</h3>
+<p>SQL은 원하는 결과를 선언하면 엔진이 접근 계획을 선택한다. B-tree 계열
+인덱스는 정렬된 키의 검색 및 범위 질의에 유용하지만 저장과 갱신 비용이
+발생한다. 수억 건을 항상 0.01초에 조회할 수 있는 것은 아니다. SELECT에서
+필요한 행과 열만 가져오면 전체 데이터를 Pandas에 적재하는 것보다
+메모리와 전송량을 줄일 수 있다. SQLite는 로컬 관계형 데이터 관리,
+DuckDB는 분석용 열 지향 처리 및 Parquet 조회에 유용하다.</p>
+<span id="sql-엔진으로-필요한-데이터만-가져온다"></span><h3 id="fcc-b0818c8152d921d75642">7.4.4 SQL 엔진으로 필요한 데이터만
+가져온다</h3>
+<p>예를 들어 특정 조건의 실험에 속한 시료의 평균 측정값만 필요하다면
+SELECT, JOIN, WHERE, GROUP BY로 DBMS에서 계산하고 작은 결과를 반환한다.
+인덱스는 모든 질의에 유효하지 않으며 선택도, 정렬, Join 순서, 데이터
+통계에 따라 엔진의 실행 계획이 달라진다. 아래 SQLite 실습의 EXPLAIN
+QUERY PLAN은 인덱스 전후의 접근 계획을 관찰한다. 단일 CPU 환경의 작은
+합성 데이터에서 측정한 값은 일반적인 DB 성능 보장이 아니다. 동일한
+결과를 반환하는지 확인하고 생성 비용, 저장량 및 갱신 비용도 별도로
+평가한다.</p>
+<p>앞에서 설명한 ACID의 구체적인 보장은 설정과 저장장치에 의존한다. DB
+트랜잭션은 잘못된 시약 Lot 기록이나 측정 단위를 과학적으로 옳게 만들지
+않는다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-5">프로그램 7-5. COMPLETE PROGRAM · SQLite 관계, JOIN, 집계와 인덱스
+실행 계획 · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import sqlite3
+from time import perf_counter
+
+con = sqlite3.connect(":memory:")
+con.executescript("""
+PRAGMA foreign_keys=ON;
+CREATE TABLE experiments(id INTEGER PRIMARY KEY, condition TEXT);
+CREATE TABLE samples(id INTEGER PRIMARY KEY,
+ experiment_id INTEGER REFERENCES experiments(id));
+CREATE TABLE measurements(id INTEGER PRIMARY KEY,
+ sample_id INTEGER REFERENCES samples(id), value REAL);
+INSERT INTO experiments VALUES (1,'control'),(2,'treated');
+""")
+con.executemany("INSERT INTO samples VALUES (?,?)",
+                [(i, 1+i%2) for i in range(100)])
+con.executemany("INSERT INTO measurements VALUES (?,?,?)",
+                [(i,i%100,(i%17)/10) for i in range(30000)])
+con.commit()
+q = "SELECT value FROM measurements WHERE sample_id=?"
+expected = con.execute(q, (42,)).fetchall()
+for stage in ("before", "after"):
+    if stage == "after":
+        con.execute("CREATE INDEX ix_measure_sample ON measurements(sample_id)")
+    print(stage, con.execute("EXPLAIN QUERY PLAN "+q,(42,)).fetchall())
+    assert con.execute(q, (42,)).fetchall() == expected
+    t = perf_counter()
+    for _ in range(50):
+        con.execute(q,(42,)).fetchall()
+    print(f"50 queries: {perf_counter()-t:.4f} s")
+print(con.execute("""SELECT e.condition, AVG(m.value)
+ FROM measurements m JOIN samples s ON m.sample_id=s.id
+ JOIN experiments e ON s.experiment_id=e.id
+ GROUP BY e.condition""").fetchall())
+con.close()</code></pre>
+<p class="output-label">Output — 현재 실행 환경의 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>before [(2, 0, 0, 'SCAN measurements')]
+50 queries: 0.0519 s
+after [(3, 0, 0, 'SEARCH measurements USING INDEX ix_measure_sample (sample_id=?)')]
+50 queries: 0.0102 s
+[('control', 0.79988), ('treated', 0.79992)]</code></pre>
+<span id="nosql-and-object-oriented-databases"></span><h2 id="fcc-a21ca9e266ddb5f31e74">7.5 NoSQL and Object-Oriented
+Databases</h2>
+<span id="keyvalue-store-식별자로-값을-찾는다"></span><h3 id="fcc-33aca712971eb95545b8">7.5.1 Key–Value Store: 식별자로 값을
+찾는다</h3>
+<p>지금까지의 예에서는 테이블과 SQL을 사용했다. 그런데 연구실의 모든
+데이터가 같은 열을 갖는 것은 아니다. 기기 A는 노출 시간과 조명을
+기록하고 기기 B는 광학 필터와 온도를 기록할 수 있다. 이때 다른 형태의
+데이터 모델이 유용할 수 있다. NoSQL은 관계형 모델 외의 여러 데이터베이스
+기술을 포괄적으로 부르는 이름이지 하나의 표준 모델이 아니다. SQL을 전혀
+지원하지 않는다는 뜻도 아니며 트랜잭션이나 스키마가 없다는 뜻도
+아니다.</p>
+<p>Key–Value Store의 기본 발상은 식별자(key)와 그에 대응하는 값(value)을
+연결하는 것이다. 예를 들어 분석 결과의 캐시에서는 데이터셋 ID와 프로그램
+버전을 조합한 키로 결과를 가져올 수 있다. 단순한 조회에 효율적이지만 값
+내부의 여러 필드에 대한 복잡한 질의를 위해서는 별도의 기능이나
+자료구조가 필요할 수 있다. Python의 dict를 생각하면 모델을 이해하기
+쉽다. 단, Python dict는 일반적으로 한 프로세스의 메모리에 존재하며
+네트워크 서비스나 영속적 DBMS와 동일하지 않다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-6">프로그램 7-6. COMPLETE PROGRAM — key_value.py · 실행 확인 (Python
+3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>cache = {}
+key = ("S01", "analysis-v1")
+cache[key] = {"area_um2": 25.4}
+assert cache[key]["area_um2"] == 25.4
+assert ("S01", "analysis-v2") not in cache
+print(cache[key])</code></pre>
+<p class="output-label">Output — 현재 실행 환경의 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>{'area_um2': 25.4}</code></pre>
+<p>프로그램 버전이 바뀌면 같은 시료의 계산 결과도 다른 키로 관리한다.
+영속성이나 분산 동작을 구현한 예제는 아니다.</p>
+<span id="document-wide-column-oodb-및-object-relational"></span><h3 id="fcc-17bc07b692591a3cb6a3">7.5.2 Document, Wide-column, OODB 및
+Object-relational</h3>
+<p>Document Database는 JSON과 유사한 문서 구조에 여러 속성과 중첩된
+자료를 함께 표현할 수 있다. 예컨대 시료를 중심으로 측정 장비, 측정 조건,
+이미지 URI, 여러 처리 결과를 함께 기록할 수 있다. 새로운 장비가 추가되어
+필드 구성이 바뀌더라도 유연하게 대응하기 쉽다. 그렇지만 형식이
+자유롭다고 의미까지 일관적인 것은 아니다. 필수 속성, 단위, 스키마 버전,
+누락된 값을 처리하는 규칙을 관리해야 한다. 문서 간 공유 정보가 많고 자주
+변경된다면 중복에 의한 불일치도 주의해야 한다.</p>
+<p>Wide-column store는 키에 연관된 열이나 열 집합을 분산 저장하고 주로
+예정된 접근 패턴에 맞추어 설계하는 모델이다. 예를 들어 센서 ID와 시간
+구간을 기준으로 기록을 분산 관리할 수 있다. 여기서 wide-column과 열
+지향(columnar) 파일 형식은 같은 개념이 아니다. 전자는 데이터베이스의
+논리적 모델과 조회 설계에 관한 것이고, 후자는 분석을 위한 데이터의
+물리적 배치에 관한 것이다. Time-series Database는 시간에 따른 관측값의
+수집, 구간 질의, 집계, 보존 정책 등에 초점을 둔다. 그 구현은 관계형이나
+다른 모델을 활용할 수 있다.</p>
+<p>객체지향 데이터베이스(OODB)는 객체의 정체성, 속성, 관계, 객체 그래프
+등 객체 모델의 지속적 저장에 초점을 둔다. 프로그래밍에서 사용하는 객체와
+저장 표현의 차이를 줄이는 것이 목적 중 하나이다. 단순히 객체를 JSON으로
+직렬화하거나 ORM(Object–Relational Mapping)을 이용해 관계형 테이블에
+저장하는 것과는 다르다. 객체–관계형 데이터베이스는 관계형 모델을
+기반으로 사용자 정의 타입, 복합 타입 등 객체적 특성을 지원할 수 있다.
+기술의 이름보다는 필요한 질의, 무결성, 표준화, 운영 환경에 맞는지
+확인하는 것이 중요하다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image77.png" style="width:5.44014in;height:3.1in"/></p>
+<p class="figure-caption">그림 7-8. 데이터 모델마다 기본적인 표현과 접근 방법이 다르다.</p>
+<p class="table-caption">표 7-10. 비관계형 및 객체 관련 모델의 선택 기준</p>
+<div class="table-scroll"><table data-source-block="2619">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE9F4"><strong>방식</strong></th>
+<th style=";background-color:#DCE9F4"><strong>대표 데이터</strong></th>
+<th style=";background-color:#DCE9F4"><strong>주요 접근과 제약</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Key–value</td>
+<td>캐시, ID별 결과</td>
+<td>키 조회; 복합 질의 기능 확인</td>
+</tr>
+<tr class="even">
+<td>Document</td>
+<td>실험별 가변 메타데이터</td>
+<td>문서 조회; 필드 검증과 중복 관리</td>
+</tr>
+<tr class="odd">
+<td>Wide-column</td>
+<td>대량 분산 센서 기록</td>
+<td>키/파티션 중심; 질의 패턴 선설계</td>
+</tr>
+<tr class="even">
+<td>Time-series</td>
+<td>시간별 온도, 신호</td>
+<td>시간 구간·집계; 시간대와 보존 정책</td>
+</tr>
+<tr class="odd">
+<td>OODB</td>
+<td>복잡한 객체 관계</td>
+<td>객체 정체성; 상호운용성 확인</td>
+</tr>
+<tr class="even">
+<td>Object-relational</td>
+<td>복합형을 포함한 정형 자료</td>
+<td>관계형 기반; 제품별 타입 지원</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table data-source-block="2620">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FCF0E7"><p><strong>Pitfall &amp; Design Consideration | 오해하기 쉬운 점 —
+NoSQL은 무조건 유연하고 빠른가?</strong></p>
+<p>어떤 모델이 더 빠른지는 질의 패턴, 데이터 크기와 분포, 인덱스, 저장
+및 네트워크 구조에 따라 다르다. 유연한 구조는 검증 책임을 없애는 것이
+아니라 검증 방식을 달리할 수 있음을 의미한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="가변-구조와-nosql의-역할"></span><h3 id="fcc-f4ecc6952ba7fcbe71aa">7.5.3 가변 구조와 NoSQL의 역할</h3>
+<p>장비마다 출력 항목이 다른 초기 탐색 실험에서는 JSON Document가
+가변적인 측정 조건, 프로토콜, 하이퍼파라미터, 로그를 표현하는 데
+유용하다. MongoDB 등의 문서 DB, 관계형 DB의 JSON 기능 또는 파일로도
+구현할 수 있다. Key-value Store는 키 기반 조회와 Cache에 적합할 수 있다.
+스키마가 유연하다는 것은 데이터 의미의 일관성이 필요 없다는 뜻이 아니다.
+OODB는 객체 정체성과 관계를 저장하는 접근으로 ORM이나 일반 문서 DB와
+구별한다.</p>
+<span id="가변적인-문서도-검증할-수-있다"></span><h3 id="fcc-54e5a1e5154035a6d8ce">7.5.4 가변적인 문서도 검증할 수
+있다</h3>
+<p class="program-caption" data-program-id="fcc-program-7-7">프로그램 7-7. CODE SNIPPET · Document DB 또는 JSONB에서 표현 가능한
+실험 기록</p><p class="release-code-status" data-release-added="true">검토판 QA: 코드 조각 — 독립 실행 검증 대상 아님.</p>
+<pre class="source-code"><code>{
+  "sample_id": "S-001",
+  "instrument_id": "MICROSCOPE-A",
+  "protocol_version": "2.1",
+  "measurement": {
+    "channel": "fluorescence",
+    "exposure_ms": 40,
+    "objective": "20x"
+  },
+  "qc_status": "PASSED"
+}</code></pre>
+<p>개념 설명용 부분 코드 — 독립 실행 및 외부 환경 검증 대상이
+아니다.</p>
+<p>이 문서의 구조가 유연하더라도 sample_id, protocol_version, 단위와
+QC의 의미는 일관되어야 한다. JSON Schema 또는 DB의 제약·검증 기능을
+이용할 수 있다. 실험 초기에는 가변적인 기록을 수집하고, 안정화된 데이터
+계약은 공통 Schema로 발전시킬 수 있다. Document Store는 모든 관계 탐색과
+대규모 배열 계산을 대신하지 않는다.</p>
+<span id="graph-databases-rdf-and-knowledge-graphs"></span><h2 id="fcc-1240c9c5a3ea5b3dfcfc">7.6 Graph Databases, RDF and Knowledge
+Graphs</h2>
+<span id="property-graph-관계를-따라-탐색한다"></span><h3 id="fcc-ecb9611cd5207ff6b3f5">7.6.1 Property Graph: 관계를 따라
+탐색한다</h3>
+<p>단백질 A가 단백질 B와 상호작용하고 B가 특정 신호 전달 경로에 속한다는
+정보를 생각해 보자. 표로도 표현할 수 있지만 연구 질문이 여러 단계의
+관계를 따라가는 것이라면 그래프 모델이 자연스럽다. 그래프는 대상(node)과
+그 사이의 연결(edge)로 구성한다. Property Graph에서는 노드와 간선에
+타입이나 레이블, 속성을 부여할 수 있다. 화합물의 경우 원자와 결합으로
+이루어진 분자 구조 자체도 그래프로 표현할 수 있다. 하지만 분자 내부의
+원자 그래프와 화합물 간 관계를 관리하는 연구 지식 그래프는 서로 다른
+추상화 수준이다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image78.png" style="width:5.8in;height:0.41585in"/></p>
+<p class="figure-caption">그림 7-9. 단백질과 경로의 관계를 따라가는 Property Graph의 예. 연결은
+가상의 교육 자료이다.</p>
+<p>Graph Database는 그래프 데이터와 관계 탐색 질의를 효율적으로 관리하기
+위한 DBMS이다. 데이터가 단순한 표라도 SQL JOIN으로 연결을 탐색할 수
+있다. 그래프 모델을 선택하는 이유는 관계가 많다는 사실만이 아니라 질문이
+그 관계의 구조와 경로를 직접 활용하는지에 있다. 간선의 방향과 의미,
+출처, 근거 수준을 지정하지 않으면 연결의 존재를 인과관계로 오해할 수
+있다.</p>
+<span id="rdf-triple과-knowledge-graph"></span><h3 id="fcc-6e0cca8f3cc4e9d41e04">7.6.2 RDF Triple과 Knowledge
+Graph</h3>
+<p>RDF(Resource Description Framework)는 정보 표현을 위한 표준 그래프
+데이터 모델이다. 하나의 진술은 주어(subject), 술어(predicate),
+목적어(object)의 세 요소로 표현한다. 주어와 술어는 식별 가능한 자원을
+가리킬 수 있고 목적어는 자원 또는 문자열·숫자 등의 리터럴이 될 수 있다.
+정확히는 주어에는 IRI나 blank node를 사용할 수 있고 술어는 IRI이다. 예를
+들어 특정 단백질이 특정 경로에 참여한다는 관계는 단백질 식별자, 관계를
+표현하는 IRI, 경로 식별자의 조합으로 표현할 수 있다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image79.png" style="width:5.8in;height:0.9489in"/></p>
+<p class="figure-caption">그림 7-10. RDF triple의 구성. 예시는 실제 생물학적 주장이나 표준 용어
+사용을 뜻하지 않는다.</p>
+<p>RDF를 저장·질의하는 기술은 흔히 triple store라고 부르며 SPARQL은 RDF
+그래프에 대한 질의 언어이다. RDF는 모델이며 Turtle이나 RDF/XML 등의
+직렬화 형식은 그 모델을 파일로 표현하는 방법이다. Property Graph와 RDF의
+목적이 겹칠 수 있지만 데이터 모델 및 질의 방식이 같지는 않다. Knowledge
+Graph는 대상과 관계에 의미를 부여하여 지식을 표현한 그래프를 가리키는
+넓은 개념이다. RDF나 Property Graph를 이용할 수 있고 다른 방식으로
+저장할 수도 있다. 모든 그래프 DB가 곧바로 검증된 지식 그래프인 것은
+아니다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-8">프로그램 7-8. COMPLETE PROGRAM — triple_query.py · 실행 확인 (Python
+3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>triples = [("P1", "participates_in", "PathX"),
+           ("P2", "participates_in", "PathX"),
+           ("P1", "interacts_with", "P3")]
+result = sorted(s for s,p,o in triples
+                if p == "participates_in" and o == "PathX")
+assert result == ["P1", "P2"]
+print(result)</code></pre>
+<p class="output-label">Output — 현재 실행 환경의 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>['P1', 'P2']</code></pre>
+<p>세 요소의 관계를 조회하는 교육용 모형이다. 실제 RDF IRI, SPARQL 엔진
+또는 추론을 구현한 것이 아니다.</p>
+<p>관계의 출처는 매우 중요하다. 실험으로 확인된 상호작용과 문헌에서
+추론한 관계, AI가 예측한 후보 관계는 서로 다른 근거를 갖는다. 지식
+그래프에서 이들을 하나의 동일한 사실로 표현하면 연구자가 신뢰도를 판단할
+수 없다. Chapter 10에서 다시 검증과 근거의 연결을 살펴본다.</p>
+<span id="관계의-검색과-근거를-연결하기"></span><h3 id="fcc-e03fa7c065f2b557c86a">7.6.3 관계의 검색과 근거를
+연결하기</h3>
+<p>분자·단백질 상호작용, 대사 경로 및 Drug–Gene–Disease 연결은 그래프로
+표현할 수 있다. Property Graph와 RDF Triple은 서로 다른 모델이며 RDF의
+주어–술어–목적어는 URI 등의 식별자를 활용한다. 그래프 경로가 존재한다는
+것은 인과 관계나 치료 효과가 입증되었다는 뜻이 아니다. GraphRAG는 검색된
+관계 및 관련 문서를 LLM 입력 근거로 제공할 수 있지만 잘못된 그래프, 검색
+오류, 생성 오류를 제거하지 않는다. 관계의 출처, 증거 수준, 버전을
+유지한다.</p>
+<p>다음 절의 완전한 RDFLib 예제에서는 2-hop 및 3-hop SPARQL 질의를 모두
+실행한다. Python 문자열 튜플은 RDF 관계의 교육용 모형이지 표준 RDF
+Triple 자체는 아니다. RDF는 IRI, Blank Node, Literal 등 정해진 RDF
+Term을 이용한다.</p>
+<p><img alt="Python 관계 표현에서 RDF 그래프와 표준 질의로의 발전. 가상의 관계이며 과학적으로 검증된 사실이 아니다." src="media/media/image303.png" style="width:4.03287in;height:4.25197in"/></p>
+<p class="figure-caption">그림 7-11. Python 관계 표현에서 RDF 그래프와 표준 질의로의 발전.
+가상의 관계이며 과학적으로 검증된 사실이 아니다.</p>
+<span id="지식-그래프의-다단계-탐색과-근거"></span><h3 id="fcc-2dd3aaa4297c52ea94d0">7.6.4 지식 그래프의 다단계 탐색과
+근거</h3>
+<p>다음 RDFLib 실습은 가상 Drug–Protein–Disease–Pathway 관계를 만든 뒤
+SPARQL로 2-hop 및 3-hop 관계를 조회한다. 각 Triple의 관계는 교육용으로
+생성한 것이며 실제 약효, 질병 또는 분자 상호작용의 주장이 아니다. 그래프
+경로를 검색한 결과는 Hypothesis Generation의 후보이며 실제 연구에서는
+관계의 종류, 방향, 출처 및 실험 근거를 확인해야 한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image193.png" style="width:6.35in;height:0.94007in"/></p>
+<p class="figure-caption">그림 7-12. 지식 그래프의 교육용 관계</p>
+<p>GraphRAG는 질의에 관련된 Entity 및 관계를 찾고 연결된 근거 문헌을
+생성 모델의 문맥으로 제공할 수 있다. 단순한 키워드 검색과 달리 여러
+단계의 연관성 탐색을 활용한다. 그렇더라도 검색된 관계의 과학적 정확성,
+출처의 신뢰도, LLM의 인용 및 해석을 검증해야 한다. 지식 그래프의 존재는
+환각 제거의 보장이 아니다.</p>
+<p>실습 환경: RDFLib. 결과는 교육용 합성 데이터 및 해당 실행 환경에
+한정한다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-9">프로그램 7-9. COMPLETE PROGRAM · RDFLib와 SPARQL의 2-hop / 3-hop 질의
+· 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>from rdflib import Graph, Namespace
+
+EX = Namespace("https://example.org/research/")
+g = Graph()
+g.add((EX.DrugA, EX.targets, EX.ProteinX))
+g.add((EX.ProteinX, EX.associatedWith, EX.DiseaseY))
+g.add((EX.DiseaseY, EX.involves, EX.PathwayZ))
+q2 = """PREFIX ex: &lt;https://example.org/research/&gt;
+SELECT ?drug ?disease WHERE {
+ ?drug ex:targets ?protein .
+ ?protein ex:associatedWith ?disease .
+}"""
+for row in g.query(q2):
+    print("2-hop:", *(str(x).rsplit("/", 1)[-1] for x in row))
+assert len(list(g.query(q2))) == 1
+q = """PREFIX ex: &lt;https://example.org/research/&gt;
+SELECT ?drug ?disease ?pathway WHERE {
+ ?drug ex:targets ?protein .
+ ?protein ex:associatedWith ?disease .
+ ?disease ex:involves ?pathway .
+}"""
+for row in g.query(q):
+    print(*(str(x).rsplit("/",1)[-1] for x in row))
+assert len(list(g.query(q))) == 1</code></pre>
+<p class="output-label">Output — 현재 실행 환경의 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>2-hop: DrugA DiseaseY
+DrugA DiseaseY PathwayZ</code></pre>
+<span id="vector-search-and-embeddings"></span><h2 id="fcc-b8d70eabb715034396d9">7.7 Vector Search and Embeddings</h2>
+<span id="embedding-의미-또는-특징을-수치-벡터로-표현한다"></span><h3 id="fcc-de0e9441dc52504da01b">7.7.1 Embedding: 의미 또는 특징을 수치
+벡터로 표현한다</h3>
+<p>Chapter 1에서 DNA 서열을 문자와 배열, 학습된 embedding으로 표현하는
+방법을 비교했다. 벡터 표현은 이미지, 문장, 분자 또는 서열의 특징을 여러
+수치로 표현하는 것이다. 예를 들어 현미경 영상에서 추출한 형태학적
+특징이나 AI 모델이 생성한 잠재 표현을 벡터로 저장할 수 있다. 연구자가
+특정 영상과 비슷한 영상을 찾으려면 파일 이름보다 벡터 거리 또는 유사도를
+활용하는 편이 적절할 수 있다. 이때 벡터의 차원, 특징 추출 모델, 전처리와
+학습 데이터가 모두 의미에 영향을 준다.</p>
+<span id="similarity-vector-index와-의미의-한계"></span><h3 id="fcc-ab8ac03b06fb0bf69b28">7.7.2 Similarity, Vector Index와
+의미의 한계</h3>
+<p>두 벡터의 유클리드 거리는 좌표 차이의 크기를 나타내고 코사인 유사도는
+두 벡터가 가리키는 방향의 유사성을 나타낸다. 영벡터에 대해서는 코사인
+유사도가 정의되지 않는다. 크기 정보가 의미 있는지, 방향이 중요한지에
+따라 적절한 방법을 선택해야 한다. 대규모 벡터 집합을 매번 모두 비교하면
+시간이 걸리므로 근사 최근접 이웃 검색(ANN) 등의 인덱스를 사용할 수 있다.
+이 경우 검색 속도, 메모리, 정답 이웃을 찾는 비율 사이의 절충이 필요하다.
+벡터 DB는 벡터와 메타데이터의 저장, 검색, 관리 기능을 제공할 수 있다.
+기존 DB에 벡터 인덱스 기능을 추가할 수도 있으므로 별도의 벡터 DB가 항상
+필요한 것은 아니다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image80.png" style="width:4.74409in;height:3.1in"/></p>
+<p class="figure-caption">그림 7-13. 특징 공간에서 가까운 벡터를 찾는다. 가까움은 선택한 특징
+및 거리 정의에 따른다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-10">프로그램 7-10. COMPLETE PROGRAM — vector_search.py · 실행 확인
+(Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>from math import dist
+query = (1.0, 1.0)
+items = {"A": (1.1, 1.2), "B": (2.0, 3.0),
+         "C": (0.8, 0.9)}
+ranked = sorted(items, key=lambda k: dist(query, items[k]))
+assert ranked[0] in ("A", "C")
+print([(k, round(dist(query, items[k]), 3)) for k in ranked])</code></pre>
+<p class="output-label">Output — 현재 실행 환경의 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>[('C', 0.224), ('A', 0.224), ('B', 2.236)]</code></pre>
+<p>작은 가상 벡터를 전체 비교한다. A와 C의 수학적 거리는 같으며
+부동소수점 반올림으로 순서가 달라질 수 있다. 실제 연구에서는 검증된
+embedding과 tie 처리 규칙이 필요하다.</p>
+<div class="table-scroll"><table data-source-block="2672">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FCF0E7"><p><strong>Pitfall &amp; Design Consideration | 과학적 주의 — 가까운
+벡터가 같은 현상을 뜻하는가?</strong></p>
+<p>특징 공간의 유사성은 모델이 선택한 표현에 따른 것이다. 세포 영상
+embedding이 가깝더라도 동일한 기전이나 동일한 약물 효능을 보장하지
+않는다. 원본 데이터, 측정 조건, 메타데이터와 독립적인 검증을 함께
+사용한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="벡터-표현과-유사성-검색"></span><h3 id="fcc-d76f0e5bb97b230537d9">7.7.3 벡터 표현과 유사성 검색</h3>
+<p>Embedding은 영상, 문헌, 단백질 서열의 특성을 수치 벡터로 표현한다.
+Cosine Similarity는 두 벡터의 방향 유사도를, Morgan Fingerprint의 이진
+비트 표현에는 Tanimoto Similarity를 자주 사용한다. 어느 방식이
+적절한지는 연구 질문과 표현에 따라 다르다. ANN은 정확한 전수 검색을
+대신하여 근사 후보를 빠르게 찾는 방식이며 HNSW 등은 검색 속도와 Recall,
+메모리, 구축 시간 사이의 절충을 갖는다. FAISS는 검색 라이브러리이고
+pgvector는 PostgreSQL 확장, Qdrant와 Milvus는 벡터 검색 시스템의 예이다.
+유사도 점수는 생물학적 기능 또는 약효의 검증을 대신하지 않는다.</p>
+<span id="분자-유사성과-임베딩-공간의-차이"></span><h3 id="fcc-b9991aa37c63e37bc081">7.7.4 분자 유사성과 임베딩 공간의
+차이</h3>
+<p><math display="block" id="fcc-aae0d9977ea7e9038050" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>cos</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>a</mi><mo>⋅</mo><mi>b</mi></mrow><mrow><mo>∥</mo><mi>a</mi><mo>∥</mo><mo>∥</mo><mi>b</mi><mo>∥</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\cos(a,b) = \frac{a \cdot b}{\parallel a \parallel \parallel b \parallel}</annotation></semantics></math></p>
+<p><math display="block" id="fcc-2d6aa83fe8e675136f0e" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mrow><mo form="prefix" stretchy="true">|</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo form="postfix" stretchy="true">|</mo></mrow><mrow><mo form="prefix" stretchy="true">|</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo form="postfix" stretchy="true">|</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">J(A,B) = \frac{|A \cap B|}{|A \cup B|}</annotation></semantics></math></p>
+<p>Tanimoto는 이진 Fingerprint에서 켜진 비트 집합의 교집합을 합집합
+크기로 나눈 값과 같다. 실수 벡터 표현의 일반화된 Tanimoto와 이진 집합
+형태를 구분한다. Cosine은 벡터 방향의 유사성을 나타내며 영벡터 등에서는
+정의를 확인해야 한다. Morgan Fingerprint는 분자 그래프의 주변 구조
+특징을 비트 또는 Count Vector로 표현한다. 단백질 언어 모델의 Embedding과
+같은 학습 표현과는 생성 방법이 다르다.</p>
+<p>정확한 Top-k 검색을 기준으로 ANN Index의 Recall@k를 평가할 수 있다.
+HNSW는 이웃 관계 그래프를 이용해 후보를 효율적으로 탐색하는 방법의
+예이고, FAISS의 Flat Index는 정확 전수 검색을 수행할 수 있으며 모든
+FAISS Index가 근사 검색인 것은 아니다. 검색 모델과 거리 척도의 선택,
+데이터 버전, Index의 구축 비용, 검색 지연시간 및 Recall을 기록한다.
+결과가 유사한 분자 후보라는 사실은 실제 기능 또는 독성에 대한 확정
+결론이 아니다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-11">프로그램 7-11. COMPLETE PROGRAM · Cosine 및 Tanimoto의 작은 비교 ·
+실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import math
+
+q = [1.0, 0.5, 0.0]
+items = {"A":[1,0,0], "B":[0,1,0], "C":[1,1,0]}
+def cosine(a,b):
+    return sum(x*y for x,y in zip(a,b))/(math.sqrt(sum(x*x for x in a))*math.sqrt(sum(y*y for y in b)))
+print(sorted(((k,round(cosine(q,v),4)) for k,v in items.items()),key=lambda x:-x[1]))
+a,b={1,3,5},{1,5,7}
+print("Tanimoto:",len(a&amp;b)/len(a|b))</code></pre>
+<p class="output-label">Output — 현재 실행 환경의 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>[('C', 0.9487), ('A', 0.8944), ('B', 0.4472)]
+Tanimoto: 0.5</code></pre>
+<p>실습 환경: RDKit. 결과는 교육용 합성 데이터 및 해당 실행 환경에
+한정한다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-12">프로그램 7-12. COMPLETE PROGRAM · RDKit Morgan Fingerprint와 Top-5
+Tanimoto 검색 · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>from rdkit import Chem, DataStructs
+from rdkit.Chem import rdFingerprintGenerator
+
+molecules = {
+    "ethanol":"CCO", "propanol":"CCCO",
+    "butanol":"CCCCO", "acetone":"CC(=O)C",
+    "ethyl acetate":"CCOC(=O)C", "benzene":"c1ccccc1",
+    "phenol":"Oc1ccccc1", "methanol":"CO",
+}
+gen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
+fp = {k:gen.GetFingerprint(Chem.MolFromSmiles(v)) for k,v in molecules.items()}
+q = fp["ethanol"]
+scores = [(k,DataStructs.TanimotoSimilarity(q,v)) for k,v in fp.items() if k != "ethanol"]
+for name, score in sorted(scores,key=lambda a:(-a[1],a[0]))[:5]:
+    print(name, f"{score:.4f}")</code></pre>
+<p class="output-label">Output — 현재 실행 환경의 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>propanol 0.5556
+butanol 0.4167
+methanol 0.2857
+ethyl acetate 0.2500
+acetone 0.2000</code></pre>
+<p>벡터 공간에서 가깝다는 것은 과학적으로 동일하거나 동일한 기능을
+갖는다는 보장이 아니다. 구조가 비슷한 화합물도 다른 생물학적 활성을 보일
+수 있고 비슷한 형태의 세포 영상이 반드시 같은 질병 상태를 의미하는 것은
+아니다. 후보 발견과 독립적인 과학적 검증을 구분한다. Exact Search와 HNSW
+같은 Approximate Nearest Neighbor Search를 비교할 때는 Query Latency,
+Index Build Time, Memory Usage 및 Recall@k(정확한 Top-k 결과 중 찾아낸
+비율)를 함께 평가한다. FAISS의 다음 예제에는 Recall@5 계산이 포함되어
+있다. 단순한 합성 벡터 실험은 실제 생물학적 유용성을 입증하는 벤치마크가
+아니다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image304.png" style="width:5.90551in;height:2.95276in"/></p>
+<p class="figure-caption">그림 7-14. 가상 Embedding Space. Query에 가깝더라도 과학적 특성이
+다를 수 있다.</p>
+<p>실습 환경: faiss-cpu, NumPy. 설치된 환경에서 실행하며 결과는 합성
+데이터 및 해당 실행 환경에 한정한다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-13">프로그램 7-13. COMPLETE PROGRAM · FAISS exact index와 HNSW 비교 ·
+실행 환경 검증 필요</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import faiss
+import numpy as np
+
+rng = np.random.default_rng(42)
+x = rng.normal(size=(5000,32)).astype("float32")
+faiss.normalize_L2(x)
+q = x[:10].copy()
+flat = faiss.IndexFlatIP(32)
+flat.add(x)
+_, exact = flat.search(q,5)
+hnsw = faiss.IndexHNSWFlat(32,16,faiss.METRIC_INNER_PRODUCT)
+hnsw.hnsw.efSearch = 40
+hnsw.add(x)
+_, approx = hnsw.search(q,5)
+recall = np.mean([len(set(a)&amp;set(b))/5 for a,b in zip(exact,approx)])
+print("recall@5:",recall)</code></pre>
+<span id="scientific-file-array-columnar-and-object-storage"></span><h2 id="fcc-e633e2cf56182ff17471">7.8 Scientific File, Array, Columnar
+and Object Storage</h2>
+<span id="다차원-배열을-저장하는-hdf5와-zarr"></span><h3 id="fcc-4ebbf6f212665ad595ab">7.8.1 다차원 배열을 저장하는 HDF5와
+Zarr</h3>
+<p>현미경 영상 1,000장을 생각해 보자. 수많은 픽셀을 각각 테이블의 한
+행으로 저장하는 것은 가능하지만 항상 효율적이지는 않다. 배열 데이터는
+차원, shape, dtype, 축의 의미와 물리적 배치를 보존해야 한다. HDF5는
+그룹과 데이터셋으로 데이터를 계층적으로 조직할 수 있는 형식 및 관련
+라이브러리 생태계이다. Zarr는 다차원 배열을 chunk 단위로 나누어 저장하고
+접근할 수 있는 규격 및 생태계이다. 둘 모두 압축과 부분 읽기에 활용될 수
+있지만 저장 레이아웃, 동시 접근, 지원 기능은 형식 및 구현에 따라 다르다.
+예를 들어 시간축의 일부 영상만 반복적으로 읽는다면 그 패턴에 맞는 chunk
+구성이 중요하다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image81.png" style="width:5.8in;height:2.87563in"/></p>
+<p class="figure-caption">그림 7-15. 영상 스택을 chunk로 분할하여 필요한 범위만 읽는다.</p>
+<span id="columnar-storage-parquet와-object-storage"></span><h3 id="fcc-f47b74f236553e2f05ab">7.8.2 Columnar Storage, Parquet와
+Object Storage</h3>
+<p>수백 개의 특징값을 포함하는 데이터 테이블에서 두세 열만 읽어 통계를
+계산한다고 하자. 행 단위로 저장하면 사용하지 않을 값도 함께 읽을 수
+있다. 열 지향 저장(columnar storage)은 같은 열의 값을 함께 배치하여
+필요한 열의 읽기 및 압축에 유리할 수 있다. Apache Parquet은 열 지향 파일
+형식으로, 대규모 분석 엔진에서 자주 이용한다. 그러나 Parquet 파일 하나는
+자체적으로 모든 트랜잭션 및 동시 변경 기능을 제공하는 데이터베이스가
+아니다. 필요에 따라 별도의 테이블 관리 계층이나 질의 엔진을
+결합한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image82.png" style="width:5.8in;height:0.44042in"/></p>
+<p class="figure-caption">그림 7-16. 행 지향과 열 지향 물리 배치의 비교. 논리적으로 같은 표를
+다른 방식으로 저장할 수 있다.</p>
+<p>Object Storage는 객체 키로 바이트와 메타데이터를 저장·접근하는 서비스
+또는 시스템이다. 일반 파일 시스템과 다른 접근 인터페이스를 제공할 수
+있으며 대량의 이미지, 시뮬레이션 결과, 모델 파일에 이용된다. 객체
+저장소의 prefix가 폴더처럼 보이더라도 전통적인 파일 시스템과 동일한 연산
+및 일관성 특성을 가정하면 안 된다. DB의 레코드에는 객체 URI와 checksum,
+버전, 크기, 포맷 정보를 기록할 수 있다. URI는 접근 위치를, checksum은
+특정 바이트의 동일성을 검증하는 수단을 제공한다. checksum이 같다고
+데이터의 과학적 품질이 증명되는 것은 아니다.</p>
+<p class="table-caption">표 7-11. 과학 데이터 표현, 저장 및 처리 기술의 구분</p>
+<div class="table-scroll"><table data-source-block="2706">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>기술</strong></th>
+<th style=";background-color:#E3ECF5"><strong>종류</strong></th>
+<th style=";background-color:#E3ECF5"><strong>주요 대상 / 책임</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CSV / JSON</td>
+<td>텍스트 직렬화 형식</td>
+<td>작은 표 / 문서</td>
+</tr>
+<tr class="even">
+<td>HDF5 / Zarr</td>
+<td>배열 파일 형식 / 규격·생태계</td>
+<td>영상·다차원 배열·부분 접근</td>
+</tr>
+<tr class="odd">
+<td>Parquet</td>
+<td>열 지향 파일 형식</td>
+<td>특징표·대규모 분석 데이터</td>
+</tr>
+<tr class="even">
+<td>Object Storage</td>
+<td>객체 저장 서비스/시스템</td>
+<td>원본·결과, S3 호환 저장 및 접근</td>
+</tr>
+<tr class="odd">
+<td>RDBMS (PostgreSQL/SQLite)</td>
+<td>데이터 관리 시스템</td>
+<td>실험 기록·관계·질의</td>
+</tr>
+<tr class="even">
+<td>DuckDB</td>
+<td>분석용 관계형 DBMS/엔진</td>
+<td>조건, 집계, JOIN, Parquet 질의</td>
+</tr>
+<tr class="odd">
+<td>Polars</td>
+<td>DataFrame 처리 라이브러리</td>
+<td>데이터 변환, 조건, 집계, JOIN</td>
+</tr>
+<tr class="even">
+<td>FAISS</td>
+<td>벡터 검색 라이브러리</td>
+<td>Embedding 후보 검색</td>
+</tr>
+<tr class="odd">
+<td>Lakehouse</td>
+<td>테이블 관리 계층 결합 아키텍처</td>
+<td>Schema, 버전, Transaction 등</td>
+</tr>
+</tbody>
+</table></div>
+<span id="scientific-storage와-hybrid-architecture"></span><h3 id="fcc-e66044cd8cb322f97903">7.8.3 Scientific Storage와 Hybrid
+Architecture</h3>
+<p>HDF5와 Zarr는 다차원 배열의 Chunk와 Slice 접근에 활용된다. Parquet은
+열 지향 테이블 파일 형식으로 필요한 열과 Row Group을 읽는 분석 작업에
+유리할 수 있다. DuckDB와 Polars는 분석 엔진이다. S3는 객체 저장소
+인터페이스의 대표 사례이며 파일 시스템의 POSIX 의미를 그대로 제공하는
+것은 아니다. Lakehouse는 객체 저장소 위에 테이블 메타데이터,
+트랜잭션·버전 관리 등을 결합하는 아키텍처로 단순한 Parquet 파일 모음과
+같지 않다. 거대 배열을 관계형 BLOB으로 저장할 수는 있지만 접근 패턴과
+운영 비용을 검토한다. 메타데이터를 관계형 DB에, 원본 영상과 배열을
+Zarr/HDF5에, 분석 특징값을 Parquet에 분리하고 공통 ID로 연결할 수
+있다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image174.png" style="width:6.35in;height:1.80553in"/></p>
+<p class="figure-caption">그림 7-17. 과학 데이터의 하이브리드 표현</p>
+<p>Chapter 4에서 물리적 데이터 배치, Chunking, Row/Column 접근과 I/O
+비용을 설명했다. 이 장은 논리적 데이터 모델과 연구 질문에 맞는 저장
+기술의 선택 및 조합에 중점을 둔다. 예를 들어 Parquet 파일을 DuckDB에서
+질의하고, Zarr 영상 위치와 실험 조건을 PostgreSQL에서 관리할 수 있다. 이
+기술들은 반드시 경쟁하는 대안이 아니다.</p>
+<span id="동일한-관측값에-대한-저장-표현-비교"></span><h3 id="fcc-cdfa98a01dc576e37636">7.8.4 동일한 관측값에 대한 저장 표현
+비교</h3>
+<p>가상의 수치 테이블을 CSV, Parquet, Zarr 및 HDF5로 표현할 수 있다.
+CSV는 사람이 읽기 쉬우나 문자열 파싱이 필요하고, Parquet은 열 선택과
+분석 질의에 적합하며, Zarr/HDF5는 배열의 부분 Slice 및 Chunk 접근에
+적합하다. 비교 실습에서는 동일한 float32 값과 Shape를 사용하고 전체 파일
+크기, 열 집계, 동일 영역 부분 읽기 시간을 기록한다. CSV에서 Parquet으로
+변환할 때 데이터 타입을 명시하고, Zarr/HDF5의 압축 및 Chunk 크기,
+Parquet의 압축과 Row Group을 기록한다. 서로 다른 데이터 형식의 장점에
+맞는 작업을 비교하면서 동일 의미의 결과를 검증한다. 캐시 효과, 초기 파일
+열기 및 메모리 비용을 함께 고려한다.</p>
+<p>이 형식들은 상호 배타적인 제품이 아니다. 예를 들어 Parquet 파일을
+S3에 저장하고 DuckDB로 읽거나 Zarr 배열의 Chunk를 객체로 저장할 수 있다.
+대규모 분석 데이터가 DBMS의 관계형 테이블에 반드시 부적절한 것은 아니며
+워크로드와 인프라에 따라 선택한다.</p>
+<p>실습 환경: NumPy, h5py. 결과는 교육용 합성 데이터 및 해당 실행 환경에
+한정한다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-14">프로그램 7-14. COMPLETE PROGRAM · 동일 배열의 CSV와 HDF5 부분 접근
+비교 · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import perf_counter
+import numpy as np
+import h5py
+
+rng = np.random.default_rng(42)
+a = rng.random((20000,16), dtype=np.float32)
+with TemporaryDirectory() as tmp:
+    p = Path(tmp)
+    csv = p/"data.csv"
+    h5 = p/"data.h5"
+    np.savetxt(csv,a,delimiter=",",fmt="%.9g")
+    with h5py.File(h5,"w") as f:
+        f.create_dataset("a",data=a,chunks=(512,16),compression="gzip")
+    t=perf_counter()
+    b=np.loadtxt(csv,delimiter=",",dtype=np.float32)[1000:1500,:4]
+    csv_time=perf_counter()-t
+    t=perf_counter()
+    with h5py.File(h5,"r") as f:
+        c=f["a"][1000:1500,:4]
+    h5_time=perf_counter()-t
+    np.testing.assert_allclose(b,c,rtol=1e-6)
+    for path,sec in [(csv,csv_time),(h5,h5_time)]:
+        print(path.name,path.stat().st_size,f"{sec:.6f} s")</code></pre>
+<p class="output-label">Output — 현재 실행 환경의 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>data.csv 3839807 0.028610 s
+data.h5 1149666 0.002319 s</code></pre>
+<p>실습 환경: NumPy, DuckDB, Zarr (v3 create_array API). 결과는 교육용
+합성 데이터 및 해당 실행 환경에 한정한다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-15">프로그램 7-15. COMPLETE PROGRAM · CSV → Parquet / Zarr 및 부분 읽기 ·
+실행 환경 검증 필요</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import perf_counter
+import numpy as np
+import duckdb
+import zarr
+
+rng = np.random.default_rng(42)
+a = rng.random((20000,4),dtype=np.float32)
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    csv = root/"data.csv"
+    pq = root/"data.parquet"
+    zp = root/"array.zarr"
+    np.savetxt(csv,a,delimiter=",",header="a,b,c,d",comments="",fmt="%.9g")
+    con = duckdb.connect()
+    rel = con.read_csv(str(csv),header=True,dtype=["FLOAT"]*4)
+    rel.write_parquet(str(pq),compression="zstd")
+    z = zarr.create_array(str(zp),data=a,chunks=(512,4))
+    for path in (csv,pq):
+        t=perf_counter()
+        rel = con.read_csv(str(path),header=True,dtype=["FLOAT"]*4) if path==csv else con.read_parquet(str(path))
+        result=rel.aggregate("avg(a)").fetchone()[0]
+        print(path.name,path.stat().st_size,result,perf_counter()-t)
+        assert abs(result-a[:,0].mean())&lt;1e-6
+    t=perf_counter(); part=z[1000:1500,:2]
+    print("Zarr slice",part.shape,perf_counter()-t)
+    np.testing.assert_allclose(part,a[1000:1500,:2])
+    print("Zarr bytes",sum(f.stat().st_size for f in zp.rglob("*") if f.is_file()))
+    con.close()</code></pre>
+<span id="metadata-data-catalog-ontology-and-provenance"></span><h2 id="fcc-52901ba86f6cce192c3b">7.9 Metadata, Data Catalog, Ontology
+and Provenance</h2>
+<span id="data-catalog는-무엇을-관리하는가"></span><h3 id="fcc-f33818a26146be2e5837">7.9.1 Data Catalog는 무엇을
+관리하는가?</h3>
+<p>이제 연구실에 파일, 관계형 DB, 그래프 DB, 객체 저장소가 있다고
+가정하자. 새로운 연구자는 어느 데이터셋이 존재하는지조차 모를 수 있다.
+여러 시스템의 데이터 자산을 한곳에서 발견하고 이해하도록 돕는 것이 Data
+Catalog이다. 카탈로그는 데이터셋 이름과 설명, 소유자, 접근 위치, 형식,
+버전, 갱신 시각, 사용 조건, 품질 정보 등의 메타데이터를 관리한다. 데이터
+원본 전체를 카탈로그에 저장해야 하는 것은 아니다. 도서관의 목록이 모든
+책의 내용 자체는 아닌 것과 비슷하다. 다만 실제 카탈로그도 데이터베이스나
+검색 엔진을 이용해 구현된다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image83.png" style="width:5.8in;height:0.74676in"/></p>
+<p class="figure-caption">그림 7-18. 여러 저장 시스템 위의 데이터 발견 및 의미 관리 계층. 기술
+종류는 서로 배타적이지 않다.</p>
+<p>카탈로그에서 찾은 데이터셋을 실제로 사용하려면 접근 권한, 데이터
+버전, 단위 및 과학적 조건을 다시 확인해야 한다. 데이터 검색과 데이터
+접근은 서로 다른 문제이며, 민감한 정보는 공개 카탈로그에 데이터 자체를
+노출하지 않고 접근 절차만 설명할 수도 있다. DCAT는 데이터셋과 데이터
+서비스의 설명을 상호운용 가능하게 표현하기 위한 W3C 어휘이다.</p>
+<span id="ontology-provenance와-fair"></span><h3 id="fcc-5bfb3e20f4b4259049fd">7.9.2 Ontology, Provenance와 FAIR</h3>
+<p>두 연구실이 동일한 종류의 세포를 서로 다른 이름으로 부르거나 같은
+단어를 서로 다른 의미로 사용하면 단순한 문자열 검색으로는 정보를
+통합하기 어렵다. Ontology는 어떤 개념이 존재하고 그 개념이 다른 개념과
+어떤 의미적 관계를 갖는지를 명시적으로 표현하는 방법이다. 용어 목록이나
+분류 체계와 겹치는 부분이 있지만 온톨로지는 관계, 클래스 및 의미적
+제약을 더 명시적으로 나타낼 수 있다. 예를 들어 세포 유형의 식별자와 계층
+관계를 사용하면 연구자가 서로 다른 표기에서도 공통 개념을 검색할 수
+있다. Ontology 자체와 개별 실험에서 특정 시료에 용어를 부여한
+annotation은 구분해야 한다.</p>
+<p>Provenance는 데이터가 어디에서 왔고 어떤 작업을 거쳐 만들어졌는지를
+설명한다. 원본 영상, 배경 보정 프로그램, 분석 실행, 파라미터와 결과를
+연결하면 같은 결과를 다시 만들거나 오류의 원인을 추적할 수 있다. 실험
+날짜만 기록하는 것으로는 부족하다. 입력 데이터의 버전, 코드 및
+라이브러리 버전, 난수 seed, 계산 환경, QC 결과 등을 기록해야 한다.
+FAIR는 Findable, Accessible, Interoperable, Reusable의 원칙을 뜻한다.
+Accessible은 무조건 공개하라는 뜻이 아니고 적절한 권한과 명확한 접근
+절차를 포함할 수 있다. FAIR하다는 사실도 데이터가 과학적으로 옳음을
+보장하지 않는다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image84.png" style="width:5.8in;height:0.59821in"/></p>
+<p class="figure-caption">그림 7-19. 원본 데이터에서 분석 결과까지 provenance를 연결한다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-16">프로그램 7-16. COMPLETE PROGRAM — provenance_demo.py · 실행 확인
+(Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import hashlib, json
+raw = b"sample,od600\nS01,0.42\n"
+manifest = {"dataset_id": "demo-v1",
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "analysis": "demo-mean-v1", "unit": "OD600"}
+assert hashlib.sha256(raw).hexdigest() == manifest["sha256"]
+print(json.dumps(manifest, indent=2))</code></pre>
+<p class="output-label">Output — 현재 실행 환경의 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>{
+  "dataset_id": "demo-v1",
+  "sha256": "cc9a4964866a1bbb41a33714b66cb37754bc6caa8f75ccbfdf6c258465352a54",
+  "analysis": "demo-mean-v1",
+  "unit": "OD600"
+}</code></pre>
+<p>가상 CSV 데이터와 실행 설명을 연결한다. 실제 연구에서는 측정 조건,
+버전, QC, 접근 권한과 결과 파일의 식별자도 관리한다.</p>
+<span id="metadata-ontology-provenance와-ai-신뢰도"></span><h3 id="fcc-4258c717b675d74c0df2">7.9.3 Metadata, Ontology, Provenance와
+AI 신뢰도</h3>
+<p>Metadata는 설명, 구조, 실험 조건, 기술 환경, 권한, 품질, 출처 등 여러
+유형으로 나눌 수 있다. 모든 Control 영상이 장비 A에서, Disease 영상이
+장비 B에서 생성되었다면 모델이 질병 대신 장비 차이를 학습할 수 있다.
+Batch Effect는 Metadata 기록만으로 해소되지 않으며 균형 설계, 검증과
+적절한 통계 처리도 필요하다. Ontology는 개념 및 관계의 정의이고
+Annotation은 실제 데이터와 그 개념을 연결한다. Gene Ontology는 유전자
+산물의 기능, 생물학적 과정 및 세포 구성요소를 다룬다. Cell Ontology와
+ChEBI는 다른 영역의 표준 사례이다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image175.png" style="width:4.27771in;height:4.6in"/></p>
+<p class="figure-caption">그림 7-20. 데이터 계보와 실행 기록</p>
+<p>Dataset Manifest는 데이터 자산의 정체성, 버전, 위치, 스키마, QC
+상태를 기록한다. Run Manifest는 입력·출력 ID, 코드 버전, 실행 환경,
+파라미터 및 실행 결과를 기록한다. DVC는 데이터·모델 파일 및 파이프라인
+버전 관리에 활용할 수 있고 W3C PROV는 출처 표현의 표준 사례이다. 어느
+도구도 실험의 모든 메타데이터를 자동으로 수집하지 않는다. Data Catalog는
+자산의 위치, 품질, 의미, 소유자 및 접근 조건을 발견하는 계층으로 실제
+데이터를 모두 복제할 필요는 없다.</p>
+<span id="metadata와-데이터-계보의-구체적-기록"></span><h3 id="fcc-889c9032c98adc493687">7.9.4 Metadata와 데이터 계보의 구체적
+기록</h3>
+<p class="table-caption">표 7-12. 과학 Metadata의 유형</p>
+<div class="table-scroll"><table data-source-block="2747">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>유형</strong></th>
+<th style=";background-color:#DCE8F4"><strong>연구 사례</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Descriptive</td>
+<td>데이터셋 설명, 시료명, 연구 목적</td>
+</tr>
+<tr class="even">
+<td>Structural</td>
+<td>Shape, axis, 열 구조, dtype</td>
+</tr>
+<tr class="odd">
+<td>Experimental</td>
+<td>시약 Lot, 장비 설정, 배양 온도</td>
+</tr>
+<tr class="even">
+<td>Technical</td>
+<td>파일 형식, 압축, 라이브러리 버전</td>
+</tr>
+<tr class="odd">
+<td>Administrative</td>
+<td>소유자, 라이선스, 접근 권한</td>
+</tr>
+<tr class="even">
+<td>Quality</td>
+<td>QC 결과, 결측값, 측정 불확실성</td>
+</tr>
+<tr class="odd">
+<td>Provenance</td>
+<td>입력, 변환 코드, 실행 기록</td>
+</tr>
+</tbody>
+</table></div>
+<p>Control과 Disease 샘플이 서로 다른 장비와 Batch에 완전히 배정되면
+측정 장비의 차이와 생물학적 특성이 혼재되어 모델의 높은 분류 정확도를
+신뢰하기 어렵다. Metadata로 이를 발견할 수 있지만 균형 실험 설계 및 독립
+검증이 필요하다. Ontology의 개념과 관계 정의(TBox 등)와 실제 데이터의
+Annotation은 구분된다. 개념 체계를 정했다고 해서 개별 Sample에 대한
+Annotation이 자동으로 과학적으로 올바른 것은 아니다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-17">프로그램 7-17. CODE SNIPPET · Dataset Manifest — 가상의 자산 버전
+기록</p><p class="release-code-status" data-release-added="true">검토판 QA: 코드 조각 — 독립 실행 검증 대상 아님.</p>
+<pre class="source-code"><code>{
+  "dataset_id": "cell-morphology-v2.1",
+  "schema_version": "1.2",
+  "source_dataset": "raw-images-v1.0",
+  "format": "parquet",
+  "uri": "s3://lab-data/features/v2.1/",
+  "created_by_run": "RUN-20261207-001",
+  "qc_status": "PASSED",
+  "feature_schema": {"cell_area": "um2", "eccentricity": "dimensionless"}
+}</code></pre>
+<p>개념 설명용 부분 코드 — 독립 실행 및 외부 환경 검증 대상이
+아니다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-18">프로그램 7-18. CODE SNIPPET · Run Manifest — 가상의 변환 실행
+기록</p><p class="release-code-status" data-release-added="true">검토판 QA: 코드 조각 — 독립 실행 검증 대상 아님.</p>
+<pre class="source-code"><code>{
+  "run_id": "RUN-20261207-001",
+  "input_dataset": "raw-images-v1.0",
+  "output_dataset": "cell-morphology-v2.1",
+  "pipeline": "morphology-extraction",
+  "code_version": "git-commit-id",
+  "environment_id": "environment-v3",
+  "parameters": {"pixel_size_um": 0.325, "threshold": 0.45},
+  "status": "SUCCEEDED"
+}</code></pre>
+<p>개념 설명용 부분 코드 — 독립 실행 및 외부 환경 검증 대상이
+아니다.</p>
+<p>Dataset Manifest는 데이터 릴리스의 정체성과 구성을, Run Manifest는
+생성 실행의 조건을 나타낸다. 실제 관리에서는 원본 URI 및 Hash, 결과 파일
+목록, 실행 시간, 도구 및 환경 버전, 단위와 QC, 실패 상태를 더 상세히
+기록한다. Data Catalog는 여러 저장소의 자산을 발견할 수 있게 하되 모든
+접근의 물리적 경로가 반드시 Catalog를 거쳐야 한다는 것은 아니다. DVC와
+W3C PROV 등의 기술은 이런 관리의 일부를 지원한다.</p>
+<p>실습 환경: Python standard library. 결과는 교육용 합성 데이터 및 해당
+실행 환경에 한정한다.</p>
+<p class="program-caption" data-program-id="fcc-program-7-19">프로그램 7-19. COMPLETE PROGRAM · Dataset 및 Run Manifest의 Hash 검증
+· 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import hashlib
+import json
+
+raw = b"sample_id,value,unit\nS001,0.5,mM\n"
+manifest = {
+    "dataset_id":"demo-v1",
+    "sha256":hashlib.sha256(raw).hexdigest(),
+    "schema_version":"1.0",
+    "created_by_run":"RUN-001",
+}
+run = {"run_id":"RUN-001","output_dataset":"demo-v1","status":"SUCCEEDED"}
+assert manifest["created_by_run"] == run["run_id"]
+assert hashlib.sha256(raw).hexdigest() == manifest["sha256"]
+print(json.dumps(manifest,indent=2))</code></pre>
+<p class="output-label">Output — 현재 실행 환경의 예 (환경에 따라 달라질 수 있음)</p>
+<pre class="recorded-output"><code>{
+  "dataset_id": "demo-v1",
+  "sha256": "ed385ec97a4a5ddc64a289400b990c78815f3d3abac36368cf4800c349fafeb9",
+  "schema_version": "1.0",
+  "created_by_run": "RUN-001"
+}</code></pre>
+<p><img alt="" data-alt-review="required" src="media/media/image202.png" style="width:6.35in;height:3.77053in"/></p>
+<p class="figure-caption">그림 7-21. Batch와 Label이 완전히 혼재된 가상 사례</p>
+<p>측정 조건과 Label이 완전히 혼재된 가상의 예. Metadata 및 적절한 실험
+설계가 필요하다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image203.png" style="width:5.52in;height:4.6in"/></p>
+<p class="figure-caption">그림 7-22. Ontology의 개념 정의와 실제 데이터 Annotation</p>
+<p>공식 Ontology를 그대로 복제한 것이 아닌 개념도이다.</p>
+<span id="scientific-data-resources-and-interoperability"></span><h2 id="fcc-3d88888867fad2389333">7.10 Scientific Data Resources and
+Interoperability</h2>
+<span id="과학-데이터-자원-분야별-연구-질문"></span><h3 id="fcc-ad38aaeef5c078bce5f1">7.10.1 과학 데이터 자원: 분야별 연구
+질문</h3>
+<p>연구자는 모든 데이터를 직접 만들어야 하는 것은 아니다. 공개 과학
+데이터 자원은 선행 연구의 축적된 결과를 제공한다. 물리학에서는 CERN Open
+Data나 천문 관측 자원처럼 관측 및 실험 데이터를 접할 수 있고 화학에서는
+PubChem과 NIST Chemistry WebBook 등에서 화합물 및 물성 자료를 찾을 수
+있다. 생명과학에서는 PDB의 구조, UniProt의 단백질 정보, NCBI의 서열 및
+오믹스 자료 등 여러 자원을 함께 활용한다. 하나의 데이터 자원이 한
+분야에만 속하는 것은 아니다. 단백질 구조는 물리학, 화학, 생물학 모두에서
+중요하다.</p>
+<p class="table-caption">표 7-13. 대표 과학 데이터 자원과 질문</p>
+<div class="table-scroll"><table data-source-block="2772">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE9F4"><strong>자원 예</strong></th>
+<th style=";background-color:#DCE9F4"><strong>제공하는 정보의 예</strong></th>
+<th style=";background-color:#DCE9F4"><strong>확인할 사항</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CERN Open Data</td>
+<td>입자물리 실험 데이터</td>
+<td>공개 범위, 분석 조건</td>
+</tr>
+<tr class="even">
+<td>NIST Chemistry WebBook</td>
+<td>화학 물성, 스펙트럼</td>
+<td>측정 조건, 단위</td>
+</tr>
+<tr class="odd">
+<td>PubChem</td>
+<td>화학 물질과 관련 정보</td>
+<td>구조·ID, 데이터 출처</td>
+</tr>
+<tr class="even">
+<td>PDB</td>
+<td>생체 고분자 구조</td>
+<td>실험 또는 구조 관련 근거</td>
+</tr>
+<tr class="odd">
+<td>UniProt</td>
+<td>단백질 서열·기능 정보</td>
+<td>accession, isoform, annotation 근거</td>
+</tr>
+<tr class="even">
+<td>NCBI SRA</td>
+<td>시퀀싱 데이터</td>
+<td>sample/run ID, 라이브러리 및 플랫폼</td>
+</tr>
+</tbody>
+</table></div>
+<span id="식별자-버전-api와-상호운용성"></span><h3 id="fcc-4570cbb7b6b82361463d">7.10.2 식별자, 버전, API와
+상호운용성</h3>
+<p>서로 다른 데이터 자원을 연결할 때 단순히 이름이 같은 행을 결합해서는
+안 된다. 화합물의 입체화학이나 염 형태가 다를 수 있고 유전자 ID와 단백질
+accession은 다른 종류의 대상을 가리킨다. 동일한 단백질이라도 isoform이나
+서열 버전이 다를 수 있다. ID mapping은 일대일이 아닐 수 있으며 매핑
+실패와 다대다 관계도 보존해야 한다. API를 활용하면 반복적인 수동
+다운로드 대신 일정한 방법으로 데이터를 가져올 수 있다. 하지만 API 응답도
+변할 수 있으므로 요청 조건, 응답 시각, 버전, 사용 정책과 원본 응답을
+필요에 따라 기록한다. Chapter 6의 네트워크와 API 지식이 이곳에서 실제
+연구 데이터 활용과 연결된다.</p>
+<p>상호운용성(interoperability)은 서로 다른 시스템이나 연구자가 데이터를
+교환하고 의미 있게 이용할 수 있는 능력이다. 파일 형식이나 API의 호환성은
+그 일부에 불과하다. 두 연구실이 같은 CSV 형식을 사용해도 농도 단위나
+시료 의미가 다르면 분석 결과를 그대로 결합할 수 없다. 데이터 구조,
+식별자, 의미, 단위, 버전 및 품질에 관한 합의가 필요하다.</p>
+<span id="fair와-세계-과학-데이터의-연결"></span><h3 id="fcc-cd1a0afcb42e002a382a">7.10.3 FAIR와 세계 과학 데이터의
+연결</h3>
+<p>Findable은 식별자와 검색 가능성, Accessible은 정의된 접근 절차,
+Interoperable은 형식과 의미의 상호운용성, Reusable은 라이선스와 충분한
+출처 및 조건을 의미한다. FAIR는 무조건적인 공개나 과학적 타당성을
+의미하지 않는다. NCBI GenBank/SRA, UniProt, PRIDE, PDB, PubChem, ChEMBL,
+Materials Project, CERN Open Data, NASA MAST 등은 분야별 과학 자원의
+예이다. AlphaFold2는 알고리즘과 계산 자원뿐 아니라 PDB 실험 구조와
+대규모 서열 자원의 축적에 의존하였다. AlphaFold DB의 예측 구조와 PDB의
+실험 구조는 근거 종류가 다르다. 기술적 연결, 형식 호환, 구조, 의미,
+과학적 통합 가능성을 구분한다.</p>
+<span id="과학-데이터-상호운용성의-여러-수준"></span><h3 id="fcc-69a5e7d3335c616cccdb">7.10.4 과학 데이터 상호운용성의 여러
+수준</h3>
+<p class="table-caption">표 7-14. 상호운용성의 교육적 분류</p>
+<div class="table-scroll"><table data-source-block="2780">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>수준</strong></th>
+<th style=";background-color:#DCE8F4"><strong>질문</strong></th>
+<th style=";background-color:#DCE8F4"><strong>대표 기술 또는 조건</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Technical</td>
+<td>접근 경로가 연결되는가?</td>
+<td>HTTPS, API</td>
+</tr>
+<tr class="even">
+<td>Syntactic</td>
+<td>형식을 읽을 수 있는가?</td>
+<td>JSON, CSV, mmCIF</td>
+</tr>
+<tr class="odd">
+<td>Structural</td>
+<td>구조를 해석할 수 있는가?</td>
+<td>Schema, dtype, Shape</td>
+</tr>
+<tr class="even">
+<td>Semantic</td>
+<td>과학적 의미가 일치하는가?</td>
+<td>Identifier, Unit, Ontology</td>
+</tr>
+<tr class="odd">
+<td>Scientific</td>
+<td>연구 목적에 맞게 결합할 수 있는가?</td>
+<td>측정 조건, QC, Validation</td>
+</tr>
+</tbody>
+</table></div>
+<p>마지막 Scientific Interoperability는 교육용 관점이며 국제적으로
+합의된 단일 계층 모델은 아니다. AlphaFold2에서 PDB에 축적된 실험 구조,
+서열 자원, 큐레이션과 학습 데이터 준비가 알고리즘·계산 자원과 함께
+중요했다. PDB의 실험적 구조와 AlphaFold DB의 예측 구조는 출처와 근거가
+다르다. 연구자는 ID, 출처 및 예측 신뢰도, 데이터셋 버전을 구분하여
+활용한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image204.png" style="width:6.35in;height:2.55592in"/></p>
+<p class="figure-caption">그림 7-23. AlphaFold2 개발에 기여한 과학 데이터 자산</p>
+<p>실제 학습 시스템의 내부 구현이 아니라 데이터, 알고리즘과 계산의
+관계를 표현한 개념도이다.</p>
+<span id="choosing-a-data-system"></span><h2 id="fcc-3e24dadb48fbf230c83f">7.11 Choosing a Data System</h2>
+<span id="기술보다-먼저-질문을-정한다"></span><h3 id="fcc-fa9f685d9c0cc22af344">7.11.1 기술보다 먼저 질문을
+정한다</h3>
+<p>지금까지 많은 기술을 살펴보았다. 모든 연구실이 모든 데이터베이스를
+구축해야 할까? 그렇지 않다. 먼저 데이터를 어떻게 조회할지 생각해야 한다.
+시료 ID로 여러 측정값을 찾는가? 시간 구간을 집계하는가? 영상의 작은
+부분만 읽는가? 분자와 단백질의 관계를 여러 단계 탐색하는가? 특징 벡터가
+비슷한 후보를 찾는가? 이러한 접근 패턴(query pattern)은 데이터 모델과
+저장 방식의 선택을 결정하는 중요한 기준이다.</p>
+<p class="table-caption">표 7-15. 과학자에게 필요한 데이터 지식과 이유</p>
+<div class="table-scroll"><table data-source-block="2790">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE9F4"><strong>개념</strong></th>
+<th style=";background-color:#DCE9F4"><strong>연구에서 필요한 이유</strong></th>
+<th style=";background-color:#DCE9F4"><strong>학습 목표</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data model / schema</td>
+<td>표현과 제약을 파악</td>
+<td>Readiness</td>
+</tr>
+<tr class="even">
+<td>Identifier / relationship</td>
+<td>시료, 실험, 분자 연결</td>
+<td>Readiness</td>
+</tr>
+<tr class="odd">
+<td>Query / index</td>
+<td>검색 방법과 비용 이해</td>
+<td>Readiness</td>
+</tr>
+<tr class="even">
+<td>RDBMS / SQL</td>
+<td>정형 기록 및 연결</td>
+<td>Readiness + 실습</td>
+</tr>
+<tr class="odd">
+<td>NoSQL / OODB</td>
+<td>다른 모델 및 선택 조건</td>
+<td>Awareness</td>
+</tr>
+<tr class="even">
+<td>Graph / RDF</td>
+<td>관계와 의미적 표현</td>
+<td>Awareness–Readiness</td>
+</tr>
+<tr class="odd">
+<td>Vector search</td>
+<td>특징 기반 유사성 탐색</td>
+<td>Awareness–Readiness</td>
+</tr>
+<tr class="even">
+<td>Scientific file formats</td>
+<td>영상·배열·특징표 관리</td>
+<td>Readiness</td>
+</tr>
+<tr class="odd">
+<td>Metadata / catalog</td>
+<td>발견 및 재사용</td>
+<td>Readiness</td>
+</tr>
+<tr class="even">
+<td>Ontology / provenance</td>
+<td>의미·출처·추적성</td>
+<td>Awareness–Readiness</td>
+</tr>
+</tbody>
+</table></div>
+<span id="규모-변화-혼합-아키텍처"></span><h3 id="fcc-50e4a6bbc79ea2bc89ac">7.11.2 규모, 변화, 혼합 아키텍처</h3>
+<p>한 연구실의 작은 실험 기록은 SQLite와 파일 디렉터리만으로도 충분할 수
+있다. 여러 사용자가 동시에 실험 기록을 수정한다면 서버형 관계형 DBMS가
+필요할 수 있다. 이미지가 수십 테라바이트로 늘어나면 저장 용량과 읽기
+패턴을 검토해야 한다. 질의가 바뀌고 스키마가 변할 때 어떤 정보를
+보존하고 어떻게 이전할지도 중요하다. 저장·검색 기술을 여러 종류 조합하는
+것을 혼합(hybrid) 아키텍처라고 할 수 있다. 여러 기술을 쓰면 새로운
+가능성이 생기지만 운영 복잡성, 백업, 권한, 버전의 일관성을 관리해야
+한다.</p>
+<span id="sqlite의-동시-쓰기-한계와-서버형-dbms"></span><h3 id="fcc-55e0e957b2a9cf4ea471">SQLite의 동시 쓰기 한계와 서버형
+DBMS</h3>
+<p>SQLite는 별도 DB 서버를 실행하지 않고 응용 프로그램에 포함된 DB
+Engine이 데이터베이스 파일을 읽고 쓰는 Embedded DBMS이다. 개인 연구자의
+실험 기록, 작은 데이터 분석, 단일 응용 프로그램의 로컬 관리에 매우
+유용하다.</p>
+<p><img alt="SQLite의 Embedded 실행 구조. 별도의 서버 프로세스가 필요하지 않다." src="media/media/image305.png" style="width:5.98425in;height:2.51907in"/></p>
+<p class="figure-caption">그림 7-24. SQLite의 Embedded 실행 구조. 별도의 서버 프로세스가
+필요하지 않다.</p>
+<p>Chapter 6의 100개 Job Array Task가 영상 분석 후 하나의 research.db에
+동시에 INSERT하려 한다고 생각해 보자. SQLite는 여러 연결의 동시 읽기를
+지원하지만 하나의 데이터베이스에는 한 번에 하나의 쓰기 트랜잭션만 진행할
+수 있다. 다른 Writer가 대기하거나 대기 시간 초과 후
+sqlite3.OperationalError: database is locked가 발생할 수 있다.
+WAL(Write-Ahead Logging)은 읽기와 쓰기의 동시성을 개선할 수 있으나 여러
+Writer의 동시 쓰기를 허용하는 것은 아니다. 또한 서로 다른 호스트가
+네트워크 파일 시스템으로 같은 DB에 접근하는 상황에서 WAL을 해결책으로
+사용할 수 없다. NFS나 Lustre에서는 잠금 및 동기화 지원 조건을 확인해야
+하며, 잘못된 파일 시스템 동작은 데이터 무결성에도 영향을 줄 수 있다.</p>
+<p><img alt="여러 Worker의 쓰기 요청과 SQLite의 단일 Writer 제약. 다른 작업은 대기하거나 오류가 발생할 수 있다." src="media/media/image306.png" style="width:5.98425in;height:2.833in"/></p>
+<p class="figure-caption">그림 7-25. 여러 Worker의 쓰기 요청과 SQLite의 단일 Writer 제약. 다른
+작업은 대기하거나 오류가 발생할 수 있다.</p>
+<p>해결 방법 A는 각 Worker가 독립 CSV, JSON, Parquet 또는 SQLite 파일을
+생성하고 별도의 통합 프로그램이 Schema, Sample ID, 중복, QC와 완전성을
+확인하여 최종 DB에 기록하도록 구성하는 것이다. 특히 독립 Job Array에
+적합하다. 실패한 작업을 누락하면 불완전한 데이터셋이 만들어지므로 병합
+자체도 검증해야 한다.</p>
+<p><img alt="독립 결과 파일을 저장하고 검증 후 하나의 DB에 병합하는 방식." src="media/media/image307.png" style="width:5.98425in;height:1.56387in"/></p>
+<p class="figure-caption">그림 7-26. 독립 결과 파일을 저장하고 검증 후 하나의 DB에 병합하는
+방식.</p>
+<p>해결 방법 B는 PostgreSQL 같은 Client–Server DBMS를 사용하는 것이다.
+연구 프로그램이 네트워크로 데이터베이스 서버에 요청을 보내면 서버는 연결
+관리, 트랜잭션 관리 및 동시성 제어를 수행한다. 여러 사용자가 실시간으로
+기록하고 검색할 때 적합할 수 있지만 동일한 데이터에 대한 쓰기 충돌, 잠금
+대기, Transaction Isolation 문제가 없어지는 것은 아니다.</p>
+<p><img alt="Client–Server DBMS에서 서버가 여러 클라이언트의 트랜잭션과 동시 접근을 관리한다." src="media/media/image308.png" style="width:5.98425in;height:2.41996in"/></p>
+<p class="figure-caption">그림 7-27. Client–Server DBMS에서 서버가 여러 클라이언트의 트랜잭션과
+동시 접근을 관리한다.</p>
+<p class="table-caption">표 7-16. SQLite와 서버형 DBMS의 선택 기준</p>
+<div class="table-scroll"><table data-source-block="2807">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>연구 환경</strong></th>
+<th style=";background-color:#E3ECF5"><strong>권장 접근</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>개인 연구 기록·단일 프로그램</td>
+<td>SQLite</td>
+</tr>
+<tr class="even">
+<td>여러 독립 계산 Worker</td>
+<td>독립 결과 생성 후 병합</td>
+</tr>
+<tr class="odd">
+<td>여러 연구자 동시 수정</td>
+<td>PostgreSQL 등 고려</td>
+</tr>
+<tr class="even">
+<td>여러 장비의 실시간 기록</td>
+<td>서버형 DBMS 고려</td>
+</tr>
+<tr class="odd">
+<td>LIMS / 공용 연구 시스템</td>
+<td>서버형 DBMS 중심 설계</td>
+</tr>
+<tr class="even">
+<td>대규모 정형 분석</td>
+<td>Parquet, DuckDB 등 접근 패턴에 따라 선택</td>
+</tr>
+</tbody>
+</table></div>
+<p>선택 기준은 데이터의 크기만이 아니다. 사용자 수, 쓰기 패턴, 접근
+위치, 동시성 요구 및 관리 방식이 중요하다. Chapter 5의 Process·File
+System 및 Chapter 6의 네트워크·병렬 계산 지식이 연결된다.</p>
+<p><img alt="하나의 Sample ID를 중심으로 다양한 저장 및 검색 기술과 실행 이력을 연결한다. 모든 저장소가 같은 위치일 필요는 없으며 Image/Measurement/Run ID, URI, Checksum, 버전 등도 필요하다." src="media/media/image309.png" style="width:5.98425in;height:1.28137in"/></p>
+<p class="figure-caption">그림 7-28. 하나의 Sample ID를 중심으로 다양한 저장 및 검색 기술과
+실행 이력을 연결한다. 모든 저장소가 같은 위치일 필요는 없으며
+Image/Measurement/Run ID, URI, Checksum, 버전 등도 필요하다.</p>
+<p>가령 영상 연구실에서는 원본 영상은 변경하지 않고 파일 또는 객체
+저장소에 보관한다. SQLite나 PostgreSQL에는 시료·실험·분석 실행과 결과
+URI를 기록한다. 필요할 때 영상에서 만든 embedding으로 검색 인덱스를
+구축한다. 카탈로그는 연구자가 어떤 데이터와 결과가 있는지 찾도록
+도와준다. 검색 인덱스는 원천 데이터가 변경되면 다시 만들 수 있도록 버전
+연결을 유지한다. 이렇게 하면 데이터베이스 제품보다 중요한 연구 데이터의
+구조와 수명이 보인다.</p>
+<p class="table-caption">표 7-17. 분야별 데이터 시스템의 활용 예</p>
+<div class="table-scroll"><table data-source-block="2813">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE9F4"><strong>분야</strong></th>
+<th style=";background-color:#DCE9F4"><strong>연구 데이터</strong></th>
+<th style=";background-color:#DCE9F4"><strong>대표적 접근</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Physics</td>
+<td>검출기 이벤트, 격자, 센서</td>
+<td>시간·배열·조건별 분석</td>
+</tr>
+<tr class="even">
+<td>Chemistry</td>
+<td>화합물, 반응, 스펙트럼</td>
+<td>구조·속성·관계 조회</td>
+</tr>
+<tr class="odd">
+<td>Biology</td>
+<td>시료, 서열, 영상, 단백질</td>
+<td>ID 연결·배열·관계·유사성</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table class="learning-box" data-source-block="2814">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E8F3F5"><p><strong>Scientific Application | 핵심 연결 — 데이터는 다음 계산의
+입력이다</strong></p>
+<p>데이터 시스템은 연구 결과를 저장하는 마지막 단계에만 존재하지 않는다.
+다음 계산의 입력을 발견하고, 올바른 버전을 선택하며, 결과를 다시
+재사용하는 순환 과정의 기반이다. 상세 SQL, ERD, 정규화, 데이터베이스
+운영은 Open Knowledge의 Database &amp; Data Systems 및 AI Engineering
+for Scientists에서 심화한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="데이터-시스템-선택과-통합-사례"></span><h3 id="fcc-a98c774319ed01d1ccc8">7.11.3 데이터 시스템 선택과 통합
+사례</h3>
+<p class="table-caption">표 7-18. 연구 질문과 멀티모달 연구실 자산의 연결</p>
+<div class="table-scroll"><table data-source-block="2817">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>연구 질문 / 자산</strong></th>
+<th style=";background-color:#E3ECF5"><strong>표현 / 대표 기술</strong></th>
+<th style=";background-color:#E3ECF5"><strong>주의 및 관리 원칙</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>시료·실험 관계 / 조건</td>
+<td>SQLite / PostgreSQL</td>
+<td>제약, 동시 사용자, Authoritative Metadata·ID</td>
+</tr>
+<tr class="even">
+<td>대규모 열 분석 / 약물 반응·형태 특징</td>
+<td>Parquet + DuckDB/Polars</td>
+<td>읽기 패턴, 파일 배치, 생성 모델·전처리 버전</td>
+</tr>
+<tr class="odd">
+<td>영상·격자 부분 읽기 / 고해상도 영상·시뮬레이션</td>
+<td>Zarr/HDF5, Object Storage</td>
+<td>Chunk 설계, 원본 또는 버전별 파생 배열</td>
+</tr>
+<tr class="even">
+<td>연결 관계 다단계 탐색 / 단백질·화합물·질병</td>
+<td>Neo4j / RDF / Property Graph</td>
+<td>관계 방향·출처·근거</td>
+</tr>
+<tr class="odd">
+<td>유사성 / 문헌·영상·분자</td>
+<td>Embedding / FAISS / pgvector / Vector DB</td>
+<td>표현, Recall, 생성 모델 버전·검색 계약</td>
+</tr>
+<tr class="even">
+<td>가변 기록 / 프로토콜·로그</td>
+<td>JSON / Document DB</td>
+<td>Schema·계약·버전·실행 기록</td>
+</tr>
+</tbody>
+</table></div>
+<p>가상의 멀티모달 신약 탐색 연구실에서 PostgreSQL의 Sample ID를
+기준으로 Zarr 영상 URI, Parquet 형태 특징, Vector Index의 Embedding,
+Knowledge Graph의 관련 분자·단백질 관계를 연결한다. 원본 영상은 Primary
+Source, 실험 기록은 Authoritative Metadata, 특징과 Embedding은 Derived
+Data이며 Vector Index는 재구축 가능한 검색 산출물이다. 원본 또는 특징
+생성 모델이 변경되면 종속 자산의 버전을 검사하고 갱신한다. 모든 기술을
+처음부터 도입할 필요는 없다. 작은 연구실은 SQLite와 파일 및
+Parquet만으로 시작할 수 있다. 핵심은 데이터의 형태, 연구 질문, 과학적
+의미, 운영 비용을 함께 고려하는 것이다.</p>
+<span id="통합-사례-데이터-시스템이-연구-자산으로-연결되는-방식"></span><h3 id="fcc-bdb2f61c5a2c8fa2cd90">7.11.4 통합 사례 — 데이터 시스템이
+연구 자산으로 연결되는 방식</h3>
+<p class="table-caption">표 7-19. 동일한 세포 영상에 대한 다른 연구 질문</p>
+<div class="table-scroll"><table data-source-block="2823">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>질문</strong></th>
+<th style=";background-color:#DCE8F4"><strong>적절한 표현</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>시료의 영상은 어디에 있는가?</td>
+<td>Relational Metadata + URI</td>
+</tr>
+<tr class="even">
+<td>영상의 일부분만 읽고 싶은가?</td>
+<td>Chunked array</td>
+</tr>
+<tr class="odd">
+<td>세포 면적의 평균은?</td>
+<td>Columnar feature table</td>
+</tr>
+<tr class="even">
+<td>형태가 유사한 세포를 찾는가?</td>
+<td>Vector embedding</td>
+</tr>
+<tr class="odd">
+<td>세포 상태와 약물의 관계를 탐색하는가?</td>
+<td>Knowledge Graph</td>
+</tr>
+</tbody>
+</table></div>
+<p>AI-Ready Dataset은 특정 연구 목적에 맞는 데이터 자산이다. 디지털화,
+구조화, 검증, 의미 연결을 통해 준비 수준을 높일 수 있지만 모든 연구에
+대한 보편적 AI-Readiness는 존재하지 않는다. Label의 타당성, 대표성,
+데이터 분할, Data Leakage, Bias, QC와 Provenance를 평가한다. 연구 결과를
+일회성 파일이 아니라 재사용 가능한 데이터와 근거로 축적한다. 작은
+연구실이 필요하지 않은 DB를 모두 구축하는 것은 복잡성과 운영 부담을
+늘린다. 필요에 따라 시스템을 확장한다.</p>
+<p>모든 저장소가 같은 위치에 있어야 하는 것은 아니다. ID, URI, 출처와
+버전을 연결하여 의미를 보존한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image206.png" style="width:6.35in;height:4.59796in"/></p>
+<p class="figure-caption">그림 7-29. 멀티모달 과학 데이터 플랫폼의 참조 아키텍처</p>
+<p>공통 관리 기능은 여러 저장소에 걸쳐 작동한다. 모든 데이터 접근이
+Catalog를 거쳐야 한다는 뜻은 아니다.</p>
+<span id="chapter-summary-take-home-message"></span><h2 id="fcc-462f0309ca1545a43d90">Chapter Summary / Take-home
+Message</h2>
+<p>연구 데이터를 재사용 가능한 자산으로 만들려면 표현과 조직화, 무결성
+및 의미를 함께 관리해야 한다. 데이터 모델과 저장 기술은 연구 질문과 접근
+패턴에 따라 선택하고, 식별자·Metadata·Ontology·Provenance·FAIR의 원리는
+기술과 관계없이 전 단계에 적용한다. 원본, 권위 있는 기록, 파생 데이터와
+재구축 가능한 검색 인덱스를 구분한다.</p>
+<p><img alt="Chapter 7 종합 학습 지도. Metadata와 무결성 관리는 모든 단계에 걸친다." src="media/media/image310.png" style="width:5.98425in;height:3.34111in"/></p>
+<p class="figure-caption">그림 7-30. Chapter 7 종합 학습 지도. Metadata와 무결성 관리는 모든
+단계에 걸친다.</p>
+<span id="직접-생각하고-확인해-보기"></span><h2 id="fcc-65a93979e34f53412247">직접 생각하고 확인해 보기</h2>
+<p>작은 실습: 시료, 측정, 이미지 파일의 세 테이블을 종이에 설계해 보자.
+한 시료에 여러 측정과 여러 이미지가 연결되는 경우의 키를 표시하고, 파일
+URI와 checksum 및 분석 버전을 어디에 기록할지 정한다. sample_join.py의
+SQL을 확장하여 한 조건의 평균을 조회한다. 표가 과학적 단위와 QC 상태를
+함께 보존하는지 점검한다.</p>
+<span id="knowledge-guide"></span><h2 id="fcc-1269132bebbfd8a17a80">Knowledge Guide</h2>
+<p>SQLite Query Planning (https://www.sqlite.org/queryplanner.html) —
+인덱스와 질의 계획. SQLite Foreign Keys
+(https://www.sqlite.org/foreignkeys.html) — 관계의 무결성. W3C RDF 1.1
+Concepts (https://www.w3.org/TR/rdf11-concepts/) — triple의 의미. DCAT 3
+(https://www.w3.org/TR/vocab-dcat-3/) — 카탈로그 어휘. 과학 데이터
+자원과 파일 형식의 공식 안내는 전권 Knowledge Guide에서 연결한다.</p>
+<p>SQLite WAL: https://www.sqlite.org/wal.html — 읽기/쓰기 동시성 및
+파일 시스템 제약. SQLite Isolation:
+https://www.sqlite.org/isolation.html — 쓰기 직렬화.</p>
+<span id="chapter-7-faq"></span><h2 id="fcc-674fc79f051ae126a8e2">Chapter 7 FAQ</h2>
+<span id="q1.-csv도-데이터베이스인가"></span><h3 id="fcc-43f56511bf35e4b88614">Q1. CSV도 데이터베이스인가?</h3>
+<p>조직된 데이터의 집합이 될 수 있지만 CSV 형식 자체는 DBMS가
+아니다.</p>
+<span id="q2.-스키마가-없는-db가-편리하지-않은가"></span><h3 id="fcc-bc6de44f4c3659f7fc79">Q2. 스키마가 없는 DB가 편리하지
+않은가?</h3>
+<p>구조 변경은 쉬울 수 있지만 의미·단위·검증의 규칙은 여전히
+필요하다.</p>
+<span id="q3.-모든-파일을-db에-넣어야-하나"></span><h3 id="fcc-7a042b01795981524617">Q3. 모든 파일을 DB에 넣어야 하나?</h3>
+<p>아니다. 원본 파일과 메타데이터를 안정적인 식별자로 연결할 수
+있다.</p>
+<span id="q4.-nosql은-sql보다-빠른가"></span><h3 id="fcc-76bb8b071337a5837b79">Q4. NoSQL은 SQL보다 빠른가?</h3>
+<p>접근 패턴, 규모, 인덱스 및 구현에 따라 달라진다.</p>
+<span id="q5.-oodb와-orm은-같은가"></span><h3 id="fcc-d5230ff4ea6e01483bd9">Q5. OODB와 ORM은 같은가?</h3>
+<p>아니다. OODB는 저장 모델, ORM은 객체와 관계형 모델 사이의 매핑
+방식이다.</p>
+<span id="q6.-rdf와-지식-그래프는-같은가"></span><h3 id="fcc-e2e32a0ac597d4cc1f30">Q6. RDF와 지식 그래프는 같은가?</h3>
+<p>RDF는 데이터 모델이며 지식 그래프는 지식의 그래프 표현이라는 더 넓은
+개념이다.</p>
+<span id="q7.-벡터-검색-결과가-과학적으로-타당한가"></span><h3 id="fcc-8ce61bc5fff39e5f6bc1">Q7. 벡터 검색 결과가 과학적으로
+타당한가?</h3>
+<p>유사성은 특징 표현과 거리 정의에 따른다. 독립 검증이 필요하다.</p>
+<span id="q8.-data-catalog가-원본을-보관하는가"></span><h3 id="fcc-1f0eea6faf232642f69b">Q8. Data Catalog가 원본을
+보관하는가?</h3>
+<p>대개 자산의 설명·위치·접근을 관리하며 원본은 다른 시스템에 있을 수
+있다.</p>
+<span id="q9.-fair는-모든-연구-데이터를-공개한다는-뜻인가"></span><h3 id="fcc-537b1b68ad82101f827a">Q9. FAIR는 모든 연구 데이터를
+공개한다는 뜻인가?</h3>
+<p>아니다. 적절한 권한과 접근 절차를 고려한다.</p>
+<p>FAIR는 승인 절차와 인증을 포함할 수 있다. 공개 여부와 과학적 검증은
+별개의 조건이다.</p>
+<span id="q10.-어떤-db부터-공부하면-좋을까"></span><h3 id="fcc-42cbb12df6a89a2dd9bd">Q10. 어떤 DB부터 공부하면 좋을까?</h3>
+<p>표·키·관계·SQL을 실습한 뒤 연구의 데이터 모델에 맞추어 확장한다.</p>
+<span id="q11.-null을-0으로-바꿔도-되는가"></span><h3 id="fcc-537b6397dace3a0bd7d4">Q11. NULL을 0으로 바꿔도 되는가?</h3>
+<p>결측 원인과 연구 목적에 따라 다르다. SQL 비교와 집계가 NULL을 어떻게
+다루는지 확인하고 과학적 타당성을 검증한다.</p>
+<span id="q12.-sqlite에-많은-worker가-동시에-기록하면-어떻게-되는가"></span><h3 id="fcc-3318c38ea97601c2e6d7">Q12. SQLite에 많은 Worker가 동시에
+기록하면 어떻게 되는가?</h3>
+<p>한 번에 하나의 쓰기 트랜잭션만 진행되므로 잠금 대기 또는 오류가 생길
+수 있다. 독립 결과 파일을 검증·병합하거나 서버형 DBMS를 검토한다.</p>
+<span id="다음-장으로"></span><h2 id="fcc-d90a785c290f736dd9eb">다음 장으로</h2>
+<p>다음 질문: 이렇게 관리된 데이터를 연구자는 어떤 언어로 계산하도록
+지시할까? Python 코드가 실제 기계의 계산으로 바뀌는 과정을 다음 장에서
+살펴본다.</p>
+</main><nav><a href="ch06.html">Previous</a> · <a href="index.html">Contents</a> · <a href="ch08.html">Next</a></nav></body></html>

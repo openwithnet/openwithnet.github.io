@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Chapter 4</title><link href="style.css" rel="stylesheet"/></head><body><aside class="notice">Public Review Edition v0.9 · 공개 검토판 | 지속 개정 중. 수식과 코드의 검증 범위는 검토판 안내를 참조하세요. <a href="review.html">검토판 안내</a> · <a href="errata.html">오류 제보</a></aside><nav><a href="ch03.html">Previous</a> · <a href="index.html">Contents</a> · <a href="ch05.html">Next</a></nav><details class="chapter-toc" open=""><summary>이 장의 목차</summary><nav aria-label="Chapter contents"><ul><li><a href="#fcc-f36eef63ccfdc268116a">Chapter 4</a></li><li><a href="#fcc-77d45b813e2f0892aa82">Memory, Storage and Data Movement</a></li><li><a href="#fcc-d929546d904fa2419530">4.1 Memory and Address</a></li><li><a href="#fcc-259aafcf345ea62acba2">4.1.1 값을 저장하는 장소와 주소</a></li><li><a href="#fcc-4a5b2fda80a9d5a6adbc">4.1.2 주소 공간과 실제 메모리</a></li><li><a href="#fcc-999fabf2516f46d05a53">4.2 Memory Hierarchy</a></li><li><a href="#fcc-9179ced5311417b74156">4.2.1 계산 장치 가까이에서 멀리까지</a></li><li><a href="#fcc-1ed467f62472360f0cae">4.2.2 용량과 성능의 절충</a></li><li><a href="#fcc-13d9923ad093526f568a">4.3 Cache and Locality</a></li><li><a href="#fcc-44a29ffca0def4522bbc">4.3.1 캐시가 작동하는 이유</a></li><li><a href="#fcc-3a0307077bf0efd11b4d">4.3.2 접근 순서가 만드는 차이</a></li><li><a href="#fcc-dce25e12e3f8556de0dc">4.4 Memory Allocation</a></li><li><a href="#fcc-00ba85ce170c42b8492b">4.4.1 프로그램은 어떻게 공간을 얻는가?</a></li><li><a href="#fcc-a9c885f1f67a5da04e3e">4.4.2 임시 배열과 메모리 부족</a></li><li><a href="#fcc-82cc9881eef11cefd3cc">OOM — 디스크 파일 크기와 실행 메모리는 다르다</a></li><li><a href="#fcc-46cc9e8165b33396682b">4.5 Stack and Heap</a></li><li><a href="#fcc-4d8dcb8279ae4c936986">4.5.1 함수 호출과 동적으로 생성되는 데이터</a></li><li><a href="#fcc-d899116027de4b43a9dd">4.5.2 객체의 수명</a></li><li><a href="#fcc-cad0e374e6708758bb82">메모리 사용량의 여러 측정 관점</a></li><li><a href="#fcc-26325657be02d6568eba">4.6 Pointer and Reference</a></li><li><a href="#fcc-53ecb4e2baf3b33c6a5c">4.6.1 주소를 다루는 방식과 객체 참조</a></li><li><a href="#fcc-e97f82d878e8f39f4a48">4.6.2 복사와 공유의 과학적 의미</a></li><li><a href="#fcc-c3ac70a0a97a60ecdee4">Assignment, Shallow Copy, Deep Copy와 View</a></li><li><a href="#fcc-43fef11f29f43a6b2cd1">과학적 응용 — 실험 원본과 분석용 사본</a></li><li><a href="#fcc-567796ae68c265aaadb7">4.7 Persistent Storage and Files</a></li><li><a href="#fcc-302c98f021a2304aef07">4.7.1 데이터가 프로그램보다 오래 살아남으려면</a></li><li><a href="#fcc-9e47a04608b932749a58">4.7.2 파일과 메모리의 연결</a></li><li><a href="#fcc-3286d6135d6f04970a14">Storage I/O와 과학적 파일 포맷의 선택</a></li><li><a href="#fcc-dc95e6399f640451ded8">Chunking과 접근 패턴 — 필요한 부분만 읽을 때</a></li><li><a href="#fcc-60d6ebaef3be68729ce4">Read Amplification — 요청량보다 큰 처리량</a></li><li><a href="#fcc-2a99741ae55be4abdc1c">4.8 Memory Layout and Contiguous Data</a></li><li><a href="#fcc-0860e7cd9ed8f576c87f">4.8.1 2차원 배열은 어떻게 일렬로 저장되는가?</a></li><li><a href="#fcc-bfe3169ac4bfa3c47b29">4.8.2 연속 배열, view, copy</a></li><li><a href="#fcc-de91fe4735435dbcc6ce">비연속 배열과 외부 라이브러리의 계약</a></li><li><a href="#fcc-830c22395f9f97fdde66">PyTorch Tensor View의 실제 사례</a></li><li><a href="#fcc-af17dd9e94e81f74e69d">4.8.3 실제 접근 패턴 측정하기</a></li><li><a href="#fcc-8f752082a0eeb902d9a3">연속성 확보의 비용과 반복 계산의 손익분기점</a></li><li><a href="#fcc-ea40e54a0573ea0e59ee">4.9 Bandwidth, Latency and Data Movement</a></li><li><a href="#fcc-35dadf1b6b69a38ef7b3">4.9.1 CPU와 GPU 사이에서 데이터가 이동하는 과정</a></li><li><a href="#fcc-32188a271d5acc8aa728">4.9.2 작은 요청, 큰 요청, 지역성</a></li><li><a href="#fcc-f2326b146152df05c918">AI 데이터 파이프라인 — GPU Starvation을 진단한다</a></li><li><a href="#fcc-f3d14ca8b0c92f7c2980">GPU 데이터 공급 파이프라인을 개선하는 두 가지 방법</a></li><li><a href="#fcc-db3578654ee2d274f1e2">4.10 Memory in Scientific Computing</a></li><li><a href="#fcc-49b03ddcfd872673c53d">4.10.1 연구를 시작하기 전에 메모리 요구량 계산하기</a></li><li><a href="#fcc-820ec16ae8971eada0fa">GPU 메모리 해제와 Caching Allocator</a></li><li><a href="#fcc-737a2c03a652d6fc60f3">CuPy Memory Pool과 메모리 누수의 진단</a></li><li><a href="#fcc-5d2b6aeb996cd2ea0c9b">4.10.2 한꺼번에 읽지 않는 계산</a></li><li><a href="#fcc-c8056bb3e5016a1b00ee">RAM보다 큰 데이터의 처리와 실행 전략</a></li><li><a href="#fcc-00fdfa70c762addfa3d1">비교 실험을 설계한다 — CSV, HDF5와 Parquet</a></li><li><a href="#fcc-bdf67169f0bb158d19d8">Persistent, Shared and Cloud Storage Architecture</a></li><li><a href="#fcc-644b666cb5319e7b0bbb">Chapter 4를 마치며</a></li><li><a href="#fcc-94a449a6f1803b8df7b7">Chapter Summary — Feeding the Compute Engine</a></li><li><a href="#fcc-514baf94e6a336c129c7">직접 생각하고 확인해 보기</a></li><li><a href="#fcc-96f4ff1ce8ad7ea8bca0">Knowledge Guide</a></li><li><a href="#fcc-112a5f3be4a12f1f5235">Chapter 4 FAQ</a></li><li><a href="#fcc-5c0d571f601d710f7d1f">Q11. Cache Line에 몇 개의 FP32 원소가 들어가는가?</a></li><li><a href="#fcc-aa4981043d0c44db90a0">Q12. NPY와 NPZ는 모두 mmap 가능한가?</a></li><li><a href="#fcc-252abfe5706b006ba6aa">Q13. 화면상 정상적인 배열이 비연속이라는 뜻은?</a></li><li><a href="#fcc-03bfc0c1010e13534c3b">Q14. NumPy와 PyTorch의 Stride 단위는?</a></li><li><a href="#fcc-60fe86449385ac05d350">Q15. 외부 C/C++ 또는 Rust 함수에 배열을 전달할 때 확인할 사항은?</a></li><li><a href="#fcc-911d25355e4e97dcba82">Q16. PyTorch view()와 reshape()는 어떻게 다른가?</a></li><li><a href="#fcc-a0d0393a52e2e7e850f9">Q17. deepcopy()는 언제 필요한가?</a></li><li><a href="#fcc-911b5c60217d15369905">Q18. 작은 View가 큰 메모리를 유지할 수 있는가?</a></li><li><a href="#fcc-60c5ec83ca4fc124b5c5">Q19. del tensor 후 VRAM이 줄지 않는 이유는?</a></li><li><a href="#fcc-e5743c198f575f0f22fe">Q20. empty_cache()를 계속 호출하는 것이 좋은가?</a></li><li><a href="#fcc-5b16a05ef3a333e43024">Q21. Allocated와 Reserved의 차이는?</a></li><li><a href="#fcc-8c211c571ec46a3f604c">Q22. 연속 배열로 바꾸면 항상 빠른가?</a></li><li><a href="#fcc-75aa0d44816ab460d781">Q23. HDF5와 Zarr의 Chunk는 작을수록 좋은가?</a></li><li><a href="#fcc-10c6f9cbd1908eef892b">Q24. Prefetching에도 GPU가 기다리는 이유는?</a></li><li><a href="#fcc-28e3d0b4675f05a92eb2">Q25. GPU를 더 빠르게 바꾸었는데 학습시간이 줄지 않는 이유는?</a></li></ul></nav></details><main><span id="chapter-4"></span><h1 id="fcc-f36eef63ccfdc268116a">Chapter 4</h1>
+<span id="memory-storage-and-data-movement"></span><h2 id="fcc-77d45b813e2f0892aa82">Memory, Storage and Data Movement</h2>
+<p>Feeding the Compute Engine — How Scientific Data Lives and Moves</p>
+<p>왜 계산보다 데이터 이동에 더 많은 시간이 걸릴 수 있을까?</p>
+<p>현미경 영상 천 장을 분석하는 프로그램이 있다고 하자. 한 장씩 읽어
+밝기를 보정할 때는 잘 작동했지만, 모든 영상을 한꺼번에 불러오자 컴퓨터가
+느려지고 결국 프로그램이 종료된다. 반면 같은 영상을 작은 묶음으로
+처리하면 끝까지 계산할 수 있다. 계산식은 바뀌지 않았다. 무엇이 달라진
+것일까? 물리학자의 격자 시뮬레이션이나 화학자의 분자 좌표 분석에서도
+같은 문제가 생긴다. 계산 장치의 능력뿐 아니라 데이터가 머무는 장소와
+이동하는 방식이 중요하다.</p>
+<p>앞 장에서는 연산 처리량과 메모리 대역폭을 함께 고려해야 한다는 사실을
+배웠다. 이번에는 계산 장치 가까이에서 멀리까지 데이터의 여행을 따라간다.
+주소, 캐시, 메모리 할당, 배열의 배치, 파일, GPU 전송을 차례로 살펴보면
+동일한 수학적 계산이 왜 서로 다른 시간과 자원을 요구하는지 이해할 수
+있다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="1298">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><p><strong>Fundamental Concept | 학습 목표</strong></p>
+<p>주소와 메모리 계층을 이해하고, 지역성·할당·참조·배열 배치를 구분한다.
+파일과 메모리의 차이를 설명하고 데이터 이동 비용과 연구 작업의 메모리
+요구량을 추정한다. 메모리 관리자나 캐시 회로를 직접 설계하는 것은 목표가
+아니다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p>GPU가 한 batch의 계산을 0.1초 만에 끝내고 다음 데이터를 0.9초 동안
+기다린다고 가정하자. GPU가 비싼 계산 장치라는 사실만으로 연구 계산이
+빨라지지는 않는다. 저장장치에서 데이터를 읽고, CPU RAM에서 디코딩과
+전처리를 수행하고, GPU VRAM으로 전달하여 계산하는 전체 데이터 경로가
+중요하다. 과학자가 데이터 이동 횟수, 거리, 용량 및 데이터 공급률을
+이해하고 조절할 준비를 갖추는 것이 이 장의 목표이다. OOM과 GPU
+starvation은 중요한 실패 유형이지만 모든 과학 계산의 가장 흔한 실패라고
+일반화하지 않는다. 원인은 측정으로 확인한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image138.png" style="width:3.61572in;height:4.6in"/></p>
+<p class="figure-caption">그림 4-1. Understand, Feed, Manage, Scale — 계산 시스템을 이해하는
+흐름</p>
+<span id="memory-and-address"></span><h2 id="fcc-d929546d904fa2419530">4.1 Memory and Address</h2>
+<span id="값을-저장하는-장소와-주소"></span><h3 id="fcc-259aafcf345ea62acba2">4.1.1 값을 저장하는 장소와 주소</h3>
+<p>실험실 냉동고에 샘플을 보관할 때는 선반과 상자의 위치를 기록한다.
+샘플 자체와 위치를 기록한 번호는 서로 다르다. 메모리에서도 데이터의 값과
+그 데이터에 접근하기 위한 주소(address)를 구분한다. 일반적인 현대
+컴퓨터는 바이트 단위로 주소를 부여한다. 32비트 정수 하나는 통상 네
+바이트를 차지하며 연속된 네 주소에 저장될 수 있다. 주소의 숫자는 그
+위치에 들어 있는 값 자체가 아니다.</p>
+<p><img alt="Educational memory representation diagram; see following caption." src="media/media/image38.png" style="width:6.29921in;height:1.21785in"/></p>
+<p class="figure-caption">그림 4-2. 연속된 네 바이트의 주소와 값. 주소는 예시이며 값은 16진수로
+표시하였다.</p>
+<p>그림의 주소는 데이터를 저장하는 위치이고 각 칸은 해당 위치의 바이트
+값이다. Chapter 1에서 설명한 little-endian 및 big-endian의 계약에 따라
+같은 수치의 바이트 배치가 달라진다. 파일이나 네트워크의 바이너리를 읽을
+때 명시된 바이트 순서를 따라야 한다. 다음 프로그램은 이 주소 관계를
+확인하는 짧은 연결 실험이다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-1">프로그램 4-1. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import struct
+
+n = 0x12345678
+for order in ("&lt;", "&gt;"):
+    raw = struct.pack(order + "I", n)
+    print(order, raw.hex(" "))
+    assert struct.unpack(order + "I", raw)[0] == n</code></pre><pre class="recorded-output"><code>Output
+&lt; 78 56 34 12
+&gt; 12 34 56 78</code></pre>
+<span id="주소-공간과-실제-메모리"></span><h3 id="fcc-4a5b2fda80a9d5a6adbc">4.1.2 주소 공간과 실제 메모리</h3>
+<p>프로그램이 사용하는 주소는 일반적으로 가상 주소이다. 운영체제와
+하드웨어가 가상 주소를 실제 물리 메모리의 위치로 변환한다. 두 프로세스에
+동일한 숫자의 가상 주소가 존재하더라도 동일한 물리 위치를 가리킨다고 할
+수 없다. 64비트 주소를 지원한다고 해서 2의 64제곱 바이트의 RAM을 설치할
+수 있다는 뜻도 아니다. 실제 주소 폭, 운영체제와 하드웨어의 제한이 따로
+존재한다. 가상 메모리의 보호와 페이지 관리 원리는 Chapter 5에서
+다룬다.</p>
+<span id="memory-hierarchy"></span><h2 id="fcc-999fabf2516f46d05a53">4.2 Memory Hierarchy</h2>
+<span id="계산-장치-가까이에서-멀리까지"></span><h3 id="fcc-9179ced5311417b74156">4.2.1 계산 장치 가까이에서
+멀리까지</h3>
+<p>실험대 위에 자주 쓰는 도구를 놓고, 나머지는 서랍과 창고에 보관하는
+이유는 공간과 접근 시간의 절충 때문이다. 컴퓨터 역시 빠르고 작은 기억
+장치와 느리지만 큰 저장 공간을 조합한다. CPU 레지스터는 명령 실행에
+필요한 값을 보관한다. 캐시는 최근 접근했거나 가까운 위치의 데이터를
+보관할 수 있으며, RAM은 실행 중인 프로그램과 데이터를 담는
+주기억장치이다. SSD와 HDD는 전원을 꺼도 데이터를 보존하는 저장장치이다.
+원격 스토리지는 네트워크를 거쳐 접근할 수 있다.</p>
+<p><img alt="일반적인 메모리 계층. 실제 캐시 구성과 공유 범위는 장치마다 다르다." src="media/media/image39.png" style="width:1.41615in;height:2.95275in"/></p>
+<p class="figure-caption">그림 4-3. 일반적인 메모리 계층. 실제 캐시 구성과 공유 범위는 장치마다
+다르다.</p>
+<p class="table-caption">표 4-1. 메모리와 저장장치의 역할</p>
+<div class="table-scroll"><table data-source-block="1320">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>계층</strong></th>
+<th style=";background-color:#EAF1F8"><strong>역할</strong></th>
+<th style=";background-color:#EAF1F8"><strong>특징</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Registers</td>
+<td>명령의 피연산자 및 상태</td>
+<td>매우 작고 빠름</td>
+</tr>
+<tr class="even">
+<td>Cache</td>
+<td>자주 접근하는 메모리 블록</td>
+<td>작고 빠름, 일반적으로 휘발성</td>
+</tr>
+<tr class="odd">
+<td>DRAM</td>
+<td>실행 중인 데이터</td>
+<td>상대적으로 크고 휘발성</td>
+</tr>
+<tr class="even">
+<td>SSD/HDD</td>
+<td>파일과 영속 데이터</td>
+<td>접근 방식과 지연이 다름</td>
+</tr>
+<tr class="odd">
+<td>Remote storage</td>
+<td>공유 및 대규모 데이터</td>
+<td>네트워크 비용 포함</td>
+</tr>
+</tbody>
+</table></div>
+<p>이 계층은 모든 데이터가 반드시 순서대로 각 계층에 복제된다는 의미가
+아니다. CPU와 GPU는 서로 다른 캐시와 메모리 구조를 가질 수 있고, 직접
+메모리 접근(DMA)으로 장치가 데이터를 전송하는 경우도 있다. 저장장치의
+파일을 읽으면 운영체제가 페이지 캐시를 활용할 수 있다. 따라서 두 번째
+파일 읽기가 첫 번째보다 빠른 이유가 SSD 자체의 성능 때문만은 아닐 수
+있다.</p>
+<span id="용량과-성능의-절충"></span><h3 id="fcc-1ed467f62472360f0cae">4.2.2 용량과 성능의 절충</h3>
+<p>큰 메모리를 설치하면 더 큰 데이터를 한 번에 다룰 수 있지만 모든
+계산이 빨라지는 것은 아니다. 이미 RAM에 들어가는 계산이 CPU 연산에 의해
+제한된다면 RAM 용량을 늘려도 효과가 작을 수 있다. 반대로 RAM이 부족하여
+페이지 교체가 빈번하면 CPU 사용률이 낮으면서도 프로그램은 느릴 수 있다.
+먼저 데이터 크기와 실행 중 메모리 사용량을 확인하고 병목을 판단해야
+한다.</p>
+<p>Memory Wall은 계산 장치의 처리 능력과 메모리 접근 성능의 격차로 인해
+전체 성능이 제한될 수 있다는 개념이다. 실험대 위 시험관 랙에서 바로
+시료를 꺼내고, 실험실 냉장고나 지하 샘플 창고에서 차례로 가져오는 상황을
+생각해 보자. 가까운 저장 위치는 보통 접근이 빠르지만 용량이 작고 단위
+용량 비용이 높다. 먼 위치는 더 많은 데이터를 보존할 수 있지만 이동
+시간이 더 길 수 있다. 이 비유는 위치, 용량, 접근비용의 균형에 관한
+직관이며 모든 장치의 실제 계층이 동일하다는 뜻은 아니다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image139.png" style="width:2.72791in;height:4.6in"/></p>
+<p class="figure-caption">그림 4-4. 데이터의 거리와 저장 계층에 대한 실험실 비유</p>
+<p>위에서 아래로 대체로 접근 지연과 용량이 증가한다. 실제 bandwidth와
+latency는 구현과 연결 방식에 따라 다르다.</p>
+<span id="cache-and-locality"></span><h2 id="fcc-13d9923ad093526f568a">4.3 Cache and Locality</h2>
+<span id="캐시가-작동하는-이유"></span><h3 id="fcc-44a29ffca0def4522bbc">4.3.1 캐시가 작동하는 이유</h3>
+<p>현미경 영상에서 한 픽셀을 읽은 직후 이웃 픽셀을 읽는 경우가 많다. CPU
+캐시는 보통 개별 바이트가 아니라 일정 크기의 블록인 캐시 라인(cache
+line)을 단위로 데이터를 가져온다. 흔히 64바이트인 시스템이 많지만 모든
+하드웨어가 같은 크기를 사용하는 것은 아니다. 필요한 주소의 데이터가
+캐시에 있으면 hit, 없으면 miss이다. miss가 발생하면 다음 계층에서
+데이터를 가져와야 하며 기존 라인이 교체될 수 있다.</p>
+<p><img alt="Educational memory representation diagram; see following caption." src="media/media/image40.png" style="width:6.29921in;height:1.21785in"/></p>
+<p class="figure-caption">그림 4-5. FP32 배열과 가상의 16바이트 캐시 라인. 실제 라인 크기는
+시스템마다 다르다.</p>
+<p>시간적 지역성(temporal locality)은 최근 사용한 데이터를 가까운 미래에
+다시 사용할 가능성이다. 공간적 지역성(spatial locality)은 접근한 주소
+근처의 데이터를 곧 접근할 가능성이다. 영상의 연속 픽셀 접근은 공간적
+지역성의 예이며, 여러 반복에서 동일한 작은 계수 배열을 사용하는 것은
+시간적 지역성의 예이다. 캐시의 효과는 접근 순서, 용량, 교체 정책, 동시
+실행 등에 따라 달라진다.</p>
+<span id="접근-순서가-만드는-차이"></span><h3 id="fcc-3a0307077bf0efd11b4d">4.3.2 접근 순서가 만드는 차이</h3>
+<p>행 우선(row-major) 배열에서 행 방향으로 읽으면 일반적으로 연속 주소를
+방문한다. 열 방향으로 읽으면 행 길이만큼 떨어진 주소를 방문한다. 행렬의
+모든 원소를 더한다는 수학적 작업은 같지만 하드웨어가 데이터를 공급하는
+방식은 다를 수 있다. 공간적 지역성이 낮은 접근은 캐시 라인 중 사용하지
+않는 부분을 많이 가져오거나 같은 라인을 다시 가져오게 할 수 있다. 다만
+작은 배열이 캐시에 모두 들어가거나 라이브러리가 순서를 재배치하는 경우
+차이가 줄어든다. 이 관계를 4.8에서 직접 확인한다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="1337">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E8F3F5"><p><strong>Scientific Application | 격자와 영상</strong></p>
+<p>물리 시뮬레이션의 격자, 분자동역학의 좌표 배열, 생물학의 현미경
+영상은 모두 배열로 표현할 수 있다. 이웃 원소를 반복적으로 읽는
+계산에서는 데이터 배치와 타일 단위 처리의 효과가 중요하다. 캐시 내부
+구현보다 접근 패턴을 이해하는 것이 연구자에게 유용하다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p>64바이트 캐시 라인을 사용하는 시스템에서 FP32 원소 하나는
+4바이트이므로 정렬된 한 라인에 16개 원소가 들어간다. 인접 원소들을
+순차적으로 사용하면 이미 가져온 데이터가 재사용될 수 있다. 실제 캐시
+정책, 라인 크기, 정렬 및 접근 패턴에 따라 달라진다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image140.png" style="width:4.65854in;height:4.6in"/></p>
+<p class="figure-caption">그림 4-6. Cache Line과 공간적 지역성</p>
+<p>행 우선과 열 우선의 접근 속도가 크게 다를 수 있는 이유는 메모리 배치,
+stride, 캐시, 하드웨어 prefetch와 벡터화 가능성이 달라지기 때문이다.
+그러나 항상 수십 배 차이가 발생하는 것은 아니다. 배열 크기와 실제 구현에
+따라 성능이 같거나 다른 원인에 의해 제한될 수도 있다. Chapter 4의 메모리
+배치 실험에서 접근 순서를 바꾸어 확인한다.</p>
+<p><img alt="시간적·공간적 지역성 — 동일한 값의 반복 접근과 인접 주소 접근" src="media/media/image265.png" style="width:6.06299in;height:1.59916in"/></p>
+<p class="figure-caption">그림 4-7. 시간적·공간적 지역성 — 동일한 값의 반복 접근과 인접 주소
+접근</p>
+<p><math display="inline" id="fcc-15466cbfcb5a5b4e140f" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>64</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi></mrow></mrow><mrow><mn>4</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi><mspace width="0.222em"></mspace><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mspace width="0.222em"></mspace><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></mrow></mfrac><mo>=</mo><mn>16</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">s</mi></mrow></mrow><annotation encoding="application/x-tex">\frac{64\ \mathrm{bytes}}{4\ \mathrm{bytes\ per\ element}}=16\ \mathrm{elements}</annotation></semantics></math></p>
+<p><img alt="정렬된 64바이트 캐시 라인에 FP32 원소 16개가 들어가는 경우" src="media/media/image266.png" style="width:6.06299in;height:1.59916in"/></p>
+<p class="figure-caption">그림 4-8. 정렬된 64바이트 캐시 라인에 FP32 원소 16개가 들어가는
+경우</p>
+<p>현미경 영상의 픽셀 또는 유전자 발현 행렬의 원소를 연속적인 주소
+순서로 읽으면 하나의 Cache Line에 포함된 여러 원소를 활용할 수 있다.
+매우 큰 Stride로 접근하면 Line의 일부만 사용하고 다른 Line을 가져올 수
+있다. 캐시 용량, 접근 순서, 데이터 정렬, Hardware Prefetch와 SIMD의
+영향을 함께 고려한다.</p>
+<span id="memory-allocation"></span><h2 id="fcc-dce25e12e3f8556de0dc">4.4 Memory Allocation</h2>
+<span id="프로그램은-어떻게-공간을-얻는가"></span><h3 id="fcc-00ba85ce170c42b8492b">4.4.1 프로그램은 어떻게 공간을
+얻는가?</h3>
+<p>Python에서 리스트를 만들거나 NumPy 배열을 생성할 때 프로그램은 값을
+저장할 공간을 필요로 한다. 메모리 할당(allocation)은 필요한 공간을
+확보하는 과정이다. 언어 런타임과 메모리 할당자가 운영체제에서 받은 주소
+공간을 관리할 수 있다. 객체를 생성한다고 매번 운영체제에 직접 요청하는
+것은 아니다. 예약된 가상 주소 공간, 실제로 접근하여 물리 페이지가 배정된
+공간, 프로그램이 사용하는 논리적 데이터 크기는 서로 다를 수 있다.</p>
+<p><img alt="메모리 할당의 추상화 계층. 구현에 따라 요청과 재사용 경로가 달라진다." src="media/media/image41.png" style="width:2.2068in;height:2.95275in"/></p>
+<p class="figure-caption">그림 4-9. 메모리 할당의 추상화 계층. 구현에 따라 요청과 재사용 경로가
+달라진다.</p>
+<p>같은 데이터 개수라도 표현에 따라 메모리 요구량이 다르다. Python
+리스트는 객체에 대한 참조를 보관하며 각 숫자 객체에는 추가 정보가 있을
+수 있다. NumPy의 수치 배열은 동일 dtype의 원소를 비교적 조밀한 버퍼에
+저장할 수 있다. 배열의 nbytes는 원소 데이터의 논리적 바이트 수이며 배열
+객체 자체, 다른 배열과 공유하는 저장소, 임시 배열 등을 모두 포함한
+프로세스 메모리 크기는 아니다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-2">프로그램 4-2. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+
+for dtype in (np.uint16, np.float32, np.float64):
+    a = np.zeros((512, 512), dtype=dtype)
+    print(a.dtype, a.nbytes, "bytes")
+    assert a.nbytes == a.size * a.itemsize</code></pre><pre class="recorded-output"><code>Output
+uint16 524288 bytes
+float32 1048576 bytes
+float64 2097152 bytes</code></pre>
+<span id="임시-배열과-메모리-부족"></span><h3 id="fcc-a9c885f1f67a5da04e3e">4.4.2 임시 배열과 메모리 부족</h3>
+<p>배열 a와 b를 더해 c를 만들면 보통 결과를 위한 별도 배열이 생긴다. a와
+b가 이미 메모리에 있어도 결과와 중간 배열을 위한 여유 공간이 필요하다.
+연산이 이어질수록 임시 결과가 늘어날 수 있으며 라이브러리 내부 작업
+공간도 필요할 수 있다. 불필요한 복사를 줄이고, 허용되는 경우 out
+매개변수 또는 제자리 연산을 활용할 수 있다. 그러나 원본 보존이나 dtype
+변환, 겹치는 배열의 의미를 확인하지 않고 제자리 연산으로 바꾸면 결과가
+달라질 수 있다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-3">프로그램 4-3. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+
+a = np.arange(5, dtype=np.float32)
+b = np.ones_like(a)
+c = np.empty_like(a)
+np.add(a, b, out=c)
+print(c)
+assert np.array_equal(c, a + b)
+assert np.array_equal(a, np.arange(5))</code></pre><pre class="recorded-output"><code>Output
+[1. 2. 3. 4. 5.]</code></pre>
+<span id="oom-디스크-파일-크기와-실행-메모리는-다르다"></span><h3 id="fcc-82cc9881eef11cefd3cc">OOM — 디스크 파일 크기와 실행 메모리는
+다르다</h3>
+<p>10,000장의 2048×2048 단일 채널 현미경 영상을 생각하자. 각 픽셀이
+uint16이면 원소당 2바이트이므로 원본 비압축 데이터는 약 78.125 GiB이다.
+FP32 배열로 변환하면 약 156.25 GiB이다. 원본, FP32 변환 결과, 같은
+크기의 정규화 임시 배열이 동시에 존재한다면 데이터 배열만 약 390.625
+GiB가 필요할 수 있다. 32장씩 FP32로 처리하면 해당 chunk의 원소 데이터는
+0.5 GiB이다. 실제 RAM 요구량은 디코딩, 객체 오버헤드, 작업 프로세스 및
+임시 배열의 수명에 따라 달라진다. 압축된 디스크 파일 크기만 보고 필요한
+RAM을 판단하지 않는다.</p>
+<p class="table-caption">표 4-2. 현미경 영상 처리의 메모리 예산 예시</p>
+<div class="table-scroll"><table data-source-block="1366">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>상태</strong></th>
+<th style=";background-color:#DCE8F4"><strong>원소 데이터 용량</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10,000장 uint16 원본</td>
+<td>78.125 GiB</td>
+</tr>
+<tr class="even">
+<td>10,000장 FP32 변환</td>
+<td>156.25 GiB</td>
+</tr>
+<tr class="odd">
+<td>원본 + FP32 + FP32 임시 배열</td>
+<td>390.625 GiB</td>
+</tr>
+<tr class="even">
+<td>32장씩 FP32 처리</td>
+<td>0.5 GiB / chunk</td>
+</tr>
+</tbody>
+</table></div>
+<p>메모리 사용량은 할당(Allocation), 복사(Copy), dtype 변환 및 객체의
+수명(Lifetime)과 밀접하다. Stack과 Heap, Pointer와 Reference 등은 이러한
+문제를 이해하기 위한 기초 개념이며 삭제할 수 없는 이유가 여기에 있다.
+여러 Worker가 같은 데이터를 개별적으로 복제하거나 큰 View가 원본 버퍼의
+수명을 연장하면 예상보다 메모리를 많이 사용할 수 있다. Chapter 5에서
+가상 메모리와 프로세스의 자원 한도를 설명한다.</p>
+<span id="stack-and-heap"></span><h2 id="fcc-46cc9e8165b33396682b">4.5 Stack and Heap</h2>
+<span id="함수-호출과-동적으로-생성되는-데이터"></span><h3 id="fcc-4d8dcb8279ae4c936986">4.5.1 함수 호출과 동적으로 생성되는
+데이터</h3>
+<p>함수 A가 함수 B를 호출하면 B의 실행이 끝난 뒤 A의 다음 명령으로
+돌아가야 한다. 전통적인 네이티브 실행 모델에서는 호출 스택(call stack)이
+반환 주소, 저장된 레지스터, 일부 지역 변수 등의 정보를 관리한다. 함수
+호출마다 필요한 정보의 묶음을 스택 프레임이라 부른다. 실제 컴파일러는
+일부 값을 레지스터에 두거나 함수를 인라인으로 처리할 수 있으므로 모든
+지역 변수가 반드시 스택에 저장되는 것은 아니다.</p>
+<p><img alt="함수 호출과 데이터 버퍼. 스택 프레임과 동적 할당 영역의 관계를 단순화하였다." src="media/media/image42.png" style="width:6.29921in;height:0.86975in"/></p>
+<p class="figure-caption">그림 4-10. 함수 호출과 데이터 버퍼. 스택 프레임과 동적 할당 영역의
+관계를 단순화하였다.</p>
+<p>동적으로 크기가 결정되거나 함수의 실행이 끝난 뒤에도 사용되는
+데이터는 일반적으로 동적 할당 영역에서 관리한다. 이를 흔히 heap이라고
+부른다. 여기서 heap은 Chapter 9에서 다룰 우선순위 큐의 자료구조인 heap과
+다른 개념이다. Python 객체의 구체적인 배치와 실행 프레임은 구현체에 따라
+달라진다. CPython의 Python 객체는 일반적으로 런타임이 관리하는 메모리에
+존재하고 이름은 객체를 참조한다. Python의 함수 호출을 C의 스택 프레임과
+일대일로 대응시키지 않는다.</p>
+<span id="객체의-수명"></span><h3 id="fcc-d899116027de4b43a9dd">4.5.2 객체의 수명</h3>
+<p>함수 안에서 배열을 만든 뒤 반환해도 호출자가 그 배열을 참조하면 계속
+사용할 수 있다. 반대로 더 이상 참조할 수 없는 객체는 런타임이 회수할 수
+있다. 메모리 회수 시점과 운영체제에 반환되는 시점은 일치하지 않을 수
+있다. CPython은 참조 계수와 순환 참조를 처리하는 가비지 컬렉션을
+이용하지만 모든 Python 구현체가 같은 방법을 사용하는 것은 아니다. 반복
+처리 중 결과를 리스트에 계속 추가하면 각 결과가 살아 있어 메모리가
+증가할 수 있다.</p>
+<span id="메모리-사용량의-여러-측정-관점"></span><h3 id="fcc-cad0e374e6708758bb82">메모리 사용량의 여러 측정 관점</h3>
+<p class="table-caption">표 4-3. 메모리 사용량 지표의 의미</p>
+<div class="table-scroll"><table data-source-block="1379">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>지표</strong></th>
+<th style=";background-color:#E3ECF5"><strong>의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Array nbytes</td>
+<td>배열 원소의 논리적 크기</td>
+</tr>
+<tr class="even">
+<td>Object Size</td>
+<td>객체 자체의 크기</td>
+</tr>
+<tr class="odd">
+<td>Allocated Memory</td>
+<td>할당기가 사용 중으로 관리하는 메모리</td>
+</tr>
+<tr class="even">
+<td>Reserved Memory</td>
+<td>할당기가 확보하여 관리하는 메모리</td>
+</tr>
+<tr class="odd">
+<td>Virtual Memory Size</td>
+<td>가상 주소 공간의 규모</td>
+</tr>
+<tr class="even">
+<td>RSS</td>
+<td>현재 물리 RAM에 상주하는 페이지의 규모</td>
+</tr>
+<tr class="odd">
+<td>GPU Device Memory Usage</td>
+<td>장치 관점에서 관측한 사용량</td>
+</tr>
+<tr class="even">
+<td>Peak Memory</td>
+<td>관측 기간 중 최대 사용량</td>
+</tr>
+</tbody>
+</table></div>
+<p>배열의 nbytes는 공유하는 원본 버퍼 전체의 실제 크기를 나타내지
+않는다. 예를 들어 4 GiB의 FP32 배열에서 1,024개 원소를 슬라이싱한 View는
+논리적으로 4 KiB이다. 그러나 원본 버퍼를 계속 참조하면 원래 배열 이름을
+제거해도 큰 버퍼는 유지될 수 있다.</p>
+<p><img alt="작은 View가 큰 원본 버퍼의 수명을 유지하는 경우" src="media/media/image267.png" style="width:6.06299in;height:2.021in"/></p>
+<p class="figure-caption">그림 4-11. 작은 View가 큰 원본 버퍼의 수명을 유지하는 경우</p>
+<p>CODE SNIPPET — 작은 View와 원본 데이터 수명</p>
+<p>small = large_array[:1024]<br/>
+del large_array<br/>
+# small may keep the large buffer alive</p>
+<p>CODE SNIPPET — 작은 부분만 독립적으로 보존하려는 경우</p>
+<p>small = large_array[:1024].copy()<br/>
+del large_array<br/>
+# if no other reference remains, the large buffer may be freed</p>
+<p>다른 참조가 원본 버퍼를 유지하지 않는다는 조건에서, 작은 배열을
+독립적으로 복사하는 것이 오히려 총 메모리 사용량을 감소시킬 수 있다.
+Zero-copy가 언제나 메모리 사용량을 최소화하는 것은 아니다. 버퍼 크기와
+수명, 복사 비용을 함께 고려한다.</p>
+<span id="pointer-and-reference"></span><h2 id="fcc-26325657be02d6568eba">4.6 Pointer and Reference</h2>
+<span id="주소를-다루는-방식과-객체-참조"></span><h3 id="fcc-53ecb4e2baf3b33c6a5c">4.6.1 주소를 다루는 방식과 객체
+참조</h3>
+<p>C 언어의 포인터는 객체나 함수의 위치에 접근하는 데 쓰이는 값이다.
+포인터 연산은 언어가 허용한 범위에서 수행해야 한다. Python의 변수 이름은
+객체에 대한 참조를 제공한다. 이름 a와 b가 같은 객체를 가리키면 한 이름을
+통해 변경한 가변 객체의 내용이 다른 이름에서도 관찰된다. Python의 id는
+객체의 수명 동안 유일한 식별값이며 CPython에서는 주소와 관계가 있지만
+Python 언어 전체가 메모리 주소를 보장하지는 않는다.</p>
+<p><img alt="같은 객체를 참조하는 두 이름과 별도 복사본." src="media/media/image43.png" style="width:3.92816in;height:2.95276in"/></p>
+<p class="figure-caption">그림 4-12. 같은 객체를 참조하는 두 이름과 별도 복사본.</p>
+<p class="program-caption" data-program-id="fcc-program-4-4">프로그램 4-4. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>a = [1, 2]
+b = a
+c = a.copy()
+b[0] = 9
+print(a, b, c)
+assert a is b and a is not c
+assert c == [1, 2]</code></pre><pre class="recorded-output"><code>Output
+[9, 2] [9, 2] [1, 2]</code></pre>
+<span id="복사와-공유의-과학적-의미"></span><h3 id="fcc-e97f82d878e8f39f4a48">4.6.2 복사와 공유의 과학적 의미</h3>
+<p>원본 영상과 배경 보정 영상을 별도의 데이터라고 생각했는데 실제로
+동일한 버퍼를 공유한다면 원본이 변경될 수 있다. 분석 결과만 남아 원래
+측정값을 재현할 수 없는 문제가 생긴다. 단순한 리스트 복사는 내부
+객체까지 재귀적으로 복사하지 않는 얕은 복사이다. NumPy의 view 또한 원본
+버퍼를 공유할 수 있다. 원본 보존이 필요한 연구 단계에서는 데이터의
+소유권과 변경 가능성을 명시해야 한다.</p>
+<span id="assignment-shallow-copy-deep-copy와-view"></span><h3 id="fcc-c3ac70a0a97a60ecdee4">Assignment, Shallow Copy, Deep Copy와
+View</h3>
+<p class="table-caption">표 4-4. 할당, 참조 및 복사의 구분</p>
+<div class="table-scroll"><table data-source-block="1400">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>방식</strong></th>
+<th style=";background-color:#E3ECF5"><strong>의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Assignment</td>
+<td>기존 객체를 새 이름으로 참조</td>
+</tr>
+<tr class="even">
+<td>Shallow Copy</td>
+<td>바깥쪽 객체만 새로 생성; 내부 객체는 공유 가능</td>
+</tr>
+<tr class="odd">
+<td>Deep Copy</td>
+<td>복사 정책에 따라 내부 객체까지 재귀적으로 복사</td>
+</tr>
+<tr class="even">
+<td>View</td>
+<td>배열 표현은 달라도 데이터 버퍼 공유 가능</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="같은 객체에 대한 참조, 얕은 복사, 깊은 복사의 관계" src="media/media/image268.png" style="width:6.06299in;height:2.33987in"/></p>
+<p class="figure-caption">그림 4-13. 같은 객체에 대한 참조, 얕은 복사, 깊은 복사의 관계</p>
+<p class="program-caption" data-program-id="fcc-program-4-5">프로그램 4-5. COMPLETE PROGRAM · 중첩 리스트의 얕은 복사와 깊은 복사
+· 실행 확인</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import copy
+
+original = [[1, 2], [3, 4]]
+shallow = original.copy()
+deep = copy.deepcopy(original)
+shallow[0][0] = 99
+print("Original:", original)
+print("Shallow:", shallow)
+print("Deep:", deep)
+assert original[0][0] == 99 and deep[0][0] == 1</code></pre>
+<p class="output-label">Output</p>
+<pre class="recorded-output"><code>Original: [[99, 2], [3, 4]]
+Shallow: [[99, 2], [3, 4]]
+Deep: [[1, 2], [3, 4]]</code></pre>
+<p>얕은 복사에서는 내부 리스트를 공유하므로 복사본의 변경이 원본에
+반영된다. 깊은 복사는 이 예에서 내부 리스트까지 독립적으로 복사한다.
+그러나 불변 객체, 사용자 정의 복사 정책, 복사가 지원되지 않는 자원은
+별도의 동작을 가질 수 있다. 모든 객체를 항상 완전 독립적으로 복사한다고
+일반화하지 않는다.</p>
+<span id="과학적-응용-실험-원본과-분석용-사본"></span><h3 id="fcc-43fef11f29f43a6b2cd1">과학적 응용 — 실험 원본과 분석용
+사본</h3>
+<p class="program-caption" data-program-id="fcc-program-4-6">프로그램 4-6. COMPLETE PROGRAM · 중첩 실험 데이터에서 원본이 의도치
+않게 변경되는 경우 · 실행 확인</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import copy
+
+experiment = {
+    "sample_id": "S001",
+    "measurements": [12.3, 14.5, 13.2],
+    "metadata": {"temperature": 37.0, "unit": "mg/L"}
+}
+independent = copy.deepcopy(experiment)
+processed = experiment.copy()
+processed["measurements"][0] = 0.0
+processed["metadata"]["unit"] = "g/L"
+print("Original after shallow copy:", experiment)
+print("Independent:", independent)
+assert experiment["measurements"][0] == 0.0
+assert independent["metadata"]["unit"] == "mg/L"</code></pre>
+<p class="output-label">Output</p>
+<pre class="recorded-output"><code>Original after shallow copy: {'sample_id': 'S001', 'measurements': [0.0, 14.5, 13.2], 'metadata': {'temperature': 37.0, 'unit': 'g/L'}}
+Independent: {'sample_id': 'S001', 'measurements': [12.3, 14.5, 13.2], 'metadata': {'temperature': 37.0, 'unit': 'mg/L'}}</code></pre>
+<p>얕은 복사 후 분석 데이터를 변경하면 원본의 측정값과 단위까지 의도치
+않게 변경된다. 이 문제는 Chapter 1의 Data Integrity를 메모리 내부의 원본
+보존 문제로 확장한 사례이다. 원시 측정 데이터는 불변 정책을 적용하고
+별도의 분석 결과와 이력을 관리한다.</p>
+<p class="table-caption">표 4-5. 복사 정책의 선택</p>
+<div class="table-scroll"><table data-source-block="1415">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>연구 목적</strong></th>
+<th style=";background-color:#E3ECF5"><strong>방법</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>작은 중첩 객체의 독립적 수정</td>
+<td>copy.deepcopy()</td>
+</tr>
+<tr class="even">
+<td>NumPy 수치 배열의 독립적 사본</td>
+<td>array.copy()</td>
+</tr>
+<tr class="odd">
+<td>읽기 전용 데이터 공유</td>
+<td>View 또는 읽기 전용 정책</td>
+</tr>
+<tr class="even">
+<td>큰 배열의 부분 분석</td>
+<td>슬라이싱, Chunking</td>
+</tr>
+<tr class="odd">
+<td>원본 변경 방지</td>
+<td>원시 데이터 불변 정책</td>
+</tr>
+<tr class="even">
+<td>함수 간 대규모 데이터 전달</td>
+<td>소유권과 수명 계약</td>
+</tr>
+<tr class="odd">
+<td>프로세스 간 공유</td>
+<td>Shared Memory 또는 mmap 등</td>
+</tr>
+</tbody>
+</table></div>
+<p>20 GiB 배열의 전체 복사는 원소 데이터만 20 GiB의 추가 공간이 필요할
+수 있다. 일반 수치 배열의 copy()는 독립적인 원소 버퍼를 만들지만
+dtype=object 배열은 내부 Python 객체를 재귀적으로 복사하는 것과 다르다.
+복사 비용, 메모리 용량, 데이터 변경 가능성, 수명을 함께 판단한다.</p>
+<span id="persistent-storage-and-files"></span><h2 id="fcc-567796ae68c265aaadb7">4.7 Persistent Storage and Files</h2>
+<span id="데이터가-프로그램보다-오래-살아남으려면"></span><h3 id="fcc-302c98f021a2304aef07">4.7.1 데이터가 프로그램보다 오래
+살아남으려면</h3>
+<p>프로그램이 종료되면 일반적으로 작업 중인 RAM 데이터는 사라진다. 연구
+데이터와 결과를 다시 사용하려면 영속적 저장장치에 기록해야 한다. 파일은
+이름 또는 경로를 통해 접근하는 논리적 데이터 단위이고, 파일 시스템은
+이름·권한·메타데이터와 저장 공간의 관계를 관리한다. SSD는 플래시 메모리,
+HDD는 회전하는 자기 디스크를 사용하는 대표적인 저장장치이다. 파일은
+저장장치 내부에서 연속된 위치에 놓인다고 보장되지 않는다.</p>
+<p><img alt="파일을 읽는 경로의 단순 모형. 캐시 hit인 경우 장치 접근이 필요하지 않을 수 있다." src="media/media/image44.png" style="width:6.29921in;height:0.64151in"/></p>
+<p class="figure-caption">그림 4-14. 파일을 읽는 경로의 단순 모형. 캐시 hit인 경우 장치 접근이
+필요하지 않을 수 있다.</p>
+<p>파일의 바이트는 Chapter 1의 인코딩과 직렬화 규칙에 따라 해석한다.
+CSV는 읽기 쉬운 텍스트 형식이지만 대규모 배열의 dtype, shape, 압축 및
+임의 접근을 표현하기에 불편할 수 있다. NumPy의 NPY는 배열의 shape와
+dtype을 저장하며 HDF5와 Zarr는 큰 배열을 청크 단위로 관리할 수 있는
+대표적인 형식·기술이다. 데이터베이스와 파일 형식의 관계는 Chapter 7에서
+다룬다.</p>
+<p class="table-caption">표 4-6. 과학 데이터의 주요 파일 형식과 접근 특성</p>
+<div class="table-scroll"><table data-source-block="1424">
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>형식</strong></th>
+<th style=";background-color:#E3ECF5"><strong>저장 구조</strong></th>
+<th style=";background-color:#E3ECF5"><strong>주된 용도와 접근 특성</strong></th>
+<th style=";background-color:#E3ECF5"><strong>주의사항</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CSV / TSV</td>
+<td>텍스트 테이블</td>
+<td>가독성, 교환, 작은 측정 기록</td>
+<td>파싱 및 타입 변환 비용, 타입 정보 제한</td>
+</tr>
+<tr class="even">
+<td>NPY</td>
+<td>단일 배열 바이너리</td>
+<td>dtype, shape, 배열 순서 보존; 적합한 파일에서 mmap</td>
+<td>계층적 메타데이터 제한</td>
+</tr>
+<tr class="odd">
+<td>NPZ</td>
+<td>여러 NPY의 ZIP 아카이브</td>
+<td>여러 배열을 함께 보관</td>
+<td>일반 NPY와 같은 직접 mmap 접근은 어려움</td>
+</tr>
+<tr class="even">
+<td>HDF5</td>
+<td>계층적 데이터셋·속성</td>
+<td>다차원 배열, 연속/Chunk 저장, 압축</td>
+<td>병렬 I/O, 동시 쓰기는 설정 의존</td>
+</tr>
+<tr class="odd">
+<td>Zarr</td>
+<td>Chunk 기반 다차원 배열</td>
+<td>부분 접근, 병렬 및 Object Storage 활용</td>
+<td>작은 Chunk의 객체·요청 수 증가; Shard 고려</td>
+</tr>
+<tr class="even">
+<td>Parquet</td>
+<td>열 중심 테이블</td>
+<td>열 선택, 압축, Row Group</td>
+<td>일반 고차원 텐서 전용 형식은 아님</td>
+</tr>
+<tr class="odd">
+<td>TIFF / OME-TIFF</td>
+<td>영상과 관련 메타데이터</td>
+<td>현미경 영상, 채널·Z-stack</td>
+<td>축, 압축 및 메타데이터 보존 확인</td>
+</tr>
+<tr class="even">
+<td>OME-Zarr</td>
+<td>Chunk 기반 과학 영상</td>
+<td>다차원 및 다중 해상도 영상</td>
+<td>Chunk/Shard 및 메타데이터 설계</td>
+</tr>
+<tr class="odd">
+<td>NetCDF</td>
+<td>차원·변수·속성</td>
+<td>기후, 해양, 물리 시뮬레이션</td>
+<td>저장·접근 성능은 형식과 구현 의존</td>
+</tr>
+</tbody>
+</table></div>
+<p>Chapter 1에서는 파일에 무엇이 표현되고 과학적 의미가 얼마나
+보존되는지를 설명했다. 이 장에서는 저장 구조, 접근 패턴, I/O 및 데이터
+이동 비용을 살펴본다. Chapter 7은 검색, 데이터 모델, 메타데이터 및
+재사용에 초점을 둔다. NPY의 직접 메모리 매핑과 NPZ의 ZIP 아카이브 접근은
+구별한다.</p>
+<span id="파일과-메모리의-연결"></span><h3 id="fcc-9e47a04608b932749a58">4.7.2 파일과 메모리의 연결</h3>
+<p>큰 파일을 모두 RAM에 복사하지 않고 필요한 부분을 읽는 방법도 있다.
+Memory mapping은 파일의 일부 또는 전체를 가상 주소 공간과 연결하여
+배열처럼 접근하는 방식이다. 필요한 페이지가 접근될 때 운영체제가 읽어 올
+수 있다. 메모리 매핑이 저장장치 접근 비용을 없애거나 물리 RAM을 무한히
+늘리는 것은 아니다. 임의 접근이 많거나 작업 집합이 RAM보다 크면 페이지
+이동이 병목이 될 수 있다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-7">프로그램 4-7. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+from tempfile import TemporaryDirectory
+from pathlib import Path
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "signal.npy"
+    np.save(path, np.arange(1000, dtype=np.float32))
+    a = np.load(path, mmap_mode="r")
+    print(a[100:105])
+    assert a[104] == 104
+    del a</code></pre><pre class="recorded-output"><code>Output
+[100. 101. 102. 103. 104.]</code></pre>
+<div class="table-scroll"><table data-source-block="1432">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FCF0E7"><p><strong>Pitfall &amp; Design Consideration | 저장 완료와 데이터
+보존</strong></p>
+<p>파일 쓰기 호출의 성공이 곧 정전 후에도 데이터가 보존됨을 항상
+보장하는 것은 아니다. 버퍼링과 운영체제 캐시가 존재한다. 중요 실험
+데이터는 저장 완료 확인, 백업, 무결성 검사 및 원본 보존 정책을 함께
+고려한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="storage-io와-과학적-파일-포맷의-선택"></span><h3 id="fcc-3286d6135d6f04970a14">Storage I/O와 과학적 파일 포맷의
+선택</h3>
+<p>HDD는 물리적인 헤드 이동과 회전 지연의 영향을 받는 반면 SSD는 회전
+장치 없이 블록을 읽고 쓴다. 두 종류 모두 순차적 큰 읽기(Sequential
+I/O)와 작은 무작위 접근(Random I/O)의 처리 특성이 다르다. CSV/TSV는
+텍스트를 읽고 필드를 나누고 숫자로 변환하는 비용이 발생하며, UTF-8 등
+다양한 문자 인코딩을 사용할 수 있다. 텍스트가 항상 느리거나 나쁜
+형식이라는 뜻은 아니다. 소규모 데이터, 교환, 사람이 읽을 수 있는
+기록에는 여전히 유용하다. 대규모 과학 계산에서는 데이터 모델과 접근
+패턴에 적합한 저장 형식을 선택한다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image141.png" style="width:4.22118in;height:4.6in"/></p>
+<p class="figure-caption">그림 4-15. 행 중심 텍스트 테이블과 열 중심 저장의 개념 비교</p>
+<p>Parquet은 row group 안에서 열 단위로 저장하고 페이지 등 내부 구조를
+사용한다. CSV가 Parquet으로 항상 변환되어야 한다는 의미는 아니다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image142.png" style="width:3.55952in;height:4.6in"/></p>
+<p class="figure-caption">그림 4-16. 다차원 배열의 Chunk 저장과 부분 접근</p>
+<p>실제 포맷의 청크 크기, 압축 및 부분 읽기 비용은 설정에 따라
+달라진다.</p>
+<p>Chapter 1의 직렬화(Serialization)는 구조를 저장·전송할 표현으로
+변환하는 과정이다. Compression은 이 표현의 크기를 줄인다. 압축률이
+높다고 전체 처리시간이 반드시 줄어드는 것은 아니다. 예를 들어 원본 10
+GB, 읽기 속도 500 MB/s, 압축률 3배, 압축 해제 출력속도 1,500 MB/s라면
+원본 읽기는 20초, 압축 읽기는 약 6.67초, 해제는 약 6.67초이다. 순차
+처리라면 약 13.33초로 단축될 수 있다. 반대로 읽기 장치가 빠르고 압축
+해제가 느리면 오히려 시간이 늘 수 있다. Gzip, Zstd, LZ4 등은 압축률과
+실행 비용, 사용 가능성 및 랜덤 접근 방식에서 다른 특성을 보인다. 실제
+계산에서는 읽기와 해제가 중첩되기도 한다.</p>
+<p class="table-caption">표 4-7. 가상의 10 GB 데이터 읽기 비용 (GB = 1000 MB)</p>
+<div class="table-scroll"><table data-source-block="1445">
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>처리</strong></th>
+<th style=";background-color:#DCE8F4"><strong>Storage I/O</strong></th>
+<th style=";background-color:#DCE8F4"><strong>Decompression</strong></th>
+<th style=";background-color:#DCE8F4"><strong>합계</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>비압축</td>
+<td>20 s</td>
+<td>0 s</td>
+<td>20 s</td>
+</tr>
+<tr class="even">
+<td>3배 압축</td>
+<td>6.67 s</td>
+<td>6.67 s</td>
+<td>13.33 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>HDF5, Parquet, Zarr의 비교에서는 동일한 과학 데이터와 dtype, 압축
+조건, 접근할 열·영역, 캐시 상태를 기록해야 한다. 5GB 이상의 데이터에서
+측정할 수 있으나 처음에는 수 MB~수십 MB 규모로 실험하고 장비의 용량에
+따라 확대한다. 전체 읽기와 부분 접근은 다른 질문이므로 구분한다. Chapter
+7에서는 저장 형식보다 데이터 모델, 검색, 메타데이터, 상호운용성에 더
+초점을 둔다.</p>
+<span id="chunking과-접근-패턴-필요한-부분만-읽을-때"></span><h3 id="fcc-dc95e6399f640451ded8">Chunking과 접근 패턴 — 필요한 부분만
+읽을 때</h3>
+<p>100,000개 세포의 20,000개 유전자 발현값을 가상의 FP32 Dense Matrix로
+표현한다고 하자. 논리적 크기는 100000×20000×4=8×10⁹ bytes=8 GB이다. 실제
+단일세포 데이터는 희소 표현을 사용하는 경우가 많지만 여기에서는 접근
+패턴을 이해하기 위해 Dense Matrix를 가정한다.</p>
+<p><img alt="같은 발현 행렬에서 세포 중심 및 유전자 중심 접근의 차이" src="media/media/image269.png" style="width:6.06299in;height:2.32784in"/></p>
+<p class="figure-caption">그림 4-17. 같은 발현 행렬에서 세포 중심 및 유전자 중심 접근의
+차이</p>
+<p>일부 세포의 전체 발현 패턴을 읽는 작업과 특정 유전자의 전체 세포
+발현값을 읽는 작업은 접근 방향이 다르다. 수백 변수 중 일부 열만 선택하는
+측정 테이블에는 열 중심 저장이, 현미경 영상의 국소 영역에는 다차원 Chunk
+접근이 적합할 수 있다. 동일 데이터셋이라도 연구 작업에 따라 적합한 저장
+구조가 달라진다.</p>
+<span id="read-amplification-요청량보다-큰-처리량"></span><h3 id="fcc-60d6ebaef3be68729ce4">Read Amplification — 요청량보다 큰
+처리량</h3>
+<p>1024×1024 FP32 Chunk는 4 MiB이다. 16×16 FP32 관심 영역(ROI)은 1
+KiB이다. 저장 구조와 압축 방식 때문에 전체 Chunk를 읽고 압축 해제해야
+한다면 비압축 Chunk 처리량은 요청 크기의 4096배이다.</p>
+<p><math display="inline" id="fcc-b287d6ce46efe9fa95ae" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>1024</mn><mn>2</mn></msup><mo>×</mo><mn>4</mn><mo>=</mo><mn>4</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">B</mi></mrow></mrow><annotation encoding="application/x-tex">1024^2\times4=4\ \mathrm{MiB}</annotation></semantics></math></p>
+<p><math display="inline" id="fcc-23fbdc7b44c6553bd0fe" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>16</mn><mn>2</mn></msup><mo>×</mo><mn>4</mn><mo>=</mo><mn>1</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">B</mi></mrow></mrow><annotation encoding="application/x-tex">16^2\times4=1\ \mathrm{KiB}</annotation></semantics></math></p>
+<p><math display="inline" id="fcc-8f3f467b57701866f9bd" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">B</mi></mrow><mi>/</mi><mn>1</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">B</mi></mrow><mo>=</mo><mn>4096</mn></mrow><annotation encoding="application/x-tex">4\ \mathrm{MiB}/1\ \mathrm{KiB}=4096</annotation></semantics></math></p>
+<p><img alt="부분 영역과 Chunk 전체의 비압축 처리량 비교 — 실제 물리 전송량은 별도" src="media/media/image270.png" style="width:6.06299in;height:5.45473in"/></p>
+<p class="figure-caption">그림 4-18. 부분 영역과 Chunk 전체의 비압축 처리량 비교 — 실제 물리
+전송량은 별도</p>
+<p class="program-caption" data-program-id="fcc-program-4-8">프로그램 4-8. COMPLETE PROGRAM · Chunk 크기와 부분 접근 비용의 개념
+실험 · 실행 확인</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>from math import ceil
+
+roi = 16
+for chunk in (64, 128, 256, 512, 1024):
+    num_chunks = ceil(roi/chunk)**2
+    useful = roi*roi*4
+    processed = num_chunks*chunk*chunk*4
+    print(chunk, "ROI bytes", useful,
+          "chunk bytes", processed, "ratio", processed/useful)</code></pre>
+<p class="output-label">Output</p>
+<pre class="recorded-output"><code>64 ROI bytes 1024 chunk bytes 16384 ratio 16.0
+128 ROI bytes 1024 chunk bytes 65536 ratio 64.0
+256 ROI bytes 1024 chunk bytes 262144 ratio 256.0
+512 ROI bytes 1024 chunk bytes 1048576 ratio 1024.0
+1024 ROI bytes 1024 chunk bytes 4194304 ratio 4096.0</code></pre>
+<p>이 계산은 ROI가 Chunk 경계에 맞추어 시작하고 관련 Chunk 전체를
+처리한다고 가정한다. 실제 읽기량은 압축률, 캐시, 저장 엔진, ROI 경계와
+읽기 구현에 의존한다. 작은 Chunk는 부분 접근 비용을 줄일 수 있지만 객체
+수, 메타데이터 및 요청 고정 비용을 늘린다. 큰 Chunk는 연속 읽기와 요청
+수 감소에 도움이 될 수 있으나 불필요한 데이터 처리량이 증가한다. Small
+File Problem, Sharding, 네트워크 및 분산 스토리지(Chapter 6), 데이터
+설계(Chapter 7)와 연결한다.</p>
+<span id="memory-layout-and-contiguous-data"></span><h2 id="fcc-2a99741ae55be4abdc1c">4.8 Memory Layout and Contiguous
+Data</h2>
+<span id="차원-배열은-어떻게-일렬로-저장되는가"></span><h3 id="fcc-0860e7cd9ed8f576c87f">4.8.1 2차원 배열은 어떻게 일렬로
+저장되는가?</h3>
+<p>화면에서 행과 열을 가진 영상은 2차원으로 보이지만 일반적인 수치
+배열의 저장 버퍼는 주소가 이어지는 1차원 공간이다. 행 우선(C-order)은
+마지막 축의 인덱스가 가장 빠르게 변하는 배열 배치이고, 열
+우선(Fortran-order)은 첫 번째 축의 인덱스가 가장 빠르게 변하는 배치이다.
+2차원 배열에서는 각각 행과 열을 연속 저장한다. 두 배치는 동일한 수학적
+배열을 나타낼 수 있으며, 어느 쪽이 우월한지는 연산과 라이브러리에 따라
+달라진다.</p>
+<p><img alt="Row-wise and column-wise traversal of the same C-contiguous 4 by 4 array." src="media/media/image45.png" style="width:6.29921in;height:2.30971in"/></p>
+<p class="figure-caption">그림 4-19. 동일한 행 우선 배열에서 행 방향 접근과 열 방향 접근의
+차이. 원소의 숫자는 저장 순서를 나타낸다.</p>
+<p><img alt="Educational memory representation diagram; see following caption." src="media/media/image46.png" style="width:6.29921in;height:1.21785in"/></p>
+<p class="figure-caption">그림 4-20. 동일한 2×3 배열 [[0,1,2],[3,4,5]]의 물리적 원소 순서.</p>
+<p>각 원소의 주소를 계산하려면 시작 주소와 인덱스, 축별 stride가
+필요하다. Stride는 해당 축의 인덱스를 하나 증가시켰을 때 주소가 얼마나
+변하는지를 바이트 단위로 나타낸다. 2차원 배열에서 시작 주소를 A,
+인덱스를 i, j, stride를 s0, s1이라 하면 원소의 주소는 다음과 같다.</p>
+<p><math display="inline" id="fcc-8f4a55cca1bc994f68af" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>address</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>A</mi><mo>+</mo><mi>i</mi><mo>×</mo><msub><mi>s</mi><mn>0</mn></msub><mo>+</mo><mi>j</mi><mo>×</mo><msub><mi>s</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\operatorname{address}(i,j)=A+i\times s_0+j\times s_1</annotation></semantics></math></p>
+<p>4바이트 원소의 2×3 C-order 배열의 stride는 (12, 4), Fortran-order
+배열은 (4, 8)이다. C-order 배열에서 한 행을 이동하려면 12바이트, 한 열을
+이동하려면 4바이트 이동한다. 실제 배열에는 시작 위치가 다르거나 음수
+stride, 0 stride인 view도 존재한다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-9">프로그램 4-9. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+
+a = np.arange(6, dtype=np.int32).reshape(2, 3)
+f = np.asfortranarray(a)
+for x in (a, f):
+    print(x.strides, x.ravel(order="K"))
+assert a.strides == (12, 4)
+assert f.strides == (4, 8)
+assert np.array_equal(a, f)</code></pre><pre class="recorded-output"><code>Output
+(12, 4) [0 1 2 3 4 5]
+(4, 8) [0 3 1 4 2 5]</code></pre>
+<span id="연속-배열-view-copy"></span><h3 id="fcc-bfe3169ac4bfa3c47b29">4.8.2 연속 배열, view, copy</h3>
+<p>NumPy 배열은 데이터 버퍼와 shape, dtype, strides 등의 메타데이터를
+함께 가진다. 기본 슬라이싱은 대체로 원본의 버퍼를 공유하는 view를 만들며
+전치도 축 정보만 변경하는 view가 될 수 있다. 반면 정수 배열이나 부울
+배열을 이용한 고급 인덱싱은 일반적으로 복사본을 만든다. reshape는 가능한
+경우 view를 반환하지만 언제나 그런 것은 아니다. C-contiguous와
+F-contiguous는 메모리 배치에 대한 속성이며 작은 배열이나 길이 1인
+축에서는 두 조건이 동시에 성립할 수도 있다.</p>
+<p><img alt="원본 버퍼를 공유하는 슬라이스와 독립 복사본." src="media/media/image47.png" style="width:6.29921in;height:2.88984in"/></p>
+<p class="figure-caption">그림 4-21. 원본 버퍼를 공유하는 슬라이스와 독립 복사본.</p>
+<p class="program-caption" data-program-id="fcc-program-4-10">프로그램 4-10. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+
+a = np.arange(16).reshape(4, 4)
+v = a[:, ::2]
+c = v.copy()
+print(v.shape, v.strides)
+print(v.flags.c_contiguous)
+print(np.shares_memory(a, v))
+v[0, 0] = 99
+assert a[0, 0] == 99 and c[0, 0] == 0
+assert not np.shares_memory(a, c)</code></pre><pre class="recorded-output"><code>Output
+(4, 2) (32, 16)
+False
+True</code></pre>
+<p>라이브러리가 연속적인 버퍼를 요구할 때 np.ascontiguousarray를 이용할
+수 있다. 이미 조건에 맞는 배열이면 복사를 피할 수 있지만 그렇지 않으면
+새로운 버퍼가 필요하다. 전치된 배열이 수학적으로 같은 데이터라고 해서
+항상 추가 비용 없이 처리되는 것은 아니다. 성능과 메모리 용량을 함께
+살펴야 한다.</p>
+<span id="비연속-배열과-외부-라이브러리의-계약"></span><h3 id="fcc-de91fe4735435dbcc6ce">비연속 배열과 외부 라이브러리의
+계약</h3>
+<p>비연속 배열은 성능뿐 아니라 호환성의 문제이다. C/C++ 및 Rust로 작성된
+외부 라이브러리 중에는 연속된 버퍼를 요구하는 것이 있지만, Stride를 함께
+전달받아 비연속 배열을 처리하는 구현도 있다. PyTorch의 view() 역시
+비연속 상태에서 반드시 실패하는 것이 아니라 요청한 Shape와 기존 Stride가
+호환되지 않을 때 실패한다.</p>
+<p>다음의 3×4 int32 배열을 생각하자. a[:, ::2]는 두 칸 간격으로 열을
+선택하므로 화면에 보이는 논리적 3×2 배열과 실제 메모리상의 배치는
+다르다.</p>
+<p><img alt="비연속 View와 연속 복사본 — 논리 배열 B=[[0,2],[4,6],[8,10]]" src="media/media/image271.png" style="width:6.06299in;height:2.16289in"/></p>
+<p class="figure-caption">그림 4-22. 비연속 View와 연속 복사본 — 논리 배열
+B=[[0,2],[4,6],[8,10]]</p>
+<p>원본 버퍼의 시작 주소를 A₀라 하면 원소 주소는
+Address(i,j)=A₀+i·s₀+j·s₁이다. int32 배열의 원소는 4바이트이다. 비연속
+View의 Stride가 (16,8)인 경우 B[1,1]의 주소는 A₀+24, 연속 복사본 C의
+Stride가 (8,4)라면 C₀+12이다.</p>
+<p><math display="inline" id="fcc-0c5bde081cd94630a212" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>Address</mo><mi>B</mi></msub><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msub><mi>A</mi><mn>0</mn></msub><mo>+</mo><mn>1</mn><mo>×</mo><mn>16</mn><mo>+</mo><mn>1</mn><mo>×</mo><mn>8</mn><mo>=</mo><msub><mi>A</mi><mn>0</mn></msub><mo>+</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">\operatorname{Address}_B(1,1)=A_0+1\times16+1\times8=A_0+24</annotation></semantics></math></p>
+<p><math display="inline" id="fcc-91c1b11992fd99101d67" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>Address</mo><mi>C</mi></msub><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msub><mi>C</mi><mn>0</mn></msub><mo>+</mo><mn>1</mn><mo>×</mo><mn>8</mn><mo>+</mo><mn>1</mn><mo>×</mo><mn>4</mn><mo>=</mo><msub><mi>C</mi><mn>0</mn></msub><mo>+</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">\operatorname{Address}_C(1,1)=C_0+1\times8+1\times4=C_0+12</annotation></semantics></math></p>
+<p class="program-caption" data-program-id="fcc-program-4-11">프로그램 4-11. COMPLETE PROGRAM · 원본 배열, View 및 연속 복사본의
+비교 · 실행 확인 · NumPy</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+
+a = np.arange(12, dtype=np.int32).reshape(3,4)
+b = a[:, ::2]
+c = np.ascontiguousarray(b)
+for name, array in [("Original", a), ("View", b), ("Contiguous", c)]:
+    print(name)
+    print(array)
+    print("Shape:", array.shape)
+    print("Strides:", array.strides)
+    print("C-contiguous:", array.flags.c_contiguous)
+    print("Shares memory with original:", np.shares_memory(a,array))
+assert np.shares_memory(a,b) and not np.shares_memory(a,c)</code></pre>
+<p class="output-label">Output</p>
+<pre class="recorded-output"><code>Original
+[[ 0  1  2  3]
+ [ 4  5  6  7]
+ [ 8  9 10 11]]
+Shape: (3, 4)
+Strides: (16, 4)
+C-contiguous: True
+Shares memory with original: True
+View
+[[ 0  2]
+ [ 4  6]
+ [ 8 10]]
+Shape: (3, 2)
+Strides: (16, 8)
+C-contiguous: False
+Shares memory with original: True
+Contiguous
+[[ 0  2]
+ [ 4  6]
+ [ 8 10]]
+Shape: (3, 2)
+Strides: (8, 4)
+C-contiguous: True
+Shares memory with original: False</code></pre>
+<p class="table-caption">표 4-8. 세 배열의 속성</p>
+<div class="table-scroll"><table data-source-block="1499">
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>속성</strong></th>
+<th style=";background-color:#E3ECF5"><strong>Original</strong></th>
+<th style=";background-color:#E3ECF5"><strong>View</strong></th>
+<th style=";background-color:#E3ECF5"><strong>Contiguous</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shape</td>
+<td>(3, 4)</td>
+<td>(3, 2)</td>
+<td>(3, 2)</td>
+</tr>
+<tr class="even">
+<td>Strides (bytes)</td>
+<td>(16, 4)</td>
+<td>(16, 8)</td>
+<td>(8, 4)</td>
+</tr>
+<tr class="odd">
+<td>C-contiguous</td>
+<td>True</td>
+<td>False</td>
+<td>True</td>
+</tr>
+<tr class="even">
+<td>원본 버퍼 공유</td>
+<td>True</td>
+<td>True</td>
+<td>False</td>
+</tr>
+</tbody>
+</table></div>
+<p>np.ascontiguousarray()는 이미 조건을 만족하는 배열이면 불필요한
+복사를 생략할 수 있다. 비연속 View의 시작 주소만 연속 배열을 가정하는 C
+함수에 전달하면 실제 선택된 원소가 아닌 다른 원소를 읽을 수 있다.</p>
+<p>CODE SNIPPET — 연속 메모리의 원소를 읽는 C 함수의 개념</p>
+<p>for (int i = 0; i &lt; n; i++) {<br/>
+result += data[i];<br/>
+}</p>
+<p><img alt="연속 배열로 잘못 해석할 때의 Silent Error — 이 예에서는 합 30 대신 15" src="media/media/image272.png" style="width:6.06299in;height:1.59916in"/></p>
+<p class="figure-caption">그림 4-23. 연속 배열로 잘못 해석할 때의 Silent Error — 이 예에서는 합
+30 대신 15</p>
+<p>프로그램은 오류 메시지 없이 종료할 수 있다. Silent Error는 과학
+계산에서 특히 위험하다. 버퍼에 대한 표현 계약이 필요한 이유이며 Chapter
+1의 Representation Contract를 메모리 수준으로 확장한 것이다.</p>
+<p class="table-caption">표 4-9. 외부 함수에 배열을 전달할 때 확인할 계약</p>
+<div class="table-scroll"><table data-source-block="1507">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>항목</strong></th>
+<th style=";background-color:#E3ECF5"><strong>확인 사항</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data Pointer</td>
+<td>버퍼 시작 위치</td>
+</tr>
+<tr class="even">
+<td>dtype</td>
+<td>원소 타입과 크기</td>
+</tr>
+<tr class="odd">
+<td>Shape</td>
+<td>차원과 길이</td>
+</tr>
+<tr class="even">
+<td>Stride</td>
+<td>축별 주소 간격</td>
+</tr>
+<tr class="odd">
+<td>Contiguity</td>
+<td>연속 배열 요구 여부</td>
+</tr>
+<tr class="even">
+<td>Alignment</td>
+<td>메모리 정렬 요구</td>
+</tr>
+<tr class="odd">
+<td>Ownership</td>
+<td>버퍼 소유자</td>
+</tr>
+<tr class="even">
+<td>Lifetime</td>
+<td>버퍼 유효 기간</td>
+</tr>
+<tr class="odd">
+<td>Mutability</td>
+<td>외부 함수의 원본 변경 가능성</td>
+</tr>
+</tbody>
+</table></div>
+<p>Chapter 8에서는 ABI, FFI, Python과 Rust/C/C++ 등의 연결을 설명할 때
+이 표와 연결한다.</p>
+<span id="pytorch-tensor-view의-실제-사례"></span><h3 id="fcc-830c22395f9f97fdde66">PyTorch Tensor View의 실제 사례</h3>
+<p class="program-caption" data-program-id="fcc-program-4-12">프로그램 4-12. COMPLETE PROGRAM · 전치 Tensor에서 view()와
+contiguous() · 실행 확인 · PyTorch; CPU</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import torch
+
+x = torch.arange(12).reshape(3,4)
+y = x.T
+print("Shape:", y.shape)
+print("Stride:", y.stride())
+print("Contiguous:", y.is_contiguous())
+try:
+    flat = y.view(-1)
+except RuntimeError:
+    print("Incompatible stride for view")
+flat = y.contiguous().view(-1)
+print(flat)
+assert flat.tolist() == [0,4,8,1,5,9,2,6,10,3,7,11]</code></pre>
+<p class="output-label">Output</p>
+<pre class="recorded-output"><code>Shape: torch.Size([4, 3])
+Stride: (1, 4)
+Contiguous: False
+Incompatible stride for view
+tensor([ 0,  4,  8,  1,  5,  9,  2,  6, 10,  3,  7, 11])</code></pre>
+<p>PyTorch view()는 기존 저장 공간을 공유하며 Shape를 변경한다. 요청한
+Shape를 기존 Stride로 나타낼 수 없으면 오류가 발생한다. contiguous()로
+지정된 메모리 형식의 연속 Tensor를 확보하거나 reshape()를 사용할 수
+있다. reshape()는 가능하면 View를, 필요하면 Copy를 반환할 수 있다. NumPy
+view()와 PyTorch view()는 이름이 같아도 API 의미가 동일하지 않다.</p>
+<p class="table-caption">표 4-10. NumPy와 PyTorch 메모리 배치 확인</p>
+<div class="table-scroll"><table data-source-block="1516">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>기능</strong></th>
+<th style=";background-color:#E3ECF5"><strong>NumPy</strong></th>
+<th style=";background-color:#E3ECF5"><strong>PyTorch</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shape</td>
+<td>.shape</td>
+<td>.shape</td>
+</tr>
+<tr class="even">
+<td>Stride</td>
+<td>.strides</td>
+<td>.stride()</td>
+</tr>
+<tr class="odd">
+<td>Stride 단위</td>
+<td>바이트</td>
+<td>원소</td>
+</tr>
+<tr class="even">
+<td>연속성 확인</td>
+<td>.flags.c_contiguous</td>
+<td>.is_contiguous()</td>
+</tr>
+<tr class="odd">
+<td>연속 배열 확보</td>
+<td>np.ascontiguousarray()</td>
+<td>.contiguous()</td>
+</tr>
+<tr class="even">
+<td>Shape 변경</td>
+<td>.reshape()</td>
+<td>.reshape()</td>
+</tr>
+<tr class="odd">
+<td>버퍼 관계</td>
+<td>np.shares_memory() 등</td>
+<td>View 및 Storage 관계 확인</td>
+</tr>
+</tbody>
+</table></div>
+<span id="실제-접근-패턴-측정하기"></span><h3 id="fcc-af17dd9e94e81f74e69d">4.8.3 실제 접근 패턴 측정하기</h3>
+<p>Bryant와 O’Hallaron의 시스템 관점에서 중요한 것은 동일한 수학적
+계산도 구현 방식에 따라 성능이 달라질 수 있다는 사실이다. 아래 실험은
+C-order와 F-order 배열에 대해 동일한 축 방향의 합계를 계산한다. NumPy
+내부의 루프 최적화와 벡터화가 개입하므로 순수 캐시 효과만 분리하는
+실험은 아니다. 배열 준비를 제외하고 반복 측정하며 결과의 일치도 먼저
+확인한다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-13">프로그램 4-13. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+from timeit import repeat
+from statistics import median
+
+a = np.arange(1024**2, dtype=np.float64).reshape(1024, 1024)
+f = np.asfortranarray(a)
+for axis in (0, 1):
+    assert np.array_equal(a.sum(axis=axis), f.sum(axis=axis))
+    for name, x in (("C", a), ("F", f)):
+        fn = lambda: x.sum(axis=axis)
+        ms = median(repeat(fn, repeat=5, number=10))*100
+        print(name, axis, f"{ms:.3f} ms")</code></pre><pre class="recorded-output"><code>Output
+C 0 0.181 ms
+F 0 0.228 ms
+C 1 0.201 ms
+F 1 0.160 ms</code></pre>
+<p>출력 시간은 실행 환경에 따라 달라진다. 어느 방향이 반드시 빠르다는
+결론보다 배열의 크기, 접근 순서, dtype, 라이브러리 구현, 측정 조건을
+함께 기록하는 것이 중요하다. 실제 부동소수점 합산에서는 연산 순서에 따라
+마지막 자릿값이 달라질 수 있으므로 일반 데이터에 대해 정확한 동일성 대신
+적절한 오차 기준을 검토한다.</p>
+<p>유전체의 세포×유전자 행렬, 현미경의 시간×채널×높이×너비 배열, 분자
+동역학의 시간×원자×좌표, 물리학의 3D 격자 및 AI의
+batch×channel×height×width tensor는 모두 논리적 Shape와 물리 배치가
+달라질 수 있다. 앞 절에서 정의한 Stride의 단위는 NumPy에서 바이트,
+PyTorch에서 원소이다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image143.png" style="width:6.35in;height:3.62857in"/></p>
+<p class="figure-caption">그림 4-24. 3×4 행렬의 논리적 표현과 두 가지 선형 메모리 배치</p>
+<p class="program-caption" data-program-id="fcc-program-4-14">프로그램 4-14. COMPLETE PROGRAM · View, Copy 및 연속 메모리 확인 ·
+실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+
+x = np.arange(24, dtype=np.float32).reshape(4, 6)
+view = x[:, ::2]
+copy = x[:, [0, 2, 4]]
+contiguous = np.ascontiguousarray(view)
+for name, a in [('original', x), ('view', view),
+                ('advanced indexing', copy),
+                ('contiguous', contiguous)]:
+    print(name, a.shape, a.strides,
+          a.flags.c_contiguous, np.shares_memory(x, a))</code></pre>
+<p class="output-label">Example Output — 기존 v1.2 실행 기록</p>
+<pre class="recorded-output"><code>original (4, 6) (24, 4) True True
+view (4, 3) (24, 8) False True
+advanced indexing (4, 3) (4, 16) False False
+contiguous (4, 3) (12, 4) True False</code></pre>
+<p>앞 절에서 설명한 View와 Copy의 차이를 고급 인덱싱까지 포함하여
+비교하였다. Zero-copy는 버퍼의 불필요한 복제를 피하려는 방식이지만 항상
+가능하거나 최선인 것은 아니다. 연속 배열로 한 번 바꾸는 비용과 이후 반복
+계산에서 얻는 이득을 함께 평가한다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-15">프로그램 4-15. COMPLETE PROGRAM · 행/열 접근과 연속 배열 변환의 관찰
+· 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import time
+import numpy as np
+
+x = np.ones((2048, 2048), dtype=np.float32)
+y = x.T
+for name, a in [('C-order', x), ('transposed view', y)]:
+    times = []
+    for _ in range(5):
+        t = time.perf_counter()
+        value = a.sum(axis=1)
+        times.append(time.perf_counter() - t)
+    assert np.all(value == 2048)
+    print(name, a.strides, 'median s',
+          round(float(np.median(times)), 6))
+t = time.perf_counter()
+z = np.ascontiguousarray(y)
+print('contiguous conversion s',
+      round(time.perf_counter() - t, 6))
+print('shares memory:', np.shares_memory(y, z))</code></pre>
+<p class="output-label">Output — 기존 v1.2 실행 기록 (측정 시간은 환경에 따라 달라짐)</p>
+<pre class="recorded-output"><code>C-order (8192, 4) median s 0.00081
+transposed view (4, 8192) median s 0.000525
+contiguous conversion s 0.035633
+shares memory: False</code></pre>
+<p>이 실험은 동일한 값과 크기, dtype에서 배열의 stride를 바꾼다. NumPy의
+reduction은 내부 순서와 최적화를 선택할 수 있으므로 순수한 캐시 라인
+실험이라고 단정할 수 없다. 시간 차이가 작아도 실패가 아니다. 장비, array
+size 및 라이브러리에 따라 다르며 변환 비용을 함께 측정한다.</p>
+<span id="연속성-확보의-비용과-반복-계산의-손익분기점"></span><h3 id="fcc-8f752082a0eeb902d9a3">연속성 확보의 비용과 반복 계산의
+손익분기점</h3>
+<p>연속 배열 변환은 새로운 버퍼 할당 및 복사 비용을 발생시킬 수 있다. 한
+번만 계산한다면 복사 비용 때문에 느려질 수 있지만 같은 데이터를 반복
+사용하면 초기 비용을 상쇄할 수 있다. 가상의 비연속 배열 1회 연산시간 8
+ms, 연속 배열 3 ms, 변환 비용 20 ms를 비교한다.</p>
+<p><math display="inline" id="fcc-9092c0f3d8673708a90c" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>A</mi></msub><mo>=</mo><mn>8</mn><mi>N</mi><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow></mrow><annotation encoding="application/x-tex">T_A=8N\ \mathrm{ms}</annotation></semantics></math></p>
+<p><math display="inline" id="fcc-4e58d6855895230974d3" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mo>=</mo><mn>20</mn><mo>+</mo><mn>3</mn><mi>N</mi><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow></mrow><annotation encoding="application/x-tex">T_B=20+3N\ \mathrm{ms}</annotation></semantics></math></p>
+<p><math display="inline" id="fcc-8e586475c181d7d1f093" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>N</mi><mspace width="0.222em"></mspace><mo>=</mo><mspace width="0.222em"></mspace><mn>20</mn><mspace width="0.222em"></mspace><mo>+</mo><mspace width="0.222em"></mspace><mn>3</mn><mi>N</mi><mspace width="0.222em"></mspace><mo>→</mo><mspace width="0.222em"></mspace><mi>N</mi><mspace width="0.222em"></mspace><mo>=</mo><mspace width="0.222em"></mspace><mn>4</mn></mrow><annotation encoding="application/x-tex">8N\  = \ 20\  + \ 3N\  \rightarrow \ N\  = \ 4</annotation></semantics></math></p>
+<p><math display="inline" id="fcc-4321427c1b863a303d73" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">k</mi><mtext mathvariant="normal">-</mtext><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mfrac><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">y</mi></mrow></msub><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">g</mi></mrow></msub><mo>−</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">g</mi></mrow></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">N_{\mathrm{break\text{-}even}}=\frac{T_{\mathrm{copy}}}{T_{\mathrm{noncontig}}-T_{\mathrm{contig}}}</annotation></semantics></math></p>
+<p><img alt="연속 배열 변환의 손익분기점 — 가상 성능 수치" src="media/media/image273.png" style="width:6.06299in;height:2.73388in"/></p>
+<p class="figure-caption">그림 4-25. 연속 배열 변환의 손익분기점 — 가상 성능 수치</p>
+<p>이 식은 연속 배열 1회 계산시간이 더 짧은 조건에 적용한다. 현미경 영상
+한 장의 분석은 복사 비용이 중요할 수 있고 반복 필터링·분자
+시뮬레이션·Tensor 계산에서는 재사용에 따른 이득이 중요할 수 있다. 외부
+라이브러리는 연속성이 필수 계약일 수도 있다. 호환성, 메모리 비용, 실제
+성능을 함께 측정한다.</p>
+<span id="bandwidth-latency-and-data-movement"></span><h2 id="fcc-ea40e54a0573ea0e59ee">4.9 Bandwidth, Latency and Data
+Movement</h2>
+<span id="cpu와-gpu-사이에서-데이터가-이동하는-과정"></span><h3 id="fcc-35dadf1b6b69a38ef7b3">4.9.1 CPU와 GPU 사이에서 데이터가
+이동하는 과정</h3>
+<p>앞 장에서 GPU가 계산을 빠르게 수행하더라도 전체 실행시간이 반드시
+짧아지지는 않는다고 배웠다. 독립 GPU를 사용하는 대표적 시스템에서 입력은
+호스트 RAM에서 장치 메모리로 이동하고 GPU 커널이 계산한 결과는 필요에
+따라 호스트로 돌아온다. 통합 메모리 시스템에서는 물리적 메모리를
+공유하는 경우도 있지만 동기화, 캐시 일관성, 페이지 이동 등의 비용이
+사라지는 것은 아니다.</p>
+<p><img alt="독립 GPU를 이용한 계산의 일반적인 데이터 이동 경로." src="media/media/image48.png" style="width:6.29921in;height:0.64876in"/></p>
+<p class="figure-caption">그림 4-26. 독립 GPU를 이용한 계산의 일반적인 데이터 이동 경로.</p>
+<p>대역폭은 단위 시간에 이동 가능한 데이터 양이며 지연시간은 요청이
+완료되기까지 걸리는 시간이다. 전송량 Q와 유효 대역폭 B를 알고 있다면
+단순한 전송 시간의 하한은 Q/B이다. 실제 전송에서는 준비 비용, 작은
+요청의 지연, 동기화와 공유 자원 경쟁이 추가된다. 장치 간 링크 대역폭과
+GPU 내부 메모리 대역폭은 서로 다른 값이다.</p>
+<p><math display="inline" id="fcc-63bfa38396ccb7357715" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>≥</mo><mi>Q</mi><mi>/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">T_{\mathrm{transfer}}\geq Q/B</annotation></semantics></math></p>
+<p class="program-caption" data-program-id="fcc-program-4-16">프로그램 4-16. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>n = 100_000_000
+q = n * 4
+bw = 16e9
+one_way = q / bw
+print(f"One direction: {one_way*1000:.1f} ms")
+print(f"Round trip: {2*one_way*1000:.1f} ms")
+assert one_way == 0.025</code></pre><pre class="recorded-output"><code>Output
+One direction: 25.0 ms
+Round trip: 50.0 ms</code></pre>
+<p>위 값은 가상의 유효 대역폭 16 GB/s에서 FP32 배열을 한 방향으로
+전송하는 이상적인 시간이며 실측값이 아니다. 입력을 GPU에 유지하고 여러
+연산을 수행하면 매번 전송할 때보다 전체 전송량을 줄일 수 있다. 비동기
+전송과 계산을 겹칠 수 있는 환경도 있지만 하드웨어와 실행 조건에 따라
+가능 여부가 달라진다. GPU 실행시간을 측정할 때는 실제 작업 완료를
+기다리는 동기화가 필요할 수 있다.</p>
+<span id="작은-요청-큰-요청-지역성"></span><h3 id="fcc-32188a271d5acc8aa728">4.9.2 작은 요청, 큰 요청, 지역성</h3>
+<p>100만 바이트를 한 번에 읽는 것과 1바이트씩 100만 번 읽는 것은 같은
+양을 이동하지만 요청마다 고정 비용이 있다면 소요시간이 달라진다. 따라서
+파일 I/O를 묶고, 연속 배열을 사용하며, 적절한 크기의 청크 또는 배치로
+작업하는 것이 중요하다. 너무 큰 배치는 메모리 부족을 일으킬 수 있고 너무
+작은 배치는 고정 비용이 커진다. 적합한 크기는 실제 입력과 하드웨어를
+대상으로 측정해야 한다.</p>
+<div class="table-scroll"><table data-source-block="1558">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#FBF3E2"><p><strong>Mathematical Insight | 데이터 이동과
+Roofline</strong></p>
+<p>Chapter 3에서 계산량 F와 이동량 Q의 비율 F/Q를 산술 집약도로
+설명하였다. 캐시를 이용해 데이터를 재사용하면 선택한 메모리 계층에서 Q를
+줄일 수 있다. 같은 수학적 계산이라도 데이터 이동 경로와 재사용 정도에
+따라 실제 성능은 달라진다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="ai-데이터-파이프라인-gpu-starvation을-진단한다"></span><h3 id="fcc-f2326b146152df05c918">AI 데이터 파이프라인 — GPU
+Starvation을 진단한다</h3>
+<p><img alt="" data-alt-review="required" src="media/media/image144.png" style="width:2.83043in;height:4.6in"/></p>
+<p class="figure-caption">그림 4-27. Storage → CPU RAM → PCIe/DMA → GPU VRAM → GPU 연산</p>
+<p>이산형 GPU의 대표적 경로이다. 일반 호스트 메모리, pinned memory, 장치
+메모리 사이의 경로는 런타임과 장치 구조에 따라 달라진다. 직접 전송 기술
+등은 이 그림에서 생략했다.</p>
+<p>DMA(Direct Memory Access)는 CPU가 모든 바이트를 직접 복사하지 않고
+장치가 메모리와 데이터를 교환할 수 있게 하는 방식이다. CPU는 전송 준비
+및 제어를 담당할 수 있다. PCIe는 호스트와 가속기 같은 장치를 연결하는
+대표적인 인터페이스이다. 작은 데이터를 반복 전송하면 고정 호출 비용과
+동기화가 상대적으로 커진다. Batching은 여러 데이터를 묶어 이러한 비용을
+분산하지만 너무 큰 batch는 VRAM을 초과할 수 있다. Pinned Memory는 OS가
+해당 페이지를 이동하지 않도록 고정한 메모리이며 비동기 장치 전송을
+효율적으로 구성하는 데 활용할 수 있다. 고정 메모리 자체도 제한된
+자원이므로 과도하게 사용하는 것은 좋지 않다.</p>
+<p class="table-caption">표 4-11. 데이터 공급 기법과 역할</p>
+<div class="table-scroll"><table data-source-block="1566">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>기법</strong></th>
+<th style=";background-color:#DCE8F4"><strong>작동 원리 및 주의</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DataLoader</td>
+<td>데이터 준비와 batch 공급; 프레임워크의 구체적인 기능</td>
+</tr>
+<tr class="even">
+<td>num_workers</td>
+<td>별도 프로세스로 로딩 및 전처리; RAM 복제·CPU 경쟁 주의</td>
+</tr>
+<tr class="odd">
+<td>Prefetching</td>
+<td>현재 batch 계산 중 다음 batch를 미리 준비; 공급 병목을 없애는 것은
+아님</td>
+</tr>
+<tr class="even">
+<td>pin_memory</td>
+<td>페이지 고정 호스트 메모리를 활용; 적절한 장치 전송 설정과 자원 제한
+필요</td>
+</tr>
+<tr class="odd">
+<td>Batching</td>
+<td>여러 입력을 묶어 호출·전송 비용 분산; VRAM 증가</td>
+</tr>
+<tr class="even">
+<td>Asynchronous transfer</td>
+<td>독립 자원과 버퍼 조건에서 전송 및 계산 중첩 가능; 동기화 필요</td>
+</tr>
+<tr class="odd">
+<td>Mixed precision</td>
+<td>데이터량 및 계산 비용 절감 가능; 수치 정확도 검증</td>
+</tr>
+<tr class="even">
+<td>Chunked storage</td>
+<td>필요한 영역을 선택적으로 읽기; chunk 크기와 접근 패턴 고려</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="" data-alt-review="required" src="media/media/image145.png" style="width:6.1in;height:2.78857in"/></p>
+<p class="figure-caption">그림 4-28. 순차 데이터 공급과 이상적인 준비·계산 중첩의 비교 (가상
+시간)</p>
+<p>데이터 준비 0.9초, GPU 계산 0.1초만 고려하면 순차 batch 시간은
+1초이고 GPU 계산시간 비율은 10%이다. 이상적으로 데이터 준비와 계산을
+중첩하면 steady-state batch 간격은 0.9초이므로 계산시간 비율은 약
+11.1%가 된다. 여전히 데이터 준비가 병목이다. 전송 0.05초를 별도 단계로
+포함하면 순차 시간은 1.05초, 계산시간 비율은 9.5%이다. 이상적인 독립
+단계의 처리 간격은 max(0.9,0.05,0.1) = 0.9초이다. 이 수치는 이론적 시간
+비율이며 GPU utilization 측정값이 아니다. 처음/마지막 batch의 준비 및
+종료 시간, 공유 자원 경쟁, 실제 동기화 비용은 별도로 고려한다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-17">프로그램 4-17. COMPLETE PROGRAM · 가상 AI Pipeline 시간 예산 · 실행
+확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>prepare, transfer, compute = 900, 50, 100  # ms
+sequential = prepare + transfer + compute
+ideal_interval = max(prepare, transfer, compute)
+print('sequential ms:', sequential)
+print('ideal steady-state ms:', ideal_interval)
+print('compute ratio:', round(100 * compute / sequential, 2))
+print('ideal ratio:', round(100 * compute / ideal_interval, 2))</code></pre>
+<p class="output-label">Example Output — 기존 v1.2 실행 기록</p>
+<pre class="recorded-output"><code>sequential ms: 1050
+ideal steady-state ms: 900
+compute ratio: 9.52
+ideal ratio: 11.11</code></pre>
+<p>DataLoader의 worker 수, prefetch와 pin_memory를 사용하면 CPU 데이터
+준비와 GPU 실행을 일부 중첩할 수 있다. 실제 효과를 측정하기 위해 batch별
+준비시간, 전송시간, forward/backward 계산시간과 전체 학습시간을
+구분한다. GPU를 사용하는 벤치마크는 warm-up과 synchronize를 수행하고
+장치 전송을 측정할 때 전송의 완료 시점도 포함한다. 다음 예는 CUDA 환경이
+필요하며 실제 GPU 성능 수치를 이 책의 검증 환경에서 측정한 것이
+아니다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-18">프로그램 4-18. COMPLETE PROGRAM · CUDA 계산과 Host-to-Device 전송의
+측정 · 미실행 — PyTorch와 CUDA 지원 GPU 필요; 미검증 GPU 실습</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import time
+import torch
+
+if not torch.cuda.is_available():
+    print('CUDA GPU required; skipped')
+else:
+    cpu = torch.ones((1024, 1024), dtype=torch.float32)
+    device = torch.device('cuda')
+    for _ in range(3):
+        gpu = cpu.to(device)
+        result = gpu @ gpu
+    torch.cuda.synchronize()
+    t = time.perf_counter()
+    gpu = cpu.to(device)
+    torch.cuda.synchronize()
+    print('transfer s:', time.perf_counter() - t)
+    t = time.perf_counter()
+    result = gpu @ gpu
+    torch.cuda.synchronize()
+    print('compute s:', time.perf_counter() - t)</code></pre>
+<p class="table-caption">표 4-12. CPU와 GPU 중 어디에서 전처리할까?</p>
+<div class="table-scroll"><table data-source-block="1579">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>작업</strong></th>
+<th style=";background-color:#DCE8F4"><strong>고려할 사항</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Crop</td>
+<td>CPU에서 전송량을 줄이는 것이 유리할 수 있음</td>
+</tr>
+<tr class="even">
+<td>Decode</td>
+<td>압축 형식과 CPU/GPU의 디코딩 지원·처리량 비교</td>
+</tr>
+<tr class="odd">
+<td>Normalization</td>
+<td>데이터가 이미 GPU에 있다면 GPU에서 처리하는 것이 유리할 수 있음</td>
+</tr>
+<tr class="even">
+<td>Augmentation</td>
+<td>연산량·병렬성·GPU 여유 자원·데이터 확대 고려</td>
+</tr>
+<tr class="odd">
+<td>Feature extraction</td>
+<td>입출력 크기·장치 배치·후속 계산·전체 처리시간 고려</td>
+</tr>
+</tbody>
+</table></div>
+<p>전처리 결과의 데이터 크기만으로 위치를 결정해서는 안 된다. I/O,
+메모리 할당, CPU/GPU 처리량, 전송 및 동기화를 포함한 End-to-End
+Processing Time이 판단 기준이다. PyTorch DataLoader의 worker는 프로세스
+기반이며 일반적인 lazy evaluation 시스템과는 다르다. PyTorch 공식 Data
+Loading Optimization:
+https://docs.pytorch.org/tutorials/intermediate/intermediate_data_loading_tutorial.html</p>
+<span id="gpu-데이터-공급-파이프라인을-개선하는-두-가지-방법"></span><h3 id="fcc-f3d14ca8b0c92f7c2980">GPU 데이터 공급 파이프라인을 개선하는
+두 가지 방법</h3>
+<p>기존 데이터 준비 900 ms, 장치 전송 50 ms, GPU 계산 100 ms의 가상
+사례에서 순차 Batch 시간은 1050 ms이고 독립된 세 단계가 이상적으로
+중첩될 때 정상 상태 Batch 간격은 900 ms이다. GPU 계산시간 비율은 각각 약
+9.52% 및 11.11%이다. GPU Utilization의 실측값이 아니다. GPU 속도를 두 배
+높여도 데이터 준비가 그대로라면 정상 상태 처리율은 개선되지 않는다.</p>
+<p class="table-caption">표 4-13. 가상의 파이프라인 병목 개선 비교</p>
+<div class="table-scroll"><table data-source-block="1585">
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>조건</strong></th>
+<th style=";background-color:#E3ECF5"><strong>준비 (ms)</strong></th>
+<th style=";background-color:#E3ECF5"><strong>전송 (ms)</strong></th>
+<th style=";background-color:#E3ECF5"><strong>GPU (ms)</strong></th>
+<th style=";background-color:#E3ECF5"><strong>이상적 Batch 간격</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>기존</td>
+<td>900</td>
+<td>50</td>
+<td>100</td>
+<td>900 ms</td>
+</tr>
+<tr class="even">
+<td>GPU 2배 향상</td>
+<td>900</td>
+<td>50</td>
+<td>50</td>
+<td>900 ms</td>
+</tr>
+<tr class="odd">
+<td>준비 9배 향상</td>
+<td>100</td>
+<td>50</td>
+<td>100</td>
+<td>100 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="순차 처리 시간 및 중첩 가능한 파이프라인의 이상적 처리율 비교" src="media/media/image274.png" style="width:6.06299in;height:3.27951in"/></p>
+<p class="figure-caption">그림 4-29. 순차 처리 시간 및 중첩 가능한 파이프라인의 이상적 처리율
+비교</p>
+<p class="table-caption">표 4-14. 파이프라인 병목에 대한 대응 후보</p>
+<div class="table-scroll"><table data-source-block="1589">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>병목</strong></th>
+<th style=";background-color:#E3ECF5"><strong>개선 후보</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>작은 파일 및 열기 비용</td>
+<td>Sharding, 저장 구조 개선</td>
+</tr>
+<tr class="even">
+<td>텍스트 파싱</td>
+<td>바이너리 형식 고려</td>
+</tr>
+<tr class="odd">
+<td>영상 디코딩</td>
+<td>병렬 디코딩 또는 사전 변환</td>
+</tr>
+<tr class="even">
+<td>CPU 전처리</td>
+<td>Worker 조절, 벡터화, 알고리즘 개선</td>
+</tr>
+<tr class="odd">
+<td>CPU/GPU 전송</td>
+<td>Batching, Pinned Memory, 왕복 제거</td>
+</tr>
+<tr class="even">
+<td>GPU 메모리 부족</td>
+<td>Batch, dtype, 작업 공간 조절</td>
+</tr>
+<tr class="odd">
+<td>비지역적 접근</td>
+<td>Layout, Chunking, Tiling</td>
+</tr>
+<tr class="even">
+<td>GPU 동기화</td>
+<td>불필요한 동기화, 작은 작업 호출 감소</td>
+</tr>
+</tbody>
+</table></div>
+<p>Prefetching을 통해 데이터 준비와 계산을 중첩하는 방법은 준비 단계
+자체를 빠르게 하는 방법과 다르다. 독립 자원 및 이상적 중첩을 가정한 이
+계산에는 초기 준비·종료 시간, 자원 경쟁, 실제 동기화 비용이 포함되지
+않는다. 실제 성능은 전체 파이프라인을 측정해 확인한다. Chapter 3의
+Roofline 분석을 데이터 공급 문제로 확장한다.</p>
+<span id="memory-in-scientific-computing"></span><h2 id="fcc-db3578654ee2d274f1e2">4.10 Memory in Scientific
+Computing</h2>
+<span id="연구를-시작하기-전에-메모리-요구량-계산하기"></span><h3 id="fcc-49b03ddcfd872673c53d">4.10.1 연구를 시작하기 전에 메모리
+요구량 계산하기</h3>
+<p>2048×2048 픽셀의 16비트 영상 한 장은 8 MiB의 원소 데이터를 가진다.
+1,000장이면 약 7.81 GiB이다. 이를 FP32로 변환하면 약 15.62 GiB가 된다.
+입력 원본과 변환 결과를 동시에 보관하면 약 23.44 GiB이며 여기에 보정
+결과, 마스크, 임시 배열 및 프로그램의 다른 메모리가 추가된다. 파일의
+압축 크기는 해제 후 메모리 크기와 다를 수 있다. GB는 10의 9제곱 바이트,
+GiB는 2의 30제곱 바이트이다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-19">프로그램 4-19. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: Python 3.13.5에서 재실행 성공 · 원고 출력 일치.</p>
+<pre class="source-code"><code>n = 1000 * 2048 * 2048
+for label, size in (("uint16", 2), ("float32", 4), ("both", 6)):
+    print(label, f"{n*size/2**30:.2f} GiB")
+assert n*2 == 8_388_608_000</code></pre><pre class="recorded-output"><code>Output
+uint16 7.81 GiB
+float32 15.62 GiB
+both 23.44 GiB</code></pre>
+<p class="table-caption">표 4-15. 과학 분야별 메모리 요구량과 대응</p>
+<div class="table-scroll"><table data-source-block="1598">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF1F8"><strong>분야</strong></th>
+<th style=";background-color:#EAF1F8"><strong>데이터</strong></th>
+<th style=";background-color:#EAF1F8"><strong>고려할 사항</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Physics</td>
+<td>3D 격자, 입자 상태</td>
+<td>격자 크기, 이웃 접근, 경계 데이터</td>
+</tr>
+<tr class="even">
+<td>Chemistry</td>
+<td>원자 좌표, 궤적, 스펙트럼</td>
+<td>프레임 단위 처리, dtype</td>
+</tr>
+<tr class="odd">
+<td>Biology</td>
+<td>다채널 영상, 오믹스 배열</td>
+<td>청크, 희소성, 중간 결과</td>
+</tr>
+</tbody>
+</table></div>
+<span id="gpu-메모리-해제와-caching-allocator"></span><h3 id="fcc-820ec16ae8971eada0fa">GPU 메모리 해제와 Caching
+Allocator</h3>
+<p>PyTorch 또는 CuPy에서 del tensor를 실행해도 nvidia-smi의 VRAM
+사용량이 즉시 줄지 않을 수 있다. del은 이름의 바인딩을 제거한다. 다른
+객체가 Tensor 또는 Storage를 참조하면 데이터는 유지될 수 있고, Storage가
+필요하지 않게 되어도 프레임워크 할당기가 재사용할 블록을 보유할 수 있다.
+이름의 수명, 객체의 수명, 실제 장치 할당의 수명을 구별해야 한다.</p>
+<p><img alt="GPU 메모리 할당의 계층" src="media/media/image275.png" style="width:6.06299in;height:3.03741in"/></p>
+<p class="figure-caption">그림 4-30. GPU 메모리 할당의 계층</p>
+<p>GPU 메모리의 할당과 해제에는 비용이 있다. 모델 학습처럼 Tensor를 반복
+생성·제거하는 프로그램에서 이미 확보한 블록을 재사용하면 할당 비용을
+줄일 수 있다. 캐시된 메모리는 낭비라고 단정할 수 없다.</p>
+<p><img alt="Caching Allocator가 해제된 블록을 재사용하는 가상의 과정" src="media/media/image276.png" style="width:6.06299in;height:2.40665in"/></p>
+<p class="figure-caption">그림 4-31. Caching Allocator가 해제된 블록을 재사용하는 가상의
+과정</p>
+<p class="table-caption">표 4-16. PyTorch CUDA 메모리 통계 API</p>
+<div class="table-scroll"><table data-source-block="1608">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>API</strong></th>
+<th style=";background-color:#E3ECF5"><strong>의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>torch.cuda.memory_allocated()</td>
+<td>Tensor 등에 의해 사용 중인 할당 메모리</td>
+</tr>
+<tr class="even">
+<td>torch.cuda.memory_reserved()</td>
+<td>할당기가 관리하는 전체 예약 메모리</td>
+</tr>
+<tr class="odd">
+<td>torch.cuda.max_memory_allocated()</td>
+<td>관측 기간 최대 할당량</td>
+</tr>
+<tr class="even">
+<td>torch.cuda.max_memory_reserved()</td>
+<td>관측 기간 최대 예약량</td>
+</tr>
+</tbody>
+</table></div>
+<p>memory_reserved가 memory_allocated보다 크더라도 정상적인 재사용
+과정일 수 있다. empty_cache()는 사용하지 않는 캐시 메모리를 반환할 수
+있지만 현재 사용 중인 Tensor의 메모리를 해제하지 않는다. 모든 캐시가
+반환 가능하다고 일반화하지 않는다.</p>
+<p><img alt="Allocated와 Reserved가 다르게 변하는 가상 모니터링 사례" src="media/media/image277.png" style="width:6.06299in;height:2.30679in"/></p>
+<p class="figure-caption">그림 4-32. Allocated와 Reserved가 다르게 변하는 가상 모니터링
+사례</p>
+<p class="program-caption" data-program-id="fcc-program-4-20">프로그램 4-20. COMPLETE PROGRAM · CUDA GPU 메모리 할당과 캐시 관측 ·
+미실행 · PyTorch와 CUDA GPU 필요; 실장비 검증 전</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import torch
+
+if not torch.cuda.is_available():
+    raise SystemExit("CUDA GPU is required.")
+
+
+def report(label):
+    torch.cuda.synchronize()
+    allocated = torch.cuda.memory_allocated()/1024**2
+    reserved = torch.cuda.memory_reserved()/1024**2
+    print(f"{label}: allocated={allocated:.1f} MiB, "
+          f"reserved={reserved:.1f} MiB")
+
+
+report("Initial")
+x = torch.ones((4096,4096),dtype=torch.float32,device="cuda")
+report("Tensor allocated")
+del x
+report("Tensor deleted")
+torch.cuda.empty_cache()
+report("Cache released")</code></pre>
+<p>Tensor 원소 크기는 4096×4096×4=67,108,864 bytes=64 MiB이다. CUDA
+Context, Allocator의 블록 관리, 외부 라이브러리 및 장치 환경에 따라 장치
+전체 사용량은 달라진다. 이 GPU 실험의 실행 출력은 실제 측정 후에만
+기재한다.</p>
+<span id="cupy-memory-pool과-메모리-누수의-진단"></span><h3 id="fcc-737a2c03a652d6fc60f3">CuPy Memory Pool과 메모리 누수의
+진단</h3>
+<p>CODE SNIPPET — CuPy 메모리 풀 통계와 미사용 블록 반환 — GPU 환경
+필요</p>
+<p>import cupy as cp<br/>
+<br/>
+pool = cp.get_default_memory_pool()<br/>
+print("Used:", pool.used_bytes())<br/>
+print("Total:", pool.total_bytes())<br/>
+pool.free_all_blocks()</p>
+<p class="table-caption">표 4-17. GPU 메모리 관리 API의 비교</p>
+<div class="table-scroll"><table data-source-block="1619">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>목적</strong></th>
+<th style=";background-color:#E3ECF5"><strong>PyTorch</strong></th>
+<th style=";background-color:#E3ECF5"><strong>CuPy</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>실사용 확인</td>
+<td>memory_allocated()</td>
+<td>used_bytes()</td>
+</tr>
+<tr class="even">
+<td>관리 메모리 확인</td>
+<td>memory_reserved()</td>
+<td>total_bytes()</td>
+</tr>
+<tr class="odd">
+<td>미사용 캐시 반환</td>
+<td>empty_cache()</td>
+<td>free_all_blocks()</td>
+</tr>
+</tbody>
+</table></div>
+<p>CuPy의 내부 구현과 통계 의미가 PyTorch와 완전히 같지는 않다. 반환
+가능한 미사용 블록을 해제하는 기능이며 모든 메모리의 반환을 보장하지
+않는다.</p>
+<p class="table-caption">표 4-18. 메모리 사용량이 감소하지 않는 원인</p>
+<div class="table-scroll"><table data-source-block="1622">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>원인</strong></th>
+<th style=";background-color:#E3ECF5"><strong>확인 대상</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>다른 참조</td>
+<td>리스트, 딕셔너리, 다른 변수</td>
+</tr>
+<tr class="even">
+<td>View</td>
+<td>공유 Storage 유지</td>
+</tr>
+<tr class="odd">
+<td>Autograd Graph</td>
+<td>역전파에 필요한 중간값</td>
+</tr>
+<tr class="even">
+<td>Caching Allocator</td>
+<td>재사용 예정 미사용 블록</td>
+</tr>
+<tr class="odd">
+<td>Memory Fragmentation</td>
+<td>적절한 연속/할당 블록 확보 문제</td>
+</tr>
+<tr class="even">
+<td>CUDA Context</td>
+<td>장치 실행 환경 자체의 메모리</td>
+</tr>
+<tr class="odd">
+<td>외부 라이브러리</td>
+<td>프레임워크 밖 할당</td>
+</tr>
+<tr class="even">
+<td>Memory Leak</td>
+<td>필요 없는 자원의 지속적 누적</td>
+</tr>
+</tbody>
+</table></div>
+<p>CODE SNIPPET — Loss의 기록과 객체 수명</p>
+<p>loss_history.append(loss) # can retain references<br/>
+loss_history.append(loss.item()) # scalar-only record, if
+appropriate</p>
+<p>Loss Tensor를 계속 리스트에 보관하면 상황에 따라 계산 그래프와 관련된
+객체의 수명을 연장한다. 수치만 기록한다면 item()을 고려할 수 있지만
+GPU에서 CPU로 스칼라 값을 가져올 때 동기화가 발생할 수 있어 기록 빈도를
+고려해야 한다. 매 반복마다 empty_cache()를 호출하면 할당기 재사용의
+이점을 잃고 다시 할당하는 비용이 발생할 수 있다. 실제 원인과 사용량
+추세를 확인한 후 조치한다.</p>
+<span id="한꺼번에-읽지-않는-계산"></span><h3 id="fcc-5d2b6aeb996cd2ea0c9b">4.10.2 한꺼번에 읽지 않는 계산</h3>
+<p>모든 데이터를 한꺼번에 읽지 않고 일부씩 처리하는 방법을 out-of-core
+또는 스트리밍 처리의 기초로 이해할 수 있다. 예를 들어 영상 전체의 평균을
+구할 때 배치별 합과 원소 수를 누적하면 된다. 배치 크기가 다르면 배치
+평균들의 단순 평균은 올바르지 않을 수 있다. 경계의 이웃을 읽는 필터나
+격자 계산에서는 청크 사이에 필요한 겹침 영역(halo)을 추가해야 한다.
+알고리즘의 성질에 맞게 분할해야 한다.</p>
+<p><img alt="대규모 배열의 청크 처리. 필요한 일부만 메모리에 두고 결과를 누적한다." src="media/media/image49.png" style="width:6.29921in;height:2.15627in"/></p>
+<p class="figure-caption">그림 4-33. 대규모 배열의 청크 처리. 필요한 일부만 메모리에 두고
+결과를 누적한다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-21">프로그램 4-21. COMPLETE PROGRAM · 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>import numpy as np
+
+a = np.arange(103, dtype=np.float64)
+total = 0.0
+count = 0
+for start in range(0, a.size, 16):
+    chunk = a[start:start+16]
+    total += chunk.sum(dtype=np.float64)
+    count += chunk.size
+mean = total / count
+print(mean)
+assert np.isclose(mean, a.mean())</code></pre><pre class="recorded-output"><code>Output
+51.0</code></pre>
+<p>이 예제는 분할 계산의 원리를 확인하기 위해 작은 배열을 먼저 생성한다.
+실제 대용량 데이터에서는 메모리 매핑이나 청크형 저장소에서 필요한 범위만
+읽어야 메모리 절약 효과를 얻는다. 부동소수점 누적 오차 역시 Chapter 2의
+관점에서 확인해야 한다. 희소 행렬은 대부분의 값이 0인 데이터의 표현
+비용을 줄일 수 있지만 모든 연산에서 유리한 것은 아니며 인덱스 저장
+비용도 발생한다.</p>
+<div class="table-scroll"><table class="learning-box" data-source-block="1634">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#EAF4ED"><p><strong>Scientific Background | 정확성과 성능의 균형</strong></p>
+<p>FP64 대신 FP32를 사용하면 원소 데이터 크기는 절반이 된다. 그러나 수치
+오차의 영향은 문제마다 다르다. 단순 영상 보정과 작은 에너지 차이를
+비교하는 양자화학 계산에서 동일한 정밀도 전략을 적용할 수는 없다. 기준
+결과, 허용오차, 물리적·화학적·생물학적 검증을 통해 선택한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<span id="ram보다-큰-데이터의-처리와-실행-전략"></span><h3 id="fcc-c8056bb3e5016a1b00ee">RAM보다 큰 데이터의 처리와 실행
+전략</h3>
+<p><img alt="" data-alt-review="required" src="media/media/image146.png" style="width:6.35in;height:3.8275in"/></p>
+<p class="figure-caption">그림 4-34. In-memory 처리와 Out-of-core 처리의 차이</p>
+<p class="table-caption">표 4-19. 대규모 배열 처리 전략의 정확한 구분</p>
+<div class="table-scroll"><table data-source-block="1640">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>용어</strong></th>
+<th style=";background-color:#DCE8F4"><strong>정의와 의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>In-memory</td>
+<td>필요한 데이터를 RAM에 적재하여 계산</td>
+</tr>
+<tr class="even">
+<td>Out-of-core</td>
+<td>전체를 적재하지 않고 필요한 부분을 읽어 RAM보다 큰 데이터를
+처리</td>
+</tr>
+<tr class="odd">
+<td>Chunking</td>
+<td>일정 크기 또는 의미 있는 블록으로 데이터 분할</td>
+</tr>
+<tr class="even">
+<td>Streaming</td>
+<td>순차적으로 공급되는 데이터를 지속 처리</td>
+</tr>
+<tr class="odd">
+<td>Memory Mapping</td>
+<td>파일을 프로세스의 가상 주소 공간에 매핑하고 OS가 필요한 페이지를
+준비</td>
+</tr>
+<tr class="even">
+<td>Eager Evaluation</td>
+<td>연산 요청 시 계산 수행</td>
+</tr>
+<tr class="odd">
+<td>Lazy Evaluation</td>
+<td>결과가 필요할 때까지 실행 미루기</td>
+</tr>
+<tr class="even">
+<td>Zero-copy</td>
+<td>특정 전달 또는 변환에서 버퍼 복사 회피</td>
+</tr>
+</tbody>
+</table></div>
+<p>Memory Mapping(np.memmap 등)은 디스크의 데이터를 CPU가 RAM을 완전히
+우회하여 계산하는 방식이 아니다. 파일의 일부 또는 전체를 가상 주소
+공간에 매핑하고 운영체제가 필요한 페이지를 실제 RAM에 준비한다. Chapter
+5의 Virtual Memory와 Page Fault로 이어진다. Chunking, streaming 및 lazy
+evaluation은 서로 관련 있지만 동일한 개념이 아니다. Dask는 chunked
+array, task graph, lazy computation을 활용하며 Xarray는 이름과 좌표를
+가진 다차원 배열 데이터 모델을 제공하고 Dask를 선택적 실행 백엔드로
+사용할 수 있다. 지연 평가가 언제나 RAM 사용량을 낮추는 것은 아니며 실제
+실행 그래프와 chunk 크기가 중요하다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image147.png" style="width:5.74315in;height:4.6in"/></p>
+<p class="figure-caption">그림 4-35. Xarray와 Dask를 결합한 과학 배열 처리의 대표 구조</p>
+<p>Xarray가 반드시 Dask를 필요로 하는 것은 아니다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-22">프로그램 4-22. COMPLETE PROGRAM · Memory Mapping과 부분 배열 계산 ·
+실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>from pathlib import Path
+from tempfile import TemporaryDirectory
+import numpy as np
+
+with TemporaryDirectory() as tmp:
+    path = Path(tmp) / 'array.bin'
+    data = np.memmap(path, dtype='float32', mode='w+',
+                     shape=(1024, 1024))
+    data[:] = 1
+    data.flush()
+    del data
+    total = 0.0
+    mapped = np.memmap(path, dtype='float32', mode='r',
+                       shape=(1024, 1024))
+    for i in range(0, 1024, 128):
+        total += float(mapped[i:i+128].sum())
+    print('sum:', total)
+    del mapped</code></pre>
+<p class="output-label">Example Output — 기존 v1.2 실행 기록</p>
+<pre class="recorded-output"><code>sum: 1048576.0</code></pre>
+<p>이 실습은 작은 임시 파일에 안전하게 데이터를 생성하고 일부씩 읽는
+원리를 보여준다. RAM보다 큰 데이터를 실제로 할당할 필요는 없다. 실제
+메모리 매핑의 resident memory, page fault 및 I/O는 OS의 페이지 캐시에
+따라 달라진다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-23">프로그램 4-23. COMPLETE PROGRAM · CSV와 NPY의 저장 및 읽기 비용 비교
+· 실행 확인 (Python 3.13.5)</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>from pathlib import Path
+from tempfile import TemporaryDirectory
+import time
+import numpy as np
+
+rng = np.random.default_rng(42)
+x = rng.random((20_000, 8), dtype=np.float32)
+with TemporaryDirectory() as tmp:
+    csv = Path(tmp) / 'data.csv'
+    npy = Path(tmp) / 'data.npy'
+    np.savetxt(csv, x, delimiter=',', fmt='%.9g')
+    np.save(npy, x, allow_pickle=False)
+    for path, read in [(csv, lambda: np.loadtxt(
+            csv, delimiter=',', dtype=np.float32)),
+            (npy, lambda: np.load(npy, allow_pickle=False))]:
+        times = []
+        for _ in range(3):
+            t = time.perf_counter()
+            a = read()
+            times.append(time.perf_counter() - t)
+        assert np.array_equal(a, x)
+        print(path.suffix, path.stat().st_size,
+              'median s', round(float(np.median(times)), 6))</code></pre>
+<p class="output-label">Output — 기존 v1.2 실행 기록 (측정 시간은 환경에 따라 달라짐)</p>
+<pre class="recorded-output"><code>.csv 1919731 median s 0.009179
+.npy 640128 median s 0.000126</code></pre>
+<p>CSV와 NPY를 비교한 작은 실험이다. 텍스트 표현의 충분한 유효 자릿수를
+선택하여 원본 float32 값의 왕복을 확인하였다. OS 캐시가 이미 채워진
+경우와 최초 읽기는 다르므로 이 실험은 저장장치 자체의 순수 성능을
+측정하지 않는다. Parquet/HDF5를 같은 규모와 같은 논리적 데이터로 비교할
+때에도 dtype, compression, 전체 읽기와 부분 접근 조건을 맞춘다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-24">프로그램 4-24. COMPLETE PROGRAM · CSV·HDF5·Parquet 전체 읽기와 열
+선택 실험 · 부분 검증 기록 — CSV·HDF5, Parquet 미검증</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>from pathlib import Path
+from tempfile import TemporaryDirectory
+import time
+import numpy as np
+
+rng = np.random.default_rng(42)
+a = rng.random((10000, 8), dtype=np.float32)
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    def report(name, path, read_all, read_one):
+        for mode, fn, expected in [
+            ('all', read_all, a), ('one', read_one, a[:, 3])]:
+            times = []
+            for _ in range(3):
+                t = time.perf_counter()
+                result = fn()
+                times.append(time.perf_counter() - t)
+            assert np.array_equal(result, expected)
+            print(name, mode, path.stat().st_size,
+                  round(float(np.median(times)), 6))
+    csv = root / 'a.csv'
+    np.savetxt(csv, a, delimiter=',', fmt='%.9g')
+    report('CSV', csv, lambda: np.loadtxt(csv, delimiter=',',
+        dtype=np.float32), lambda: np.loadtxt(csv, delimiter=',',
+        usecols=3, dtype=np.float32))
+    try:
+        import h5py
+    except ImportError:
+        print('HDF5 skipped: install h5py')
+    else:
+        h5 = root / 'a.h5'
+        with h5py.File(h5, 'w') as f:
+            f.create_dataset('a', data=a, chunks=(1024, 8))
+        def read_h5(key):
+            with h5py.File(h5, 'r') as f:
+                return f['a'][key]
+        report('HDF5', h5, lambda: read_h5(slice(None)),
+               lambda: read_h5((slice(None), 3)))
+    try:
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+    except ImportError:
+        print('Parquet skipped: install pyarrow')
+    else:
+        parquet = root / 'a.parquet'
+        names = [f'c{i}' for i in range(8)]
+        pq.write_table(pa.table({n: a[:, i]
+            for i, n in enumerate(names)}), parquet,
+            compression=None)
+        report('Parquet', parquet,
+            lambda: pq.read_table(parquet).to_pandas().to_numpy(),
+            lambda: pq.read_table(parquet, columns=['c3'])
+                     ['c3'].to_numpy())</code></pre>
+<p class="output-label">Example Output — v1.2의 기존 부분 실행 기록 (이번 개정에서 재측정하지
+않음)</p>
+<pre class="recorded-output"><code>CSV all 959892 0.005007
+CSV one 959892 0.002076
+HDF5 all 331696 0.000942
+HDF5 one 331696 0.000583
+Parquet: 미측정 (의존성 pyarrow 미설치)</code></pre>
+<p>전체 배열과 한 열 접근을 별도로 비교한다. HDF5는 1024×8 청크,
+Parquet은 압축 없이 열 선택을 사용한다. pyarrow가 설치되지 않았다면
+Parquet 실험만 건너뛴다. 파일 전체의 크기와 실행 시간은 실제 장치, 캐시
+및 저장 구조에 따라 달라지므로 관측 결과를 보편적인 순위로 해석하지
+않는다. 큰 규모로 확대하기 전에 RAM과 저장 공간을 확인한다.</p>
+<span id="비교-실험을-설계한다-csv-hdf5와-parquet"></span><h3 id="fcc-00fdfa70c762addfa3d1">비교 실험을 설계한다 — CSV, HDF5와
+Parquet</h3>
+<p>기존 실험의 10,000×8 FP32 논리 배열 크기는 320 KB이다. 작은
+데이터에서는 저장장치 처리량보다 파일 열기, 파싱, 라이브러리 호출, OS
+캐시의 영향이 클 수 있다. 같은 데이터와 dtype, 압축 설정, 접근 범위,
+변환 포함 여부를 기록한다. 1024×8 HDF5 Chunk는 모든 열을 포함하므로 특정
+열만 읽어도 다른 열의 데이터가 포함된 Chunk에 접근할 수 있다. 이를 HDF5
+자체의 근본적 한계라고 해석하지 않는다.</p>
+<p class="table-caption">표 4-20. 실험 규모 선택</p>
+<div class="table-scroll"><table data-source-block="1664">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>규모</strong></th>
+<th style=";background-color:#E3ECF5"><strong>Shape</strong></th>
+<th style=";background-color:#E3ECF5"><strong>원소 데이터 크기</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Small</td>
+<td>10,000×8</td>
+<td>320 KB</td>
+</tr>
+<tr class="even">
+<td>Medium</td>
+<td>100,000×32</td>
+<td>12.8 MB</td>
+</tr>
+<tr class="odd">
+<td>Large</td>
+<td>1,000,000×32</td>
+<td>128 MB</td>
+</tr>
+</tbody>
+</table></div>
+<p class="table-caption">표 4-21. 측정 항목</p>
+<div class="table-scroll"><table data-source-block="1666">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>측정 항목</strong></th>
+<th style=";background-color:#E3ECF5"><strong>의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Write Time</td>
+<td>파일 저장 시간</td>
+</tr>
+<tr class="even">
+<td>File Size</td>
+<td>실제 파일 바이트 수</td>
+</tr>
+<tr class="odd">
+<td>Full Read Time</td>
+<td>전체 읽기</td>
+</tr>
+<tr class="even">
+<td>Column Selection Time</td>
+<td>한 열 읽기</td>
+</tr>
+<tr class="odd">
+<td>Round-trip Validation</td>
+<td>원본 값/타입의 복원 검증</td>
+</tr>
+<tr class="even">
+<td>Compression Configuration</td>
+<td>압축 설정</td>
+</tr>
+<tr class="odd">
+<td>Cache Condition</td>
+<td>최초 읽기인지 반복 읽기인지</td>
+</tr>
+</tbody>
+</table></div>
+<p>다음 확장 실험은 기본 크기를 Small로 설정한다. Large는 장비 용량을
+확인한 뒤 선택한다. HDF5와 Parquet에 압축을 사용하지 않는 설정에서 파일
+형식별 API 호출과 NumPy 배열 복원까지 측정한다. CSV는 float32를 충분한
+십진 자릿수로 저장한다. Parquet은 Arrow에서 NumPy로 변환하는 비용을
+포함한다. 실행을 위해 numpy, h5py, pyarrow가 필요하다. 이번 개정의 실행
+환경에는 pyarrow가 없으므로 완전한 세 형식 비교 결과는 아직 검증하지
+않았다.</p>
+<p class="program-caption" data-program-id="fcc-program-4-25">프로그램 4-25. COMPLETE PROGRAM · 파일 크기, 쓰기 및 읽기 성능 비교
+실험 — 세 형식 전체 · 미실행 · NumPy, h5py, pyarrow — pyarrow 미설치로
+전체 검증 보류</p><p class="release-code-status" data-release-added="true">검토판 QA: 구문 검사 통과 · 이번 검토판에서 재실행 미완료. 기존 원고의 실행 확인 표기와 구분합니다.</p>
+<pre class="source-code"><code>from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import perf_counter
+from statistics import median
+import argparse
+import numpy as np
+import h5py
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--size", choices=["small","medium","large"], default="small")
+args = parser.parse_args()
+rows, cols = {"small": (10_000,8), "medium": (100_000,32),
+              "large": (1_000_000,32)}[args.size]
+a = np.random.default_rng(42).random((rows,cols),dtype=np.float32)
+names = [f"c{i}" for i in range(cols)]
+
+
+def timed(fn, count=3):
+    times = []
+    for _ in range(count):
+        t = perf_counter()
+        result = fn()
+        times.append(perf_counter()-t)
+    return result, median(times)
+
+
+def report(name, path, writer, full, one):
+    _, wt = timed(writer, 1)
+    all_values, rt = timed(full)
+    one_col, ct = timed(one)
+    assert all_values.dtype == np.float32
+    assert one_col.dtype == np.float32
+    assert np.array_equal(all_values, a)
+    assert np.array_equal(one_col, a[:,3])
+    print(name, path.stat().st_size, "write", wt,
+          "all", rt, "column", ct, "round-trip OK")
+
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    csv = root/"a.csv"
+    report("CSV", csv, lambda: np.savetxt(csv,a,delimiter=",",fmt="%.9g"),
+           lambda: np.loadtxt(csv,delimiter=",",dtype=np.float32),
+           lambda: np.loadtxt(csv,delimiter=",",usecols=3,dtype=np.float32))
+    h5 = root/"a.h5"
+    def write_h5():
+        with h5py.File(h5,"w") as f:
+            f.create_dataset("a",data=a,chunks=(1024,cols),compression=None)
+    def read_h5(key):
+        with h5py.File(h5,"r") as f:
+            return f["a"][key]
+    report("HDF5",h5,write_h5,lambda:read_h5(slice(None)),
+           lambda:read_h5((slice(None),3)))
+    parquet = root/"a.parquet"
+    def write_pq():
+        pq.write_table(pa.table({n:a[:,i] for i,n in enumerate(names)}),
+                       parquet,compression=None)
+    def read_pq():
+        t = pq.read_table(parquet)
+        return np.column_stack([t[n].to_numpy() for n in names])
+    report("Parquet",parquet,write_pq,read_pq,
+           lambda:pq.read_table(parquet,columns=["c3"])["c3"].to_numpy())</code></pre>
+<p>반복 읽기에는 OS 캐시가 개입한다. 파일 전체 크기와 읽기 시간은 서로
+다른 지표이며 관측값을 포맷의 보편적 순위로 해석하지 않는다. 파일 형식
+비교는 연구 접근 패턴과 저장 구조의 적합성을 비교하는 실험이다.</p>
+<span id="persistent-shared-and-cloud-storage-architecture"></span><h3 id="fcc-bdf67169f0bb158d19d8">Persistent, Shared and Cloud Storage
+Architecture</h3>
+<p><img alt="" data-alt-review="required" src="media/media/image148.png" style="width:6.35in;height:1.54728in"/></p>
+<p class="figure-caption">그림 4-36. 로컬 스토리지, 공유 파일 시스템, 오브젝트 스토리지</p>
+<p class="table-caption">표 4-22. 저장 자원에 대한 서로 다른 구분 기준</p>
+<div class="table-scroll"><table data-source-block="1675">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>기준</strong></th>
+<th style=";background-color:#DCE8F4"><strong>질문</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Volatile / Non-volatile</td>
+<td>전원이 끊겨도 데이터가 보존되는가?</td>
+</tr>
+<tr class="even">
+<td>Ephemeral / Persistent</td>
+<td>인스턴스 또는 실행 종료 후 데이터가 유지되는가?</td>
+</tr>
+<tr class="odd">
+<td>Local / Remote</td>
+<td>계산 노드 가까이 또는 네트워크 너머에 있는가?</td>
+</tr>
+<tr class="even">
+<td>Block / File / Object</td>
+<td>어떤 저장 인터페이스를 제공하는가?</td>
+</tr>
+</tbody>
+</table></div>
+<p>Local block storage는 계산 노드의 SSD와 같이 블록 단위 접근을
+제공하는 저장장치를 뜻한다. NAS/NFS 및 HPC 병렬 파일 시스템(Lustre, IBM
+Storage Scale/GPFS 등)은 여러 사용자가 파일 경로를 통해 데이터를
+공유하는 환경을 제공할 수 있다. Object Storage(S3 등)는 객체 식별자와
+API를 기반으로 접근하며 일반 POSIX 파일 시스템과 동일하지 않다. SSD는
+비휘발성 매체지만 클라우드 인스턴스에 부속된 임시 스토리지는 인스턴스
+종료 시 삭제될 수 있다. Persistence는 데이터 내구성 또는 백업 보장과도
+구별한다. 로컬 저장과 원격 저장에는 전송, 요청 및 용량 비용이 있으며
+구체적인 가격은 서비스와 지역에 따라 다르다.</p>
+<p><img alt="" data-alt-review="required" src="media/media/image149.png" style="width:6.35in;height:1.72084in"/></p>
+<p class="figure-caption">그림 4-37. Small File Problem과 적절한 shard 묶음의 비교</p>
+<p>수백만 개의 작은 현미경 이미지나 텍스트 파일은 메타데이터 조회, 파일
+열기, 네트워크 요청 비용을 증가시킬 수 있다. Tar, TFRecord, WebDataset,
+적절히 구성한 Zarr chunk/shard 등을 이용하면 요청 수를 줄이고 큰 연속
+읽기를 가능하게 할 수 있다. 그러나 하나의 지나치게 큰 파일은 무작위
+접근, 병렬 처리, 변경 및 장애 복구에 불리할 수 있다. 적절한 크기의 chunk
+또는 shard를 설계하는 문제로 이해한다. Zarr 역시 객체 수가 많아질 수
+있으므로 저장 구성과 sharding 옵션을 고려한다.</p>
+<div class="table-scroll"><table data-source-block="1681">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E0EBF7"><p><strong>Scientific AI Bridge | Compute is cheap; data movement is
+expensive</strong></p>
+<p>현대 Scientific Computing과 AI에서는 연산보다 데이터 저장 및 이동이
+전체 성능을 제한하는 경우가 많다. 모든 workload가 memory-bound인 것은
+아니다. 연산량(FLOPs)과 이동량(Bytes Moved), 이동 경로, 이동 횟수, 저장
+위치를 함께 고려한다. Arithmetic Intensity = FLOPs / Bytes Moved라는
+관점으로 Chapter 3의 Roofline Model과 연결한다.</p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p class="table-caption">표 4-23. Lab Checklist — 데이터 파이프라인 설계 시 확인할 다섯
+질문</p>
+<div class="table-scroll"><table data-source-block="1684">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#DCE8F4"><strong>질문</strong></th>
+<th style=";background-color:#DCE8F4"><strong>확인할 내용</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>데이터 전체 및 순간 최대 메모리는?</td>
+<td>dtype, shape, copies, activation, worker memory</td>
+</tr>
+<tr class="even">
+<td>배열 접근이 연속적이고 효율적인가?</td>
+<td>stride, view/copy, locality</td>
+</tr>
+<tr class="odd">
+<td>필요한 데이터만 읽고 있는가?</td>
+<td>format, chunk, projection, compression</td>
+</tr>
+<tr class="even">
+<td>GPU가 언제 무엇을 기다리는가?</td>
+<td>data loading, transfer, compute, sync</td>
+</tr>
+<tr class="odd">
+<td>데이터는 어디에 남고 어떻게 공유되는가?</td>
+<td>local/remote, persistent/ephemeral, version</td>
+</tr>
+</tbody>
+</table></div>
+<p>다음 Chapter 5에서는 운영체제가 주소 공간, 프로세스, 파일, 장치 및
+자원 한도를 어떻게 관리하여 이러한 데이터 이동을 가능하게 하는지
+살펴본다.</p>
+<span id="chapter-4를-마치며"></span><h2 id="fcc-644b666cb5319e7b0bbb">Chapter 4를 마치며</h2>
+<p>주소는 데이터의 위치를 나타내고 메모리 계층은 속도와 용량 사이의
+절충을 구현한다. 지역성은 캐시가 효과적으로 작동하는 이유이며 배열의
+stride는 접근 순서를 설명한다. 참조와 복사의 차이는 메모리 사용량뿐
+아니라 원본 데이터 보존에도 영향을 미친다. 파일과 GPU 전송까지 포함하여
+데이터의 전체 이동 경로를 살펴야 실제 계산의 성능을 이해할 수 있다. 이제
+이러한 공간과 실행 자원을 누가 관리하는지 궁금해진다. Chapter 5에서는
+운영체제가 프로세스, 메모리, 파일과 장치를 관리하는 원리를 살펴본다.</p>
+<span id="chapter-summary-feeding-the-compute-engine"></span><h3 id="fcc-94a449a6f1803b8df7b7">Chapter Summary — Feeding the Compute
+Engine</h3>
+<p><img alt="메모리 주소에서 대규모 연구 데이터 처리까지" src="media/media/image278.png" style="width:6.06299in;height:4.55611in"/></p>
+<p class="figure-caption">그림 4-38. 메모리 주소에서 대규모 연구 데이터 처리까지</p>
+<p>Chapter 3은 계산 장치와 성능을 이해하고(Understand), Chapter 4는
+데이터를 공급하며(Feed), Chapter 5는 OS를 통해 자원을 관리하고(Manage),
+Chapter 6은 계산을 여러 장치와 노드로 확장한다(Scale). 계산은 단순히
+연산을 수행하는 일이 아니라 필요한 데이터를 적절한 장소에 적절한 시점에
+공급하는 일이기도 하다.</p>
+<p class="table-caption">표 4-24. 전권의 연결과 Chapter 4의 역할</p>
+<div class="table-scroll"><table data-source-block="1694">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#E3ECF5"><strong>장</strong></th>
+<th style=";background-color:#E3ECF5"><strong>학습 역량</strong></th>
+<th style=";background-color:#E3ECF5"><strong>연결</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Representation Fidelity</td>
+<td>데이터의 올바른 표현</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Numerical Reliability</td>
+<td>수치 계산 신뢰성</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Computational Performance Literacy</td>
+<td>계산 장치 및 성능</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Data Movement Literacy</td>
+<td>계산 데이터 공급</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Execution Environment Literacy</td>
+<td>OS와 실행 자원</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Distributed Computing Literacy</td>
+<td>여러 장치와 노드</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Data Systems Literacy</td>
+<td>데이터 조직 및 관리</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Programming Language Literacy</td>
+<td>언어와 Runtime</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Algorithmic Literacy</td>
+<td>효율적 계산 방법</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Scientific Computing Literacy</td>
+<td>연구 계산과 과학적 검증</td>
+</tr>
+</tbody>
+</table></div>
+<p>연구자는 데이터가 어디에 존재하는가, 메모리에서 어떻게 배치되는가,
+누가 소유하고 언제까지 유지하는가, 어떻게 이동하는가, 무엇이 전체
+파이프라인을 제한하는가를 질문해야 한다.</p>
+<span id="직접-생각하고-확인해-보기"></span><h2 id="fcc-514baf94e6a336c129c7">직접 생각하고 확인해 보기</h2>
+<p>1. 4096×4096 FP32 영상 한 장의 크기는?</p>
+<p>확인: 64 MiB이다. 배열 객체와 임시 데이터는 별도이다.</p>
+<p>2. C-order 배열에서 전치한 view를 변경하면?</p>
+<p>확인: 원본과 버퍼를 공유하는 경우 원본도 변경될 수 있다.</p>
+<p>3. 1 GB를 10 GB/s로 이동하는 이상적 하한은?</p>
+<p>확인: 0.1초이다. 요청 지연 및 기타 비용은 제외한다.</p>
+<p>4. 실험 데이터 1000개를 배치별 평균으로 합칠 때 주의할 점은?</p>
+<p>확인: 배치 크기로 가중하거나 합과 전체 개수를 누적한다.</p>
+<span id="knowledge-guide"></span><h2 id="fcc-96f4ff1ce8ad7ea8bca0">Knowledge Guide</h2>
+<div class="table-scroll"><table class="learning-box" data-source-block="1706">
+<colgroup>
+<col style="width: 100%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style=";background-color:#F0F3F6"><strong>Knowledge Guide | 선택적 심화 학습</strong></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p>Bryant &amp; O’Hallaron, Computer Systems: A Programmer’s
+Perspective, 3rd ed., Chapters 5–6, 9–10. 성능, 메모리 계층, 가상 메모리
+및 I/O. https://csapp.cs.cmu.edu/3e/students.html</p>
+<p>Silberschatz, Galvin &amp; Gagne, Operating System Concepts, 10th ed.
+Main Memory, Virtual Memory, I/O Systems. https://os-book.com/OS10/</p>
+<p>NumPy User Guide, Copies and Views.
+https://numpy.org/doc/stable/user/basics.copies.html</p>
+<p>NumPy Reference, ndarray.strides.
+https://numpy.org/doc/stable/reference/generated/numpy.ndarray.strides.html</p>
+<p>NumPy Reference, numpy.load.
+https://numpy.org/doc/stable/reference/generated/numpy.load.html</p>
+<p>Python — Shallow and deep copy operations.
+https://docs.python.org/3.13/library/copy.html</p>
+<p>NumPy — ascontiguousarray.
+https://numpy.org/doc/stable/reference/generated/numpy.ascontiguousarray.html</p>
+<p>PyTorch — Tensor Views.
+https://docs.pytorch.org/docs/stable/tensor_view.html</p>
+<p>PyTorch — CUDA Semantics.
+https://docs.pytorch.org/docs/stable/notes/cuda.html</p>
+<p>CuPy — Memory Management.
+https://docs.cupy.dev/en/stable/user_guide/memory.html</p>
+<p>Apache Arrow — Parquet.
+https://arrow.apache.org/docs/python/parquet.html</p>
+<p>h5py — Datasets.
+https://docs.h5py.org/en/stable/high/dataset.html</p>
+<p>Zarr Documentation. https://zarr.readthedocs.io/</p>
+<span id="chapter-4-faq"></span><h2 id="fcc-112a5f3be4a12f1f5235">Chapter 4 FAQ</h2>
+<p><strong>Q1. RAM과 SSD는 같은 메모리인가?</strong></p>
+<p>넓은 의미의 저장 계층이지만 RAM은 일반적으로 실행 중 데이터에, SSD는
+영속 저장에 사용한다.</p>
+<p><strong>Q2. 캐시가 크면 항상 빨라지는가?</strong></p>
+<p>작업 집합과 접근 패턴, 캐시 지연 및 공유 구조에 따라 다르다.</p>
+<p><strong>Q3. Python id는 주소인가?</strong></p>
+<p>CPython의 구현 특성일 수 있지만 언어 전체의 보장은 아니다.</p>
+<p><strong>Q4. 함수가 끝나면 반환한 배열도 사라지는가?</strong></p>
+<p>호출자가 배열을 계속 참조하면 사용 가능하다.</p>
+<p><strong>Q5. nbytes와 실제 RAM 사용량은 같은가?</strong></p>
+<p>아니다. 메타데이터, 공유 버퍼, 임시 배열, 런타임 비용이 있다.</p>
+<p><strong>Q6. C-order가 항상 더 빠른가?</strong></p>
+<p>아니다. 연산의 접근 순서와 라이브러리에 따라 다르다.</p>
+<p><strong>Q7. 슬라이싱은 언제나 복사인가?</strong></p>
+<p>기본 슬라이싱은 일반적으로 view이다. 고급 인덱싱은 복사본을
+만든다.</p>
+<p><strong>Q8. 메모리 매핑으로 RAM 제한을 없앨 수 있는가?</strong></p>
+<p>아니다. 실제 접근하는 페이지와 I/O 비용은 여전히 존재한다.</p>
+<p><strong>Q9. GPU 메모리 부족은 RAM을 늘리면 해결되는가?</strong></p>
+<p>독립 GPU에서는 별도 장치 메모리가 제약이 될 수 있다. 배치, dtype,
+알고리즘을 함께 검토한다.</p>
+<p><strong>Q10. 배치 크기는 클수록 좋은가?</strong></p>
+<p>작업 공간과 처리량의 절충이 필요하다. 실제 측정을 통해 선택한다.</p>
+<span id="q11.-cache-line에-몇-개의-fp32-원소가-들어가는가"></span><h3 id="fcc-5c0d571f601d710f7d1f">Q11. Cache Line에 몇 개의 FP32 원소가
+들어가는가?</h3>
+<p>64바이트 Line과 정렬된 FP32를 가정하면 16개이다. 실제 크기는
+시스템마다 다르다.</p>
+<span id="q12.-npy와-npz는-모두-mmap-가능한가"></span><h3 id="fcc-aa4981043d0c44db90a0">Q12. NPY와 NPZ는 모두 mmap
+가능한가?</h3>
+<p>NPY는 적합한 형식에서 직접 매핑할 수 있지만 ZIP 아카이브인 NPZ의
+배열은 동일한 방식의 직접 접근을 가정하지 않는다.</p>
+<span id="q13.-화면상-정상적인-배열이-비연속이라는-뜻은"></span><h3 id="fcc-252abfe5706b006ba6aa">Q13. 화면상 정상적인 배열이
+비연속이라는 뜻은?</h3>
+<p>논리 Shape와 실제 주소 배열이 다를 수 있다. Stride를 통해 원본 버퍼의
+일부 원소를 건너뛰어 접근한다.</p>
+<span id="q14.-numpy와-pytorch의-stride-단위는"></span><h3 id="fcc-03bfc0c1010e13534c3b">Q14. NumPy와 PyTorch의 Stride
+단위는?</h3>
+<p>NumPy는 바이트, PyTorch는 원소 단위이다.</p>
+<span id="q15.-외부-cc-또는-rust-함수에-배열을-전달할-때-확인할-사항은"></span><h3 id="fcc-60fe86449385ac05d350">Q15. 외부 C/C++ 또는 Rust 함수에
+배열을 전달할 때 확인할 사항은?</h3>
+<p>dtype, Shape, Stride, 연속성, Alignment, Pointer, 소유권, 수명 및
+변경 가능성을 계약으로 확인한다.</p>
+<span id="q16.-pytorch-view와-reshape는-어떻게-다른가"></span><h3 id="fcc-911d25355e4e97dcba82">Q16. PyTorch view()와 reshape()는
+어떻게 다른가?</h3>
+<p>view()는 기존 저장 공간에서 호환되는 Shape를 요구하고 reshape()는
+필요할 경우 복사할 수 있다.</p>
+<span id="q17.-deepcopy는-언제-필요한가"></span><h3 id="fcc-a0d0393a52e2e7e850f9">Q17. deepcopy()는 언제 필요한가?</h3>
+<p>복사 정책이 지원하는 중첩 가변 객체까지 독립적으로 변경할 때
+고려한다. 큰 버퍼의 비용을 고려한다.</p>
+<span id="q18.-작은-view가-큰-메모리를-유지할-수-있는가"></span><h3 id="fcc-911b5c60217d15369905">Q18. 작은 View가 큰 메모리를 유지할 수
+있는가?</h3>
+<p>그렇다. 원본 버퍼 참조를 유지하면 논리적 크기보다 큰 저장 공간이 남을
+수 있다.</p>
+<span id="q19.-del-tensor-후-vram이-줄지-않는-이유는"></span><h3 id="fcc-60c5ec83ca4fc124b5c5">Q19. del tensor 후 VRAM이 줄지 않는
+이유는?</h3>
+<p>다른 참조, View, Autograd, Allocator의 캐시, Context 등을
+확인한다.</p>
+<span id="q20.-empty_cache를-계속-호출하는-것이-좋은가"></span><h3 id="fcc-e5743c198f575f0f22fe">Q20. empty_cache()를 계속 호출하는
+것이 좋은가?</h3>
+<p>일반적으로 아니다. 재사용의 이점이 줄 수 있다. 필요할 때 반환 가능한
+미사용 블록에 대해 사용한다.</p>
+<span id="q21.-allocated와-reserved의-차이는"></span><h3 id="fcc-5b16a05ef3a333e43024">Q21. Allocated와 Reserved의
+차이는?</h3>
+<p>현재 사용 중으로 할당된 메모리와 할당기가 확보하여 관리하는 전체
+예약량의 차이다.</p>
+<span id="q22.-연속-배열로-바꾸면-항상-빠른가"></span><h3 id="fcc-8c211c571ec46a3f604c">Q22. 연속 배열로 바꾸면 항상
+빠른가?</h3>
+<p>아니다. 복사 비용과 이후 반복 계산 이득을 함께 평가한다.</p>
+<span id="q23.-hdf5와-zarr의-chunk는-작을수록-좋은가"></span><h3 id="fcc-75aa0d44816ab460d781">Q23. HDF5와 Zarr의 Chunk는 작을수록
+좋은가?</h3>
+<p>부분 접근은 좋아질 수 있지만 요청, 메타데이터 및 객체 수가 증가한다.
+접근 패턴으로 선택한다.</p>
+<span id="q24.-prefetching에도-gpu가-기다리는-이유는"></span><h3 id="fcc-10c6f9cbd1908eef892b">Q24. Prefetching에도 GPU가 기다리는
+이유는?</h3>
+<p>준비 단계 자체가 충분히 빠르지 않거나 전송, I/O, 동기화가 병목일 수
+있다.</p>
+<span id="q25.-gpu를-더-빠르게-바꾸었는데-학습시간이-줄지-않는-이유는"></span><h3 id="fcc-28e3d0b4675f05a92eb2">Q25. GPU를 더 빠르게 바꾸었는데
+학습시간이 줄지 않는 이유는?</h3>
+<p>데이터 준비·이동이나 다른 단계가 병목이면 전체 처리율은 그대로일 수
+있다.</p>
+</main><nav><a href="ch03.html">Previous</a> · <a href="index.html">Contents</a> · <a href="ch05.html">Next</a></nav></body></html>
