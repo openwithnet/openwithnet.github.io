@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Q.05 Standard Library Module
+Index</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Quick Reference &amp; Index › Q.05</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-필요한-도구는-이미-설치되어-있을까">1. 들어가며 —
+필요한 도구는 이미 설치되어 있을까?</a></li><li class="h2"><a href="#q.05.01-module-index-이름으로-찾기">2. Q.05.01 Module index —
+이름으로 찾기</a></li><li class="h2"><a href="#q.05.02-standard-library-categories-문제에서-출발하기">3.
+Q.05.02 Standard library categories — 문제에서 출발하기</a></li><li class="h3"><a href="#작은-실험-표준-도구로-측정값을-처리하기">3.1 작은 실험 — 표준
+도구로 측정값을 처리하기</a></li><li class="h2"><a href="#q.05.03-version-status-문서에-있다고-설치되어-있는-것은-아니다">4.
+Q.05.03 Version status — 문서에 있다고 설치되어 있는 것은 아니다</a></li><li class="h2"><a href="#실행-예제-및-과제">5. 실행 예제 및 과제</a></li><li class="h3"><a href="#표준-모듈-탐색">5.1 표준 모듈 탐색</a></li><li class="h3"><a href="#csv-측정-품질-검사">5.2 CSV 측정 품질 검사</a></li><li class="h3"><a href="#sqlite-매개변수-바인딩">5.3 SQLite 매개변수 바인딩</a></li><li class="h3"><a href="#파일-해시와-json-manifest">5.4 파일 해시와 JSON manifest</a></li><li class="h3"><a href="#실험-의존성-순서">5.5 실험 의존성 순서</a></li><li class="h3"><a href="#toml-설정과-난수-재현">5.6 TOML 설정과 난수 재현</a></li><li class="h3"><a href="#학습-과제와-faq">5.7 학습 과제와 FAQ</a></li><li class="h2"><a href="#knowledge-guide">6. Knowledge Guide</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">Q.05 · Quick Reference &amp; Index · Python 3.13</div><h1 id="q.05-standard-library-module-index">Q.05 Standard Library Module
+Index</h1>
+<p>OpenWith Python Reference · Part VII — Quick Reference &amp; Index ·
+Python 3.13 · v2.0</p>
+<h2 id="들어가며-필요한-도구는-이미-설치되어-있을까">1. 들어가며 —
+필요한 도구는 이미 설치되어 있을까?</h2>
+<p>현미경 측정 CSV를 읽고, 실험 ID를 검사하고, 평균을 계산하고, 결과를
+SQLite에 저장하는 작은 프로그램을 생각해 보자. 이 작업에는 반드시
+NumPy나 pandas가 필요한 것은 아니다. Python 표준 라이브러리만으로도
+시작할 수 있다. 반대로 수백만 개 영상의 배열 계산이나 대규모
+선형대수에는 전문 라이브러리가 필요하다. 중요한 것은 도구의 경계를 알고
+선택하는 것이다.</p>
+<figure>
+<img alt="그림 Q.05-1. 언어와 라이브러리의 경계" src="../figures/Q05-F01.svg"/>
+<figcaption aria-hidden="true">그림 Q.05-1. 언어와 라이브러리의
+경계</figcaption>
+<p class="figure-zoom"><a href="../figures/Q05-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<blockquote>
+<p><strong>개념 상자 — 표준 라이브러리와 내장 함수는 다르다.</strong>
+<code>len()</code>은 import 없이 사용한다. <code>math.sqrt()</code>는
+보통 <code>import math</code>가 필요하다. NumPy는 별도로 설치하는 외부
+패키지이다. 표준 라이브러리라도 운영체제, 빌드 옵션, 배포판에 따라
+사용할 수 없는 구성 요소가 있다. <code>pip</code>도 표준 라이브러리
+모듈과 동일한 범주가 아니다.</p>
+</blockquote>
+<h2 id="q.05.01-module-index-이름으로-찾기">2. Q.05.01 Module index —
+이름으로 찾기</h2>
+<p>아래 목록은 공식 Python 3.13 Module Index와 기존 Master TOC를
+바탕으로 구성한 선별 교육용 색인이다. 공개 모듈 및 자주 사용하는 하위
+모듈을 포함한다. 모든 공식 하위 모듈의 전수 목록은 아니다. API 열은 대표
+이름이지 전체 서명이나 호출 예제가 아니다. 정본 열은 통합 예정 장의
+후보이다. 상태에서 ’3.13 참조’는 해당 버전 문서를 기준으로 읽으라는
+뜻이며 모든 설치에서 import 성공을 보장하지 않는다.</p>
+<p>총 200개 선별 항목. 전체 공식 목록은 <a href="https://docs.python.org/3.13/py-modindex.html">Python 3.13 Module
+Index</a>를 참조한다.</p>
+<div class="table-scroll" tabindex="0"><table style="width:100%;">
+<colgroup>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>모듈</th>
+<th>분류</th>
+<th>대표 API</th>
+<th>용도 및 주의</th>
+<th>정본</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>__future__</code></td>
+<td>개발·검증·런타임</td>
+<td><code>annotations</code></td>
+<td>미래 기능 지시문 관련 정보</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>기능별 버전 확인</td>
+</tr>
+<tr class="even">
+<td><code>_thread</code></td>
+<td>동시성·실행</td>
+<td><code>allocate_lock</code></td>
+<td>저수준 스레드 기능</td>
+<td>III.08 / III.09</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>abc</code></td>
+<td>개발·검증·런타임</td>
+<td><code>ABC, abstractmethod</code></td>
+<td>추상 클래스 계약</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>argparse</code></td>
+<td>시스템·CLI</td>
+<td><code>ArgumentParser</code></td>
+<td>명령행 인터페이스</td>
+<td>III.09 / V.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>array</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>array</code></td>
+<td>동일 타입 수치 배열; NumPy 배열과 다름</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>ast</code></td>
+<td>개발·검증·런타임</td>
+<td><code>parse, NodeVisitor</code></td>
+<td>구문 트리 분석</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>asyncio</code></td>
+<td>동시성·실행</td>
+<td><code>run, TaskGroup</code></td>
+<td>비동기 I/O와 태스크</td>
+<td>III.08 / III.09</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>atexit</code></td>
+<td>시스템·CLI</td>
+<td><code>register</code></td>
+<td>정상 종료 콜백</td>
+<td>III.09 / V.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>base64</code></td>
+<td>파일·바이너리</td>
+<td><code>b64encode, b64decode</code></td>
+<td>바이너리 텍스트 인코딩; 암호화 아님</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>bdb</code></td>
+<td>개발·검증·런타임</td>
+<td><code>Bdb</code></td>
+<td>디버거 프레임워크</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>binascii</code></td>
+<td>파일·바이너리</td>
+<td><code>hexlify, crc32</code></td>
+<td>바이트 표현 및 CRC</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>bisect</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>bisect_left, insort</code></td>
+<td>정렬 데이터 이진 탐색</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>builtins</code></td>
+<td>개발·검증·런타임</td>
+<td><code>len, open</code></td>
+<td>내장 이름 네임스페이스</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>bz2</code></td>
+<td>파일·바이너리</td>
+<td><code>open</code></td>
+<td>bzip2 압축</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>설치·빌드 확인</td>
+</tr>
+<tr class="odd">
+<td><code>calendar</code></td>
+<td>시간·지역화</td>
+<td><code>monthrange, Calendar</code></td>
+<td>달력 계산</td>
+<td>III.06 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>cmath</code></td>
+<td>수치·통계</td>
+<td><code>sqrt, phase</code></td>
+<td>복소수 계산</td>
+<td>VI.01 / VI.02</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>cmd</code></td>
+<td>구조화 문서·기타</td>
+<td><code>Cmd</code></td>
+<td>명령 인터프리터 작성</td>
+<td>V.04 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>code</code></td>
+<td>개발·검증·런타임</td>
+<td><code>InteractiveConsole</code></td>
+<td>대화형 콘솔 구현</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>codecs</code></td>
+<td>텍스트·인코딩</td>
+<td><code>lookup, encode</code></td>
+<td>인코딩 레지스트리 및 변환</td>
+<td>I.04 / III.01</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>codeop</code></td>
+<td>개발·검증·런타임</td>
+<td><code>compile_command</code></td>
+<td>불완전 입력 컴파일</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>collections</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>Counter, deque, defaultdict</code></td>
+<td>빈도와 큐, 기본값 매핑</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>collections.abc</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>Iterable, Mapping</code></td>
+<td>추상 컨테이너 인터페이스</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>colorsys</code></td>
+<td>구조화 문서·기타</td>
+<td><code>rgb_to_hsv</code></td>
+<td>색상 공간 변환</td>
+<td>V.04 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>compileall</code></td>
+<td>모듈·배포</td>
+<td><code>compile_dir</code></td>
+<td>디렉터리 바이트코드 컴파일</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>concurrent.futures</code></td>
+<td>동시성·실행</td>
+<td><code>ThreadPoolExecutor, ProcessPoolExecutor</code></td>
+<td>작업 제출과 결과 관리</td>
+<td>III.08 / III.09</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>configparser</code></td>
+<td>데이터 교환·저장</td>
+<td><code>ConfigParser</code></td>
+<td>INI 설정 처리</td>
+<td>III.04 / III.05 / VI.04</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>contextlib</code></td>
+<td>개발·검증·런타임</td>
+<td><code>contextmanager, ExitStack</code></td>
+<td>자원 관리 보조</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>contextvars</code></td>
+<td>동시성·실행</td>
+<td><code>ContextVar</code></td>
+<td>실행 문맥별 상태</td>
+<td>III.08 / III.09</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>copy</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>copy, deepcopy</code></td>
+<td>얕은 복사 및 깊은 복사</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>copyreg</code></td>
+<td>데이터 교환·저장</td>
+<td><code>pickle</code></td>
+<td>직렬화 등록</td>
+<td>III.04 / III.05 / VI.04</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>cProfile</code></td>
+<td>개발·검증·런타임</td>
+<td><code>Profile</code></td>
+<td>결정적 프로파일링</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>csv</code></td>
+<td>데이터 교환·저장</td>
+<td><code>DictReader, DictWriter</code></td>
+<td>표 데이터 교환; 타입 검증 별도</td>
+<td>III.04 / III.05 / VI.04</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>ctypes</code></td>
+<td>시스템·CLI</td>
+<td><code>CDLL, Structure</code></td>
+<td>C 라이브러리 호출; 메모리 안전 주의</td>
+<td>III.09 / V.05</td>
+<td>설치·빌드 확인</td>
+</tr>
+<tr class="even">
+<td><code>curses</code></td>
+<td>구조화 문서·기타</td>
+<td><code>wrapper</code></td>
+<td>터미널 UI; 플랫폼 의존</td>
+<td>V.04 / V.06</td>
+<td>설치·빌드 확인</td>
+</tr>
+<tr class="odd">
+<td><code>dataclasses</code></td>
+<td>개발·검증·런타임</td>
+<td><code>dataclass, field</code></td>
+<td>데이터 객체 선언</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>datetime</code></td>
+<td>시간·지역화</td>
+<td><code>datetime, timedelta, timezone</code></td>
+<td>날짜와 시간; aware/naive 구별</td>
+<td>III.06 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>dbm</code></td>
+<td>데이터 교환·저장</td>
+<td><code>open</code></td>
+<td>단순 키-값 파일 저장</td>
+<td>III.04 / III.05 / VI.04</td>
+<td>설치·빌드 확인</td>
+</tr>
+<tr class="even">
+<td><code>decimal</code></td>
+<td>수치·통계</td>
+<td><code>Decimal, localcontext</code></td>
+<td>십진 정밀도 및 반올림 제어</td>
+<td>VI.01 / VI.02</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>difflib</code></td>
+<td>텍스트·인코딩</td>
+<td><code>SequenceMatcher, unified_diff</code></td>
+<td>텍스트 차이 비교</td>
+<td>I.04 / III.01</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>dis</code></td>
+<td>개발·검증·런타임</td>
+<td><code>dis</code></td>
+<td>CPython 바이트코드 분석; 버전 의존</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>doctest</code></td>
+<td>개발·검증·런타임</td>
+<td><code>testmod</code></td>
+<td>문서 예제 테스트</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>email</code></td>
+<td>네트워크·보안</td>
+<td><code>message_from_bytes</code></td>
+<td>메일 형식 파싱</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>email.message</code></td>
+<td>네트워크·보안</td>
+<td><code>EmailMessage</code></td>
+<td>메일 메시지 구성</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>email.parser</code></td>
+<td>네트워크·보안</td>
+<td><code>BytesParser</code></td>
+<td>메일 바이트 파싱</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>email.policy</code></td>
+<td>네트워크·보안</td>
+<td><code>default</code></td>
+<td>메일 파싱 및 출력 정책</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>encodings</code></td>
+<td>텍스트·인코딩</td>
+<td><code>search_function</code></td>
+<td>표준 인코딩 패키지</td>
+<td>I.04 / III.01</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>ensurepip</code></td>
+<td>모듈·배포</td>
+<td><code>bootstrap</code></td>
+<td>pip 부트스트랩; 배포판에 따라 다름</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>설치·빌드 확인</td>
+</tr>
+<tr class="even">
+<td><code>enum</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>Enum, IntEnum</code></td>
+<td>명명된 상수 집합</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>errno</code></td>
+<td>시스템·CLI</td>
+<td><code>ENOENT</code></td>
+<td>운영체제 오류 코드</td>
+<td>III.09 / V.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>faulthandler</code></td>
+<td>개발·검증·런타임</td>
+<td><code>enable</code></td>
+<td>치명적 오류 진단</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>fcntl</code></td>
+<td>시스템·CLI</td>
+<td><code>flock</code></td>
+<td>Unix 파일 제어</td>
+<td>III.09 / V.05</td>
+<td>Unix 중심</td>
+</tr>
+<tr class="even">
+<td><code>filecmp</code></td>
+<td>파일·바이너리</td>
+<td><code>cmp, dircmp</code></td>
+<td>파일 및 디렉터리 비교</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>fileinput</code></td>
+<td>파일·바이너리</td>
+<td><code>input</code></td>
+<td>여러 파일 순차 읽기</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>fnmatch</code></td>
+<td>파일·바이너리</td>
+<td><code>fnmatch</code></td>
+<td>파일명 패턴 비교</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>fractions</code></td>
+<td>수치·통계</td>
+<td><code>Fraction</code></td>
+<td>유리수의 정확한 표현</td>
+<td>VI.01 / VI.02</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>ftplib</code></td>
+<td>네트워크·보안</td>
+<td><code>FTP, FTP_TLS</code></td>
+<td>FTP 전송; 평문 FTP 주의</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>functools</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>partial, lru_cache, reduce</code></td>
+<td>함수 합성 보조와 캐시</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>gc</code></td>
+<td>개발·검증·런타임</td>
+<td><code>collect, get_stats</code></td>
+<td>가비지 컬렉터 관리</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>getopt</code></td>
+<td>시스템·CLI</td>
+<td><code>getopt</code></td>
+<td>전통적 명령행 옵션 파싱</td>
+<td>III.09 / V.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>getpass</code></td>
+<td>시스템·CLI</td>
+<td><code>getpass</code></td>
+<td>비밀번호 입력</td>
+<td>III.09 / V.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>gettext</code></td>
+<td>시간·지역화</td>
+<td><code>translation</code></td>
+<td>메시지 번역</td>
+<td>III.06 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>glob</code></td>
+<td>파일·바이너리</td>
+<td><code>glob, iglob</code></td>
+<td>경로 패턴 탐색</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>graphlib</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>TopologicalSorter</code></td>
+<td>의존성 순서 계산</td>
+<td>I.05 / III.07</td>
+<td>3.9+</td>
+</tr>
+<tr class="even">
+<td><code>grp</code></td>
+<td>시스템·CLI</td>
+<td><code>getgrgid</code></td>
+<td>Unix 그룹 정보</td>
+<td>III.09 / V.05</td>
+<td>Unix 중심</td>
+</tr>
+<tr class="odd">
+<td><code>gzip</code></td>
+<td>파일·바이너리</td>
+<td><code>open</code></td>
+<td>gzip 압축 파일</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>hashlib</code></td>
+<td>네트워크·보안</td>
+<td><code>sha256, file_digest</code></td>
+<td>해시 및 무결성 확인; 인증과 다름</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>heapq</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>heappush, heappop</code></td>
+<td>최소 힙 우선순위 큐</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>hmac</code></td>
+<td>네트워크·보안</td>
+<td><code>new, compare_digest</code></td>
+<td>공유 키 기반 메시지 인증</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>html</code></td>
+<td>구조화 문서·기타</td>
+<td><code>escape, unescape</code></td>
+<td>HTML 문자 이스케이프</td>
+<td>V.04 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>html.parser</code></td>
+<td>구조화 문서·기타</td>
+<td><code>HTMLParser</code></td>
+<td>HTML 구문 분석</td>
+<td>V.04 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>http.client</code></td>
+<td>네트워크·보안</td>
+<td><code>HTTPSConnection</code></td>
+<td>저수준 HTTP 클라이언트</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>http.cookiejar</code></td>
+<td>네트워크·보안</td>
+<td><code>CookieJar</code></td>
+<td>클라이언트 쿠키 관리</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>http.cookies</code></td>
+<td>네트워크·보안</td>
+<td><code>SimpleCookie</code></td>
+<td>쿠키 처리</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>http.server</code></td>
+<td>네트워크·보안</td>
+<td><code>HTTPServer</code></td>
+<td>개발용 HTTP 서버; 운영용 아님</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>imaplib</code></td>
+<td>네트워크·보안</td>
+<td><code>IMAP4_SSL</code></td>
+<td>IMAP 메일 접근</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>importlib</code></td>
+<td>모듈·배포</td>
+<td><code>import_module</code></td>
+<td>동적 import</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>importlib.metadata</code></td>
+<td>모듈·배포</td>
+<td><code>version, distributions</code></td>
+<td>설치 배포판 메타데이터</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>importlib.resources</code></td>
+<td>모듈·배포</td>
+<td><code>files</code></td>
+<td>패키지 자원 접근</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>importlib.util</code></td>
+<td>모듈·배포</td>
+<td><code>find_spec</code></td>
+<td>모듈 탐색 정보; import 성공 보장 아님</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>inspect</code></td>
+<td>개발·검증·런타임</td>
+<td><code>signature, getmembers</code></td>
+<td>객체와 호출 정보 조사</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>io</code></td>
+<td>파일·바이너리</td>
+<td><code>BytesIO, StringIO, TextIOWrapper</code></td>
+<td>스트림 추상화</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>ipaddress</code></td>
+<td>네트워크·보안</td>
+<td><code>ip_address, ip_network</code></td>
+<td>IP 주소와 네트워크 계산</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>itertools</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>chain, batched, product</code></td>
+<td>지연 반복 및 조합</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>json</code></td>
+<td>데이터 교환·저장</td>
+<td><code>load, dump</code></td>
+<td>JSON 데이터 교환</td>
+<td>III.04 / III.05 / VI.04</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>keyword</code></td>
+<td>개발·검증·런타임</td>
+<td><code>kwlist, softkwlist</code></td>
+<td>예약어 목록</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>linecache</code></td>
+<td>개발·검증·런타임</td>
+<td><code>getline</code></td>
+<td>소스 줄 캐시</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>locale</code></td>
+<td>시간·지역화</td>
+<td><code>setlocale, format_string</code></td>
+<td>지역별 형식; 전역 상태 주의</td>
+<td>III.06 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>logging</code></td>
+<td>개발·검증·런타임</td>
+<td><code>getLogger, basicConfig</code></td>
+<td>구조화 가능한 로그</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>lzma</code></td>
+<td>파일·바이너리</td>
+<td><code>open</code></td>
+<td>xz/LZMA 압축</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>설치·빌드 확인</td>
+</tr>
+<tr class="even">
+<td><code>mailbox</code></td>
+<td>네트워크·보안</td>
+<td><code>Maildir, mbox</code></td>
+<td>메일 보관 형식</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>marshal</code></td>
+<td>데이터 교환·저장</td>
+<td><code>loads, dumps</code></td>
+<td>Python 내부 형식; 일반 교환용 부적합</td>
+<td>III.04 / III.05 / VI.04</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>math</code></td>
+<td>수치·통계</td>
+<td><code>fsum, isclose, sqrt</code></td>
+<td>실수 계산과 수치 비교</td>
+<td>VI.01 / VI.02</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>mimetypes</code></td>
+<td>네트워크·보안</td>
+<td><code>guess_file_type</code></td>
+<td>MIME 타입 추정; 3.13+</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>mmap</code></td>
+<td>파일·바이너리</td>
+<td><code>mmap</code></td>
+<td>파일 매핑; 자원 수명 관리</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>modulefinder</code></td>
+<td>모듈·배포</td>
+<td><code>ModuleFinder</code></td>
+<td>모듈 의존성 분석</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>msvcrt</code></td>
+<td>시스템·CLI</td>
+<td><code>getch</code></td>
+<td>Windows 런타임 기능</td>
+<td>III.09 / V.05</td>
+<td>Windows</td>
+</tr>
+<tr class="odd">
+<td><code>multiprocessing</code></td>
+<td>동시성·실행</td>
+<td><code>Process, Pool</code></td>
+<td>프로세스 병렬 처리</td>
+<td>III.08 / III.09</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>netrc</code></td>
+<td>네트워크·보안</td>
+<td><code>netrc</code></td>
+<td>netrc 인증 정보; 권한 주의</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>ntpath</code></td>
+<td>시스템·CLI</td>
+<td><code>join</code></td>
+<td>Windows 경로 규칙</td>
+<td>III.09 / V.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>numbers</code></td>
+<td>수치·통계</td>
+<td><code>Number, Real</code></td>
+<td>수치 타입 추상 계층</td>
+<td>VI.01 / VI.02</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>operator</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>itemgetter, add</code></td>
+<td>연산을 함수로 사용</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>optparse</code></td>
+<td>시스템·CLI</td>
+<td><code>OptionParser</code></td>
+<td>레거시 옵션 파서; argparse 우선</td>
+<td>III.09 / V.05</td>
+<td>레거시</td>
+</tr>
+<tr class="odd">
+<td><code>os</code></td>
+<td>파일·바이너리</td>
+<td><code>walk, stat, replace</code></td>
+<td>운영체제 파일 및 프로세스 기능</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>pathlib</code></td>
+<td>파일·바이너리</td>
+<td><code>Path</code></td>
+<td>객체형 경로 및 파일 처리</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>pdb</code></td>
+<td>개발·검증·런타임</td>
+<td><code>set_trace</code></td>
+<td>대화형 디버거</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>pickle</code></td>
+<td>데이터 교환·저장</td>
+<td><code>load, dump</code></td>
+<td>Python 객체 직렬화; 신뢰된 입력만</td>
+<td>III.04 / III.05 / VI.04</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>pickletools</code></td>
+<td>데이터 교환·저장</td>
+<td><code>dis</code></td>
+<td>pickle 명령 분석; 안전성 보장 아님</td>
+<td>III.04 / III.05 / VI.04</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>pkgutil</code></td>
+<td>모듈·배포</td>
+<td><code>iter_modules</code></td>
+<td>패키지 탐색</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>platform</code></td>
+<td>시스템·CLI</td>
+<td><code>system, machine</code></td>
+<td>플랫폼 정보</td>
+<td>III.09 / V.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>plistlib</code></td>
+<td>데이터 교환·저장</td>
+<td><code>load, dump</code></td>
+<td>Apple property list 교환</td>
+<td>III.04 / III.05 / VI.04</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>poplib</code></td>
+<td>네트워크·보안</td>
+<td><code>POP3_SSL</code></td>
+<td>POP 메일 접근</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>posixpath</code></td>
+<td>시스템·CLI</td>
+<td><code>join</code></td>
+<td>POSIX 경로 규칙</td>
+<td>III.09 / V.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>pprint</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>pprint, pformat</code></td>
+<td>중첩 객체 읽기 좋은 출력</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>profile</code></td>
+<td>개발·검증·런타임</td>
+<td><code>Profile</code></td>
+<td>Python 구현 프로파일러</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>pstats</code></td>
+<td>개발·검증·런타임</td>
+<td><code>Stats</code></td>
+<td>프로파일 결과 분석</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>pty</code></td>
+<td>시스템·CLI</td>
+<td><code>openpty</code></td>
+<td>Unix 가상 터미널</td>
+<td>III.09 / V.05</td>
+<td>Unix 중심</td>
+</tr>
+<tr class="odd">
+<td><code>pwd</code></td>
+<td>시스템·CLI</td>
+<td><code>getpwuid</code></td>
+<td>Unix 사용자 정보</td>
+<td>III.09 / V.05</td>
+<td>Unix 중심</td>
+</tr>
+<tr class="even">
+<td><code>py_compile</code></td>
+<td>모듈·배포</td>
+<td><code>compile</code></td>
+<td>파일 바이트코드 컴파일</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>pyclbr</code></td>
+<td>개발·검증·런타임</td>
+<td><code>readmodule_ex</code></td>
+<td>소스 클래스 및 함수 정보</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>pydoc</code></td>
+<td>개발·검증·런타임</td>
+<td><code>help</code></td>
+<td>문서 조회</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>queue</code></td>
+<td>동시성·실행</td>
+<td><code>Queue, ShutDown</code></td>
+<td>스레드 간 큐; 3.13 Queue.shutdown 참조</td>
+<td>III.08 / III.09</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>quopri</code></td>
+<td>네트워크·보안</td>
+<td><code>encodestring</code></td>
+<td>quoted-printable 인코딩</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>random</code></td>
+<td>수치·통계</td>
+<td><code>Random, seed, sample</code></td>
+<td>모의실험용 난수; 보안용 아님</td>
+<td>VI.01 / VI.02</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>re</code></td>
+<td>텍스트·인코딩</td>
+<td><code>compile, fullmatch, finditer</code></td>
+<td>패턴 매칭과 검색</td>
+<td>I.04 / III.01</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>readline</code></td>
+<td>텍스트·인코딩</td>
+<td><code>read_history_file</code></td>
+<td>대화형 입력 편집; 플랫폼 의존</td>
+<td>I.04 / III.01</td>
+<td>설치·빌드 확인</td>
+</tr>
+<tr class="even">
+<td><code>reprlib</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>repr</code></td>
+<td>길이 제한 객체 표현</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>resource</code></td>
+<td>시스템·CLI</td>
+<td><code>getrusage</code></td>
+<td>Unix 자원 사용량과 제한</td>
+<td>III.09 / V.05</td>
+<td>Unix 중심</td>
+</tr>
+<tr class="even">
+<td><code>rlcompleter</code></td>
+<td>텍스트·인코딩</td>
+<td><code>Completer</code></td>
+<td>대화형 이름 자동 완성</td>
+<td>I.04 / III.01</td>
+<td>설치·빌드 확인</td>
+</tr>
+<tr class="odd">
+<td><code>runpy</code></td>
+<td>모듈·배포</td>
+<td><code>run_module</code></td>
+<td>모듈을 스크립트처럼 실행; 샌드박스 아님</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>sched</code></td>
+<td>동시성·실행</td>
+<td><code>scheduler</code></td>
+<td>시간 기반 작업 예약</td>
+<td>III.08 / III.09</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>secrets</code></td>
+<td>네트워크·보안</td>
+<td><code>token_hex, choice</code></td>
+<td>보안용 난수</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>select</code></td>
+<td>동시성·실행</td>
+<td><code>select</code></td>
+<td>I/O 준비 상태 검사</td>
+<td>III.08 / III.09</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>selectors</code></td>
+<td>동시성·실행</td>
+<td><code>DefaultSelector</code></td>
+<td>I/O 다중화 추상화</td>
+<td>III.08 / III.09</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>shelve</code></td>
+<td>데이터 교환·저장</td>
+<td><code>open</code></td>
+<td>pickle 기반 키-값 저장; 신뢰된 파일만</td>
+<td>III.04 / III.05 / VI.04</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>shlex</code></td>
+<td>시스템·CLI</td>
+<td><code>split, quote</code></td>
+<td>Unix 셸 스타일 토큰 처리; Windows 일반 해법 아님</td>
+<td>III.09 / V.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>shutil</code></td>
+<td>파일·바이너리</td>
+<td><code>copy2, rmtree</code></td>
+<td>고수준 파일 작업; 삭제 주의</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>signal</code></td>
+<td>동시성·실행</td>
+<td><code>signal</code></td>
+<td>시그널 처리; 메인 스레드 제한</td>
+<td>III.08 / III.09</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>site</code></td>
+<td>모듈·배포</td>
+<td><code>addsitedir</code></td>
+<td>site 경로 초기화</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>smtplib</code></td>
+<td>네트워크·보안</td>
+<td><code>SMTP, SMTP_SSL</code></td>
+<td>메일 전송</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>socket</code></td>
+<td>네트워크·보안</td>
+<td><code>socket, create_connection</code></td>
+<td>저수준 네트워크 연결</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>socketserver</code></td>
+<td>네트워크·보안</td>
+<td><code>TCPServer</code></td>
+<td>서버 프레임워크</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>sqlite3</code></td>
+<td>데이터 교환·저장</td>
+<td><code>connect</code></td>
+<td>로컬 관계형 데이터베이스; 매개변수 바인딩</td>
+<td>III.04 / III.05 / VI.04</td>
+<td>설치·빌드 확인</td>
+</tr>
+<tr class="odd">
+<td><code>ssl</code></td>
+<td>네트워크·보안</td>
+<td><code>create_default_context</code></td>
+<td>TLS 연결과 인증서 검증</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>설치·빌드 확인</td>
+</tr>
+<tr class="even">
+<td><code>stat</code></td>
+<td>파일·바이너리</td>
+<td><code>S_ISREG</code></td>
+<td>파일 모드 해석</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>statistics</code></td>
+<td>수치·통계</td>
+<td><code>mean, stdev, correlation</code></td>
+<td>기초 통계; 표본과 모집단 구별</td>
+<td>VI.01 / VI.02</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>string</code></td>
+<td>텍스트·인코딩</td>
+<td><code>Template, ascii_letters</code></td>
+<td>문자 상수 및 템플릿</td>
+<td>I.04 / III.01</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>stringprep</code></td>
+<td>텍스트·인코딩</td>
+<td><code>in_table_a1</code></td>
+<td>인터넷 문자열 준비용 테이블</td>
+<td>I.04 / III.01</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>struct</code></td>
+<td>파일·바이너리</td>
+<td><code>pack, unpack</code></td>
+<td>바이트와 구조화 값 변환</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>subprocess</code></td>
+<td>동시성·실행</td>
+<td><code>run, Popen</code></td>
+<td>외부 프로그램 실행; shell 인자 주의</td>
+<td>III.08 / III.09</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>symtable</code></td>
+<td>개발·검증·런타임</td>
+<td><code>symtable</code></td>
+<td>컴파일러 심볼 테이블</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>sys</code></td>
+<td>시스템·CLI</td>
+<td><code>argv, version_info, stdlib_module_names</code></td>
+<td>인터프리터 정보</td>
+<td>III.09 / V.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>sysconfig</code></td>
+<td>모듈·배포</td>
+<td><code>get_paths</code></td>
+<td>설치 경로와 빌드 설정</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>syslog</code></td>
+<td>시스템·CLI</td>
+<td><code>syslog</code></td>
+<td>Unix 시스템 로그</td>
+<td>III.09 / V.05</td>
+<td>Unix 중심</td>
+</tr>
+<tr class="even">
+<td><code>tabnanny</code></td>
+<td>개발·검증·런타임</td>
+<td><code>check</code></td>
+<td>들여쓰기 모호성 검사</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>tarfile</code></td>
+<td>파일·바이너리</td>
+<td><code>open</code></td>
+<td>tar 아카이브; 신뢰하지 않는 파일 추출 주의</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>tempfile</code></td>
+<td>파일·바이너리</td>
+<td><code>TemporaryDirectory</code></td>
+<td>임시 파일과 디렉터리</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>termios</code></td>
+<td>시스템·CLI</td>
+<td><code>tcgetattr</code></td>
+<td>Unix 터미널 제어</td>
+<td>III.09 / V.05</td>
+<td>Unix 중심</td>
+</tr>
+<tr class="even">
+<td><code>textwrap</code></td>
+<td>텍스트·인코딩</td>
+<td><code>wrap, dedent</code></td>
+<td>줄바꿈과 들여쓰기 정리</td>
+<td>I.04 / III.01</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>threading</code></td>
+<td>동시성·실행</td>
+<td><code>Thread, Lock, Event</code></td>
+<td>스레드와 동기화</td>
+<td>III.08 / III.09</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>time</code></td>
+<td>시간·지역화</td>
+<td><code>perf_counter, sleep</code></td>
+<td>경과 시간과 시간 관련 함수</td>
+<td>III.06 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>timeit</code></td>
+<td>개발·검증·런타임</td>
+<td><code>timeit, repeat</code></td>
+<td>작은 코드 실행 시간 측정</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>tkinter</code></td>
+<td>구조화 문서·기타</td>
+<td><code>Tk</code></td>
+<td>Tcl/Tk GUI; 선택 설치 가능</td>
+<td>V.04 / V.06</td>
+<td>설치·빌드 확인</td>
+</tr>
+<tr class="odd">
+<td><code>tkinter.ttk</code></td>
+<td>구조화 문서·기타</td>
+<td><code>Treeview</code></td>
+<td>테마 기반 GUI 위젯</td>
+<td>V.04 / V.06</td>
+<td>설치·빌드 확인</td>
+</tr>
+<tr class="even">
+<td><code>token</code></td>
+<td>개발·검증·런타임</td>
+<td><code>tok_name</code></td>
+<td>토큰 종류</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>tokenize</code></td>
+<td>개발·검증·런타임</td>
+<td><code>tokenize</code></td>
+<td>소스 토큰 분석</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>tomllib</code></td>
+<td>데이터 교환·저장</td>
+<td><code>load, loads</code></td>
+<td>TOML 읽기 전용; 3.11+</td>
+<td>III.04 / III.05 / VI.04</td>
+<td>3.11+</td>
+</tr>
+<tr class="odd">
+<td><code>trace</code></td>
+<td>개발·검증·런타임</td>
+<td><code>Trace</code></td>
+<td>실행 추적</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>traceback</code></td>
+<td>개발·검증·런타임</td>
+<td><code>format_exc</code></td>
+<td>예외 스택 표현</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>tracemalloc</code></td>
+<td>개발·검증·런타임</td>
+<td><code>start, take_snapshot</code></td>
+<td>Python 메모리 할당 추적</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>tty</code></td>
+<td>시스템·CLI</td>
+<td><code>setraw</code></td>
+<td>Unix 터미널 모드</td>
+<td>III.09 / V.05</td>
+<td>Unix 중심</td>
+</tr>
+<tr class="odd">
+<td><code>turtle</code></td>
+<td>구조화 문서·기타</td>
+<td><code>Turtle</code></td>
+<td>교육용 그래픽; Tk 필요</td>
+<td>V.04 / V.06</td>
+<td>설치·빌드 확인</td>
+</tr>
+<tr class="even">
+<td><code>types</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>SimpleNamespace, MappingProxyType</code></td>
+<td>동적 타입 및 읽기 전용 매핑 뷰</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>typing</code></td>
+<td>개발·검증·런타임</td>
+<td><code>Protocol, TypeVar</code></td>
+<td>타입 힌트와 구조적 타입</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>unicodedata</code></td>
+<td>텍스트·인코딩</td>
+<td><code>normalize, category</code></td>
+<td>Unicode 정규화와 분류</td>
+<td>I.04 / III.01</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>unittest</code></td>
+<td>개발·검증·런타임</td>
+<td><code>TestCase, main</code></td>
+<td>단위 테스트</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>unittest.mock</code></td>
+<td>개발·검증·런타임</td>
+<td><code>Mock, patch</code></td>
+<td>테스트 대역</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>urllib.error</code></td>
+<td>네트워크·보안</td>
+<td><code>HTTPError, URLError</code></td>
+<td>URL 요청 예외</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>urllib.parse</code></td>
+<td>네트워크·보안</td>
+<td><code>urlparse, urlencode</code></td>
+<td>URL 분석과 인코딩</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>urllib.request</code></td>
+<td>네트워크·보안</td>
+<td><code>urlopen, Request</code></td>
+<td>HTTP 요청; timeout 지정</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>urllib.robotparser</code></td>
+<td>네트워크·보안</td>
+<td><code>RobotFileParser</code></td>
+<td>robots.txt 규칙 처리</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>uuid</code></td>
+<td>네트워크·보안</td>
+<td><code>uuid4, uuid5</code></td>
+<td>식별자 생성</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>venv</code></td>
+<td>모듈·배포</td>
+<td><code>EnvBuilder</code></td>
+<td>가상환경 생성</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>warnings</code></td>
+<td>개발·검증·런타임</td>
+<td><code>warn, catch_warnings</code></td>
+<td>경고 발생과 제어</td>
+<td>II.07 / II.08 / IV.03 / IV.04 / IV.05</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>wave</code></td>
+<td>구조화 문서·기타</td>
+<td><code>open</code></td>
+<td>PCM WAV 파일 처리</td>
+<td>V.04 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>weakref</code></td>
+<td>자료구조·알고리즘</td>
+<td><code>ref, WeakValueDictionary</code></td>
+<td>수명을 연장하지 않는 참조</td>
+<td>I.05 / III.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>webbrowser</code></td>
+<td>네트워크·보안</td>
+<td><code>open</code></td>
+<td>기본 브라우저 실행</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>winreg</code></td>
+<td>시스템·CLI</td>
+<td><code>OpenKey</code></td>
+<td>Windows 레지스트리</td>
+<td>III.09 / V.05</td>
+<td>Windows</td>
+</tr>
+<tr class="even">
+<td><code>winsound</code></td>
+<td>시스템·CLI</td>
+<td><code>Beep</code></td>
+<td>Windows 소리 출력</td>
+<td>III.09 / V.05</td>
+<td>Windows</td>
+</tr>
+<tr class="odd">
+<td><code>wsgiref.simple_server</code></td>
+<td>네트워크·보안</td>
+<td><code>make_server</code></td>
+<td>WSGI 참조 서버; 운영용 아님</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>xml.dom.minidom</code></td>
+<td>구조화 문서·기타</td>
+<td><code>parseString</code></td>
+<td>DOM 기반 XML 처리</td>
+<td>V.04 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>xml.etree.ElementTree</code></td>
+<td>구조화 문서·기타</td>
+<td><code>parse, fromstring</code></td>
+<td>XML 트리 처리; 입력 신뢰 경계 검토</td>
+<td>V.04 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>xml.parsers.expat</code></td>
+<td>구조화 문서·기타</td>
+<td><code>ParserCreate</code></td>
+<td>저수준 XML 파서</td>
+<td>V.04 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>xml.sax</code></td>
+<td>구조화 문서·기타</td>
+<td><code>parse</code></td>
+<td>이벤트 기반 XML 파싱</td>
+<td>V.04 / V.06</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>xmlrpc.client</code></td>
+<td>네트워크·보안</td>
+<td><code>ServerProxy</code></td>
+<td>XML-RPC 클라이언트</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>xmlrpc.server</code></td>
+<td>네트워크·보안</td>
+<td><code>SimpleXMLRPCServer</code></td>
+<td>XML-RPC 서버; 신뢰 경계 검토</td>
+<td>III.10 / V.01 / V.02 / V.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>zipapp</code></td>
+<td>모듈·배포</td>
+<td><code>create_archive</code></td>
+<td>실행 가능한 ZIP 앱</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>zipfile</code></td>
+<td>파일·바이너리</td>
+<td><code>ZipFile</code></td>
+<td>ZIP 아카이브; 추출 경로 검토</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>zipimport</code></td>
+<td>모듈·배포</td>
+<td><code>zipimporter</code></td>
+<td>ZIP 내부 모듈 import</td>
+<td>I.08 / IV.01 / IV.02 / IV.07</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="odd">
+<td><code>zlib</code></td>
+<td>파일·바이너리</td>
+<td><code>compress, decompress</code></td>
+<td>DEFLATE 압축</td>
+<td>III.02 / III.03 / VI.03</td>
+<td>3.13 참조</td>
+</tr>
+<tr class="even">
+<td><code>zoneinfo</code></td>
+<td>시간·지역화</td>
+<td><code>ZoneInfo</code></td>
+<td>IANA 시간대; 시스템 또는 tzdata 필요</td>
+<td>III.06 / V.06</td>
+<td>3.9+ / 시간대 데이터</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="q.05.02-standard-library-categories-문제에서-출발하기">3.
+Q.05.02 Standard library categories — 문제에서 출발하기</h2>
+<p>모듈 이름을 모를 때는 해결하려는 문제를 먼저 찾는다. 분류는
+OpenWith의 학습 목적에 맞춘 것이며 공식 문서의 분류와 일대일로 같지
+않다. 한 모듈이 여러 범주에 걸칠 수 있다.</p>
+<figure>
+<img alt="그림 Q.05-2. 과학 데이터 처리에서 표준 라이브러리의 위치" src="../figures/Q05-F02.svg"/>
+<figcaption aria-hidden="true">그림 Q.05-2. 과학 데이터 처리에서 표준
+라이브러리의 위치</figcaption>
+<p class="figure-zoom"><a href="../figures/Q05-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>연구 작업</th>
+<th>우선 검토</th>
+<th>다음 단계</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>파일 찾기와 메타데이터</td>
+<td><code>pathlib</code>, <code>csv</code>, <code>json</code></td>
+<td>III.02, III.04, VI.04</td>
+</tr>
+<tr class="even">
+<td>측정 품질 검사</td>
+<td><code>math.isfinite</code>, <code>re.fullmatch</code>,
+<code>statistics</code></td>
+<td>VI.01, VI.02</td>
+</tr>
+<tr class="odd">
+<td>실험 기록 저장</td>
+<td><code>sqlite3</code>, <code>datetime</code>, <code>uuid</code></td>
+<td>III.05, III.06</td>
+</tr>
+<tr class="even">
+<td>파일 무결성</td>
+<td><code>hashlib</code>, <code>gzip</code>, <code>zipfile</code></td>
+<td>III.03, III.10</td>
+</tr>
+<tr class="odd">
+<td>재현 가능한 실행</td>
+<td><code>argparse</code>, <code>logging</code>, <code>tomllib</code>,
+<code>venv</code></td>
+<td>III.09, IV.01, IV.04</td>
+</tr>
+<tr class="even">
+<td>계산 성능 측정</td>
+<td><code>timeit</code>, <code>cProfile</code>,
+<code>tracemalloc</code></td>
+<td>IV.05, VI.05</td>
+</tr>
+<tr class="odd">
+<td>외부 시스템 연결</td>
+<td><code>urllib.request</code>, <code>ssl</code>,
+<code>subprocess</code></td>
+<td>V.01, V.02, V.05</td>
+</tr>
+</tbody>
+</table></div>
+<p>CSV는 문자열 필드를 제공한다. 숫자 변환, 단위, 결측 및 유효 범위는
+프로그램이 별도로 정해야 한다. JSON은 표준화된 교환 형식이지만 스키마의
+정확성을 자동 보장하지 않는다. SQLite에서도 SQL의 매개변수 바인딩과
+트랜잭션 관리가 필요하다. 파일 SHA-256은 바이트 동일성을 확인하는
+도구이지 측정 데이터의 과학적 타당성을 판정하지 않는다.</p>
+<h3 id="작은-실험-표준-도구로-측정값을-처리하기">3.1 작은 실험 — 표준
+도구로 측정값을 처리하기</h3>
+<p>예제 Q05-E02는 OD600의 가상 측정값에서 숫자 변환 실패와 비유한 값을
+걸러낸 뒤 평균을 구한다. 이 QC 기준은 교육용이며 실제 측정기의 검증된
+선형 범위를 대신하지 않는다. E03은 검증된 행을 SQLite에 저장한다. 큰
+배열이나 복잡한 통계 추론이 필요하면 NumPy/SciPy 등의 전문 도구를
+검토한다.</p>
+<h2 id="q.05.03-version-status-문서에-있다고-설치되어-있는-것은-아니다">4.
+Q.05.03 Version status — 문서에 있다고 설치되어 있는 것은 아니다</h2>
+<figure>
+<img alt="그림 Q.05-3. 버전과 설치 가능성 확인" src="../figures/Q05-F03.svg"/>
+<figcaption aria-hidden="true">그림 Q.05-3. 버전과 설치 가능성
+확인</figcaption>
+<p class="figure-zoom"><a href="../figures/Q05-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><code>sys.stdlib_module_names</code>는 CPython 표준 라이브러리의
+최상위 이름 집합이다. 현재 플랫폼에서 빌드되지 않은 이름과 내부 구현
+이름도 포함할 수 있으며 하위 모듈은 별도 열거하지 않는다. 따라서 이
+집합의 크기는 공식 문서의 모듈 색인 행 수나 실제 import 가능한 모듈 수와
+같지 않다. <code>__main__</code>처럼 실행 문맥을 나타내는 문서 항목도
+별도로 존재한다.</p>
+<p><code>importlib.util.find_spec()</code>는 탐색 결과를 확인하지만,
+실제 import 시 의존성이나 초기화 오류가 발생할 수 있다. 특히 점이 있는
+하위 모듈의 탐색은 부모 패키지를 import할 수 있다. 신뢰하지 않는 이름을
+자동 import하는 방식으로 검증하지 않는다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>이름</th>
+<th>변화</th>
+<th>대응</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>distutils</code></td>
+<td>3.12 제거</td>
+<td>빌드 백엔드와 setuptools 등 검토</td>
+</tr>
+<tr class="even">
+<td><code>imp</code></td>
+<td>3.12 제거</td>
+<td><code>importlib</code></td>
+</tr>
+<tr class="odd">
+<td><code>asyncore</code>, <code>asynchat</code>,
+<code>smtpd</code></td>
+<td>3.12 제거</td>
+<td><code>asyncio</code> 또는 적절한 외부 구현</td>
+</tr>
+<tr class="even">
+<td><code>cgi</code>, <code>cgitb</code></td>
+<td>3.13 제거</td>
+<td>웹 프레임워크 또는 목적별 파서</td>
+</tr>
+<tr class="odd">
+<td><code>audioop</code>, <code>aifc</code>, <code>sunau</code></td>
+<td>3.13 제거</td>
+<td>요구사항에 맞는 외부 도구</td>
+</tr>
+<tr class="even">
+<td><code>telnetlib</code>, <code>nntplib</code></td>
+<td>3.13 제거</td>
+<td>필요한 프로토콜의 대체 구현 검토</td>
+</tr>
+<tr class="odd">
+<td><code>lib2to3</code></td>
+<td>3.13 제거</td>
+<td>현대적인 코드 분석/변환 도구 검토</td>
+</tr>
+<tr class="even">
+<td><code>tomllib</code></td>
+<td>3.11 추가</td>
+<td>읽기 지원; 쓰기는 별도 도구</td>
+</tr>
+<tr class="odd">
+<td><code>queue.Queue.shutdown</code></td>
+<td>3.13 추가</td>
+<td>정상 종료와 즉시 종료 의미 구별</td>
+</tr>
+<tr class="even">
+<td><code>mimetypes.guess_file_type</code></td>
+<td>3.13 추가</td>
+<td>파일 경로 기반 MIME 추정</td>
+</tr>
+<tr class="odd">
+<td><code>dbm.sqlite3</code></td>
+<td>3.13 추가</td>
+<td>SQLite 기반 DBM 백엔드</td>
+</tr>
+</tbody>
+</table></div>
+<p>PEP 594에 따라 3.13에서 제거된 모듈 전체는 <code>aifc</code>,
+<code>audioop</code>, <code>cgi</code>, <code>cgitb</code>,
+<code>chunk</code>, <code>crypt</code>, <code>imghdr</code>,
+<code>mailcap</code>, <code>msilib</code>, <code>nis</code>,
+<code>nntplib</code>, <code>ossaudiodev</code>, <code>pipes</code>,
+<code>sndhdr</code>, <code>spwd</code>, <code>sunau</code>,
+<code>telnetlib</code>, <code>uu</code>, <code>xdrlib</code>이다.
+<code>lib2to3</code>는 별도 제거 사항이다. 오래된 프로젝트의 import 문을
+확인하고 마이그레이션을 설계한다. 대체 도구는 완전한 호환성을 보장하지
+않는다.</p>
+<p>Windows에서는 <code>py -3.13 --version</code>, Linux에서는
+<code>python3.13 --version</code>으로 실행 버전을 확인한다. 아래 독립
+프로그램 E01은 현재 설치의 이름 집합과 선택 모듈 탐색을 확인한다. 모든
+모듈을 import하지 않는다.</p>
+<h2 id="실행-예제-및-과제">5. 실행 예제 및 과제</h2>
+<p>다음 프로그램은 외부 패키지가 필요하지 않다. 각각 독립 실행
+프로그램이며 네트워크에 접근하지 않는다.</p>
+<h3 id="표준-모듈-탐색">5.1 표준 모듈 탐색</h3>
+<p><a href="../code/Q05-E01.py">Q05-E01.py</a> — 독립 실행 프로그램</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_spec</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">version</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Top-level names:'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">stdlib_module_names</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'math'</span><span class="p">,</span> <span class="s1">'sqlite3'</span><span class="p">,</span> <span class="s1">'winreg'</span><span class="p">,</span> <span class="s1">'fcntl'</span><span class="p">,</span> <span class="s1">'cgi'</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdlib_module_names</span><span class="p">,</span> <span class="n">find_spec</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>
+<span class="k">assert</span> <span class="s1">'math'</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdlib_module_names</span></code></pre>
+<h3 id="csv-측정-품질-검사">5.2 CSV 측정 품질 검사</h3>
+<p><a href="../code/Q05-E02.py">Q05-E02.py</a> — 독립 실행 프로그램</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">io</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">statistics</span>
+<span class="n">source</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">(</span><span class="s1">'id,od</span><span class="se">\n</span><span class="s1">S1,0.2</span><span class="se">\n</span><span class="s1">S2,nan</span><span class="se">\n</span><span class="s1">S3,0.6</span><span class="se">\n</span><span class="s1">S4,invalid</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+<span class="n">accepted</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">source</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'od'</span><span class="p">])</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">and</span> <span class="mf">0.1</span> <span class="o">&lt;=</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="mf">0.8</span><span class="p">:</span>
+        <span class="n">accepted</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">accepted</span> <span class="o">==</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">accepted</span><span class="p">,</span> <span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">accepted</span><span class="p">))</span></code></pre>
+<h3 id="sqlite-매개변수-바인딩">5.3 SQLite 매개변수 바인딩</h3>
+<p><a href="../code/Q05-E03.py">Q05-E03.py</a> — 독립 실행 프로그램</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">closing</span>
+<span class="k">with</span> <span class="n">closing</span><span class="p">(</span><span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s1">':memory:'</span><span class="p">))</span> <span class="k">as</span> <span class="n">db</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">db</span><span class="p">:</span>
+        <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'CREATE TABLE measurement (id TEXT PRIMARY KEY, od REAL)'</span><span class="p">)</span>
+        <span class="n">db</span><span class="o">.</span><span class="n">executemany</span><span class="p">(</span><span class="s1">'INSERT INTO measurement VALUES (?, ?)'</span><span class="p">,</span> <span class="p">[(</span><span class="s1">'S1'</span><span class="p">,</span> <span class="mf">.2</span><span class="p">),</span> <span class="p">(</span><span class="s1">'S3'</span><span class="p">,</span> <span class="mf">.6</span><span class="p">)])</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'SELECT COUNT(*), AVG(od) FROM measurement'</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span></code></pre>
+<h3 id="파일-해시와-json-manifest">5.4 파일 해시와 JSON manifest</h3>
+<p><a href="../code/Q05-E04.py">Q05-E04.py</a> — 독립 실행 프로그램</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">directory</span><span class="p">:</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span> <span class="o">/</span> <span class="s1">'measurement.csv'</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="sa">b</span><span class="s1">'id,od</span><span class="se">\n</span><span class="s1">S1,0.2</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">path</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s1">'rb'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">file_digest</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="s1">'sha256'</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="n">manifest</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'file'</span><span class="p">:</span> <span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s1">'sha256'</span><span class="p">:</span> <span class="n">digest</span><span class="p">}</span>
+    <span class="k">assert</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">manifest</span><span class="p">))</span> <span class="o">==</span> <span class="n">manifest</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span></code></pre>
+<h3 id="실험-의존성-순서">5.5 실험 의존성 순서</h3>
+<p><a href="../code/Q05-E05.py">Q05-E05.py</a> — 독립 실행 프로그램</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">graphlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">TopologicalSorter</span>
+<span class="n">jobs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'measure'</span><span class="p">:</span> <span class="nb">set</span><span class="p">(),</span> <span class="s1">'qc'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'measure'</span><span class="p">},</span> <span class="s1">'report'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'qc'</span><span class="p">}}</span>
+<span class="n">order</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">TopologicalSorter</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span><span class="o">.</span><span class="n">static_order</span><span class="p">())</span>
+<span class="k">assert</span> <span class="n">order</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'measure'</span><span class="p">,</span> <span class="s1">'qc'</span><span class="p">,</span> <span class="s1">'report'</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">)</span></code></pre>
+<h3 id="toml-설정과-난수-재현">5.6 TOML 설정과 난수 재현</h3>
+<p><a href="../code/Q05-E06.py">Q05-E06.py</a> — 독립 실행 프로그램</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">tomllib</span><span class="o">,</span><span class="w"> </span><span class="nn">random</span>
+<span class="n">config</span> <span class="o">=</span> <span class="n">tomllib</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="s1">'[simulation]</span><span class="se">\n</span><span class="s1">seed=42</span><span class="se">\n</span><span class="s1">count=4</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s1">'simulation'</span><span class="p">]</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s1">'seed'</span><span class="p">])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s1">'seed'</span><span class="p">])</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s1">'count'</span><span class="p">])]</span>
+<span class="k">assert</span> <span class="n">values</span> <span class="o">==</span> <span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s1">'count'</span><span class="p">])]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">values</span><span class="p">)</span></code></pre>
+<h3 id="학습-과제와-faq">5.7 학습 과제와 FAQ</h3>
+<ol type="1">
+<li>E02에 빈 값과 <code>inf</code>를 추가하고 QC 거절 사유를 별도
+기록한다.</li>
+<li>E04의 파일 바이트 하나를 변경하여 해시가 달라지는지 확인한다. 해시
+일치와 과학적 품질의 차이를 설명한다.</li>
+<li>Windows와 Linux의 E01 출력 차이를 비교한다. 이름 집합과 실제 탐색
+결과를 구분한다.</li>
+<li>E05에 순환 의존성을 넣고 <code>CycleError</code>를 관찰한다. 실제
+연구 워크플로의 실패 처리와는 별도 문제이다.</li>
+</ol>
+<p><strong>Q1. 표준 라이브러리는 항상 설치되어 있는가?</strong> 아니다.
+배포판과 운영체제, 빌드에 따라 선택 모듈이 다르다.</p>
+<p><strong>Q2. 표준 라이브러리만 사용하면 재현성이 보장되는가?</strong>
+아니다. Python 버전, 입력 데이터, 플랫폼, 난수 설정, 알고리즘 및 환경을
+함께 기록해야 한다.</p>
+<p><strong>Q3. 모듈과 배포 패키지의 이름은 항상 같은가?</strong> 아니다.
+import 이름과 배포판 이름은 별개이다. IV.01과 IV.02를 참조한다.</p>
+<h2 id="knowledge-guide">6. Knowledge Guide</h2>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/index.html">Python
+3.13 Standard Library</a>: 기능별 공식 문서.</li>
+<li><a href="https://docs.python.org/3.13/py-modindex.html">Python 3.13
+Module Index</a>: 전체 공식 이름 검색, 제거 항목 포함.</li>
+<li><a href="https://docs.python.org/3.13/whatsnew/3.13.html">What’s New
+in Python 3.13</a>: 제거, 추가 및 호환성 변화.</li>
+<li><a href="https://docs.python.org/3.13/library/sys.html#sys.stdlib_module_names">sys.stdlib_module_names</a>:
+런타임 최상위 목록의 계약.</li>
+<li><a href="https://peps.python.org/pep-0594/">PEP 594</a>: 레거시 모듈
+제거 배경.</li>
+</ul>
+<p>다음 Q.06은 예외 계층의 검색을 담당한다. Q.07은 Part I–VII의 API를
+통합 검색하는 색인이다. 이 장의 정본 연결은 장 단위 후보로 제공하며 통합
+시 실제 anchor를 대조한다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="special-methods-protocols.html">← Previous: Q.04 Special Methods &amp; Protocols</a><a href="exception-hierarchy.html">Next →: Q.06 Exception Hierarchy</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

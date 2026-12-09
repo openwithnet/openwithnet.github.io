@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>III.10 Security Utilities</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Standard Library &amp; Practical Python › III.10</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-연구-데이터가-어제의-데이터와-같다는-것을-어떻게-알까">1.
+들어가며 — 연구 데이터가 어제의 데이터와 같다는 것을 어떻게 알까?</a></li><li class="h2"><a href="#해시-암호화-인증-전자서명">2. 해시, 암호화, 인증, 전자서명</a></li><li class="h2"><a href="#hashlib-데이터의-지문">3. hashlib — 데이터의 지문</a></li><li class="h3"><a href="#해시-함수의-성질">3.1 해시 함수의 성질</a></li><li class="h3"><a href="#대용량-파일의-스트리밍-해시">3.2 대용량 파일의 스트리밍
+해시</a></li><li class="h2"><a href="#hmac-공유-비밀을-이용한-메시지-인증">4. hmac — 공유 비밀을
+이용한 메시지 인증</a></li><li class="h2"><a href="#secrets-과학용-난수와-보안용-난수">5. secrets — 과학용 난수와
+보안용 난수</a></li><li class="h3"><a href="#토큰과-비밀키">5.1 토큰과 비밀키</a></li><li class="h2"><a href="#비밀번호와-비밀-정보의-관리">6. 비밀번호와 비밀 정보의 관리</a></li><li class="h2"><a href="#input-validation-외부-입력을-신뢰하지-않는다">7. Input
+Validation — 외부 입력을 신뢰하지 않는다</a></li><li class="h3"><a href="#형식과-의미와-자원-제한">7.1 형식과 의미와 자원 제한</a></li><li class="h3"><a href="#경로와-외부-실행의-경계">7.2 경로와 외부 실행의 경계</a></li><li class="h2"><a href="#safe-deserialization-읽기와-실행의-경계">8. Safe Deserialization
+— 읽기와 실행의 경계</a></li><li class="h2"><a href="#연구-데이터의-무결성과-provenance">9. 연구 데이터의 무결성과
+Provenance</a></li><li class="h2"><a href="#종합-실습-연구-데이터-패키지-인증과-무결성-검증">10. 종합 실습 —
+연구 데이터 패키지 인증과 무결성 검증</a></li><li class="h2"><a href="#빠른-reference">11. 빠른 Reference</a></li><li class="h2"><a href="#학습-과제와-knowledge-guide">12. 학습 과제와 Knowledge
+Guide</a></li><li class="h3"><a href="#스스로-설명하기">12.1 스스로 설명하기</a></li><li class="h3"><a href="#직접-실험하기">12.2 직접 실험하기</a></li><li class="h3"><a href="#공식-reference">12.3 공식 Reference</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">III.10 · Standard Library &amp; Practical Python · Python 3.13</div><h1 id="iii.10-security-utilities">III.10 Security Utilities</h1>
+<p>Python 3.13 · 심화 원고 v2.0 · OpenWith Python Reference</p>
+<h2 id="들어가며-연구-데이터가-어제의-데이터와-같다는-것을-어떻게-알까">1.
+들어가며 — 연구 데이터가 어제의 데이터와 같다는 것을 어떻게 알까?</h2>
+<p>다른 연구실에서 현미경 영상과 분석 모델을 전달받았다고 하자. 파일
+이름은 같지만 내용도 같은가? 다운로드가 완료되었다고 해서 올바른
+파일인가? 모델을 복원하는 일이 단순히 숫자를 읽는 일인가? 이러한 질문은
+보안과 재현성이 만나는 지점이다.</p>
+<p>보안은 공격을 막는 기술만을 의미하지 않는다. 데이터의
+기밀성(Confidentiality), 무결성(Integrity), 가용성(Availability)을
+유지하고, 데이터의 출처와 접근 권한을 검증하는 문제도 포함한다. 이 장은
+Python 표준 라이브러리를 이용한 실용적 방어 기술에 집중한다. 완전한 암호
+시스템이나 기관의 보안 정책을 직접 구현하려는 장은 아니다.</p>
+<p>앞서 III.03에서 외부 아카이브의 안전한 처리, III.04에서 직렬화,
+III.09에서 외부 프로그램 실행을 다루었다. 이제 이 기술들을 신뢰
+경계(Trust Boundary)라는 관점에서 다시 연결한다.</p>
+<figure>
+<img alt="그림 1. 연구 데이터의 신뢰 경계" src="../figures/III10-F01.svg"/>
+<figcaption aria-hidden="true">그림 1. 연구 데이터의 신뢰
+경계</figcaption>
+<p class="figure-zoom"><a href="../figures/III10-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="해시-암호화-인증-전자서명">2. 해시, 암호화, 인증, 전자서명</h2>
+<p>해시 함수는 임의 길이의 입력을 고정 길이의 요약값으로 변환한다.
+암호화는 키를 이용하여 평문을 암호문으로 바꾸며 적절한 키로 복호화할 수
+있다. 인증은 주장하는 주체나 메시지의 진위를 확인하는 과정이다.
+전자서명은 개인키로 서명하고 대응하는 공개키로 검증하는 기술이다. 이들은
+서로 대체할 수 없다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>기술</th>
+<th>목적</th>
+<th>키</th>
+<th>대표적인 예</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>암호학적 해시</td>
+<td>내용의 지문 계산</td>
+<td>일반적으로 없음</td>
+<td>SHA-256</td>
+</tr>
+<tr class="even">
+<td>인증 코드(MAC)</td>
+<td>공유 비밀에 기반한 메시지 인증</td>
+<td>공유 비밀키</td>
+<td>HMAC-SHA256</td>
+</tr>
+<tr class="odd">
+<td>인증된 암호화</td>
+<td>기밀성과 변조 검출</td>
+<td>비밀키</td>
+<td>AES-GCM</td>
+</tr>
+<tr class="even">
+<td>전자서명</td>
+<td>공개키로 서명 검증</td>
+<td>개인키와 공개키</td>
+<td>Ed25519</td>
+</tr>
+</tbody>
+</table></div>
+<p>해시값은 비밀번호처럼 숨겨야 하는 값이 아니다. 그러나 해시값의 출처를
+신뢰할 수 있어야 내용이 기대한 것과 일치한다는 결론을 내릴 수 있다.
+파일과 해시값을 모두 바꿀 수 있는 상대에게 단순 해시는 인증 수단이 되지
+않는다. 전자서명도 공개키의 소유자를 확인하는 별도의 신뢰 체계가
+필요하다. Python 표준 라이브러리는 일반적인 파일 암호화와 전자서명을
+위한 완전한 고수준 API를 제공하지 않는다. 검증된 라이브러리와 기관의 키
+관리 정책을 사용해야 한다.</p>
+<figure>
+<img alt="그림 2. 네 기술의 목적과 키" src="../figures/III10-F02.svg"/>
+<figcaption aria-hidden="true">그림 2. 네 기술의 목적과 키</figcaption>
+<p class="figure-zoom"><a href="../figures/III10-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="hashlib-데이터의-지문">3. hashlib — 데이터의 지문</h2>
+<h3 id="해시-함수의-성질">3.1 해시 함수의 성질</h3>
+<p>SHA-256은 256비트, 즉 32바이트의 다이제스트를 생성한다. 16진수 표현은
+64문자이다. 입력이 같으면 출력도 같지만 서로 다른 입력에 같은 출력이
+대응할 가능성은 수학적으로 존재한다. 안전한 암호학적 해시는 충돌이나
+원상 복원을 현실적으로 어렵게 설계한다. 파일 해시가 같다는 것은 매우
+강한 동일성 증거이지 논리적 절대 증명은 아니다. MD5와 SHA-1은 충돌
+내성이 필요한 신규 보안 설계에 사용하지 않는다.</p>
+<p>Python 내장 hash()는 딕셔너리 등의 내부 검색을 위한 값이다.
+프로세스에 따라 문자열 해시가 달라질 수 있으며 파일 무결성용 암호학적
+해시가 아니다.</p>
+<p><strong>실행 예제 1 — 입력 한 글자의 변화</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'S001,0.42'</span><span class="p">,</span> <span class="s1">'S001,0.43'</span><span class="p">):</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">())</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">digest</span><span class="p">())</span> <span class="o">==</span> <span class="mi">32</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>S001,0.42 8519ad1fc29c7732531089aa8b9638c4eb77cc449abde6137403e6963fda2ca8
+S001,0.43 512c28a55284444d3e7517cc29740fe2e8ef59255ff193bc32923a104ace3963</code></pre>
+<figure>
+<img alt="그림 3. 입력과 고정 길이 다이제스트" src="../figures/III10-F03.svg"/>
+<figcaption aria-hidden="true">그림 3. 입력과 고정 길이
+다이제스트</figcaption>
+<p class="figure-zoom"><a href="../figures/III10-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="대용량-파일의-스트리밍-해시">3.2 대용량 파일의 스트리밍
+해시</h3>
+<p>파일 전체를 메모리에 올릴 필요는 없다. 해시 객체에 바이트 조각을
+순서대로 update하면 전체를 한 번에 전달한 것과 동일한 결과를 얻는다.
+III.02의 스트리밍과 직접 연결되는 예이다. 파일은 바이너리 모드로 읽어야
+줄바꿈 변환이나 인코딩에 의해 해시 대상이 달라지지 않는다. Python 3.13의
+hashlib.file_digest()도 파일 해시에 유용하다. 파일을 해시하는 동안 다른
+작성자가 변경하지 않도록 불변 스냅샷이나 저장 정책을 마련해야 한다.</p>
+<p><strong>실행 예제 2 — 증분 해시와 파일 해시</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s1">'reads.bin'</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="sa">b</span><span class="s1">'ACGT'</span> <span class="o">*</span> <span class="mi">10000</span><span class="p">)</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s1">'rb'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">while</span> <span class="n">chunk</span> <span class="o">:=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">4096</span><span class="p">):</span>
+            <span class="n">h</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s1">'rb'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">other</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">file_digest</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="s1">'sha256'</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">h</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'stream and file_digest agree'</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>stream and file_digest agree</code></pre>
+<figure>
+<img alt="그림 4. 스트리밍 해시" src="../figures/III10-F04.svg"/>
+<figcaption aria-hidden="true">그림 4. 스트리밍 해시</figcaption>
+<p class="figure-zoom"><a href="../figures/III10-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="hmac-공유-비밀을-이용한-메시지-인증">4. hmac — 공유 비밀을
+이용한 메시지 인증</h2>
+<p>HMAC은 해시 함수를 이용한 메시지 인증 코드이다. 송신자와 수신자는
+안전하게 공유한 비밀키를 사용한다. 수신자는 받은 바이트에 대해 HMAC을
+다시 계산하여 인증 태그와 비교한다. 키를 모르는 상대가 메시지를 바꾸면
+일반적으로 올바른 태그를 생성하기 어렵다. 단, 공유키를 가진 모든 주체가
+태그를 생성할 수 있으므로 특정 개인만 서명했다는 증거와는 다르다.</p>
+<p>태그 비교에는 hmac.compare_digest()를 사용한다. 일반적인 문자열
+비교에서 발생할 수 있는 내용 의존적 시간 차이를 줄이는 목적이다.
+이것만으로 전체 프로그램의 시간 기반 정보 누출을 제거하는 것은 아니다.
+인증은 기밀성을 제공하지 않으며, 예전에 유효했던 메시지를 다시 보내는
+재전송도 막지 못한다. 재전송 방지에는 인증 대상에 nonce 또는 시퀀스
+번호를 포함하고 수신 측에서 사용 이력을 확인하는 정책이 필요하다.</p>
+<p><strong>실행 예제 3 — 메시지 변경 검출</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">hmac</span><span class="o">,</span><span class="w"> </span><span class="nn">secrets</span>
+<span class="n">key</span> <span class="o">=</span> <span class="n">secrets</span><span class="o">.</span><span class="n">token_bytes</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span>
+<span class="n">message</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">'S001,0.42'</span>
+<span class="n">tag</span> <span class="o">=</span> <span class="n">hmac</span><span class="o">.</span><span class="n">digest</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="s1">'sha256'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">received</span> <span class="ow">in</span> <span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'S001,0.43'</span><span class="p">):</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="n">hmac</span><span class="o">.</span><span class="n">digest</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">received</span><span class="p">,</span> <span class="s1">'sha256'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">received</span><span class="p">,</span> <span class="n">hmac</span><span class="o">.</span><span class="n">compare_digest</span><span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="n">expected</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>b'S001,0.42' True
+b'S001,0.43' False</code></pre>
+<figure>
+<img alt="그림 5. HMAC 인증 흐름" src="../figures/III10-F05.svg"/>
+<figcaption aria-hidden="true">그림 5. HMAC 인증 흐름</figcaption>
+<p class="figure-zoom"><a href="../figures/III10-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="secrets-과학용-난수와-보안용-난수">5. secrets — 과학용 난수와
+보안용 난수</h2>
+<p>과학 계산에서는 동일한 seed로 의사난수 수열을 재현하는 것이 중요하다.
+그러나 인증 토큰이나 비밀키는 다음 값을 예측하기 어렵게 만들어야 한다.
+random.Random은 시뮬레이션용이고 secrets는 운영체제의 암호학적 난수
+자원을 사용한다. 실험 재현성을 위해 보안용 키의 seed를 고정하는 것은
+잘못된 설계이다.</p>
+<h3 id="토큰과-비밀키">5.1 토큰과 비밀키</h3>
+<p>secrets.token_bytes(n)는 n바이트, token_hex(n)는 2n개의 16진수 문자,
+token_urlsafe(n)는 URL에 쓰기 편한 문자열을 생성한다.
+secrets.randbelow(n)은 0 이상 n 미만의 정수를 반환한다. 인증 토큰의
+길이는 위협 모델과 사용 정책에 따라 정하고, 발급 시각과 만료, 폐기 및
+접근 범위를 함께 관리한다. 다음 예제는 실제 토큰이나 키를 화면에
+표시하지 않는다.</p>
+<p><strong>실행 예제 4 — 재현 가능한 난수와 보안용 난수</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">random</span><span class="o">,</span><span class="w"> </span><span class="nn">secrets</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">123</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">123</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">x</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span> <span class="o">==</span> <span class="p">[</span><span class="n">y</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'simulation reproducible'</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">secrets</span><span class="o">.</span><span class="n">token_bytes</span><span class="p">(</span><span class="mi">32</span><span class="p">))</span> <span class="o">==</span> <span class="mi">32</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">secrets</span><span class="o">.</span><span class="n">token_hex</span><span class="p">(</span><span class="mi">32</span><span class="p">))</span> <span class="o">==</span> <span class="mi">64</span>
+<span class="k">assert</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">secrets</span><span class="o">.</span><span class="n">randbelow</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">10</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'security token format checked'</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>simulation reproducible
+security token format checked</code></pre>
+<figure>
+<img alt="그림 6. 난수의 서로 다른 요구" src="../figures/III10-F06.svg"/>
+<figcaption aria-hidden="true">그림 6. 난수의 서로 다른
+요구</figcaption>
+<p class="figure-zoom"><a href="../figures/III10-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="비밀번호와-비밀-정보의-관리">6. 비밀번호와 비밀 정보의 관리</h2>
+<p>비밀번호를 단순 SHA-256으로 저장하면 빠른 해시 계산이 오히려 비밀번호
+추측에 유리하게 작용한다. 비밀번호 저장에는 salt와 계산 비용을 갖는 전용
+비밀번호 해싱 방식이 필요하다. 표준 라이브러리는 hashlib.scrypt와
+pbkdf2_hmac을 제공한다. 신규 실제 인증 시스템은 검증된 인증 프레임워크와
+조직의 정책을 적용하고 Argon2id 등 권장 방식을 검토한다. 다음 예제의
+scrypt 설정은 실행 가능한 교육용 값이며 실제 서비스의 보안 기준으로
+제시하는 값이 아니다.</p>
+<p>Salt는 비밀키가 아니다. 사용자별 무작위 salt, 알고리즘 식별자, 비용
+파라미터 및 결과를 저장하고 원래 비밀번호를 저장하지 않는다. 비밀번호
+정책, 로그인 시도 제한, 다중 인증, 재설정 및 유출 대응은 별도 요구
+사항이다.</p>
+<p><strong>실행 예제 5 — salt가 있는 비밀번호 파생값 비교</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">secrets</span><span class="o">,</span><span class="w"> </span><span class="nn">hmac</span>
+<span class="n">password</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">'fictional-demo-only'</span>
+<span class="n">salt</span> <span class="o">=</span> <span class="n">secrets</span><span class="o">.</span><span class="n">token_bytes</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">derive</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">scrypt</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">salt</span><span class="o">=</span><span class="n">salt</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">2</span><span class="o">**</span><span class="mi">14</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dklen</span><span class="o">=</span><span class="mi">32</span><span class="p">)</span>
+<span class="n">stored</span> <span class="o">=</span> <span class="n">derive</span><span class="p">(</span><span class="n">password</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">hmac</span><span class="o">.</span><span class="n">compare_digest</span><span class="p">(</span><span class="n">stored</span><span class="p">,</span> <span class="n">derive</span><span class="p">(</span><span class="n">password</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">hmac</span><span class="o">.</span><span class="n">compare_digest</span><span class="p">(</span><span class="n">stored</span><span class="p">,</span> <span class="n">derive</span><span class="p">(</span><span class="sa">b</span><span class="s1">'wrong'</span><span class="p">)))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>True
+False</code></pre>
+<p>API Key와 데이터베이스 비밀번호는 소스 코드, Notebook 출력, Git
+저장소, Run Manifest에 남기지 않는다. 환경 변수는 하드코딩을 피하는 전달
+방식이지 그 자체로 비밀 저장소는 아니다. 자식 프로세스나 진단 도구에
+노출될 수 있다. 실제 운영 환경에서는 권한을 제한한 Secret Manager 등을
+이용하고 필요할 때만 주입한다. 유출되었다면 Git에서 삭제하는 것만으로
+충분하지 않으며 폐기와 재발급이 필요하다.</p>
+<figure>
+<img alt="그림 7. 실행 설정과 비밀의 분리" src="../figures/III10-F07.svg"/>
+<figcaption aria-hidden="true">그림 7. 실행 설정과 비밀의
+분리</figcaption>
+<p class="figure-zoom"><a href="../figures/III10-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="input-validation-외부-입력을-신뢰하지-않는다">7. Input
+Validation — 외부 입력을 신뢰하지 않는다</h2>
+<h3 id="형식과-의미와-자원-제한">7.1 형식과 의미와 자원 제한</h3>
+<p>문자열을 숫자로 변환할 수 있다는 것과 과학적으로 유효한 측정값이라는
+것은 다르다. float(‘nan’)이나 float(‘inf’)도 변환에 성공한다.
+Python에서는 bool이 int의 하위 클래스이므로 정확한 타입을 요구하는
+계약에서는 별도 검사가 필요할 수 있다. 입력 크기와 중첩 구조에도 제한을
+둔다. 먼저 바이트 크기를 제한한 뒤 구문 분석을 수행하고 필드의 타입,
+범위, 단위, 관계를 검사한다. 다음 예제는 가상의 OD600 계약이며 실제 측정
+범위는 장비와 실험 프로토콜에 따라 정한다.</p>
+<p><strong>실행 예제 6 — 측정 레코드 검증</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">re</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="n">raw</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">4096</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'too large'</span><span class="p">)</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">!=</span> <span class="p">{</span><span class="s1">'sample'</span><span class="p">,</span> <span class="s1">'od'</span><span class="p">}:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'fields'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s1">'sample'</span><span class="p">],</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s1">'S[0-9]</span><span class="si">{3}</span><span class="s1">'</span><span class="p">,</span> <span class="n">d</span><span class="p">[</span><span class="s1">'sample'</span><span class="p">]):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'sample'</span><span class="p">)</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="s1">'od'</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">v</span> <span class="o">&lt;=</span> <span class="mi">3</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'od'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">d</span>
+<span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="p">(</span><span class="sa">b</span><span class="s1">'{"sample":"S001","od":0.42}'</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'{"sample":"S001","od":NaN}'</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'{"sample":"S001","od":true}'</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'accepted'</span><span class="p">,</span> <span class="n">validate</span><span class="p">(</span><span class="n">raw</span><span class="p">)[</span><span class="s1">'od'</span><span class="p">])</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'rejected'</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>accepted 0.42
+rejected od
+rejected od</code></pre>
+<figure>
+<img alt="그림 8. 입력 검증의 층" src="../figures/III10-F08.svg"/>
+<figcaption aria-hidden="true">그림 8. 입력 검증의 층</figcaption>
+<p class="figure-zoom"><a href="../figures/III10-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="경로와-외부-실행의-경계">7.2 경로와 외부 실행의 경계</h3>
+<p>외부 문자열을 파일 경로로 그대로 해석하면 지정된 작업 디렉터리 밖의
+파일에 접근할 수 있다. 허용된 이름만 선택하는 방식이 단순하고 강하다.
+일반 경로를 받는 경우 resolve()와 is_relative_to()로 경계를 확인할 수
+있으나, 검사 후 사용 사이에 심볼릭 링크나 파일이 변경되는 경쟁
+조건(TOCTOU)은 별도 방어가 필요하다. 신뢰되지 않는 사용자가 쓰기 가능한
+공유 디렉터리에는 이 검사만으로 충분하지 않다.</p>
+<p>SQL에는 파라미터 바인딩을 사용하고, 외부 프로세스에는 가능한 한 인자
+목록을 사용한다. 인자 목록도 대상 프로그램의 옵션 의미나 파일 경로를
+검증해 주지는 않는다. III.05와 III.09 참조.</p>
+<p><strong>실행 예제 7 — 허용된 작업 파일 선택</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="n">allowed</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'sample.csv'</span><span class="p">,</span> <span class="s1">'metadata.json'</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'sample.csv'</span><span class="p">,</span> <span class="s1">'../other.csv'</span><span class="p">,</span> <span class="s1">'unknown.csv'</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">allowed</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s1">'rejected'</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">name</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s1">'accepted'</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>sample.csv accepted
+../other.csv rejected
+unknown.csv rejected</code></pre>
+<h2 id="safe-deserialization-읽기와-실행의-경계">8. Safe Deserialization
+— 읽기와 실행의 경계</h2>
+<p>JSON은 값 중심의 교환 형식이다. Pickle은 Python 객체를 복원하는
+과정에서 코드를 실행할 수 있다. 외부 Pickle 파일을 미리 검사한 것처럼
+보이는 단순한 필터나 확장자 확인만으로 안전하게 만들 수 없다. 신뢰되지
+않는 Pickle을 역직렬화하지 않는다. JSON도 자원 소진, 중복 키, 비표준
+NaN, 숫자의 범위, 스키마 불일치 등 별도의 문제가 있다. JSON을 안전한
+데이터 계약과 함께 사용한다.</p>
+<p>NumPy 배열을 로딩할 때 allow_pickle=False를 유지하고 배열 크기,
+dtype, shape, 메타데이터를 검증한다. 외부 PyTorch Checkpoint는 형식과
+출처를 확인하고 제한된 로딩 옵션을 검토한다. weights_only=True는 임의
+코드 실행의 공격 표면을 줄이지만 모든 위험을 제거하지 않는다. 모델 코드,
+의존성 및 모델 자체의 행동은 별도의 검증 대상이다. 가중치 파일과 실행
+코드의 신뢰 수준을 구분해야 한다.</p>
+<figure>
+<img alt="그림 9. 데이터 로딩과 실행 경계" src="../figures/III10-F09.svg"/>
+<figcaption aria-hidden="true">그림 9. 데이터 로딩과 실행
+경계</figcaption>
+<p class="figure-zoom"><a href="../figures/III10-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 8 — 엄격한 JSON 파싱의 일부</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">unique</span><span class="p">(</span><span class="n">pairs</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">result</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'duplicate key'</span><span class="p">)</span>
+        <span class="n">result</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">v</span>
+    <span class="k">return</span> <span class="n">result</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">reject</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'nonstandard number'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'{"od":0.42}'</span><span class="p">,</span> <span class="s1">'{"od":1,"od":2}'</span><span class="p">,</span> <span class="s1">'{"od":NaN}'</span><span class="p">]:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">object_pairs_hook</span><span class="o">=</span><span class="n">unique</span><span class="p">,</span> <span class="n">parse_constant</span><span class="o">=</span><span class="n">reject</span><span class="p">))</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'rejected:'</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{'od': 0.42}
+rejected: duplicate key
+rejected: nonstandard number</code></pre>
+<h2 id="연구-데이터의-무결성과-provenance">9. 연구 데이터의 무결성과
+Provenance</h2>
+<p>연구 데이터의 내용이 일치한다는 증거와 연구 결과가 올바르다는 증거는
+다르다. 해시는 데이터가 어떤 파일과 일치하는지를 확인할 수 있으나 시료
+라벨 오류, 잘못된 측정 단위 또는 부적절한 실험 설계를 찾는 도구는
+아니다. Dataset Release Manifest에는 release ID, 파일 이름, 크기,
+SHA-256, 스키마 버전 등을 기록한다. Run Manifest에는 실제 실행에 사용한
+데이터 release, 코드 버전, 환경, 모델, 실행 조건, 결과 및 실패 상태를
+기록한다.</p>
+<p>Manifest의 신뢰는 해시 자체에서 생기지 않는다. 신뢰된 경로에서 받은
+Manifest, 인증 태그, 전자서명 또는 권한이 관리되는 저장소가 필요하다.
+대규모 연구 시스템에서는 파일을 읽기 전후에 동일성을 확인하는 것만으로
+경쟁 조건이 완전히 제거되지 않으므로 변경 불가능한 release를 운영하는
+것이 바람직하다.</p>
+<figure>
+<img alt="그림 10. 데이터 릴리스와 실행 기록" src="../figures/III10-F10.svg"/>
+<figcaption aria-hidden="true">그림 10. 데이터 릴리스와 실행
+기록</figcaption>
+<p class="figure-zoom"><a href="../figures/III10-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="종합-실습-연구-데이터-패키지-인증과-무결성-검증">10. 종합 실습 —
+연구 데이터 패키지 인증과 무결성 검증</h2>
+<p>작은 합성 측정 파일을 만들고 Manifest를 생성한다. Manifest의 원본
+바이트에 HMAC을 계산하여 먼저 출처의 공유키 인증을 확인한다. 다음으로
+예상된 파일 이름, 크기, 해시를 확인한다. 파일을 바꾼 경우에는 무결성
+오류로 거절하고 Manifest를 바꾼 경우에는 인증 오류로 거절한다. 실제
+운영에서는 키의 안전한 전달 및 저장, 접근 권한, 재전송 방지, 파일 동시
+변경 방지 정책을 추가한다. 예제는 자체 생성한 임시 디렉터리만
+다룬다.</p>
+<figure>
+<img alt="그림 11. 연구 패키지의 검증 순서" src="../figures/III10-F11.svg"/>
+<figcaption aria-hidden="true">그림 11. 연구 패키지의 검증
+순서</figcaption>
+<p class="figure-zoom"><a href="../figures/III10-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 9 — Manifest 인증과 변조 검출</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">hmac</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">secrets</span><span class="o">,</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="n">key</span> <span class="o">=</span> <span class="n">secrets</span><span class="o">.</span><span class="n">token_bytes</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s1">'measurement.csv'</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="sa">b</span><span class="s1">'sample,od</span><span class="se">\n</span><span class="s1">S001,0.42</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">digest</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">path</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s1">'rb'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">file_digest</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="s1">'sha256'</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="n">manifest</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s1">'version'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'name'</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+        <span class="s1">'size'</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span> <span class="s1">'sha256'</span><span class="p">:</span> <span class="n">digest</span><span class="p">(</span><span class="n">p</span><span class="p">)},</span>
+        <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span>
+    <span class="n">tag</span> <span class="o">=</span> <span class="n">hmac</span><span class="o">.</span><span class="n">digest</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">manifest</span><span class="p">,</span> <span class="s1">'sha256'</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">verify</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">received_tag</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">hmac</span><span class="o">.</span><span class="n">compare_digest</span><span class="p">(</span><span class="n">received_tag</span><span class="p">,</span> <span class="n">hmac</span><span class="o">.</span><span class="n">digest</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">raw</span><span class="p">,</span> <span class="s1">'sha256'</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="s1">'AUTH_FAILED'</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">m</span><span class="p">[</span><span class="s1">'version'</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">m</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span> <span class="o">!=</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s1">'CONTRACT_FAILED'</span>
+        <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span> <span class="o">!=</span> <span class="n">m</span><span class="p">[</span><span class="s1">'size'</span><span class="p">]</span> <span class="ow">or</span> <span class="n">digest</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">!=</span> <span class="n">m</span><span class="p">[</span><span class="s1">'sha256'</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="s1">'INTEGRITY_FAILED'</span>
+        <span class="k">return</span> <span class="s1">'VERIFIED_BYTES'</span>
+    <span class="k">assert</span> <span class="n">verify</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'VERIFIED_BYTES'</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">verify</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">tag</span><span class="p">))</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="sa">b</span><span class="s1">'sample,od</span><span class="se">\n</span><span class="s1">S001,0.43</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">verify</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'INTEGRITY_FAILED'</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">verify</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">tag</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="n">verify</span><span class="p">(</span><span class="n">manifest</span> <span class="o">+</span> <span class="sa">b</span><span class="s1">' '</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'AUTH_FAILED'</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">verify</span><span class="p">(</span><span class="n">manifest</span> <span class="o">+</span> <span class="sa">b</span><span class="s1">' '</span><span class="p">,</span> <span class="n">tag</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>VERIFIED_BYTES
+INTEGRITY_FAILED
+AUTH_FAILED</code></pre>
+<h2 id="빠른-reference">11. 빠른 Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>주요 역할</th>
+<th>주의 사항</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>hashlib.sha256()</code></td>
+<td>SHA-256 객체 생성</td>
+<td>인증이나 암호화가 아님</td>
+</tr>
+<tr class="even">
+<td><code>hashlib.new()</code></td>
+<td>이름으로 해시 선택</td>
+<td>알고리즘 지원 여부 확인</td>
+</tr>
+<tr class="odd">
+<td><code>update()</code></td>
+<td>바이트 조각 추가</td>
+<td>순서 중요</td>
+</tr>
+<tr class="even">
+<td><code>digest()</code></td>
+<td>바이너리 지문</td>
+<td>SHA-256은 32바이트</td>
+</tr>
+<tr class="odd">
+<td><code>hexdigest()</code></td>
+<td>16진수 지문</td>
+<td>SHA-256은 64문자</td>
+</tr>
+<tr class="even">
+<td><code>hashlib.file_digest()</code></td>
+<td>파일 해시</td>
+<td>바이너리 모드</td>
+</tr>
+<tr class="odd">
+<td><code>hashlib.scrypt()</code></td>
+<td>키 파생</td>
+<td>비용 설정 검토</td>
+</tr>
+<tr class="even">
+<td><code>hashlib.pbkdf2_hmac()</code></td>
+<td>키 파생</td>
+<td>반복 횟수 정책</td>
+</tr>
+<tr class="odd">
+<td><code>hmac.new()</code></td>
+<td>HMAC 객체</td>
+<td>공유 비밀키 필요</td>
+</tr>
+<tr class="even">
+<td><code>hmac.digest()</code></td>
+<td>메시지 인증 태그</td>
+<td>바이트 표현 일치</td>
+</tr>
+<tr class="odd">
+<td><code>hmac.compare_digest()</code></td>
+<td>안전한 비교 지원</td>
+<td>같은 타입 사용</td>
+</tr>
+<tr class="even">
+<td><code>secrets.token_bytes()</code></td>
+<td>무작위 바이트</td>
+<td>길이 명시</td>
+</tr>
+<tr class="odd">
+<td><code>secrets.token_hex()</code></td>
+<td>16진수 토큰</td>
+<td>토큰 로그 금지</td>
+</tr>
+<tr class="even">
+<td><code>secrets.token_urlsafe()</code></td>
+<td>URL 친화 토큰</td>
+<td>만료 관리</td>
+</tr>
+<tr class="odd">
+<td><code>secrets.randbelow()</code></td>
+<td>범위 내 보안 난수</td>
+<td>양의 상한</td>
+</tr>
+<tr class="even">
+<td><code>secrets.choice()</code></td>
+<td>보안용 선택</td>
+<td>비어 있지 않은 시퀀스</td>
+</tr>
+<tr class="odd">
+<td><code>json.loads()</code></td>
+<td>JSON 파싱</td>
+<td>크기 및 구조 검증</td>
+</tr>
+<tr class="even">
+<td><code>math.isfinite()</code></td>
+<td>유한 수치 검사</td>
+<td>과학적 범위 별도</td>
+</tr>
+<tr class="odd">
+<td><code>Path.resolve()</code></td>
+<td>경로 해석</td>
+<td>TOCTOU 주의</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="학습-과제와-knowledge-guide">12. 학습 과제와 Knowledge
+Guide</h2>
+<h3 id="스스로-설명하기">12.1 스스로 설명하기</h3>
+<p>파일과 해시가 동시에 변경될 수 있다면 왜 해시만으로 출처를 검증할 수
+없는가? HMAC과 전자서명의 키 구조는 어떻게 다른가? 시뮬레이션 seed를
+기록하는 것과 인증 토큰을 생성하는 것은 왜 다른가? JSON과 Pickle의 신뢰
+경계가 다른 이유는 무엇인가? 해시가 일치하더라도 과학적 검증이 필요한
+이유는 무엇인가?</p>
+<h3 id="직접-실험하기">12.2 직접 실험하기</h3>
+<p>자체 생성한 작은 파일로 Chunk 크기를 바꿔 해시가 같은지 확인한다.
+HMAC 예제에서 메시지의 줄바꿈을 바꾸어 결과를 비교한다. 종합 실습에 허용
+파일 목록과 최대 크기 검사를 추가한다. 입력 검증 예제에 중복 키 거절을
+적용한다. 실제 인증 정보나 외부의 신뢰되지 않은 파일을 사용하지
+않는다.</p>
+<h3 id="공식-reference">12.3 공식 Reference</h3>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/hashlib.html">hashlib
+— Secure hashes and message digests</a></li>
+<li><a href="https://docs.python.org/3.13/library/hmac.html">hmac —
+Keyed-Hashing for Message Authentication</a></li>
+<li><a href="https://docs.python.org/3.13/library/secrets.html">secrets
+— Secure random numbers</a></li>
+<li><a href="https://docs.python.org/3.13/library/pickle.html">pickle —
+Python object serialization</a></li>
+<li><a href="https://docs.python.org/3.13/library/json.html">json — JSON
+encoder and decoder</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP
+Password Storage Cheat Sheet</a></li>
+<li><a href="https://docs.pytorch.org/docs/stable/notes/serialization.html">PyTorch
+serialization notes</a></li>
+</ul>
+<p>관련 주제: I.04 Strings, Bytes &amp; Encoding, III.02 File, Directory
+&amp; Stream I/O, III.03 Binary Data, Archives &amp; Compression, III.04
+Serialization &amp; Data Exchange, III.05 Persistence &amp; Databases,
+III.09 Operating System &amp; Command Line.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="operating-system-command-line.html">← Previous: III.09 Operating System &amp; Command Line</a><a href="../engineering/environments-dependencies.html">Next →: IV.01 Environments &amp; Dependencies</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

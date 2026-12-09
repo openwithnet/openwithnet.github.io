@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Strings, Bytes &amp; Encoding</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Python Language Foundations › I.04</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#텍스트와-바이트는-왜-구분하는가">1. 텍스트와 바이트는 왜
+구분하는가?</a></li><li class="h2"><a href="#생성-리터럴-공통-연산">2. 생성, 리터럴, 공통 연산</a></li><li class="h2"><a href="#unicode-인코딩과-오류-정책">3. Unicode 인코딩과 오류 정책</a></li><li class="h3"><a href="#정규화와-문자-속성">3.1 정규화와 문자 속성</a></li><li class="h3"><a href="#codecs-스트림-경계와-오류-진단">3.2 codecs — 스트림 경계와 오류
+진단</a></li><li class="h3"><a href="#unicodedata-문자-속성-조회">3.3 unicodedata — 문자 속성
+조회</a></li><li class="h2"><a href="#문자열-처리-실험-데이터를-읽을-수-있는-형태로">4. 문자열 처리 —
+실험 데이터를 읽을 수 있는 형태로</a></li><li class="h3"><a href="#숫자를-표시하는-것과-숫자를-바꾸는-것">4.1 숫자를 표시하는 것과
+숫자를 바꾸는 것</a></li><li class="h2"><a href="#memoryview와-buffer-protocol">5. memoryview와 Buffer
+Protocol</a></li><li class="h3"><a href="#버퍼의-형식-간격과-수명-검증">5.1 버퍼의 형식, 간격과 수명
+검증</a></li><li class="h2"><a href="#텍스트-및-바이너리-io">6. 텍스트 및 바이너리 I/O</a></li><li class="h2"><a href="#바이너리-레코드와-바이트-순서">7. 바이너리 레코드와 바이트
+순서</a></li><li class="h2"><a href="#과학-응용-실행-가능한-자체-예제">8. 과학 응용: 실행 가능한 자체
+예제</a></li><li class="h3"><a href="#fasta와-sequence">8.1 FASTA와 sequence</a></li><li class="h3"><a href="#실험-메타데이터-csv">8.2 실험 메타데이터 CSV</a></li><li class="h3"><a href="#센서-데이터-레코드">8.3 센서 데이터 레코드</a></li><li class="h3"><a href="#이미지-버퍼">8.4 이미지 버퍼</a></li><li class="h3"><a href="#전체-실행-프로그램">8.5 전체 실행 프로그램</a></li><li class="h2"><a href="#scientific-ai-문자와-토큰은-같은-것인가">9. Scientific AI —
+문자와 토큰은 같은 것인가?</a></li><li class="h3"><a href="#스스로-확인하는-질문">9.1 스스로 확인하는 질문</a></li><li class="h2"><a href="#자료형별-메서드-reference">10. 자료형별 메서드 Reference</a></li><li class="h3"><a href="#검색과-비교">10.1 검색과 비교</a></li><li class="h3"><a href="#분리와-결합">10.2 분리와 결합</a></li><li class="h3"><a href="#대소문자와-분류">10.3 대소문자와 분류</a></li><li class="h3"><a href="#치환과-정렬">10.4 치환과 정렬</a></li><li class="h3"><a href="#인코딩과-포매팅">10.5 인코딩과 포매팅</a></li><li class="h3"><a href="#bytearray-제자리-변경">10.6 bytearray 제자리 변경</a></li><li class="h3"><a href="#검색-분리-분류의-경계-조건">10.7 검색, 분리, 분류의 경계
+조건</a></li><li class="h3"><a href="#문자열-포매팅">10.8 문자열 포매팅</a></li><li class="h3"><a href="#정확한-호출-규칙과-자료형별-차이">10.9 정확한 호출 규칙과
+자료형별 차이</a></li><li class="h3"><a href="#format-specification-mini-language">10.10 Format Specification
+Mini-Language</a></li><li class="h2"><a href="#관련-주제-master-toc-id">11. 관련 주제 (Master TOC ID)</a></li><li class="h2"><a href="#공식-reference">12. 공식 Reference</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">I.04 · Python Language Foundations · Python 3.13</div><h1 id="strings-bytes-encoding">Strings, Bytes &amp; Encoding</h1>
+<p><strong>OpenWith · Python Reference · I.04 | Python 3.13 | 심화 원고
+v2.0</strong></p>
+<p>이 장의 출발점은 간단하다. 실험실에서 받은 파일을 열었는데 한글
+시료명이 깨져 있거나, 현미경에서 받은 바이너리 데이터가 이해할 수 없는
+숫자로 나타난다면 어떻게 해야 할까? 두 문제의 공통점은 저장된 바이트가
+그 자체로 의미를 알려 주지는 않는다는 점이다.</p>
+<p>이 장에서는 먼저 문자와 바이트를 구별하고, 그다음 변환 규칙을
+이해한다. 이후 문자열 처리, 파일 읽기, 바이너리 해석, 데이터 공유와 과학
+응용으로 이어진다. 상세 메서드 표는 뒤쪽 Reference에서 필요할 때 찾아볼
+수 있다.</p>
+<blockquote>
+<p><strong>읽는 방법</strong> — 처음 읽을 때는 1~9절의 그림과 실험을
+따라가고, 10절의 상세 API는 필요한 순간에 찾아본다. 모든 메서드를 암기할
+필요는 없다.</p>
+</blockquote>
+<h2 id="텍스트와-바이트는-왜-구분하는가">1. 텍스트와 바이트는 왜
+구분하는가?</h2>
+<p>문자열은 사람이 의미를 부여한 텍스트이고, 바이트는 그 정보를
+저장하거나 전송하기 위한 수치 단위이다. 예를 들어 <code>세포A</code>는
+세 개의 코드 포인트로 이루어지지만 UTF-8로 저장하면 일곱 바이트가 된다.
+파일의 바이트 수와 문자열의 길이는 같은 질문에 답하는 값이 아니다.</p>
+<figure>
+<img alt="그림 1. 문자에서 코드 포인트와 UTF-8 바이트로" src="../figures/I04-F01.svg"/>
+<figcaption aria-hidden="true">그림 1. 문자에서 코드 포인트와 UTF-8
+바이트로</figcaption>
+<p class="figure-zoom"><a href="../figures/I04-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>Unicode는 문자 번호의 규약이고 UTF-8은 번호를 바이트 열로 표현하는
+규약이다.</p>
+<p><strong>실험 1 — 문자별 UTF-8 표현</strong>
+(<code>I04-E01.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">s</span> <span class="o">=</span> <span class="s2">"세포A"</span>
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">s</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"U+</span><span class="si">{</span><span class="nb">ord</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="si">:</span><span class="s2">04X</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span><span class="p">(</span><span class="s2">" "</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">encode</span><span class="p">()))</span>
+<span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span> <span class="o">==</span> <span class="n">s</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>세 U+C138 ec 84 b8
+포 U+D3EC ed 8f ac
+A U+0041 41
+3 7</code></pre>
+<figure>
+<img alt="그림 2. 화면의 글자와 코드 포인트 수" src="../figures/I04-F02.svg"/>
+<figcaption aria-hidden="true">그림 2. 화면의 글자와 코드 포인트
+수</figcaption>
+<p class="figure-zoom"><a href="../figures/I04-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 2 — 결합 문자와 정규화</strong>
+(<code>I04-E02.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">unicodedata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">u</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="s2">"é"</span><span class="p">,</span> <span class="s2">"e</span><span class="se">\u0301</span><span class="s2">"</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">),</span> <span class="n">a</span> <span class="o">==</span> <span class="n">b</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"NFC"</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="n">u</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"NFC"</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">a</span> <span class="o">!=</span> <span class="n">b</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1 2 False
+True</code></pre>
+<p>실험 시료명 <code>세포A</code>를 파일에 기록할 때 우리는 문자 세 개를
+생각하지만 저장장치는 바이트를 다룬다. 문자에 번호를 부여하는 규약과 그
+번호를 바이트로 표현하는 규약은 서로 다르다. Unicode는 문자와 코드
+포인트를 연결하고, UTF-8 등의 인코딩은 코드 포인트의 열을 바이트 열로
+변환한다.</p>
+<p>Python의 <code>str</code>은 Unicode 코드 포인트의 불변 시퀀스이며
+<code>bytes</code>는 0~255 정수의 불변 시퀀스다.
+<code>bytearray</code>는 변경 가능한 바이트 시퀀스다.
+<code>memoryview</code>는 버퍼를 제공하는 객체에 접근하는 뷰이다.</p>
+<figure>
+<img alt="그림 2-보충. 문자와 바이트 사이의 변환" src="../figures/text-boundary.svg"/>
+<figcaption aria-hidden="true">그림 2-보충. 문자와 바이트 사이의
+변환</figcaption>
+<p class="figure-zoom"><a href="../figures/text-boundary.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>표현</th>
+<th>의미</th>
+<th><code>len</code>의 단위</th>
+<th>인덱싱 결과</th>
+<th>변경 가능성</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>str</code></td>
+<td>텍스트</td>
+<td>코드 포인트</td>
+<td>길이 1의 str</td>
+<td>불변</td>
+</tr>
+<tr class="even">
+<td><code>bytes</code></td>
+<td>바이너리</td>
+<td>바이트</td>
+<td>int</td>
+<td>불변</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray</code></td>
+<td>수정 가능한 바이너리</td>
+<td>바이트</td>
+<td>int</td>
+<td>가변</td>
+</tr>
+<tr class="even">
+<td><code>memoryview</code></td>
+<td>버퍼 접근</td>
+<td>첫 축 원소 수 (0차원은 3.12부터 TypeError)</td>
+<td>형식에 따라 다름</td>
+<td>exporter에 따름</td>
+</tr>
+</tbody>
+</table></div>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">s</span> <span class="o">=</span> <span class="s1">'세포A'</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>  <span class="c1"># 3 7</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>         <span class="c1"># ec84b8ed8fac41</span>
+<span class="k">assert</span> <span class="n">b</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="o">==</span> <span class="n">s</span></code></pre>
+<p>코드 포인트와 사람이 한 글자로 보는 단위(grapheme cluster)는 일치하지
+않을 수 있다. <code>é</code>와 <code>e\u0301</code>는 화면에서 같아
+보여도 각각 1, 2개의 코드 포인트다. 가족 이모지 역시 여러 코드 포인트의
+결합일 수 있다.</p>
+<p>Python 기본 <code>len</code>은 grapheme 수나 화면 폭을 계산하지
+않는다. Unicode UAX #29의 분할 규칙을 구현하는 도구가 필요하다.
+<code>ord('A')</code>는 65, <code>chr(65)</code>는 <code>'A'</code>를
+반환한다. <code>ord</code>는 길이 1의 str, bytes 또는 bytearray,
+<code>chr</code>는 0~0x10FFFF 범위의 정수를 요구한다.</p>
+<p>범위 밖은 ValueError이다. Python str은 surrogate 코드 포인트도 담을
+수 있으나 일반 UTF-8 strict 인코딩은 거부한다.</p>
+<h2 id="생성-리터럴-공통-연산">2. 생성, 리터럴, 공통 연산</h2>
+<p>문자열과 바이트는 모두 순서가 있는 데이터이지만 원소의 의미가 다르다.
+생물학적 서열 <code>ACGT</code>의 첫 원소는 문자 <code>A</code>이다.
+같은 데이터를 ASCII 바이트로 바꾸면 첫 원소는 숫자 65이다. 한 원소만
+잘라내는 slice는 원래의 시퀀스 타입을 유지한다.</p>
+<figure>
+<img alt="그림 3. 인덱스와 슬라이스의 차이" src="../figures/I04-F03.svg"/>
+<figcaption aria-hidden="true">그림 3. 인덱스와 슬라이스의
+차이</figcaption>
+<p class="figure-zoom"><a href="../figures/I04-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 3 — 인덱싱과 슬라이싱</strong>
+(<code>I04-E03.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">s</span> <span class="o">=</span> <span class="s1">'ACGT'</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'ascii'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">b</span><span class="p">[:</span><span class="mi">1</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">65</span> <span class="ow">and</span> <span class="n">b</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">'A'</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>A 65 b'A'</code></pre>
+<p><strong>실험 4 — 원본 변경과 새 문자열</strong>
+(<code>I04-E04.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">s</span> <span class="o">=</span> <span class="s1">'acgt'</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
+<span class="n">b</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">(</span><span class="sa">b</span><span class="s1">'acgt'</span><span class="p">)</span>
+<span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="nb">ord</span><span class="p">(</span><span class="s1">'A'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">s</span> <span class="o">==</span> <span class="s1">'acgt'</span> <span class="ow">and</span> <span class="n">b</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">'Acgt'</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>acgt ACGT bytearray(b'Acgt')</code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>구문</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>'A\nB'</code>, <code>"A"</code>,
+<code>triple-quoted string</code></td>
+<td>문자열 리터럴; 삼중 따옴표는 줄바꿈 허용</td>
+</tr>
+<tr class="even">
+<td><code>r'\n'</code></td>
+<td>raw 리터럴; 역슬래시가 대부분 그대로 남음 (홀수 역슬래시로 끝날 수
+없음)</td>
+</tr>
+<tr class="odd">
+<td><code>b'AC\xff'</code></td>
+<td>바이트 리터럴; 비ASCII는 escape 사용</td>
+</tr>
+<tr class="even">
+<td><code>str(obj)</code></td>
+<td>텍스트 표현; bytes를 자동 decode하지 않음</td>
+</tr>
+<tr class="odd">
+<td><code>str(b, encoding='utf-8')</code></td>
+<td>바이트를 해석하여 텍스트 생성</td>
+</tr>
+<tr class="even">
+<td><code>bytes(3)</code></td>
+<td>0으로 채운 바이트 3개</td>
+</tr>
+<tr class="odd">
+<td><code>bytes([65, 67])</code></td>
+<td>정수 iterable을 바이트로 변환</td>
+</tr>
+<tr class="even">
+<td><code>bytes('세포', 'utf-8')</code></td>
+<td>인코딩하여 생성</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray(b'AC')</code></td>
+<td>변경 가능한 버퍼 생성</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>+</code>, <code>*</code>, <code>in</code>, <code>[]</code>,
+<code>[start:stop:step]</code>, <code>len</code>, <code>min</code>,
+<code>max</code>, <code>sorted</code>는 시퀀스 규칙을 따른다. 서로 다른
+텍스트/바이트 타입을 결합하면 TypeError가 발생한다.</p>
+<p>바이트 인덱싱과 슬라이싱은 다르다. <code>b'AC'[0]</code>은 65,
+<code>b'AC'[:1]</code>은 <code>b'A'</code>이다. 범위 밖 인덱스는
+IndexError, slice는 경계를 조정한다. step 0은 ValueError.
+bytes/bytearray의 원소는 0~255이며 범위 밖 정수는 ValueError이다.</p>
+<p>bytearray의 slice 대입은 길이를 변경할 수 있지만 확장 slice에서는
+원소 수가 맞아야 한다. 문자열과 bytes의 변경처럼 보이는 메서드는 결과를
+반환하며 원본을 수정하지 않는다. bytearray도 <code>replace</code>,
+<code>strip</code>, <code>upper</code> 등은 새 결과를 반환한다.</p>
+<h2 id="unicode-인코딩과-오류-정책">3. Unicode 인코딩과 오류 정책</h2>
+<p>파일이 깨졌다는 표현은 원인이 하나라는 뜻이 아니다. 올바른 바이트를
+잘못된 인코딩으로 읽었을 수도 있고, 전송 중 일부가 손실되었을 수도 있다.
+문자 모양만 보고 원래의 인코딩을 확정할 수는 없다. 출처의 계약을
+확인하는 것이 첫 번째 단계이다.</p>
+<figure>
+<img alt="그림 4. 인코딩 계약이 맞는 경우와 다른 경우" src="../figures/I04-F04.svg"/>
+<figcaption aria-hidden="true">그림 4. 인코딩 계약이 맞는 경우와 다른
+경우</figcaption>
+<p class="figure-zoom"><a href="../figures/I04-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 5 — 같은 바이트, 다른 해석</strong>
+(<code>I04-E05.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">raw</span> <span class="o">=</span> <span class="s1">'세포'</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'latin-1'</span><span class="p">)))</span>
+<span class="k">assert</span> <span class="n">raw</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'latin-1'</span><span class="p">)</span> <span class="o">!=</span> <span class="s1">'세포'</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>세포
+'ì\x84¸í\x8f¬'</code></pre>
+<figure>
+<img alt="그림 5. UTF-8 문자가 청크 경계에서 나뉘는 경우" src="../figures/I04-F05.svg"/>
+<figcaption aria-hidden="true">그림 5. UTF-8 문자가 청크 경계에서 나뉘는
+경우</figcaption>
+<p class="figure-zoom"><a href="../figures/I04-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 6 — 청크마다 독립 decode하면?</strong>
+(<code>I04-E06.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">codecs</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="s1">'세포'</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">raw</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+<span class="k">except</span> <span class="ne">UnicodeDecodeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="n">dec</span> <span class="o">=</span> <span class="n">codecs</span><span class="o">.</span><span class="n">getincrementaldecoder</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)()</span>
+<span class="n">text</span> <span class="o">=</span> <span class="n">dec</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">raw</span><span class="p">[:</span><span class="mi">2</span><span class="p">])</span> <span class="o">+</span> <span class="n">dec</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="mi">2</span><span class="p">:],</span> <span class="n">final</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">text</span> <span class="o">==</span> <span class="s1">'세포'</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>UnicodeDecodeError
+세포</code></pre>
+<figure>
+<img alt="그림 6. 원본 ID와 비교용 ID의 분리" src="../figures/I04-F06.svg"/>
+<figcaption aria-hidden="true">그림 6. 원본 ID와 비교용 ID의
+분리</figcaption>
+<p class="figure-zoom"><a href="../figures/I04-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 7 — 정규화 충돌 감지</strong>
+(<code>I04-E07.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">unicodedata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">u</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'é-01'</span><span class="p">,</span> <span class="s1">'e</span><span class="se">\u0301</span><span class="s1">-01'</span><span class="p">]</span>
+<span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">u</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s1">'NFC'</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">keys</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">keys</span><span class="p">)))</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">keys</span><span class="p">))</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['é-01', 'é-01'] 1</code></pre>
+<blockquote>
+<p><strong>주의 — 데이터 손실:</strong> 인코딩을 모르는 파일을
+<code>errors="ignore"</code>로 읽으면 정상적으로 열린 것처럼 보여도 연구
+데이터가 유실될 수 있다. 원본 바이트와 출처를 보존하고 인코딩 정책을
+기록한다.</p>
+</blockquote>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>인코딩</th>
+<th>특징</th>
+<th>주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ASCII</td>
+<td>0~127, 1바이트</td>
+<td>비ASCII 문자는 strict에서 실패</td>
+</tr>
+<tr class="even">
+<td>UTF-8</td>
+<td>Unicode scalar당 1~4바이트</td>
+<td>바이트 순서 문제가 없으며 BOM 불필요</td>
+</tr>
+<tr class="odd">
+<td>UTF-16</td>
+<td>2 또는 4바이트</td>
+<td>LE/BE, surrogate pair</td>
+</tr>
+<tr class="even">
+<td>UTF-32</td>
+<td>4바이트</td>
+<td>LE/BE, 저장량 증가</td>
+</tr>
+<tr class="odd">
+<td>CP949</td>
+<td>한국어 레거시 인코딩</td>
+<td>UTF-8과 호환되지 않음</td>
+</tr>
+</tbody>
+</table></div>
+<p>BOM은 UTF-16/32의 바이트 순서 판별에 활용된다.
+<code>utf-16-le</code>처럼 순서를 지정하면 BOM 자동 제거를 기대하지
+않는다. <code>utf-8-sig</code>는 인코딩 시 BOM을 붙이고 디코딩 시 선두
+BOM을 제거한다. <code>utf-8</code>은 BOM을 U+FEFF로 남긴다.</p>
+<p>Python 소스 기본 인코딩과 파일 I/O 기본 인코딩은 별개다. 3.13 파일
+I/O 기본값은 환경에 의존하므로 명시한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>errors</th>
+<th>사용 효과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>strict</td>
+<td>UnicodeEncodeError/UnicodeDecodeError (기본; 연구 데이터 권장)</td>
+</tr>
+<tr class="even">
+<td>replace</td>
+<td>손실 발생: decode는 U+FFFD, encode는 인코딩별 대체 (예: ASCII
+<code>?</code>)</td>
+</tr>
+<tr class="odd">
+<td>ignore</td>
+<td>해석 불가 부분 누락; 원시 연구 데이터에서 지양</td>
+</tr>
+<tr class="even">
+<td>backslashreplace</td>
+<td>해석할 수 없는 값을 escape 형태로 남김</td>
+</tr>
+<tr class="odd">
+<td>surrogateescape</td>
+<td>특정 비정상 바이트를 surrogate로 보존; 같은 정책으로 재인코딩
+가능</td>
+</tr>
+<tr class="even">
+<td>surrogatepass</td>
+<td>일부 Unicode codec에서 surrogate 통과 허용; 정상 Unicode 교환용
+아님</td>
+</tr>
+<tr class="odd">
+<td>xmlcharrefreplace / namereplace</td>
+<td>인코딩 오류에 문자 참조/이름 사용</td>
+</tr>
+</tbody>
+</table></div>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">raw</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">'AC</span><span class="se">\xff</span><span class="s1">'</span>
+<span class="k">assert</span> <span class="n">raw</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="s1">'replace'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'AC</span><span class="se">\ufffd</span><span class="s1">'</span>
+<span class="k">assert</span> <span class="n">raw</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="s1">'surrogateescape'</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="s1">'surrogateescape'</span><span class="p">)</span> <span class="o">==</span> <span class="n">raw</span></code></pre>
+<p><code>codecs.lookup(encoding)</code>은 codec 정보를 조회하고 미지원
+이름은 LookupError를 낸다.
+<code>codecs.encode(obj, encoding, errors='strict')</code>,
+<code>decode</code>는 text 외 변환도 지원하므로
+<code>str.encode</code>와 완전히 동일하지 않다.</p>
+<p><code>getincrementaldecoder('utf-8')()</code>는 분할된 입력의 미완성
+바이트를 보관한다. 스트림 chunk마다 독립 decode하면 문자 중간에서 끊길
+수 있다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">codecs</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="s1">'세포'</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">codecs</span><span class="o">.</span><span class="n">getincrementaldecoder</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)()</span>
+<span class="k">assert</span> <span class="n">d</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">raw</span><span class="p">[:</span><span class="mi">2</span><span class="p">])</span> <span class="o">+</span> <span class="n">d</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="mi">2</span><span class="p">:],</span> <span class="n">final</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'세포'</span></code></pre>
+<h3 id="정규화와-문자-속성">3.1 정규화와 문자 속성</h3>
+<p><code>unicodedata.normalize(form, s)</code>의 NFC/NFD는 canonical
+동등성을, NFKC/NFKD는 compatibility 동등성까지 반영한다. NFC/NFKC는
+가능한 결합 형태, NFD/NFKD는 분해 형태를 사용한다.</p>
+<p>NFKC는 의미 차이가 있을 수 있는 기호도 합치므로 ID 정책을 검토해야
+한다. <code>is_normalized(form, s)</code>는 검사,
+<code>name(c[, default])</code>, <code>category(c)</code>,
+<code>combining(c)</code>, <code>decimal</code>, <code>digit</code>,
+<code>numeric</code>은 문자 속성 조회에 사용한다.</p>
+<p><code>unidata_version</code>으로 데이터베이스 버전을 기록한다 (Python
+3.13: 15.1.0).</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">unicodedata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ud</span>
+<span class="k">assert</span> <span class="n">ud</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s1">'NFC'</span><span class="p">,</span> <span class="s1">'e</span><span class="se">\u0301</span><span class="s1">'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'é'</span>
+<span class="k">assert</span> <span class="n">ud</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s1">'NFKC'</span><span class="p">,</span> <span class="s1">'①'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'1'</span>
+<span class="k">assert</span> <span class="s1">'ß'</span><span class="o">.</span><span class="n">casefold</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'ss'</span></code></pre>
+<p>실험 ID의 원문과 정규화 키를 별도 보존하고, 충돌을 검사한다. 정규화는
+모든 시각적 유사 문자를 동일하게 만들지 않는다. Latin A와 Cyrillic А는
+별개다.</p>
+<h3 id="codecs-스트림-경계와-오류-진단">3.2 codecs — 스트림 경계와 오류
+진단</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>활용 및 반환</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>lookup(encoding)</code></td>
+<td>CodecInfo: 등록된 이름과 변환 함수 조회</td>
+</tr>
+<tr class="even">
+<td><code>getencoder(encoding)</code>,
+<code>getdecoder(encoding)</code></td>
+<td>저수준 변환 함수; 표준 codec은 결과와 소비한 입력 길이를 반환</td>
+</tr>
+<tr class="odd">
+<td><code>getincrementalencoder(encoding)</code>,
+<code>getincrementaldecoder(encoding)</code></td>
+<td>상태를 가진 변환기 클래스</td>
+</tr>
+<tr class="even">
+<td><code>iterencode(iterator, encoding, errors='strict', **kwargs)</code></td>
+<td>텍스트 chunk를 바이트로 변환하는 iterator</td>
+</tr>
+<tr class="odd">
+<td><code>iterdecode(iterator, encoding, errors='strict', **kwargs)</code></td>
+<td>바이트 chunk를 텍스트로 변환하는 iterator</td>
+</tr>
+<tr class="even">
+<td><code>lookup_error(name)</code>,
+<code>register_error(name, handler)</code></td>
+<td>오류 처리기 조회 및 등록; 프로세스 내 정책 변경 주의</td>
+</tr>
+<tr class="odd">
+<td><code>register(search_function)</code>,
+<code>unregister(search_function)</code></td>
+<td>사용자 정의 codec 검색 함수 등록 및 해제</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>UnicodeDecodeError</code>의 <code>encoding</code>,
+<code>object</code>, <code>start</code>, <code>end</code>,
+<code>reason</code>으로 실패 구간을 진단할 수 있다. 대용량 파일에서는
+전체 파일을 로그에 남기지 말고 제한된 위치와 오류 종류를 기록한다.</p>
+<p>incremental decoder에 마지막 <code>final=True</code>를 전달하지
+않으면 잘린 문자 검출을 놓칠 수 있다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">codecs</span>
+<span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="sa">b</span><span class="s1">'</span><span class="se">\xec</span><span class="s1">'</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'</span><span class="se">\x84\xb8</span><span class="s1">'</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'A'</span><span class="p">]</span>
+<span class="k">assert</span> <span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">codecs</span><span class="o">.</span><span class="n">iterdecode</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="s1">'utf-8'</span><span class="p">))</span> <span class="o">==</span> <span class="s1">'세A'</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="sa">b</span><span class="s1">'AC</span><span class="se">\xff</span><span class="s1">'</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">UnicodeDecodeError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+    <span class="k">assert</span> <span class="p">(</span><span class="n">exc</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">exc</span><span class="o">.</span><span class="n">end</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span></code></pre>
+<h3 id="unicodedata-문자-속성-조회">3.3 unicodedata — 문자 속성
+조회</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>결과 및 용도</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>lookup(name)</code></td>
+<td>Unicode 이름으로 문자 또는 named sequence 조회; 없으면 KeyError</td>
+</tr>
+<tr class="even">
+<td><code>name(c[, default])</code></td>
+<td>문자 이름; 미정의이며 default가 없으면 ValueError</td>
+</tr>
+<tr class="odd">
+<td><code>decimal</code>, <code>digit</code>, <code>numeric</code></td>
+<td>각각 int, int, float 속성; 미정의 시 default 또는 ValueError</td>
+</tr>
+<tr class="even">
+<td><code>category(c)</code></td>
+<td>두 글자 일반 범주 (Lu, Nd 등)</td>
+</tr>
+<tr class="odd">
+<td><code>bidirectional(c)</code></td>
+<td>양방향 텍스트 속성</td>
+</tr>
+<tr class="even">
+<td><code>combining(c)</code></td>
+<td>canonical 결합 등급</td>
+</tr>
+<tr class="odd">
+<td><code>east_asian_width(c)</code></td>
+<td>동아시아 문자 폭 분류; 실제 화면 폭과 동일하지 않음</td>
+</tr>
+<tr class="even">
+<td><code>mirrored(c)</code></td>
+<td>양방향 표시에서 반전 여부 (0/1)</td>
+</tr>
+<tr class="odd">
+<td><code>decomposition(c)</code></td>
+<td>분해 매핑 문자열; 없는 경우 빈 문자열</td>
+</tr>
+<tr class="even">
+<td><code>normalize(form, s)</code>,
+<code>is_normalized(form, s)</code></td>
+<td>정규화 및 검사</td>
+</tr>
+<tr class="odd">
+<td><code>unidata_version</code>, <code>ucd_3_2_0</code></td>
+<td>데이터 버전 및 과거 Unicode DB 접근</td>
+</tr>
+</tbody>
+</table></div>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">unicodedata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ud</span>
+<span class="k">assert</span> <span class="n">ud</span><span class="o">.</span><span class="n">category</span><span class="p">(</span><span class="s1">'A'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'Lu'</span>
+<span class="k">assert</span> <span class="n">ud</span><span class="o">.</span><span class="n">decimal</span><span class="p">(</span><span class="s1">'٣'</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span>
+<span class="k">assert</span> <span class="n">ud</span><span class="o">.</span><span class="n">numeric</span><span class="p">(</span><span class="s1">'½'</span><span class="p">)</span> <span class="o">==</span> <span class="mf">0.5</span>
+<span class="k">assert</span> <span class="n">ud</span><span class="o">.</span><span class="n">digit</span><span class="p">(</span><span class="s1">'²'</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="n">ud</span><span class="o">.</span><span class="n">combining</span><span class="p">(</span><span class="s1">'</span><span class="se">\u0301</span><span class="s1">'</span><span class="p">)</span> <span class="o">==</span> <span class="mi">230</span>
+<span class="k">assert</span> <span class="n">ud</span><span class="o">.</span><span class="n">is_normalized</span><span class="p">(</span><span class="s1">'NFC'</span><span class="p">,</span> <span class="s1">'é'</span><span class="p">)</span></code></pre>
+<h2 id="문자열-처리-실험-데이터를-읽을-수-있는-형태로">4. 문자열 처리 —
+실험 데이터를 읽을 수 있는 형태로</h2>
+<p>문자열 메서드를 이해하기 위한 가장 좋은 방법은 실제 문제를 작은
+단계로 나누는 것이다. 예를 들어 장비에서
+<code>" S001 , 0.35 , OK "</code>라는 레코드를 받았다면, 구분자를
+기준으로 나누고, 각 필드의 바깥 공백을 제거하고, 마지막으로 수치 필드를
+변환한다.</p>
+<p>단순한 구분자만 있는 입력을 가정한다. 따옴표 안 쉼표가 허용되는
+CSV라면 <code>csv</code> 모듈을 사용해야 한다.</p>
+<figure>
+<img alt="그림 7. 텍스트 처리와 데이터 검증을 분리하기" src="../figures/I04-F07.svg"/>
+<figcaption aria-hidden="true">그림 7. 텍스트 처리와 데이터 검증을
+분리하기</figcaption>
+<p class="figure-zoom"><a href="../figures/I04-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 8 — 문자열 분리와 필드 변환</strong>
+(<code>I04-E08.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">line</span> <span class="o">=</span> <span class="s1">' S001 , 0.35 , OK '</span>
+<span class="n">sample</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">qc</span> <span class="o">=</span> <span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">','</span><span class="p">))</span>
+<span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">qc</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">value</span> <span class="o">==</span> <span class="mf">.35</span> <span class="ow">and</span> <span class="n">qc</span> <span class="o">==</span> <span class="s1">'OK'</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>S001 0.35 OK</code></pre>
+<p><code>strip(chars)</code>의 인자는 제거할 접두어 문자열이 아니라 문자
+집합이다. 따라서 알려진 접두어를 제거할 때는
+<code>removeprefix()</code>가 의도를 더 명확히 표현한다.
+<code>find()</code>는 실패 시 -1을 반환하므로 그대로 인덱스로 쓰지
+않는다. <code>index()</code>는 실패 시 ValueError를 발생시킨다.</p>
+<p><strong>실험 9 — 접두어 제거와 검색 실패</strong>
+(<code>I04-E09.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">s</span> <span class="o">=</span> <span class="s1">'ID-DNA'</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s1">'ID-'</span><span class="p">),</span> <span class="n">s</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s1">'ID-'</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'X'</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s1">'ID-'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'DNA'</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>NA DNA
+-1</code></pre>
+<h3 id="숫자를-표시하는-것과-숫자를-바꾸는-것">4.1 숫자를 표시하는 것과
+숫자를 바꾸는 것</h3>
+<p>측정값을 화면에 표시할 때 유효숫자를 줄이는 것은 원본 값 자체를
+변경하는 것과 다르다. 보고서 표시는 문자열이며 계산에는 원래 수치를
+유지한다. <code>f</code> 문자열의 형식 지정자는 출력 정책을 표현한다.
+상세 형식 문법은 10절을 참조한다.</p>
+<p><strong>실험 10 — 표시 정밀도와 저장 값</strong>
+(<code>I04-E10.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">value</span> <span class="o">=</span> <span class="mf">0.123456</span>
+<span class="n">label</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">'</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">label</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">value</span> <span class="o">==</span> <span class="mf">0.123456</span> <span class="ow">and</span> <span class="n">label</span> <span class="o">==</span> <span class="s1">'0.123'</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.123 0.123456 str</code></pre>
+<h2 id="memoryview와-buffer-protocol">5. memoryview와 Buffer
+Protocol</h2>
+<p>I.02에서 보았듯이 객체가 다르다고 실제 데이터 저장 영역까지 독립적인
+것은 아니다. <code>memoryview</code>를 사용하면 바이트 배열 일부를
+복사하지 않고 접근할 수 있다. 카메라에서 받은 픽셀 버퍼를 생각하면
+이해하기 쉽다. 단, 데이터를 복사하지 않는다고 객체 생성 비용이나 동기화
+문제가 없어지는 것은 아니다.</p>
+<figure>
+<img alt="그림 8. 뷰와 독립 스냅샷" src="../figures/I04-F08.svg"/>
+<figcaption aria-hidden="true">그림 8. 뷰와 독립 스냅샷</figcaption>
+<p class="figure-zoom"><a href="../figures/I04-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 11 — 읽기 전용 뷰도 원본 변경을 관찰한다</strong>
+(<code>I04-E11.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">raw</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">])</span>
+<span class="k">with</span> <span class="nb">memoryview</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="k">as</span> <span class="n">v</span><span class="p">,</span> <span class="n">v</span><span class="o">.</span><span class="n">toreadonly</span><span class="p">()</span> <span class="k">as</span> <span class="n">ro</span><span class="p">:</span>
+    <span class="n">snap</span> <span class="o">=</span> <span class="n">ro</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span>
+    <span class="n">raw</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">99</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">ro</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="n">snap</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="n">ro</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">99</span> <span class="ow">and</span> <span class="n">snap</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">10</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[99, 20] [10, 20]</code></pre>
+<figure>
+<img alt="그림 9. NumPy frombuffer와 메모리 공유" src="../figures/I04-F09.svg"/>
+<figcaption aria-hidden="true">그림 9. NumPy frombuffer와 메모리
+공유</figcaption>
+<p class="figure-zoom"><a href="../figures/I04-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 12 — NumPy에서 바이너리 버퍼 읽기</strong>
+(<code>I04-E12.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">99</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">raw</span><span class="p">),</span> <span class="n">y</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<span class="k">assert</span> <span class="n">raw</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">99</span> <span class="ow">and</span> <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[99, 2, 3, 4] [1, 2, 3, 4]</code></pre>
+<blockquote>
+<p><strong>핵심 — View와 Copy:</strong> 읽기 전용 view도 원본 변경을
+관찰할 수 있다. 독립적인 스냅샷이 필요하면 <code>tobytes()</code> 등으로
+명시적으로 복사한다.</p>
+</blockquote>
+<p>버퍼 프로토콜은 데이터 제공자와 소비자가 메모리 영역과 자료형 정보를
+교환하는 규약이다. <code>memoryview(obj)</code>는 지원하는 객체의 버퍼를
+참조한다. bytes는 읽기 전용, bytearray는 쓰기 가능한 뷰를 제공한다.</p>
+<p>모든 Python 객체가 버퍼를 제공하지는 않는다. Python 3.12부터 Python
+수준의 <code>__buffer__</code>/<code>__release_buffer__</code> 지원이
+도입되었다. 버퍼를 보유 중인 bytearray의 크기 변경은 BufferError를
+일으킬 수 있다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>속성</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>obj</td>
+<td>기반 객체</td>
+</tr>
+<tr class="even">
+<td>format</td>
+<td>PEP 3118 원소 형식</td>
+</tr>
+<tr class="odd">
+<td>itemsize</td>
+<td>원소당 바이트 수</td>
+</tr>
+<tr class="even">
+<td>ndim</td>
+<td>차원 수</td>
+</tr>
+<tr class="odd">
+<td>shape</td>
+<td>축별 길이</td>
+</tr>
+<tr class="even">
+<td>strides</td>
+<td>축별 한 칸 이동에 필요한 바이트 간격</td>
+</tr>
+<tr class="odd">
+<td>suboffsets</td>
+<td>간접 메모리 접근 정보 (일반 버퍼는 빈 tuple)</td>
+</tr>
+<tr class="even">
+<td>nbytes</td>
+<td>논리 원소들의 바이트 수; 주소 범위와 같지 않을 수 있음</td>
+</tr>
+<tr class="odd">
+<td>readonly</td>
+<td>쓰기 금지 여부</td>
+</tr>
+<tr class="even">
+<td>contiguous / c_contiguous / f_contiguous</td>
+<td>연속 배치 여부 및 순서</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드</th>
+<th>반환 및 동작</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>cast(format[, shape])</code></td>
+<td>새 memoryview; 연속 배치·지원 형식·크기 조건 확인. byte 형식이 변환
+양쪽 중 하나여야 함</td>
+</tr>
+<tr class="even">
+<td><code>hex([sep[, bytes_per_sep]])</code></td>
+<td>16진수 str</td>
+</tr>
+<tr class="odd">
+<td><code>tobytes(order='C')</code></td>
+<td>bytes 사본; C/F/A 순서 지정 가능</td>
+</tr>
+<tr class="even">
+<td><code>tolist()</code></td>
+<td>형식에 맞는 Python scalar/list 구조로 복사</td>
+</tr>
+<tr class="odd">
+<td><code>toreadonly()</code></td>
+<td>읽기 전용 뷰; 기반 객체는 여전히 바뀔 수 있음</td>
+</tr>
+<tr class="even">
+<td><code>release()</code></td>
+<td>뷰 사용 종료; 이후 일반 접근은 ValueError</td>
+</tr>
+</tbody>
+</table></div>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">pixels</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">])</span>
+<span class="k">with</span> <span class="nb">memoryview</span><span class="p">(</span><span class="n">pixels</span><span class="p">)</span> <span class="k">as</span> <span class="n">view</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">view</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="k">as</span> <span class="n">region</span><span class="p">:</span>
+        <span class="n">region</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">99</span>
+        <span class="k">assert</span> <span class="n">pixels</span> <span class="o">==</span> <span class="nb">bytearray</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">99</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">])</span>
+        <span class="n">snapshot</span> <span class="o">=</span> <span class="n">region</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span>
+        <span class="n">region</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">7</span>
+        <span class="k">assert</span> <span class="n">snapshot</span> <span class="o">==</span> <span class="nb">bytes</span><span class="p">([</span><span class="mi">99</span><span class="p">,</span> <span class="mi">30</span><span class="p">])</span>
+    <span class="k">with</span> <span class="n">view</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s1">'B'</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> <span class="k">as</span> <span class="n">image</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">image</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">7</span></code></pre>
+<p>뷰 생성 및 slice는 원소 데이터 복사를 피할 수 있지만, 뷰 객체 자체는
+생성된다. <code>bytes(view)</code>, <code>tobytes</code>,
+<code>tolist</code>는 별도 결과를 만든다. 비연속 slice를 받는 소비자가
+연속 메모리를 요구하면 복사가 필요하거나 오류가 난다.</p>
+<p><code>cast</code>는 수치 형변환이나 endian 변환이 아니다. 다차원 뷰의
+일부 slice/subview는 지원되지 않으므로 임의 NumPy 배열과 동일하게
+취급하지 않는다. 쓰기 가능한 뷰를 여러 소비자가 공유하면 동기화와 수명
+관리가 필요하다.</p>
+<h3 id="버퍼의-형식-간격과-수명-검증">5.1 버퍼의 형식, 간격과 수명
+검증</h3>
+<p><code>len(view)</code>는 첫 축 길이이고 <code>nbytes</code>는 논리
+원소의 총 바이트 수이다. stride가 2인 뷰는 원본에서 한 바이트씩
+건너뛰지만 <code>tobytes()</code>는 논리 원소만 복사한다. 읽기 전용 뷰는
+변경을 막는 접근 권한이지 원본 데이터가 불변이라는 보장은 아니다.</p>
+<p><code>release()</code> 이후 접근은 실패하며 다른 활성 뷰가 남아
+있으면 exporter의 크기 변경은 여전히 제한된다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">raw</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span>
+<span class="k">with</span> <span class="nb">memoryview</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="k">as</span> <span class="n">v</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">v</span><span class="p">[::</span><span class="mi">2</span><span class="p">]</span> <span class="k">as</span> <span class="n">stride</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">stride</span><span class="o">.</span><span class="n">strides</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,)</span>
+        <span class="k">assert</span> <span class="n">stride</span><span class="o">.</span><span class="n">nbytes</span> <span class="o">==</span> <span class="mi">4</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">stride</span><span class="o">.</span><span class="n">c_contiguous</span>
+        <span class="k">assert</span> <span class="n">stride</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span> <span class="o">==</span> <span class="nb">bytes</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">])</span>
+    <span class="k">with</span> <span class="n">v</span><span class="o">.</span><span class="n">toreadonly</span><span class="p">()</span> <span class="k">as</span> <span class="n">ro</span><span class="p">:</span>
+        <span class="n">raw</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">99</span>
+        <span class="k">assert</span> <span class="n">ro</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">99</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">raw</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">BufferError</span><span class="p">:</span>
+        <span class="k">pass</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'active buffer export'</span><span class="p">)</span>
+<span class="n">raw</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span></code></pre>
+<h2 id="텍스트-및-바이너리-io">6. 텍스트 및 바이너리 I/O</h2>
+<p>파일에서 <code>read()</code>를 호출했을 때 반환되는 값의 종류는 파일
+모드에 따라 달라진다. 파일 시스템에 있는 것은 바이트이며, 텍스트 모드가
+그 바이트를 문자로 해석한다. 인코딩을 명시하면 다른 컴퓨터에서 같은
+파일을 읽을 때의 불확실성을 줄일 수 있다.</p>
+<figure>
+<img alt="그림 10. 텍스트 I/O의 계층" src="../figures/I04-F10.svg"/>
+<figcaption aria-hidden="true">그림 10. 텍스트 I/O의 계층</figcaption>
+<p class="figure-zoom"><a href="../figures/I04-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 13 — 같은 파일의 텍스트와 바이너리 읽기</strong>
+(<code>I04-E13.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s1">'sample.txt'</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s1">'세포A'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span><span class="p">(</span><span class="s1">' '</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span> <span class="o">==</span> <span class="mi">7</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>세포A
+ec 84 b8 ed 8f ac 41</code></pre>
+<p><code>open(path, mode='r', buffering=-1, encoding=None, errors=None, newline=None, ...)</code>에서
+text 모드는 str, binary 모드는 bytes를 읽고 쓴다. binary 모드에는
+encoding/errors/newline을 지정하지 않는다.</p>
+<p><code>io.StringIO</code>는 메모리 텍스트, <code>io.BytesIO</code>는
+메모리 바이너리 스트림이다. <code>TextIOWrapper</code>는 바이너리
+스트림과 문자 인코딩 사이의 어댑터다. <code>newline=None</code>은 읽을
+때 CRLF/CR을 LF로 변환하며, 쓰기는 시스템 줄바꿈 규칙을 따른다.</p>
+<p><code>newline=''</code>은 읽기에서 원래 줄바꿈을 보존하고 쓰기에서
+변환하지 않는다. CSV는 <code>newline=''</code>을 사용한다.
+<code>pathlib.Path.read_text(encoding=..., errors=..., newline=...)</code>의
+newline 인자는 3.13부터 지원된다.</p>
+<p><code>read_bytes()</code>는 원시 바이트를 읽는다. 텍스트 스트림의
+<code>tell()</code> 값은 일반적으로 바이트 오프셋으로 해석하면 안
+된다.</p>
+<h2 id="바이너리-레코드와-바이트-순서">7. 바이너리 레코드와 바이트
+순서</h2>
+<p>바이너리 파일은 문자열처럼 디코딩하는 것만으로 이해할 수 없다. 예를
+들어 측정 장비가 ID를 2바이트 정수, 신호를 4바이트 실수로 기록한다면 그
+배열의 위치와 자료형을 알고 있어야 한다. 이 규약이 파일의
+스키마이다.</p>
+<figure>
+<img alt="그림 11. 고정 길이 센서 레코드의 구조" src="../figures/I04-F11.svg"/>
+<figcaption aria-hidden="true">그림 11. 고정 길이 센서 레코드의
+구조</figcaption>
+<p class="figure-zoom"><a href="../figures/I04-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 14 — 같은 두 바이트의 endian 해석</strong>
+(<code>I04-E14.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">raw</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s1">'01 02'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="s1">'little'</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="s1">'big'</span><span class="p">))</span>
+<span class="k">assert</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="s1">'little'</span><span class="p">)</span> <span class="o">==</span> <span class="mi">513</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>513
+258</code></pre>
+<p><strong>실험 15 — 레코드 크기와 정밀도 검사</strong>
+(<code>I04-E15.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">struct</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span>
+<span class="n">record</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">Struct</span><span class="p">(</span><span class="s1">'&lt;Hf'</span><span class="p">)</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">.83</span><span class="p">)</span>
+<span class="n">idx</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">raw</span><span class="o">.</span><span class="n">hex</span><span class="p">(</span><span class="s1">' '</span><span class="p">),</span> <span class="n">idx</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">record</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">6</span> <span class="ow">and</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mf">.83</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>6 07 00 e1 7a 54 3f 7 0.8299999833106995</code></pre>
+<p><code>struct.pack(format, *values)</code>는 bytes,
+<code>struct.unpack(format, buffer)</code>는 tuple을 반환한다.
+<code>calcsize(format)</code>은 레코드 크기, <code>pack_into</code>는
+writable buffer의 지정 오프셋에 기록하고, <code>unpack_from</code>은
+해당 위치에서 읽는다.</p>
+<p><code>iter_unpack</code>은 고정 길이 레코드를 반복하며 전체 크기가
+레코드 크기의 배수여야 한다. 크기나 형식 불일치는 struct.error 등이
+발생한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>prefix</th>
+<th>바이트 순서/크기/정렬</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>@</code> (기본)</td>
+<td>native / native / native</td>
+</tr>
+<tr class="even">
+<td><code>=</code></td>
+<td>native / 표준 / 패딩 없음</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;</code></td>
+<td>little-endian / 표준 / 패딩 없음</td>
+</tr>
+<tr class="even">
+<td><code>&gt;</code> 또는 <code>!</code></td>
+<td>big-endian / 표준 / 패딩 없음</td>
+</tr>
+</tbody>
+</table></div>
+<p>예: <code>&lt;Hf</code>는 unsigned 16-bit 정수와 32-bit float, 총
+6바이트이다. 파일 규약은 endian, 필드 크기, 버전, 단위를 명시해야 한다.
+<code>int.to_bytes(length=1, byteorder='big', *, signed=False)</code> 및
+<code>int.from_bytes(bytes, byteorder='big', *, signed=False)</code>는
+정수 표현 변환에 사용한다.</p>
+<p>범위를 벗어나면 OverflowError가 발생한다. JSON은 텍스트 직렬화, CSV는
+표 형식 텍스트, pickle은 Python 객체 직렬화이며 신뢰할 수 없는 pickle을
+역직렬화하지 않는다. 인코딩은 직렬화와 동일하지 않다.</p>
+<h2 id="과학-응용-실행-가능한-자체-예제">8. 과학 응용: 실행 가능한 자체
+예제</h2>
+<p>생명과학에서 사용하는 문자열은 자연어와는 다른 데이터 계약을 가진다.
+FASTA의 헤더에는 시료 식별자나 설명이 들어갈 수 있지만 DNA 서열에는
+정의된 알파벳이 적용된다. 텍스트로 정상적으로 읽혔다는 사실은 서열이
+생물학적으로 유효하다는 뜻이 아니다.</p>
+<figure>
+<img alt="그림 12. 생물학적 서열 파일의 검증 단계" src="../figures/I04-F12.svg"/>
+<figcaption aria-hidden="true">그림 12. 생물학적 서열 파일의 검증
+단계</figcaption>
+<p class="figure-zoom"><a href="../figures/I04-F12.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 16 — 교육용 4줄 FASTQ 검증</strong>
+(<code>I04-E16.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">record</span> <span class="o">=</span> <span class="s1">'@S001</span><span class="se">\n</span><span class="s1">ACGT</span><span class="se">\n</span><span class="s1">+</span><span class="se">\n</span><span class="s1">IIII</span><span class="se">\n</span><span class="s1">'</span>
+<span class="n">header</span><span class="p">,</span> <span class="n">seq</span><span class="p">,</span> <span class="n">plus</span><span class="p">,</span> <span class="n">quality</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">header</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'@'</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">plus</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'+'</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'bad record'</span><span class="p">)</span>
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">quality</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">set</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="s1">'ACGTN'</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'bad sequence or quality length'</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="mi">33</span> <span class="o">&lt;=</span> <span class="nb">ord</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">126</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">quality</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'bad quality character'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">seq</span><span class="p">,</span> <span class="p">[</span><span class="nb">ord</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">-</span><span class="mi">33</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">quality</span><span class="p">])</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">quality</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>ACGT [40, 40, 40, 40]</code></pre>
+<p>이 예제는 단순한 4줄 레코드와 Phred+33을 가정한다. 실제 FASTQ의 변형,
+품질 정책, 압축 파일, 레코드 경계는 검증된 라이브러리와 데이터 출처에
+맞게 처리해야 한다.</p>
+<p><strong>실험 17 — CSV와 JSON은 인코딩과 다른 규약이다</strong>
+(<code>I04-E17.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">io</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="n">row</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'sample'</span><span class="p">:</span> <span class="s1">'세포A'</span><span class="p">,</span> <span class="s1">'od600'</span><span class="p">:</span> <span class="mf">.35</span><span class="p">}</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">(</span><span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">row</span><span class="p">));</span> <span class="n">w</span><span class="o">.</span><span class="n">writeheader</span><span class="p">();</span> <span class="n">w</span><span class="o">.</span><span class="n">writerow</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+<span class="n">text</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">))</span> <span class="o">==</span> <span class="n">row</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>sample,od600
+세포A,0.35
+{"sample": "세포A", "od600": 0.35}</code></pre>
+<p>다음 네 사례는 표준 라이브러리만 사용한다. 전체 프로그램 및 테스트는
+<code>../code/pilot_examples.py</code>와
+<code>../code/test_pilot.py</code>에 있다. 실제 실험 데이터가 아닌 합성
+자료를 사용한다.</p>
+<h3 id="fasta와-sequence">8.1 FASTA와 sequence</h3>
+<p>FASTA의 헤더는 UTF-8 텍스트로 읽고 sequence는 허용된 DNA 문자
+집합으로 별도 검증한다. 아래 프로그램은 간단한 다중 레코드 DNA 예제이며
+모든 FASTA 변형이나 IUPAC 규칙을 구현하지 않는다. 공백 제거, 대문자
+변환, 중복 ID 검사와 잘못된 레코드 거부 정책을 명시한다.</p>
+<p>읽기 오류와 생물학적 형식 오류는 구분한다.</p>
+<h3 id="실험-메타데이터-csv">8.2 실험 메타데이터 CSV</h3>
+<p>한글 시료명과 결합 문자를 가진 ID를 CSV에 기록하고 다시 읽는다. NFC
+키는 비교용이고 원시 ID는 보존한다. 입력 원문을 무조건 정규화하거나
+오류를 ignore하지 않는다. Excel 등에서 BOM을 요구할 경우 파일 계약으로
+<code>utf-8-sig</code>를 선택한다.</p>
+<h3 id="센서-데이터-레코드">8.3 센서 데이터 레코드</h3>
+<p>센서 ID와 측정값을 <code>&lt;Hf</code> 형식으로 저장한다. 파일의
+레코드 크기와 단위를 스키마에서 확인하고 float32 정밀도를 고려한 오차
+허용 비교를 한다. endian이 다르면 예외 없이 다른 숫자로 해석될 수도
+있다.</p>
+<h3 id="이미지-버퍼">8.4 이미지 버퍼</h3>
+<p>2×2, 8-bit grayscale 합성 이미지의 ROI 원소를 memoryview로 변경한다.
+뷰 변경이 기반 bytearray에 반영되는지 확인하고 bytes 사본은 영향을 받지
+않는지 확인한다. 실제 현미경 포맷은 stride, bit depth, endian, 채널 순서
+및 exporter 수명을 추가 확인해야 한다.</p>
+<h3 id="전체-실행-프로그램">8.5 전체 실행 프로그램</h3>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="sd">"""OpenWith I.04 — independently authored synthetic examples."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">unicodedata</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_fasta</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="n">records</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">ident</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'&gt;'</span><span class="p">):</span>
+            <span class="n">ident</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">ident</span> <span class="ow">or</span> <span class="n">ident</span> <span class="ow">in</span> <span class="n">records</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'empty or duplicate identifier'</span><span class="p">)</span>
+            <span class="n">records</span><span class="p">[</span><span class="n">ident</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">ident</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'sequence before header'</span><span class="p">)</span>
+            <span class="n">seq</span> <span class="o">=</span> <span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">())</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">set</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="s1">'ACGTN'</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'invalid DNA symbol'</span><span class="p">)</span>
+            <span class="n">records</span><span class="p">[</span><span class="n">ident</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">records</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">records</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'empty record'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">records</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">metadata_roundtrip</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'세포A'</span><span class="p">,</span> <span class="s1">'e</span><span class="se">\u0301</span><span class="s1">-01'</span><span class="p">),</span> <span class="p">(</span><span class="s1">'세포B'</span><span class="p">,</span> <span class="s1">'S02'</span><span class="p">)]</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">writer</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerow</span><span class="p">([</span><span class="s1">'sample'</span><span class="p">,</span> <span class="s1">'id'</span><span class="p">])</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">unicodedata</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s1">'NFC'</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="s1">'id'</span><span class="p">])</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">keys</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'normalization collision'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">rows</span><span class="p">,</span> <span class="n">keys</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sensor_roundtrip</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="n">record</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">Struct</span><span class="p">(</span><span class="s1">'&lt;Hf'</span><span class="p">)</span>
+    <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">0.83</span><span class="p">))</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">record</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="n">raw</span><span class="p">),</span> <span class="n">raw</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">image_buffer</span><span class="p">():</span>
+    <span class="n">pixels</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">])</span>
+    <span class="k">with</span> <span class="nb">memoryview</span><span class="p">(</span><span class="n">pixels</span><span class="p">)</span> <span class="k">as</span> <span class="n">view</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">view</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="k">as</span> <span class="n">region</span><span class="p">:</span>
+            <span class="n">region</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">99</span>
+            <span class="n">snapshot</span> <span class="o">=</span> <span class="n">region</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span>
+            <span class="n">region</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">7</span>
+        <span class="k">with</span> <span class="n">view</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s1">'B'</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> <span class="k">as</span> <span class="n">image</span><span class="p">:</span>
+            <span class="n">shape</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span>
+            <span class="k">assert</span> <span class="n">image</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">7</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">pixels</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="n">snapshot</span><span class="p">),</span> <span class="n">shape</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span>
+        <span class="p">(</span><span class="n">p</span><span class="o">/</span><span class="s1">'seq.fa'</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s1">'&gt;세포A</span><span class="se">\n</span><span class="s1">acgt</span><span class="se">\n</span><span class="s1">NN</span><span class="se">\n</span><span class="s1">&gt;세포B</span><span class="se">\n</span><span class="s1">TT</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'FASTA:'</span><span class="p">,</span> <span class="n">read_fasta</span><span class="p">(</span><span class="n">p</span><span class="o">/</span><span class="s1">'seq.fa'</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'CSV:'</span><span class="p">,</span> <span class="n">metadata_roundtrip</span><span class="p">(</span><span class="n">p</span><span class="o">/</span><span class="s1">'metadata.csv'</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'Sensor:'</span><span class="p">,</span> <span class="n">sensor_roundtrip</span><span class="p">(</span><span class="n">p</span><span class="o">/</span><span class="s1">'sensor.bin'</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'Image:'</span><span class="p">,</span> <span class="n">image_buffer</span><span class="p">())</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre>
+<p>실제 실행 출력 (Python 3.13.5):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>FASTA: {'세포A': 'ACGTNN', '세포B': 'TT'}
+CSV: ([{'sample': '세포A', 'id': 'é-01'}, {'sample': '세포B', 'id': 'S02'}], ['é-01', 'S02'])
+Sensor: ((7, 0.8299999833106995), '0700e17a543f')
+Image: ([10, 7, 30, 40], [99, 30], (2, 2))</code></pre>
+<h2 id="scientific-ai-문자와-토큰은-같은-것인가">9. Scientific AI —
+문자와 토큰은 같은 것인가?</h2>
+<p>AI 모델은 보통 문자열 자체를 직접 신경망에 입력하지 않는다.
+토크나이저는 모델에 맞는 규칙으로 입력을 분할하고, 어휘 사전에서 정수
+ID를 찾는다. 이 ID가 임베딩 테이블의 행을 선택하는 데 사용될 수 있다.
+Unicode 코드 포인트 번호와 모델의 토큰 ID는 서로 다른 번호 체계이다.</p>
+<figure>
+<img alt="그림 13. 문자열에서 모델 입력까지" src="../figures/I04-F13.svg"/>
+<figcaption aria-hidden="true">그림 13. 문자열에서 모델
+입력까지</figcaption>
+<p class="figure-zoom"><a href="../figures/I04-F13.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 18 — 단순한 DNA 문자 단위 토큰화</strong>
+(<code>I04-E18.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">vocab</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'A'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'C'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'G'</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s1">'T'</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s1">'N'</span><span class="p">:</span> <span class="mi">4</span><span class="p">}</span>
+<span class="n">seq</span> <span class="o">=</span> <span class="s1">'ACGTN'</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="p">[</span><span class="n">vocab</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">seq</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">ids</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[0, 1, 2, 3, 4]</code></pre>
+<p>위 코드는 개념 이해용 토크나이저이다. 실제 모델에는 특수 토큰,
+padding, attention mask, k-mer 또는 학습된 subword 규칙 등이 적용될 수
+있다. 학습 때 사용한 tokenizer의 버전과 어휘를 추론 때도 일치시켜야
+한다.</p>
+<p>UTF-8 바이트 수, 문자열 코드 포인트 수, 토큰 수는 일반적으로 일치하지
+않는다.</p>
+<h3 id="스스로-확인하는-질문">9.1 스스로 확인하는 질문</h3>
+<ol type="1">
+<li>파일의 바이트 수와 <code>len(text)</code>가 다른 이유를
+설명한다.</li>
+<li>NFC 정규화 후 두 시료 ID가 충돌하면 어떻게 할 것인가?</li>
+<li>읽기 전용 view가 원본의 변경을 관찰하는 이유를 설명한다.</li>
+<li>바이너리 센서 레코드의 endian을 잘못 지정하면 왜 반드시 예외가
+발생하지 않는가?</li>
+<li>DNA의 문자 ID와 모델의 token ID가 다른 이유를 설명한다.</li>
+</ol>
+<h2 id="자료형별-메서드-reference">10. 자료형별 메서드 Reference</h2>
+<p>아래 표의 <code>S/B/A</code>는 str/bytes/bytearray이며
+<code>T</code>는 수신 객체의 자료형이다. <code>x</code>는 검색 대상,
+<code>start/end</code>는 선택적 범위, <code>sep</code>는 구분자이다.
+호출 표기는 사용법 중심으로 표시하며 <code>/</code> 생략 시 키워드
+허용을 뜻하지 않는다.</p>
+<p>잘못된 자료형은 일반적으로 TypeError, 잘못된 값은 ValueError이다.
+B/A의 대소문자·분류는 ASCII 기준이다. bytes-like 인자는 버퍼를 제공하는
+객체를 뜻한다. 표의 예시는 메서드별 대표 호출이며 독립 실행 스크립트가
+아니다.</p>
+<h3 id="검색과-비교">10.1 검색과 비교</h3>
+<div class="table-scroll" tabindex="0"><table style="width:100%;">
+<colgroup>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드</th>
+<th>호출 인자</th>
+<th>타입</th>
+<th>반환</th>
+<th>동작/주의</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>count</code></td>
+<td><code>(x[, start[, end]])</code></td>
+<td>SBA</td>
+<td><code>int</code></td>
+<td>겹치지 않는 일치 횟수; 빈 패턴은 경계 포함</td>
+<td><code>'AAAA'.count('AA') → 2</code></td>
+</tr>
+<tr class="even">
+<td><code>endswith</code></td>
+<td><code>(suffix[, start[, end]])</code></td>
+<td>SBA</td>
+<td><code>bool</code></td>
+<td>접미사 또는 접미사 tuple 검사</td>
+<td><code>'a.csv'.endswith('.csv') → True</code></td>
+</tr>
+<tr class="odd">
+<td><code>find</code></td>
+<td><code>(x[, start[, end]])</code></td>
+<td>SBA</td>
+<td><code>int</code></td>
+<td>첫 일치 위치; 없으면 -1</td>
+<td><code>'ACGT'.find('GT') → 2</code></td>
+</tr>
+<tr class="even">
+<td><code>index</code></td>
+<td><code>(x[, start[, end]])</code></td>
+<td>SBA</td>
+<td><code>int</code></td>
+<td>find와 같지만 없으면 ValueError</td>
+<td><code>'ACGT'.index('G') → 2</code></td>
+</tr>
+<tr class="odd">
+<td><code>rfind</code></td>
+<td><code>(x[, start[, end]])</code></td>
+<td>SBA</td>
+<td><code>int</code></td>
+<td>마지막 위치; 없으면 -1</td>
+<td><code>'ACA'.rfind('A') → 2</code></td>
+</tr>
+<tr class="even">
+<td><code>rindex</code></td>
+<td><code>(x[, start[, end]])</code></td>
+<td>SBA</td>
+<td><code>int</code></td>
+<td>마지막 위치; 없으면 ValueError</td>
+<td><code>'ACA'.rindex('A') → 2</code></td>
+</tr>
+<tr class="odd">
+<td><code>startswith</code></td>
+<td><code>(prefix[, start[, end]])</code></td>
+<td>SBA</td>
+<td><code>bool</code></td>
+<td>접두사 또는 tuple 검사</td>
+<td><code>'&gt;S1'.startswith('&gt;') → True</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="분리와-결합">10.2 분리와 결합</h3>
+<div class="table-scroll" tabindex="0"><table style="width:100%;">
+<colgroup>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드</th>
+<th>호출 인자</th>
+<th>타입</th>
+<th>반환</th>
+<th>동작/주의</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>join</code></td>
+<td><code>(iterable)</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>원소 사이에 수신 객체 삽입; 타입 혼합 주의</td>
+<td><code>','.join(['A','B']) → 'A,B'</code></td>
+</tr>
+<tr class="even">
+<td><code>partition</code></td>
+<td><code>(sep)</code></td>
+<td>SBA</td>
+<td><code>tuple</code></td>
+<td>첫 구분자 기준 3부분; 없으면 (원본, 빈 값, 빈 값)</td>
+<td><code>'A:B'.partition(':') → ('A',':','B')</code></td>
+</tr>
+<tr class="odd">
+<td><code>rpartition</code></td>
+<td><code>(sep)</code></td>
+<td>SBA</td>
+<td><code>tuple</code></td>
+<td>마지막 구분자 기준; 없으면 (빈 값, 빈 값, 원본)</td>
+<td><code>'A:B:C'.rpartition(':') → ('A:B',':','C')</code></td>
+</tr>
+<tr class="even">
+<td><code>split</code></td>
+<td><code>(sep=None, maxsplit=-1)</code></td>
+<td>SBA</td>
+<td><code>list</code></td>
+<td>구분자 분할; None이면 공백 묶음 처리</td>
+<td><code>'A  B'.split() → ['A','B']</code></td>
+</tr>
+<tr class="odd">
+<td><code>rsplit</code></td>
+<td><code>(sep=None, maxsplit=-1)</code></td>
+<td>SBA</td>
+<td><code>list</code></td>
+<td>오른쪽부터 최대 분할 수 적용</td>
+<td><code>'A:B:C'.rsplit(':',1) → ['A:B','C']</code></td>
+</tr>
+<tr class="even">
+<td><code>splitlines</code></td>
+<td><code>(keepends=False)</code></td>
+<td>SBA</td>
+<td><code>list</code></td>
+<td>줄 경계로 분할; 마지막 줄 경계 뒤 빈 원소 없음</td>
+<td><code>'A\nB'.splitlines() → ['A','B']</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="대소문자와-분류">10.3 대소문자와 분류</h3>
+<div class="table-scroll" tabindex="0"><table style="width:100%;">
+<colgroup>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드</th>
+<th>호출 인자</th>
+<th>타입</th>
+<th>반환</th>
+<th>동작/주의</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>capitalize</code></td>
+<td><code>()</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>str은 첫 문자를 titlecase로, B/A는 ASCII 대문자로; 나머지는
+소문자로</td>
+<td><code>'acGT'.capitalize() → 'Acgt'</code></td>
+</tr>
+<tr class="even">
+<td><code>casefold</code></td>
+<td><code>()</code></td>
+<td>S</td>
+<td><code>str</code></td>
+<td>대소문자 무시 비교용 강한 변환</td>
+<td><code>'ß'.casefold() → 'ss'</code></td>
+</tr>
+<tr class="odd">
+<td><code>lower</code></td>
+<td><code>()</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>소문자 변환</td>
+<td><code>'AC'.lower() → 'ac'</code></td>
+</tr>
+<tr class="even">
+<td><code>upper</code></td>
+<td><code>()</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>대문자 변환</td>
+<td><code>'ac'.upper() → 'AC'</code></td>
+</tr>
+<tr class="odd">
+<td><code>swapcase</code></td>
+<td><code>()</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>대소문자 전환; Unicode에서는 두 번 적용해도 원복 보장 안 됨</td>
+<td><code>'Ac'.swapcase() → 'aC'</code></td>
+</tr>
+<tr class="even">
+<td><code>title</code></td>
+<td><code>()</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>단어별 title 형태; 자연어 제목 규칙과 다름</td>
+<td><code>'cell assay'.title() → 'Cell Assay'</code></td>
+</tr>
+<tr class="odd">
+<td><code>isalnum</code></td>
+<td><code>()</code></td>
+<td>SBA</td>
+<td><code>bool</code></td>
+<td>비어 있지 않고 문자/숫자만</td>
+<td><code>'A7'.isalnum() → True</code></td>
+</tr>
+<tr class="even">
+<td><code>isalpha</code></td>
+<td><code>()</code></td>
+<td>SBA</td>
+<td><code>bool</code></td>
+<td>비어 있지 않고 문자만</td>
+<td><code>'세포'.isalpha() → True</code></td>
+</tr>
+<tr class="odd">
+<td><code>isascii</code></td>
+<td><code>()</code></td>
+<td>SBA</td>
+<td><code>bool</code></td>
+<td>모든 원소 ASCII; 빈 값도 True</td>
+<td><code>''.isascii() → True</code></td>
+</tr>
+<tr class="even">
+<td><code>isdecimal</code></td>
+<td><code>()</code></td>
+<td>S</td>
+<td><code>bool</code></td>
+<td>비어 있지 않고 Unicode decimal 문자만</td>
+<td><code>'٣'.isdecimal() → True</code></td>
+</tr>
+<tr class="odd">
+<td><code>isdigit</code></td>
+<td><code>()</code></td>
+<td>SBA</td>
+<td><code>bool</code></td>
+<td>비어 있지 않고 digit 문자만</td>
+<td><code>'²'.isdigit() → True</code></td>
+</tr>
+<tr class="even">
+<td><code>isidentifier</code></td>
+<td><code>()</code></td>
+<td>S</td>
+<td><code>bool</code></td>
+<td>Python 식별자 모양; 키워드는 별도 검사</td>
+<td><code>'sample_1'.isidentifier() → True</code></td>
+</tr>
+<tr class="odd">
+<td><code>islower</code></td>
+<td><code>()</code></td>
+<td>SBA</td>
+<td><code>bool</code></td>
+<td>대소문자 있는 문자가 하나 이상이고 모두 소문자</td>
+<td><code>'a1'.islower() → True</code></td>
+</tr>
+<tr class="even">
+<td><code>isnumeric</code></td>
+<td><code>()</code></td>
+<td>S</td>
+<td><code>bool</code></td>
+<td>비어 있지 않고 Unicode 숫자 속성만</td>
+<td><code>'½'.isnumeric() → True</code></td>
+</tr>
+<tr class="odd">
+<td><code>isprintable</code></td>
+<td><code>()</code></td>
+<td>S</td>
+<td><code>bool</code></td>
+<td>모든 문자가 출력 가능; 빈 값도 True</td>
+<td><code>'\n'.isprintable() → False</code></td>
+</tr>
+<tr class="even">
+<td><code>isspace</code></td>
+<td><code>()</code></td>
+<td>SBA</td>
+<td><code>bool</code></td>
+<td>비어 있지 않고 공백 문자만</td>
+<td><code>' \t'.isspace() → True</code></td>
+</tr>
+<tr class="odd">
+<td><code>istitle</code></td>
+<td><code>()</code></td>
+<td>SBA</td>
+<td><code>bool</code></td>
+<td>대소문자 있는 단어가 title 패턴인지</td>
+<td><code>'Cell A'.istitle() → True</code></td>
+</tr>
+<tr class="even">
+<td><code>isupper</code></td>
+<td><code>()</code></td>
+<td>SBA</td>
+<td><code>bool</code></td>
+<td>대소문자 있는 문자가 하나 이상이고 모두 대문자</td>
+<td><code>'A1'.isupper() → True</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="치환과-정렬">10.4 치환과 정렬</h3>
+<div class="table-scroll" tabindex="0"><table style="width:100%;">
+<colgroup>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드</th>
+<th>호출 인자</th>
+<th>타입</th>
+<th>반환</th>
+<th>동작/주의</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>center</code></td>
+<td><code>(width[, fillchar])</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>폭에 맞춰 양쪽 패딩; 채움은 길이 1</td>
+<td><code>'A'.center(3, '-') → '-A-'</code></td>
+</tr>
+<tr class="even">
+<td><code>expandtabs</code></td>
+<td><code>(tabsize=8)</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>현재 열 기준 탭을 공백으로 확장</td>
+<td><code>'A\tB'.expandtabs(4) → 'A   B'</code></td>
+</tr>
+<tr class="odd">
+<td><code>ljust</code></td>
+<td><code>(width[, fillchar])</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>오른쪽 패딩; 길이 1 채움</td>
+<td><code>'A'.ljust(3,'-') → 'A--'</code></td>
+</tr>
+<tr class="even">
+<td><code>rjust</code></td>
+<td><code>(width[, fillchar])</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>왼쪽 패딩</td>
+<td><code>'A'.rjust(3,'-') → '--A'</code></td>
+</tr>
+<tr class="odd">
+<td><code>lstrip</code></td>
+<td><code>([chars])</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>왼쪽에서 지정 문자 집합 제거</td>
+<td><code>'##A'.lstrip('#') → 'A'</code></td>
+</tr>
+<tr class="even">
+<td><code>rstrip</code></td>
+<td><code>([chars])</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>오른쪽 문자 집합 제거</td>
+<td><code>'A##'.rstrip('#') → 'A'</code></td>
+</tr>
+<tr class="odd">
+<td><code>strip</code></td>
+<td><code>([chars])</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>양쪽 문자 집합 제거; 접두사 제거와 다름</td>
+<td><code>' A '.strip() → 'A'</code></td>
+</tr>
+<tr class="even">
+<td><code>removeprefix</code></td>
+<td><code>(prefix)</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>일치하는 접두사 한 번만 제거</td>
+<td><code>'ID_ID_A'.removeprefix('ID_') → 'ID_A'</code></td>
+</tr>
+<tr class="odd">
+<td><code>removesuffix</code></td>
+<td><code>(suffix)</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>일치하는 접미사 한 번만 제거; 빈 suffix는 변화 없음</td>
+<td><code>'a.csv'.removesuffix('.csv') → 'a'</code></td>
+</tr>
+<tr class="even">
+<td><code>replace</code></td>
+<td><code>(old, new[, count])</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>일치 부분 치환; count 음수는 전체</td>
+<td><code>'AAB'.replace('A','T',1) → 'TAB'</code></td>
+</tr>
+<tr class="odd">
+<td><code>maketrans</code></td>
+<td><code>(x[, y[, z]]) / (from, to)</code></td>
+<td>SBA</td>
+<td><code>dict/bytes</code></td>
+<td>str: 매핑 또는 두 문자열+삭제 문자; B/A: 길이 같은 두 bytes-like로
+256바이트 표</td>
+<td><code>str.maketrans('A','T') → {65:84}</code></td>
+</tr>
+<tr class="even">
+<td><code>translate</code></td>
+<td><code>(table) / (table, delete=b'')</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>str은 코드 포인트 매핑; B/A는 256바이트 표 또는 None 및 삭제</td>
+<td><code>'AC'.translate(str.maketrans('A','T')) → 'TC'</code></td>
+</tr>
+<tr class="odd">
+<td><code>zfill</code></td>
+<td><code>(width)</code></td>
+<td>SBA</td>
+<td><code>T</code></td>
+<td>부호 뒤에 0을 채움</td>
+<td><code>'-7'.zfill(4) → '-007'</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="인코딩과-포매팅">10.5 인코딩과 포매팅</h3>
+<div class="table-scroll" tabindex="0"><table style="width:100%;">
+<colgroup>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드</th>
+<th>호출 인자</th>
+<th>타입</th>
+<th>반환</th>
+<th>동작/주의</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>encode</code></td>
+<td><code>(encoding='utf-8', errors='strict')</code></td>
+<td>S</td>
+<td><code>bytes</code></td>
+<td>텍스트를 바이트로 변환; UnicodeEncodeError</td>
+<td><code>'A'.encode() → b'A'</code></td>
+</tr>
+<tr class="even">
+<td><code>decode</code></td>
+<td><code>(encoding='utf-8', errors='strict')</code></td>
+<td>BA</td>
+<td><code>str</code></td>
+<td>바이트 해석; UnicodeDecodeError</td>
+<td><code>b'A'.decode() → 'A'</code></td>
+</tr>
+<tr class="odd">
+<td><code>format</code></td>
+<td><code>(*args, **kwargs)</code></td>
+<td>S</td>
+<td><code>str</code></td>
+<td>replacement field 치환; 잘못된 필드/형식 예외</td>
+<td><code>'{}'.format(7) → '7'</code></td>
+</tr>
+<tr class="even">
+<td><code>format_map</code></td>
+<td><code>(mapping)</code></td>
+<td>S</td>
+<td><code>str</code></td>
+<td>매핑으로 replacement field 치환</td>
+<td><code>'{id}'.format_map({'id': 7}) → '7'</code></td>
+</tr>
+<tr class="odd">
+<td><code>fromhex</code></td>
+<td><code>(string)</code></td>
+<td>BA</td>
+<td><code>T</code></td>
+<td>16진수 str로부터 생성; ASCII 공백 허용; 잘못된 hex는 ValueError</td>
+<td><code>bytes.fromhex('41 43') → b'AC'</code></td>
+</tr>
+<tr class="even">
+<td><code>hex</code></td>
+<td><code>([sep[, bytes_per_sep]])</code></td>
+<td>BA</td>
+<td><code>str</code></td>
+<td>16진수 텍스트; 음수 그룹 크기는 왼쪽 기준</td>
+<td><code>b'AC'.hex(' ') → '41 43'</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="bytearray-제자리-변경">10.6 bytearray 제자리 변경</h3>
+<div class="table-scroll" tabindex="0"><table style="width:100%;">
+<colgroup>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드</th>
+<th>호출 인자</th>
+<th>타입</th>
+<th>반환</th>
+<th>동작/주의</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>append</code></td>
+<td><code>(item)</code></td>
+<td>A</td>
+<td><code>None</code></td>
+<td>정수 1개 추가; 범위 0~255</td>
+<td><code>a.append(65)</code></td>
+</tr>
+<tr class="even">
+<td><code>clear</code></td>
+<td><code>()</code></td>
+<td>A</td>
+<td><code>None</code></td>
+<td>전체 원소 제거</td>
+<td><code>a.clear()</code></td>
+</tr>
+<tr class="odd">
+<td><code>copy</code></td>
+<td><code>()</code></td>
+<td>A</td>
+<td><code>bytearray</code></td>
+<td>별도 bytearray 반환</td>
+<td><code>a.copy()</code></td>
+</tr>
+<tr class="even">
+<td><code>extend</code></td>
+<td><code>(iterable)</code></td>
+<td>A</td>
+<td><code>None</code></td>
+<td>정수 iterable 또는 bytes-like 추가</td>
+<td><code>a.extend(b'AC')</code></td>
+</tr>
+<tr class="odd">
+<td><code>insert</code></td>
+<td><code>(index, item)</code></td>
+<td>A</td>
+<td><code>None</code></td>
+<td>정수 원소 삽입</td>
+<td><code>a.insert(0,65)</code></td>
+</tr>
+<tr class="even">
+<td><code>pop</code></td>
+<td><code>(index=-1)</code></td>
+<td>A</td>
+<td><code>int</code></td>
+<td>원소 삭제 및 반환; 빈 값/범위 밖 IndexError</td>
+<td><code>a.pop()</code></td>
+</tr>
+<tr class="odd">
+<td><code>remove</code></td>
+<td><code>(value)</code></td>
+<td>A</td>
+<td><code>None</code></td>
+<td>첫 일치 정수 삭제; 없으면 ValueError</td>
+<td><code>a.remove(65)</code></td>
+</tr>
+<tr class="even">
+<td><code>reverse</code></td>
+<td><code>()</code></td>
+<td>A</td>
+<td><code>None</code></td>
+<td>제자리 역순 변환</td>
+<td><code>a.reverse()</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="검색-분리-분류의-경계-조건">10.7 검색, 분리, 분류의 경계
+조건</h3>
+<p><code>find</code>의 -1을 곧바로 인덱스에 사용하면 마지막 문자를 읽는
+버그가 생긴다. 반드시 결과를 검사하거나 <code>index</code> 예외를
+처리한다. B/A의 <code>find</code>, <code>count</code>,
+<code>index</code> 계열 및 <code>in</code>은 단일 정수 0~255도
+허용한다.</p>
+<p><code>partition('')</code>, <code>split('')</code>은 ValueError이다.
+명시 구분자 <code>','</code>는 빈 필드를 보존하지만 인자 없이
+<code>split()</code>하면 연속 공백을 하나의 경계로 취급한다.
+<code>strip('AC')</code>은 양 끝의 A 또는 C를 반복 제거하며, 문자열 AC만
+제거하는 것이 아니다.</p>
+<p>B/A의 <code>splitlines</code>는 LF, CR, CRLF만 인식하고 str은 더 넓은
+Unicode 줄 경계를 인식한다. 숫자 판정의 경우 str에서 decimal ⊆ digit ⊆
+numeric이다. 실제 숫자 파싱 가능성과 항상 동일하지 않다.</p>
+<p><code>isidentifier()</code>가 참이어도
+<code>keyword.iskeyword()</code>가 참이면 이름으로 쓸 수 없다.</p>
+<h3 id="문자열-포매팅">10.8 문자열 포매팅</h3>
+<p>f-string은 표현식을 평가하고 <code>format</code> 프로토콜을 적용한다.
+<code>!r</code>, <code>!s</code>, <code>!a</code>는 각각 repr, str,
+ascii 변환이다. <code>:</code> 뒤의 format spec은 채움/정렬, 부호, 폭,
+그룹핑, 정밀도, 표현 형식을 지정한다. 3.12부터 f-string 문법의 여러
+제약이 완화되었다. 3.13에서 str.replace의 count는 키워드로도 지정
+가능하다.</p>
+<p><code>format(value, spec)</code>은 객체의 <code>__format__</code>과
+연결된다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">sample</span><span class="p">,</span> <span class="n">od</span> <span class="o">=</span> <span class="s1">'S01'</span><span class="p">,</span> <span class="mf">0.83456</span>
+<span class="k">assert</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">sample</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">od</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">'</span> <span class="o">==</span> <span class="s1">'S01: 0.835'</span>
+<span class="k">assert</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">od</span><span class="si">:</span><span class="s1">8.2f</span><span class="si">}</span><span class="s1">'</span> <span class="o">==</span> <span class="s1">'    0.83'</span>
+<span class="k">assert</span> <span class="s1">'</span><span class="si">%04d</span><span class="s1">'</span> <span class="o">%</span> <span class="mi">7</span> <span class="o">==</span> <span class="s1">'0007'</span>
+<span class="k">assert</span> <span class="sa">b</span><span class="s1">'</span><span class="si">%04d</span><span class="s1">'</span> <span class="o">%</span> <span class="mi">7</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">'0007'</span></code></pre>
+<p>bytes의 <code>%</code> 포매팅은 ASCII 기반 제한된 형식이며 str의
+<code>.format</code>이나 f-string과 동일하지 않다. 외부 입력을 f-string
+소스 코드로 실행하지 않는다. 로깅에서는 원시 문자열 대신 필요한 경우
+repr로 제어문자를 드러내고 민감 데이터는 제외한다.</p>
+<p><code>string.Template</code>, <code>textwrap</code>,
+<code>pprint</code>, <code>reprlib</code> 및 정규표현식은 III.01의 상세
+참조 대상으로 둔다.</p>
+<h3 id="정확한-호출-규칙과-자료형별-차이">10.9 정확한 호출 규칙과
+자료형별 차이</h3>
+<p><code>/</code> 왼쪽 인자는 위치로만 전달한다. <code>*</code> 뒤의
+인자는 키워드로 전달한다. 아래 표는 수신 객체 <code>self</code>를 제외한
+호출 형태이며, 대괄호는 생략 가능함을 뜻하는 문서 표기이지 Python 구문이
+아니다. <code>omitted</code>는 실제 기본값으로 전달할 문자열이 아니라
+인자를 생략하라는 뜻이다.</p>
+<p><code>hex</code>의 sep 및 bytes_per_sep는 키워드로 전달할 수 있다.
+<code>sep</code>을 생략하면 그룹 구분자를 삽입하지 않는다. 동일한 호출
+규칙은 한 행으로 묶었다. CPython 3.13.5에서 introspection 가능한
+메서드는 실제 시그니처를 사용했다.</p>
+<p>나머지는 문서형 호출 표기이며 일부 인자 제약을 실행 검사했다.</p>
+<p><strong>검색과 비교</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>자료형</th>
+<th>메서드</th>
+<th>호출 규칙</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>count</code></td>
+<td><code>(sub[, start[, end]], /)</code></td>
+</tr>
+<tr class="even">
+<td>str, bytes, bytearray</td>
+<td><code>endswith</code></td>
+<td><code>(suffix[, start[, end]], /)</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>find</code></td>
+<td><code>(sub[, start[, end]], /)</code></td>
+</tr>
+<tr class="even">
+<td>str, bytes, bytearray</td>
+<td><code>index</code></td>
+<td><code>(sub[, start[, end]], /)</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>rfind</code></td>
+<td><code>(sub[, start[, end]], /)</code></td>
+</tr>
+<tr class="even">
+<td>str, bytes, bytearray</td>
+<td><code>rindex</code></td>
+<td><code>(sub[, start[, end]], /)</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>startswith</code></td>
+<td><code>(prefix[, start[, end]], /)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>분리와 결합</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>자료형</th>
+<th>메서드</th>
+<th>호출 규칙</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>str</td>
+<td><code>join</code></td>
+<td><code>(iterable, /)</code></td>
+</tr>
+<tr class="even">
+<td>str, bytes, bytearray</td>
+<td><code>partition</code></td>
+<td><code>(sep, /)</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>rpartition</code></td>
+<td><code>(sep, /)</code></td>
+</tr>
+<tr class="even">
+<td>str, bytes, bytearray</td>
+<td><code>rsplit</code></td>
+<td><code>(sep=None, maxsplit=-1)</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>split</code></td>
+<td><code>(sep=None, maxsplit=-1)</code></td>
+</tr>
+<tr class="even">
+<td>str, bytes, bytearray</td>
+<td><code>splitlines</code></td>
+<td><code>(keepends=False)</code></td>
+</tr>
+<tr class="odd">
+<td>bytes, bytearray</td>
+<td><code>join</code></td>
+<td><code>(iterable_of_bytes, /)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>대소문자와 분류</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>자료형</th>
+<th>메서드</th>
+<th>호출 규칙</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>capitalize</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="even">
+<td>str</td>
+<td><code>casefold</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>isalnum</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="even">
+<td>str, bytes, bytearray</td>
+<td><code>isalpha</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>isascii</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="even">
+<td>str</td>
+<td><code>isdecimal</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>isdigit</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="even">
+<td>str</td>
+<td><code>isidentifier</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>islower</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="even">
+<td>str</td>
+<td><code>isnumeric</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="odd">
+<td>str</td>
+<td><code>isprintable</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="even">
+<td>str, bytes, bytearray</td>
+<td><code>isspace</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>istitle</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="even">
+<td>str, bytes, bytearray</td>
+<td><code>isupper</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>lower</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="even">
+<td>str, bytes, bytearray</td>
+<td><code>swapcase</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>title</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="even">
+<td>str, bytes, bytearray</td>
+<td><code>upper</code></td>
+<td><code>()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>치환과 정렬</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>자료형</th>
+<th>메서드</th>
+<th>호출 규칙</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>str</td>
+<td><code>center</code></td>
+<td><code>(width, fillchar=' ', /)</code></td>
+</tr>
+<tr class="even">
+<td>str, bytes, bytearray</td>
+<td><code>expandtabs</code></td>
+<td><code>(tabsize=8)</code></td>
+</tr>
+<tr class="odd">
+<td>str</td>
+<td><code>ljust</code></td>
+<td><code>(width, fillchar=' ', /)</code></td>
+</tr>
+<tr class="even">
+<td>str</td>
+<td><code>lstrip</code></td>
+<td><code>(chars=None, /)</code></td>
+</tr>
+<tr class="odd">
+<td>str</td>
+<td><code>maketrans</code></td>
+<td><code>(x[, y[, z]], /)</code></td>
+</tr>
+<tr class="even">
+<td>str, bytes, bytearray</td>
+<td><code>removeprefix</code></td>
+<td><code>(prefix, /)</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>removesuffix</code></td>
+<td><code>(suffix, /)</code></td>
+</tr>
+<tr class="even">
+<td>str</td>
+<td><code>replace</code></td>
+<td><code>(old, new, /, count=-1)</code></td>
+</tr>
+<tr class="odd">
+<td>str</td>
+<td><code>rjust</code></td>
+<td><code>(width, fillchar=' ', /)</code></td>
+</tr>
+<tr class="even">
+<td>str</td>
+<td><code>rstrip</code></td>
+<td><code>(chars=None, /)</code></td>
+</tr>
+<tr class="odd">
+<td>str</td>
+<td><code>strip</code></td>
+<td><code>(chars=None, /)</code></td>
+</tr>
+<tr class="even">
+<td>str</td>
+<td><code>translate</code></td>
+<td><code>(table, /)</code></td>
+</tr>
+<tr class="odd">
+<td>str, bytes, bytearray</td>
+<td><code>zfill</code></td>
+<td><code>(width, /)</code></td>
+</tr>
+<tr class="even">
+<td>bytes, bytearray</td>
+<td><code>center</code></td>
+<td><code>(width, fillchar=b' ', /)</code></td>
+</tr>
+<tr class="odd">
+<td>bytes, bytearray</td>
+<td><code>ljust</code></td>
+<td><code>(width, fillchar=b' ', /)</code></td>
+</tr>
+<tr class="even">
+<td>bytes, bytearray</td>
+<td><code>lstrip</code></td>
+<td><code>(bytes=None, /)</code></td>
+</tr>
+<tr class="odd">
+<td>bytes, bytearray</td>
+<td><code>maketrans</code></td>
+<td><code>(frm, to, /)</code></td>
+</tr>
+<tr class="even">
+<td>bytes, bytearray</td>
+<td><code>replace</code></td>
+<td><code>(old, new, count=-1, /)</code></td>
+</tr>
+<tr class="odd">
+<td>bytes, bytearray</td>
+<td><code>rjust</code></td>
+<td><code>(width, fillchar=b' ', /)</code></td>
+</tr>
+<tr class="even">
+<td>bytes, bytearray</td>
+<td><code>rstrip</code></td>
+<td><code>(bytes=None, /)</code></td>
+</tr>
+<tr class="odd">
+<td>bytes, bytearray</td>
+<td><code>strip</code></td>
+<td><code>(bytes=None, /)</code></td>
+</tr>
+<tr class="even">
+<td>bytes, bytearray</td>
+<td><code>translate</code></td>
+<td><code>(table, /, delete=b'')</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>인코딩과 포매팅</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>자료형</th>
+<th>메서드</th>
+<th>호출 규칙</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>str</td>
+<td><code>encode</code></td>
+<td><code>(encoding='utf-8', errors='strict')</code></td>
+</tr>
+<tr class="even">
+<td>str</td>
+<td><code>format</code></td>
+<td><code>(*args, **kwargs)</code></td>
+</tr>
+<tr class="odd">
+<td>str</td>
+<td><code>format_map</code></td>
+<td><code>(mapping, /)</code></td>
+</tr>
+<tr class="even">
+<td>bytes, bytearray</td>
+<td><code>decode</code></td>
+<td><code>(encoding='utf-8', errors='strict')</code></td>
+</tr>
+<tr class="odd">
+<td>bytes, bytearray</td>
+<td><code>fromhex</code></td>
+<td><code>(string, /)</code></td>
+</tr>
+<tr class="even">
+<td>bytes, bytearray, memoryview</td>
+<td><code>hex</code></td>
+<td><code>([sep,] bytes_per_sep=1)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>bytearray 제자리 변경</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>자료형</th>
+<th>메서드</th>
+<th>호출 규칙</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>bytearray</td>
+<td><code>append</code></td>
+<td><code>(item, /)</code></td>
+</tr>
+<tr class="even">
+<td>bytearray</td>
+<td><code>clear</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="odd">
+<td>bytearray</td>
+<td><code>copy</code></td>
+<td><code>()</code></td>
+</tr>
+<tr class="even">
+<td>bytearray</td>
+<td><code>extend</code></td>
+<td><code>(iterable_of_ints, /)</code></td>
+</tr>
+<tr class="odd">
+<td>bytearray</td>
+<td><code>insert</code></td>
+<td><code>(index, item, /)</code></td>
+</tr>
+<tr class="even">
+<td>bytearray</td>
+<td><code>pop</code></td>
+<td><code>(index=-1, /)</code></td>
+</tr>
+<tr class="odd">
+<td>bytearray</td>
+<td><code>remove</code></td>
+<td><code>(value, /)</code></td>
+</tr>
+<tr class="even">
+<td>bytearray</td>
+<td><code>reverse</code></td>
+<td><code>()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>bytearray</code>의 텍스트 유사 메서드는 원본을 변경하지 않는다.
+다만 <code>append</code>, <code>extend</code>, <code>insert</code>,
+<code>clear</code>, <code>reverse</code>, <code>remove</code>,
+<code>pop</code>은 제자리 변경이며 <code>pop</code>만 제거한 정수를
+반환한다.</p>
+<p><code>copy</code>는 별도 객체를 반환한다.
+<code>bytearray.partition</code>의 세 원소와 <code>split</code>의 각
+원소는 bytearray이다. 혼합 결합에서는 왼쪽 피연산자에 따라 결과가
+달라진다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">assert</span> <span class="nb">type</span><span class="p">(</span><span class="sa">b</span><span class="s1">'A'</span> <span class="o">+</span> <span class="nb">bytearray</span><span class="p">(</span><span class="sa">b</span><span class="s1">'C'</span><span class="p">))</span> <span class="ow">is</span> <span class="nb">bytes</span>
+<span class="k">assert</span> <span class="nb">type</span><span class="p">(</span><span class="nb">bytearray</span><span class="p">(</span><span class="sa">b</span><span class="s1">'A'</span><span class="p">)</span> <span class="o">+</span> <span class="sa">b</span><span class="s1">'C'</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">bytearray</span>
+<span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">bytearray</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">bytearray</span><span class="p">(</span><span class="sa">b</span><span class="s1">'A:C'</span><span class="p">)</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="sa">b</span><span class="s1">':'</span><span class="p">))</span>
+<span class="k">assert</span> <span class="s1">'AAA'</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'T'</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'TAA'</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="sa">b</span><span class="s1">'AAA'</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="sa">b</span><span class="s1">'A'</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'T'</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+    <span class="k">pass</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'bytes.replace count is positional-only'</span><span class="p">)</span></code></pre>
+<h3 id="format-specification-mini-language">10.10 Format Specification
+Mini-Language</h3>
+<p>Replacement field는 값의 선택과 표현 방식을 분리한다.
+<code>f'{od:08.3f}'</code>에서 <code>od</code>는 평가할 표현식이고
+<code>08.3f</code>는 표현 규칙이다. 폭은 최소 폭이며 결과를 잘라내지
+않는다. 문자열의 precision은 최대 문자 수, <code>f</code>에서는 소수점
+이하 자리 수, <code>g</code>에서는 유효 숫자 수이다.</p>
+<p>표시를 반올림해도 원래 측정값은 바뀌지 않는다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>요소</th>
+<th>의미</th>
+<th>예시와 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>fill + align</td>
+<td>채움 문자, 좌/우/중앙 정렬 <code>&lt;</code>, <code>&gt;</code>,
+<code>^</code></td>
+<td><code>format('S1','-^6')</code> → <code>'--S1--'</code></td>
+</tr>
+<tr class="even">
+<td><code>=</code></td>
+<td>숫자 부호 뒤 패딩</td>
+<td><code>format(-7,'0=5d')</code> → <code>'-0007'</code></td>
+</tr>
+<tr class="odd">
+<td><code>+</code>, <code>-</code>, space</td>
+<td>부호 정책</td>
+<td><code>format(7,'+d')</code> → <code>'+7'</code></td>
+</tr>
+<tr class="even">
+<td><code>z</code></td>
+<td>반올림 후 음의 0을 양의 0으로 (float 표현)</td>
+<td><code>format(-0.001,'z.2f')</code> → <code>'0.00'</code></td>
+</tr>
+<tr class="odd">
+<td><code>#</code></td>
+<td>대체 표현</td>
+<td><code>format(15,'#x')</code> → <code>'0xf'</code></td>
+</tr>
+<tr class="even">
+<td>width</td>
+<td>최소 폭</td>
+<td><code>format(12,'5d')</code> → <code>'   12'</code></td>
+</tr>
+<tr class="odd">
+<td><code>,</code>, <code>_</code></td>
+<td>숫자 그룹 구분</td>
+<td><code>format(12000,',d')</code> → <code>'12,000'</code></td>
+</tr>
+<tr class="even">
+<td><code>.precision</code></td>
+<td>표현 정밀도</td>
+<td><code>format(0.12345,'.3f')</code> → <code>'0.123'</code></td>
+</tr>
+<tr class="odd">
+<td>type</td>
+<td><code>s</code>, <code>d</code>, <code>b</code>, <code>o</code>,
+<code>x</code>, <code>X</code>, <code>c</code>, <code>e</code>,
+<code>E</code>, <code>f</code>, <code>F</code>, <code>g</code>,
+<code>G</code>, <code>n</code>, <code>%</code> 등</td>
+<td><code>format(0.125,'.1%')</code> → <code>'12.5%'</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>모든 옵션을 모든 자료형에 적용할 수 있는 것은 아니다.
+<code>n</code>은 locale에 의존하므로 기계 판독용 데이터 교환에는
+주의한다. <code>str.format</code>에서는 <code>{0}</code>,
+<code>{name}</code>, <code>{0.attr}</code>, <code>{0[key]}</code> 등의
+필드 접근이 가능하지만 f-string처럼 임의 Python 표현식을 평가하지
+않는다.</p>
+<p>literal brace는 <code>{{</code>와 <code>}}</code>로 표현한다. 외부
+템플릿을 신뢰하지 말고 허용 필드를 제한한다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">od</span> <span class="o">=</span> <span class="mf">0.123456</span>
+<span class="n">width</span><span class="p">,</span> <span class="n">precision</span> <span class="o">=</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">4</span>
+<span class="k">assert</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">od</span><span class="si">:{</span><span class="n">width</span><span class="si">}</span><span class="s1">.</span><span class="si">{</span><span class="n">precision</span><span class="si">}</span><span class="s1">f</span><span class="si">}</span><span class="s1">'</span> <span class="o">==</span> <span class="s1">'   0.1235'</span>
+<span class="k">assert</span> <span class="nb">format</span><span class="p">(</span><span class="o">-</span><span class="mf">0.001</span><span class="p">,</span> <span class="s1">'z.2f'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'0.00'</span>
+<span class="k">assert</span> <span class="s1">'</span><span class="si">{sample}</span><span class="s1">: </span><span class="si">{value:.3g}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">sample</span><span class="o">=</span><span class="s1">'S1'</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">od</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'S1: 0.123'</span>
+<span class="k">assert</span> <span class="s1">'{{</span><span class="si">{}</span><span class="s1">}}'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s1">'S1'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'</span><span class="si">{S1}</span><span class="s1">'</span></code></pre>
+<h2 id="관련-주제-master-toc-id">11. 관련 주제 (Master TOC ID)</h2>
+<ul>
+<li>III.01 Text Processing &amp; Regular Expressions — 정규표현식,
+string, textwrap, pprint</li>
+<li>III.02 File, Directory &amp; Stream I/O — 스트림 계층 및 파일
+API</li>
+<li>III.03 Binary Data, Archives &amp; Compression — struct 상세와
+압축</li>
+<li>III.04 Serialization &amp; Data Exchange — CSV/JSON/pickle 및 교환
+규약</li>
+<li>VI.03 Arrays, Memory &amp; Buffer Protocol — 다차원 배열, 복사와
+공유, 성능</li>
+<li>Q.02 Built-in Types &amp; Methods — API 색인</li>
+</ul>
+<h2 id="공식-reference">12. 공식 Reference</h2>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/stdtypes.html">Built-in Types
+(Python 3.13)</a></li>
+<li><a href="https://docs.python.org/3.13/howto/unicode.html">Unicode
+HOWTO</a></li>
+<li><a href="https://docs.python.org/3.13/library/codecs.html">codecs</a></li>
+<li><a href="https://docs.python.org/3.13/library/unicodedata.html">unicodedata</a></li>
+<li><a href="https://docs.python.org/3.13/library/io.html">io</a></li>
+<li><a href="https://docs.python.org/3.13/library/struct.html">struct</a></li>
+<li><a href="https://docs.python.org/3.13/library/string.html#format-string-syntax">Format
+String Syntax</a></li>
+<li><a href="https://docs.python.org/3.13/library/functions.html">Built-in
+Functions</a></li>
+<li><a href="https://docs.python.org/3.13/library/pathlib.html">pathlib</a></li>
+<li><a href="https://docs.python.org/3.13/reference/lexical_analysis.html">Lexical
+analysis</a></li>
+<li><a href="https://docs.python.org/3.13/c-api/buffer.html">Buffer
+protocol</a></li>
+<li><a href="https://www.unicode.org/reports/tr29/">Unicode UAX
+#29</a></li>
+</ul>
+<p>검증 범위: Python 3.13.5에서 companion 프로그램, 본문 코드, 대표 API
+표 예시 및 공개 메서드 이름 집합을 검사했다. 모든 자료형별 인자·예외
+조합을 전수 검증한 것은 아니다. 현재는 원고 검토 단계이며 WordPress
+작업은 수행하지 않는다. 아래 검증 기록과 이전 Pilot 검증 기록을
+구분한다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="numbers-operators.html">← Previous: I.03 Numbers &amp; Operators</a><a href="collections.html">Next →: I.05 Collections</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

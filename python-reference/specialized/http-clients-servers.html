@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>V.02 HTTP Clients &amp; Servers</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Specialized Python › V.02</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-파일을-열듯-연구-서버의-데이터를-읽을-수-있을까">1.
+들어가며 — 파일을 열듯 연구 서버의 데이터를 읽을 수 있을까?</a></li><li class="h2"><a href="#v.02.01-urllib-and-url-parsing-url의-구조">2. V.02.01 urllib and
+URL parsing — URL의 구조</a></li><li class="h3"><a href="#url은-무엇을-지정하는가">2.1 URL은 무엇을 지정하는가?</a></li><li class="h3"><a href="#unicode-percent-encoding-query-parameter">2.2 Unicode, percent
+encoding, query parameter</a></li><li class="h3"><a href="#상대-url과-신뢰-경계">2.3 상대 URL과 신뢰 경계</a></li><li class="h2"><a href="#v.02.02-http-client-서버에-요청하기">3. V.02.02 HTTP client —
+서버에 요청하기</a></li><li class="h3"><a href="#http-메시지와-메서드">3.1 HTTP 메시지와 메서드</a></li><li class="h3"><a href="#urllib.request와-http.client의-역할">3.2 urllib.request와
+http.client의 역할</a></li><li class="h3"><a href="#응답을-python-객체로-바꾸는-과정">3.3 응답을 Python 객체로
+바꾸는 과정</a></li><li class="h3"><a href="#http-오류와-통신-오류">3.4 HTTP 오류와 통신 오류</a></li><li class="h2"><a href="#v.02.03-http-server-요청을-처리하는-프로그램">4. V.02.03 HTTP
+server — 요청을 처리하는 프로그램</a></li><li class="h3"><a href="#서버와-handler의-역할">4.1 서버와 Handler의 역할</a></li><li class="h3"><a href="#정적-파일-서버와-데이터-api">4.2 정적 파일 서버와 데이터
+API</a></li><li class="h2"><a href="#v.02.04-requestresponse-and-security-계약과-보안">5. V.02.04
+Request/response and security — 계약과 보안</a></li><li class="h3"><a href="#상태-코드와-응용-프로그램의-상태">5.1 상태 코드와 응용
+프로그램의 상태</a></li><li class="h3"><a href="#timeout-retry-idempotency">5.2 Timeout, retry, idempotency</a></li><li class="h3"><a href="#http-보안의-여러-책임">5.3 HTTP 보안의 여러 책임</a></li><li class="h3"><a href="#연구-데이터-api와-rest">5.4 연구 데이터 API와 REST</a></li><li class="h2"><a href="#종합-실습-od600-측정-서비스">6. 종합 실습 — OD600 측정
+서비스</a></li><li class="h3"><a href="#계약을-먼저-정한다">6.1 계약을 먼저 정한다</a></li><li class="h3"><a href="#무엇을-확인했는가">6.2 무엇을 확인했는가?</a></li><li class="h3"><a href="#다른-과학-분야에-적용하기">6.3 다른 과학 분야에 적용하기</a></li><li class="h2"><a href="#quick-reference">7. Quick Reference</a></li><li class="h2"><a href="#학습-과제-및-knowledge-guide">8. 학습 과제 및 Knowledge
+Guide</a></li><li class="h3"><a href="#직접-실행하기">8.1 직접 실행하기</a></li><li class="h3"><a href="#knowledge-guide">8.2 Knowledge Guide</a></li><li class="h2"><a href="#faq">9. FAQ</a></li><li class="h3"><a href="#q1.-http와-tcp는-같은-것인가">Q1. HTTP와 TCP는 같은 것인가?</a></li><li class="h3"><a href="#q2.-json이면-안전하고-정확한-데이터인가">Q2. JSON이면 안전하고
+정확한 데이터인가?</a></li><li class="h3"><a href="#q3.-http-200은-분석-결과가-옳다는-뜻인가">Q3. HTTP 200은 분석
+결과가 옳다는 뜻인가?</a></li><li class="h3"><a href="#q4.-http.server를-실험실에서-공개해도-되는가">Q4. http.server를
+실험실에서 공개해도 되는가?</a></li><li class="h3"><a href="#q5.-timeout-후-무조건-다시-요청해도-되는가">Q5. timeout 후
+무조건 다시 요청해도 되는가?</a></li><li class="h3"><a href="#q6.-url이-파싱되면-접속해도-안전한가">Q6. URL이 파싱되면
+접속해도 안전한가?</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">V.02 · Specialized Python · Python 3.13</div><h1 id="v.02-http-clients-servers">V.02 HTTP Clients &amp; Servers</h1>
+<p>Python 3.13 · Specialized Python · 심화 원고 v2.0</p>
+<h2 id="들어가며-파일을-열듯-연구-서버의-데이터를-읽을-수-있을까">1.
+들어가며 — 파일을 열듯 연구 서버의 데이터를 읽을 수 있을까?</h2>
+<p>유전자 발현 데이터나 현미경 영상의 메타데이터가 연구소의 서버에
+저장되어 있다고 하자. 파일을 직접 복사하는 대신 시료 번호를 지정해
+서버에 요청하면 필요한 기록을 받을 수 있다. 서버는 그 요청을 이해하고
+접근 권한을 확인하며 결과 또는 오류를 돌려준다. 여기서 중요한 것은
+단순한 통신이 아니라 두 프로그램이 공유하는 요청과 응답의 의미이다.</p>
+<p>V.01에서 소켓과 TCP, TLS를 학습했다. TCP는 순서 있는 바이트 스트림을
+제공하지만 그 바이트가 시료 조회인지 분석 요청인지는 알지 못한다.
+HTTP(Hypertext Transfer Protocol)는 그 위에서 자원에 대한 요청과 응답의
+의미를 정한다. HTTPS는 TLS로 HTTP 통신을 보호한다. HTTP/1.1과 HTTP/2는
+일반적으로 TCP를 사용하며 HTTP/3은 QUIC 위에서 동작한다. 본 장의 표준
+라이브러리 실습은 HTTP/1.x에 한정한다.</p>
+<blockquote>
+<p><strong>학습 목표</strong> — URL을 구성하고 분해하는 방법, HTTP
+클라이언트와 서버의 책임, 상태 코드와 데이터 계약, 보안 및 실패 처리
+방법을 이해한다. 모든 실행 실습은 외부 접속 없이 loopback에서 수행한다.
+실제 서비스의 인증·운영을 완성하는 과정은 아니다.</p>
+</blockquote>
+<figure>
+<img alt="그림 V02-F01. 연구 클라이언트와 HTTP 서비스의 관계" src="../figures/V02-F01.svg"/>
+<figcaption aria-hidden="true">그림 V02-F01. 연구 클라이언트와 HTTP
+서비스의 관계</figcaption>
+<p class="figure-zoom"><a href="../figures/V02-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="v.02.01-urllib-and-url-parsing-url의-구조">2. V.02.01 urllib and
+URL parsing — URL의 구조</h2>
+<h3 id="url은-무엇을-지정하는가">2.1 URL은 무엇을 지정하는가?</h3>
+<p><code>https://example.org:443/api/measurements?sample=S01#result</code>를
+살펴보자. scheme은 접근 방식, authority는 서버의 이름과 선택적인 포트,
+path는 자원에 대한 경로, query는 요청에 전달할 추가 정보이다. fragment는
+보통 클라이언트에서 문서 내부 위치를 나타내며 HTTP 요청 대상으로
+전송되지 않는다. URL의 경로가 반드시 서버 파일 시스템의 실제 경로라는
+뜻은 아니다. 서버는 이 경로를 프로그램의 함수에 연결할 수 있다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>구성</th>
+<th>예</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>scheme</td>
+<td>https</td>
+<td>접근 방식</td>
+</tr>
+<tr class="even">
+<td>hostname</td>
+<td>example.org</td>
+<td>서버 이름</td>
+</tr>
+<tr class="odd">
+<td>port</td>
+<td>443</td>
+<td>접속 포트</td>
+</tr>
+<tr class="even">
+<td>path</td>
+<td>/api/measurements</td>
+<td>자원 경로</td>
+</tr>
+<tr class="odd">
+<td>query</td>
+<td>sample=S01</td>
+<td>조회 조건</td>
+</tr>
+<tr class="even">
+<td>fragment</td>
+<td>result</td>
+<td>클라이언트 내부 참조</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>urllib</code>는 하나의 함수가 아니라 URL 처리와 요청 등의 하위
+모듈을 포함하는 패키지이다. <code>urllib.parse</code>는 문자열을 구성
+요소로 분리하고 결합한다. 실제 서버에 연결하는 기능은
+<code>urllib.request</code>가 담당한다.</p>
+<figure>
+<img alt="그림 V02-F02. URL 해석의 책임 분리" src="../figures/V02-F02.svg"/>
+<figcaption aria-hidden="true">그림 V02-F02. URL 해석의 책임
+분리</figcaption>
+<p class="figure-zoom"><a href="../figures/V02-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 V02-E01 — URL 분해</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlsplit</span><span class="p">,</span> <span class="n">parse_qs</span>
+<span class="n">u</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="s1">'https://example.org:443/api/measurements?sample=S01&amp;sample=S02#result'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">scheme</span><span class="p">,</span> <span class="n">u</span><span class="o">.</span><span class="n">hostname</span><span class="p">,</span> <span class="n">u</span><span class="o">.</span><span class="n">port</span><span class="p">,</span> <span class="n">u</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">u</span><span class="o">.</span><span class="n">fragment</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">parse_qs</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">query</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">parse_qs</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">query</span><span class="p">)[</span><span class="s1">'sample'</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'S01'</span><span class="p">,</span> <span class="s1">'S02'</span><span class="p">]</span></code></pre>
+<p>실행 결과 (환경에 따라 달라질 수 있음):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>https example.org 443 /api/measurements result
+{'sample': ['S01', 'S02']}</code></pre>
+<h3 id="unicode-percent-encoding-query-parameter">2.2 Unicode, percent
+encoding, query parameter</h3>
+<p>URL에 한글 시료명과 공백을 포함하려면 문자열을 단순 연결하기보다 구성
+요소에 맞는 인코딩을 사용해야 한다. UTF-8 바이트를 <code>%HH</code>로
+나타내는 percent encoding과 JSON의 문자열 표현은 서로 다르다.
+<code>quote()</code>는 URL 경로 등에 사용할 수 있고,
+<code>urlencode()</code>는 키와 값의 모음을 query 문자열로 변환한다.
+기본적으로 공백은 <code>urlencode()</code>에서 <code>+</code>로 표현되고
+<code>quote()</code>에서는 <code>%20</code>으로 표현된다.
+<code>doseq=True</code>는 목록 값을 반복 키로 표현한다. 빈 값도 계약에
+중요하다면 <code>parse_qs(..., keep_blank_values=True)</code>를
+사용한다. 필드 수를 제한하려면 <code>max_num_fields</code>를 지정할 수
+있다.</p>
+<p>경로의 개별 식별자에 <code>/</code>가 포함될 수 있는 경우
+<code>quote(value, safe='')</code>로 표현하되 서버의 경로 해석 정책도
+확인해야 한다. 문자열 전체를 한 번에 인코딩하면 구분자까지 변환되어
+의도와 다른 URL이 만들어질 수 있다.</p>
+<p><strong>실행 예제 V02-E02 — query 인코딩과 복원</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlencode</span><span class="p">,</span> <span class="n">parse_qs</span><span class="p">,</span> <span class="n">quote</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">urlencode</span><span class="p">({</span><span class="s1">'sample'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'시료 A'</span><span class="p">,</span> <span class="s1">'S02'</span><span class="p">],</span> <span class="s1">'note'</span><span class="p">:</span> <span class="s1">'A+B'</span><span class="p">},</span> <span class="n">doseq</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">parse_qs</span><span class="p">(</span><span class="n">q</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">quote</span><span class="p">(</span><span class="s1">'A/B'</span><span class="p">,</span> <span class="n">safe</span><span class="o">=</span><span class="s1">''</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">parse_qs</span><span class="p">(</span><span class="n">q</span><span class="p">)[</span><span class="s1">'note'</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'A+B'</span><span class="p">]</span></code></pre>
+<p>실행 결과 (환경에 따라 달라질 수 있음):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>sample=%EC%8B%9C%EB%A3%8C+A&amp;sample=S02&amp;note=A%2BB
+{'sample': ['시료 A', 'S02'], 'note': ['A+B']}
+A%2FB</code></pre>
+<h3 id="상대-url과-신뢰-경계">2.3 상대 URL과 신뢰 경계</h3>
+<p><code>urljoin(base, reference)</code>는 상대 참조를 해석한다. 그러나
+절대 URL이나 <code>//host/path</code>를 전달하면 기준 URL의 호스트가
+바뀔 수 있다. 외부 사용자가 제공한 문자열에 이 함수를 적용할 때 기준
+서버가 유지될 것이라고 가정해서는 안 된다. <code>urlsplit()</code> 역시
+보안 검증기가 아니다. scheme, hostname, port, 사용자 정보, 리다이렉트 및
+실제 네트워크 접속 대상에 관한 정책을 별도로 적용한다. 특히 서버가
+사용자가 지정한 URL을 대신 읽는 기능은 SSRF(Server-Side Request Forgery)
+위험이 있다. 가능하면 승인된 서비스 식별자와 고정 endpoint를
+사용한다.</p>
+<p><strong>실행 예제 V02-E03 — 상대 참조와 호스트 변경</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urljoin</span><span class="p">,</span> <span class="n">urlsplit</span>
+<span class="n">base</span> <span class="o">=</span> <span class="s1">'https://example.org/api/'</span>
+<span class="k">for</span> <span class="n">ref</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'measurements'</span><span class="p">,</span> <span class="s1">'/health'</span><span class="p">,</span> <span class="s1">'//example.net/data'</span><span class="p">):</span>
+    <span class="n">joined</span> <span class="o">=</span> <span class="n">urljoin</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">ref</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">joined</span><span class="p">,</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">joined</span><span class="p">)</span><span class="o">.</span><span class="n">hostname</span> <span class="o">==</span> <span class="s1">'example.org'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (환경에 따라 달라질 수 있음):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>https://example.org/api/measurements True
+https://example.org/health True
+https://example.net/data False</code></pre>
+<h2 id="v.02.02-http-client-서버에-요청하기">3. V.02.02 HTTP client —
+서버에 요청하기</h2>
+<h3 id="http-메시지와-메서드">3.1 HTTP 메시지와 메서드</h3>
+<p>HTTP/1.1 요청은 요청 줄, 헤더, 빈 줄, 선택적인 본문으로 표현할 수
+있다. 응답은 상태 줄, 헤더, 빈 줄, 선택적인 본문으로 이루어진다. 본문
+경계는 Content-Length, 전송 인코딩, 메서드 및 상태 코드의 규칙 등으로
+결정된다. Python HTTP 라이브러리가 이러한 처리의 상당 부분을 담당하므로
+V.01의 소켓 프레이밍을 직접 재구현할 필요는 없다.</p>
+<p>다음은 설명용 요청이다. 실제 전송에서는 줄 구분에 CRLF가
+사용된다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>GET /api/measurements?sample=S01 HTTP/1.1
+Host: example.org
+Accept: application/json
+</code></pre>
+<p><code>Accept</code>는 클라이언트가 원하는 표현을 알리고
+<code>Content-Type</code>은 보내는 표현의 유형을 알린다.
+<code>Content-Length</code>는 문자의 개수가 아닌 바이트 길이이다.
+<code>Authorization</code>은 자격 증명을 전달하는 헤더이며 로그에 그대로
+남겨서는 안 된다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>메서드</th>
+<th>일반적 의미</th>
+<th>안전성 및 멱등성</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GET</td>
+<td>자원 표현 조회</td>
+<td>안전, 멱등</td>
+</tr>
+<tr class="even">
+<td>HEAD</td>
+<td>GET에 대응하는 헤더 조회</td>
+<td>안전, 멱등</td>
+</tr>
+<tr class="odd">
+<td>POST</td>
+<td>서버가 정한 처리 요청</td>
+<td>일반적으로 멱등 보장 없음</td>
+</tr>
+<tr class="even">
+<td>PUT</td>
+<td>지정 자원의 생성 또는 대체</td>
+<td>멱등</td>
+</tr>
+<tr class="odd">
+<td>PATCH</td>
+<td>부분 변경</td>
+<td>일반적으로 멱등 보장 없음</td>
+</tr>
+<tr class="even">
+<td>DELETE</td>
+<td>지정 자원과의 연결 제거</td>
+<td>멱등</td>
+</tr>
+</tbody>
+</table></div>
+<p>안전한 메서드는 요청의 의미가 읽기 중심이라는 뜻이며 서버 내부
+로그까지 쓰지 않는다는 의미는 아니다. 멱등성은 같은 요청을 여러 번
+수행할 때 의도한 서버 상태에 미치는 효과가 한 번 수행했을 때와 같다는
+뜻이다. 응답 상태까지 같을 필요는 없다. 메서드 이름만 정했다고 실제 서버
+구현이 계약을 준수하는 것은 아니다.</p>
+<figure>
+<img alt="그림 V02-F03. HTTP 요청과 응답의 정보 구조" src="../figures/V02-F03.svg"/>
+<figcaption aria-hidden="true">그림 V02-F03. HTTP 요청과 응답의 정보
+구조</figcaption>
+<p class="figure-zoom"><a href="../figures/V02-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="urllib.request와-http.client의-역할">3.2 urllib.request와
+http.client의 역할</h3>
+<p><code>urllib.request.urlopen()</code>은 URL을 열고 응답 객체를
+반환하는 고수준 인터페이스이다. <code>Request</code> 객체로 메서드,
+헤더, 본문을 지정할 수 있다. <code>http.client.HTTPConnection</code>과
+<code>HTTPSConnection</code>은 연결과 요청을 보다 직접적으로 제어할 때
+사용한다. 보통 애플리케이션에서는 고수준 라이브러리를 먼저 고려한다.
+외부 패키지인 Requests와 HTTPX는 별도 설치가 필요하며 이번 실행
+예제에서는 사용하지 않는다.</p>
+<p>실습을 위해 모든 예제에서 동일한 방식으로 로컬 서버를 준비한다.
+운영체제가 포트를 선택하도록 0을 지정하고 서버의 작업 스레드를 시작한다.
+서버 종료는 요청 처리 스레드와 다른 스레드에서 수행하며 연결과 소켓을
+닫는다. 아래 보조 모듈은 실행 예제에서 공유한다. 각 예제는 같은
+디렉터리에 이 모듈이 있을 때 실행 가능하다.</p>
+<p><strong>공유 보조 모듈 local_http.py — 단독 실행 예제가 아니라 다른
+예제에서 import하는 구성 모듈</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">http.server</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseHTTPRequestHandler</span><span class="p">,</span> <span class="n">ThreadingHTTPServer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">threading</span><span class="w"> </span><span class="kn">import</span> <span class="n">Thread</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Handler</span><span class="p">(</span><span class="n">BaseHTTPRequestHandler</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">log_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
+        <span class="k">pass</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">do_GET</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="o">==</span> <span class="s1">'/data'</span><span class="p">:</span>
+            <span class="n">status</span><span class="p">,</span> <span class="n">data</span> <span class="o">=</span> <span class="mi">200</span><span class="p">,</span> <span class="p">{</span><span class="s1">'sample'</span><span class="p">:</span> <span class="s1">'S01'</span><span class="p">,</span> <span class="s1">'raw_od'</span><span class="p">:</span> <span class="mf">0.32</span><span class="p">}</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">status</span><span class="p">,</span> <span class="n">data</span> <span class="o">=</span> <span class="mi">404</span><span class="p">,</span> <span class="p">{</span><span class="s1">'error'</span><span class="p">:</span> <span class="s1">'not found'</span><span class="p">}</span>
+        <span class="n">body</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">send_response</span><span class="p">(</span><span class="n">status</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">send_header</span><span class="p">(</span><span class="s1">'Content-Type'</span><span class="p">,</span> <span class="s1">'application/json'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">send_header</span><span class="p">(</span><span class="s1">'Content-Length'</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">body</span><span class="p">)))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">end_headers</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">wfile</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+
+<span class="nd">@contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">local_server</span><span class="p">(</span><span class="n">handler</span><span class="o">=</span><span class="n">Handler</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">ThreadingHTTPServer</span><span class="p">((</span><span class="s1">'127.0.0.1'</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">handler</span><span class="p">)</span> <span class="k">as</span> <span class="n">server</span><span class="p">:</span>
+        <span class="n">thread</span> <span class="o">=</span> <span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">server</span><span class="o">.</span><span class="n">serve_forever</span><span class="p">,</span> <span class="n">kwargs</span><span class="o">=</span><span class="p">{</span><span class="s1">'poll_interval'</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">})</span>
+        <span class="n">thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="sa">f</span><span class="s1">'http://127.0.0.1:</span><span class="si">{</span><span class="n">server</span><span class="o">.</span><span class="n">server_port</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="n">server</span><span class="o">.</span><span class="n">server_port</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="n">server</span><span class="o">.</span><span class="n">shutdown</span><span class="p">()</span>
+            <span class="n">thread</span><span class="o">.</span><span class="n">join</span><span class="p">()</span></code></pre>
+<p><strong>실행 예제 V02-E04 — urllib 요청 및 JSON 응답</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">Request</span><span class="p">,</span> <span class="n">build_opener</span><span class="p">,</span> <span class="n">ProxyHandler</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">local_http</span><span class="w"> </span><span class="kn">import</span> <span class="n">local_server</span>
+<span class="k">with</span> <span class="n">local_server</span><span class="p">()</span> <span class="k">as</span> <span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">_</span><span class="p">):</span>
+    <span class="n">opener</span> <span class="o">=</span> <span class="n">build_opener</span><span class="p">(</span><span class="n">ProxyHandler</span><span class="p">({}))</span>  <span class="c1"># 로컬 실습에는 프록시를 사용하지 않는다.</span>
+    <span class="n">req</span> <span class="o">=</span> <span class="n">Request</span><span class="p">(</span><span class="n">base</span> <span class="o">+</span> <span class="s1">'/data'</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s1">'Accept'</span><span class="p">:</span> <span class="s1">'application/json'</span><span class="p">})</span>
+    <span class="k">with</span> <span class="n">opener</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">req</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get_content_type</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'application/json'</span>
+        <span class="n">raw</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1025</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">1024</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">status</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">raw</span><span class="p">))</span></code></pre>
+<p>실행 결과 (환경에 따라 달라질 수 있음):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>200 {'sample': 'S01', 'raw_od': 0.32}</code></pre>
+<p><strong>실행 예제 V02-E05 — http.client 연결과 응답 수신</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">http.client</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPConnection</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">local_http</span><span class="w"> </span><span class="kn">import</span> <span class="n">local_server</span>
+<span class="k">with</span> <span class="n">local_server</span><span class="p">()</span> <span class="k">as</span> <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">port</span><span class="p">):</span>
+    <span class="n">conn</span> <span class="o">=</span> <span class="n">HTTPConnection</span><span class="p">(</span><span class="s1">'127.0.0.1'</span><span class="p">,</span> <span class="n">port</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">conn</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="s1">'GET'</span><span class="p">,</span> <span class="s1">'/data'</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">conn</span><span class="o">.</span><span class="n">getresponse</span><span class="p">()</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">status</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">reason</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></code></pre>
+<p>실행 결과 (환경에 따라 달라질 수 있음):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>200 OK {"sample": "S01", "raw_od": 0.32}</code></pre>
+<h3 id="응답을-python-객체로-바꾸는-과정">3.3 응답을 Python 객체로
+바꾸는 과정</h3>
+<p>HTTP 응답의 본문은 바이트이다. 텍스트라면 적합한 문자 인코딩으로
+해석하고 JSON이라면 JSON 파서로 구조화한다. <code>json.loads()</code>는
+bytes 입력도 처리할 수 있다. 그러나 JSON 파싱 성공은 과학 데이터 계약의
+충족을 뜻하지 않는다. 예를 들어 <code>raw_od</code>가 숫자인지,
+유한값인지, 단위가 맞는지, 시료 식별자가 일치하는지 확인해야 한다.
+Content-Type이 기대한 유형인지 검사하고 응답 크기를 제한한다. 크기가 큰
+파일은 작은 청크로 읽어 저장하며 필요하면 해시를 계산한다. 응답 전체를
+무조건 메모리에 적재하면 메모리 고갈 위험이 있다.</p>
+<figure>
+<img alt="그림 V02-F04. HTTP 본문에서 연구 데이터 객체까지" src="../figures/V02-F04.svg"/>
+<figcaption aria-hidden="true">그림 V02-F04. HTTP 본문에서 연구 데이터
+객체까지</figcaption>
+<p class="figure-zoom"><a href="../figures/V02-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="http-오류와-통신-오류">3.4 HTTP 오류와 통신 오류</h3>
+<p><code>urllib.error.HTTPError</code>는 서버가 보낸 오류 응답 등에 대해
+발생하며 <code>URLError</code>의 하위 클래스이다. 따라서 두 예외를
+별도로 처리할 때 HTTPError를 먼저 잡는다. HTTPError는 응답처럼 본문을
+읽을 수도 있으므로 닫아야 한다. <code>URLError</code>는 주소 해석이나
+접속 등 여러 원인으로 발생할 수 있으며 <code>reason</code>을 조사한다.
+응답 읽기 도중 발생하는 TimeoutError 또는 HTTPException 등은 별도의 처리
+대상일 수 있다. 오류 원문을 그대로 사용자에게 공개하거나 자격 증명이
+포함된 URL을 로그에 남기지 않는다.</p>
+<p><strong>실행 예제 V02-E06 — HTTP 404 오류 응답 처리</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.error</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPError</span><span class="p">,</span> <span class="n">URLError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_opener</span><span class="p">,</span> <span class="n">ProxyHandler</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">local_http</span><span class="w"> </span><span class="kn">import</span> <span class="n">local_server</span>
+<span class="k">with</span> <span class="n">local_server</span><span class="p">()</span> <span class="k">as</span> <span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">_</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">build_opener</span><span class="p">(</span><span class="n">ProxyHandler</span><span class="p">({}))</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">base</span> <span class="o">+</span> <span class="s1">'/missing'</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'expected HTTP error'</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">HTTPError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1024</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span>
+            <span class="k">assert</span> <span class="n">e</span><span class="o">.</span><span class="n">code</span> <span class="o">==</span> <span class="mi">404</span>
+    <span class="k">except</span> <span class="n">URLError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'unexpected transport failure'</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span></code></pre>
+<p>실행 결과 (환경에 따라 달라질 수 있음):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>404 {"error": "not found"}</code></pre>
+<h2 id="v.02.03-http-server-요청을-처리하는-프로그램">4. V.02.03 HTTP
+server — 요청을 처리하는 프로그램</h2>
+<h3 id="서버와-handler의-역할">4.1 서버와 Handler의 역할</h3>
+<p><code>HTTPServer</code>는 소켓 연결을 받고
+<code>BaseHTTPRequestHandler</code>는 HTTP 메시지를 해석한 뒤 메서드에
+대응하는 <code>do_GET()</code>이나 <code>do_POST()</code>를 호출한다.
+<code>ThreadingHTTPServer</code>는 여러 요청을 스레드로 처리할 수 있다.
+요청이 들어올 때마다 handler 인스턴스가 만들어지므로 요청 간 공유 상태를
+관리하려면 별도 설계가 필요하다. III.08의 동시성과 IV.06의 자원 소유권을
+참고한다.</p>
+<p><code>self.path</code>에는 query까지 포함될 수 있다.
+<code>urlsplit(self.path)</code>로 경로와 query를 구별할 수 있다.
+<code>self.headers</code>로 헤더를 조사하며 <code>self.rfile</code>은
+요청 본문을 읽는 스트림, <code>self.wfile</code>은 응답을 쓰는
+스트림이다. <code>send_response()</code>로 상태 코드를 지정하고
+<code>send_header()</code>로 헤더를 설정한 뒤
+<code>end_headers()</code>를 호출한다. 이후 본문 바이트를 기록한다.
+HTTP/1.1 지속 연결을 직접 선택한다면 메시지 길이 및 연결 수명 규칙을
+정확하게 처리해야 한다. 이번 실습은 기본 HTTP/1.0 응답 설정을
+사용한다.</p>
+<blockquote>
+<p><strong>주의</strong> — Python 3.13의 http.server는 기본적인 교육 및
+로컬 테스트용이다. 실제 연구 데이터를 저장하는 공개 서버로 배포하지
+않는다. 인증, 권한, TLS, 요청 제한, 보안 패치, 감사 기록 등을 갖춘
+운영용 프레임워크와 인프라를 사용해야 한다.</p>
+</blockquote>
+<figure>
+<img alt="그림 V02-F05. 서버 내부의 요청 처리 흐름" src="../figures/V02-F05.svg"/>
+<figcaption aria-hidden="true">그림 V02-F05. 서버 내부의 요청 처리
+흐름</figcaption>
+<p class="figure-zoom"><a href="../figures/V02-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="정적-파일-서버와-데이터-api">4.2 정적 파일 서버와 데이터
+API</h3>
+<p><code>SimpleHTTPRequestHandler</code>는 파일을 HTTP로 제공한다.
+별도의 빈 실습 디렉터리에서
+<code>py -3.13 -m http.server --bind 127.0.0.1 8000</code>(Windows) 또는
+<code>python3.13 -m http.server --bind 127.0.0.1 8000</code>(Linux)을
+실행하고 브라우저에서 <code>http://127.0.0.1:8000/</code>을 열 수 있다.
+실습이 끝나면 Ctrl+C로 종료한다. 현재 디렉터리의 파일과 하위 경로가
+노출될 수 있고 심볼릭 링크를 따라갈 수 있으므로 민감한 파일이 있는
+곳에서 실행하지 않는다.</p>
+<p>반면 데이터 API는 특정 경로에 프로그램의 기능을 연결한다. 아래는
+요청에 전달된 시료 ID를 조사하고 정해진 응답을 반환하는 사례이다.</p>
+<p><strong>실행 예제 V02-E07 — query를 읽는 로컬 Handler</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlsplit</span><span class="p">,</span> <span class="n">parse_qs</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_opener</span><span class="p">,</span> <span class="n">ProxyHandler</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">http.server</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseHTTPRequestHandler</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">local_http</span><span class="w"> </span><span class="kn">import</span> <span class="n">local_server</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SampleHandler</span><span class="p">(</span><span class="n">BaseHTTPRequestHandler</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">log_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span> <span class="k">pass</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">do_GET</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="n">parse_qs</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">query</span><span class="p">,</span> <span class="n">max_num_fields</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+        <span class="n">ok</span> <span class="o">=</span> <span class="n">u</span><span class="o">.</span><span class="n">path</span> <span class="o">==</span> <span class="s1">'/sample'</span> <span class="ow">and</span> <span class="n">q</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'id'</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'S01'</span><span class="p">]</span>
+        <span class="n">body</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">'S01'</span> <span class="k">if</span> <span class="n">ok</span> <span class="k">else</span> <span class="sa">b</span><span class="s1">'not found'</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">send_response</span><span class="p">(</span><span class="mi">200</span> <span class="k">if</span> <span class="n">ok</span> <span class="k">else</span> <span class="mi">404</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">send_header</span><span class="p">(</span><span class="s1">'Content-Type'</span><span class="p">,</span> <span class="s1">'text/plain; charset=utf-8'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">send_header</span><span class="p">(</span><span class="s1">'Content-Length'</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">body</span><span class="p">)))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">end_headers</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">wfile</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">local_server</span><span class="p">(</span><span class="n">SampleHandler</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">_</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">build_opener</span><span class="p">(</span><span class="n">ProxyHandler</span><span class="p">({}))</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">base</span> <span class="o">+</span> <span class="s1">'/sample?id=S01'</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="k">as</span> <span class="n">r</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">status</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span></code></pre>
+<p>실행 결과 (환경에 따라 달라질 수 있음):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>200 S01</code></pre>
+<h2 id="v.02.04-requestresponse-and-security-계약과-보안">5. V.02.04
+Request/response and security — 계약과 보안</h2>
+<h3 id="상태-코드와-응용-프로그램의-상태">5.1 상태 코드와 응용
+프로그램의 상태</h3>
+<p>HTTP 상태 코드는 요청의 처리 결과를 나타낸다. 과학적 품질 판정과는
+구별해야 한다. 예를 들어 측정값을 정상적으로 수신했으나 음수 보정값을
+얻었다면 HTTP 200 또는 201로 응답하면서 본문에 QC_REVIEW를 포함할 수
+있다. 오류 응답에도 구조화된 오류 정보를 포함할 수 있다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>코드</th>
+<th>일반적인 의미</th>
+<th>연구 API 예</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>200</td>
+<td>성공</td>
+<td>시료 조회</td>
+</tr>
+<tr class="even">
+<td>201</td>
+<td>자원 생성</td>
+<td>측정 기록 생성</td>
+</tr>
+<tr class="odd">
+<td>202</td>
+<td>처리 접수</td>
+<td>비동기 분석 작업 제출</td>
+</tr>
+<tr class="even">
+<td>204</td>
+<td>성공, 본문 없음</td>
+<td>삭제 확인</td>
+</tr>
+<tr class="odd">
+<td>304</td>
+<td>캐시된 표현 재사용</td>
+<td>변경 없는 데이터 조회</td>
+</tr>
+<tr class="even">
+<td>400</td>
+<td>잘못된 요청</td>
+<td>JSON 형식 오류</td>
+</tr>
+<tr class="odd">
+<td>401</td>
+<td>인증 필요</td>
+<td>자격 증명 없음 또는 무효</td>
+</tr>
+<tr class="even">
+<td>403</td>
+<td>요청 거부</td>
+<td>접근 권한 없음</td>
+</tr>
+<tr class="odd">
+<td>404</td>
+<td>자원을 찾지 못함</td>
+<td>알 수 없는 시료 ID</td>
+</tr>
+<tr class="even">
+<td>409</td>
+<td>현재 상태와 충돌</td>
+<td>요청 ID 재사용 충돌</td>
+</tr>
+<tr class="odd">
+<td>413</td>
+<td>요청 내용이 너무 큼</td>
+<td>업로드 제한 초과</td>
+</tr>
+<tr class="even">
+<td>415</td>
+<td>지원하지 않는 매체 유형</td>
+<td>JSON 대신 다른 형식</td>
+</tr>
+<tr class="odd">
+<td>422</td>
+<td>내용의 의미를 처리할 수 없음</td>
+<td>허용하지 않는 단위</td>
+</tr>
+<tr class="even">
+<td>429</td>
+<td>요청 횟수 제한</td>
+<td>과도한 API 요청</td>
+</tr>
+<tr class="odd">
+<td>500 / 503</td>
+<td>서버 오류 / 일시 이용 불가</td>
+<td>분석 실패 / 점검</td>
+</tr>
+</tbody>
+</table></div>
+<p>202는 분석 완료가 아니다. 작업 식별자와 상태 조회 경로 등 후속 계약이
+필요하다. 401에서는 적절한 WWW-Authenticate 헤더를 제공한다. 모든 4xx를
+재시도하거나 모든 5xx를 무조건 재시도해서는 안 된다.</p>
+<figure>
+<img alt="그림 V02-F06. 전송 성공과 과학적 판정의 구분" src="../figures/V02-F06.svg"/>
+<figcaption aria-hidden="true">그림 V02-F06. 전송 성공과 과학적 판정의
+구분</figcaption>
+<p class="figure-zoom"><a href="../figures/V02-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="timeout-retry-idempotency">5.2 Timeout, retry, idempotency</h3>
+<p>V.01에서 개별 I/O timeout과 전체 요청 deadline의 차이를 살펴봤다.
+<code>urlopen(..., timeout=...)</code>은 전체 실행 시간의 상한을 항상
+보장하지 않는다. DNS, 리다이렉트, 여러 연결 시도 및 여러 읽기 작업이
+영향을 준다. 전체 시간 예산이 필요하면 별도의 설계와 검증이
+필요하다.</p>
+<p>클라이언트가 요청을 보낸 후 응답을 받기 전에 연결이 끊겼다고 하자.
+서버가 작업을 완료했는지는 알 수 없다. 이때 POST를 다시 전송하면 동일한
+측정값이 두 번 저장될 수 있다. 서버가 요청 식별자와 본문을 함께 기록하고
+같은 ID의 재요청을 검사하는 멱등 처리 계약을 제공할 수 있다. 단순한
+메모리 딕셔너리는 교육용일 뿐이며 실제 서비스에서는 영속적인 저장 및
+원자적인 충돌 검사가 필요하다.</p>
+<p>재시도 정책은 일시적인 오류, 허용 횟수, 지수 백오프 및 jitter,
+Retry-After 헤더, 전체 deadline을 고려한다. 특히 POST는 서버가 멱등
+처리를 보장하거나 안전한 재시도 조건이 확인된 경우에만 자동 재시도하도록
+설계한다.</p>
+<figure>
+<img alt="그림 V02-F07. 응답 손실과 중복 처리 문제" src="../figures/V02-F07.svg"/>
+<figcaption aria-hidden="true">그림 V02-F07. 응답 손실과 중복 처리
+문제</figcaption>
+<p class="figure-zoom"><a href="../figures/V02-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="http-보안의-여러-책임">5.3 HTTP 보안의 여러 책임</h3>
+<p>HTTPS는 전송 중 데이터의 기밀성과 무결성을 보호하고 일반적인 서버
+인증을 제공한다. 응용 프로그램의 사용자 인증이나 접근 권한을 대신하지
+않는다. <code>ssl.create_default_context()</code>를 사용한 서버 인증서
+검증을 유지한다(V.01). Python 3.13에서는 <code>urlopen()</code>의 기존
+<code>cafile</code>, <code>capath</code>, <code>cadefault</code> 인자가
+제거되었으므로 필요한 신뢰 설정은 SSLContext로 전달한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>경계</th>
+<th>확인 사항</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>목적지</td>
+<td>고정 endpoint 또는 승인된 목적지 정책, 리다이렉트 확인</td>
+</tr>
+<tr class="even">
+<td>전송</td>
+<td>TLS 및 인증서 검증 유지</td>
+</tr>
+<tr class="odd">
+<td>인증</td>
+<td>서비스 계정, 토큰, 만료, 자격 증명의 안전한 보관</td>
+</tr>
+<tr class="even">
+<td>권한</td>
+<td>사용자별 데이터 및 작업 접근 범위</td>
+</tr>
+<tr class="odd">
+<td>요청</td>
+<td>크기, 매체 유형, JSON 스키마, 단위, 유한값</td>
+</tr>
+<tr class="even">
+<td>응답</td>
+<td>상태, 크기, 유형 및 연구 데이터 계약</td>
+</tr>
+<tr class="odd">
+<td>운영</td>
+<td>최소 권한, 로그의 비밀정보 제거, 요청 제한 및 감사</td>
+</tr>
+</tbody>
+</table></div>
+<p>인증 토큰을 URL query에 넣으면 로그나 브라우저 기록 등에 남을 수
+있다. 검증되지 않은 헤더 값을 응답에 그대로 반영하지 않는다.
+리다이렉트가 다른 서비스로 이동할 수 있다는 점을 고려하며 민감한 자격
+증명을 다른 목적지에 전달하지 않는다. JSON은 pickle과 달리 Python 객체의
+임의 실행을 위한 직렬화 방식이 아니지만, 크기·중첩·비유한값 등은 여전히
+검사해야 한다. 브라우저 CORS는 브라우저의 교차 출처 접근 정책이며 API
+자체의 인증이나 권한 검사를 대체하지 않는다.</p>
+<h3 id="연구-데이터-api와-rest">5.4 연구 데이터 API와 REST</h3>
+<p>REST는 HTTP와 동일한 개념이 아니라 분산 시스템의 아키텍처 스타일이다.
+자원을 URI로 표현하고 표준 메서드와 표현을 이용하는 API가 흔하지만
+JSON을 전송한다고 자동으로 REST의 모든 제약을 만족하는 것은 아니다. 연구
+API의 경로는 <code>/measurements/S01</code>,
+<code>/analysis-jobs/J01</code>처럼 자원의 정체성을 표현할 수 있다.
+페이지 분할, 스키마 버전, 데이터 release ID, 단위, provenance 및 오류
+표현을 명시한다. ETag와 If-None-Match를 이용한 조건부 GET은 변경되지
+않은 표현의 반복 전송을 줄이는 데 활용할 수 있다. ETag는 반드시 암호학적
+해시라는 의미는 아니다.</p>
+<h2 id="종합-실습-od600-측정-서비스">6. 종합 실습 — OD600 측정
+서비스</h2>
+<h3 id="계약을-먼저-정한다">6.1 계약을 먼저 정한다</h3>
+<p>이번 실습은 V.01의 합성 OD600 메시지를 HTTP API로 옮긴다. 시료 ID,
+요청 ID, raw_od, blank_od 및 unit을 JSON으로 받는다. 음수 보정값을
+임의로 0으로 바꾸지 않고 QC_REVIEW 상태를 반환한다. 잘못된 요청을
+저장하지 않고 요청 ID가 이미 존재하면 같은 입력에 대해 기존 결과를
+반환하며 서로 다른 입력에는 409로 응답한다. 시료 데이터는 실제 연구
+결과가 아니다.</p>
+<p>교육용 정책: 본문 최대 4096바이트, Content-Type application/json,
+유한한 음수가 아닌 측정값, unit OD600, 길이가 제한된 문자열 ID. 단순한
+in-memory 저장소와 lock을 사용하며 영속성은 제공하지 않는다. TLS와
+사용자 인증은 이 예제에서 구현하지 않는다. HTTP/1.0 기반의 제한된 로컬
+요청만 지원하며 chunked 요청을 거부한다. 실서비스 보안 경계로 이용할 수
+없다.</p>
+<figure>
+<img alt="그림 V02-F08. OD600 HTTP API의 처리 구조" src="../figures/V02-F08.svg"/>
+<figcaption aria-hidden="true">그림 V02-F08. OD600 HTTP API의 처리
+구조</figcaption>
+<p class="figure-zoom"><a href="../figures/V02-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 V02-E08 — OD600 API와 성공·실패 계약
+테스트</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">threading</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lock</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">http.server</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseHTTPRequestHandler</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">Request</span><span class="p">,</span> <span class="n">build_opener</span><span class="p">,</span> <span class="n">ProxyHandler</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.error</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">local_http</span><span class="w"> </span><span class="kn">import</span> <span class="n">local_server</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ODHandler</span><span class="p">(</span><span class="n">BaseHTTPRequestHandler</span><span class="p">):</span>
+    <span class="n">records</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">lock</span> <span class="o">=</span> <span class="n">Lock</span><span class="p">()</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">log_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span> <span class="k">pass</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reply</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="n">body</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">send_response</span><span class="p">(</span><span class="n">status</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">send_header</span><span class="p">(</span><span class="s1">'Content-Type'</span><span class="p">,</span> <span class="s1">'application/json'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">send_header</span><span class="p">(</span><span class="s1">'Content-Length'</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">body</span><span class="p">)))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">end_headers</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">wfile</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">do_POST</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">connection</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="o">!=</span> <span class="s1">'/measurements'</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reply</span><span class="p">(</span><span class="mi">404</span><span class="p">,</span> <span class="p">{</span><span class="s1">'error'</span><span class="p">:</span> <span class="s1">'route'</span><span class="p">})</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get_content_type</span><span class="p">()</span> <span class="o">!=</span> <span class="s1">'application/json'</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reply</span><span class="p">(</span><span class="mi">415</span><span class="p">,</span> <span class="p">{</span><span class="s1">'error'</span><span class="p">:</span> <span class="s1">'media type'</span><span class="p">})</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Transfer-Encoding'</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reply</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="p">{</span><span class="s1">'error'</span><span class="p">:</span> <span class="s1">'transfer encoding'</span><span class="p">})</span>
+        <span class="n">lengths</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get_all</span><span class="p">(</span><span class="s1">'Content-Length'</span><span class="p">,</span> <span class="p">[])</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">lengths</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">lengths</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">isascii</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">lengths</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">isdigit</span><span class="p">():</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reply</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="p">{</span><span class="s1">'error'</span><span class="p">:</span> <span class="s1">'length'</span><span class="p">})</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">lengths</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&gt;</span> <span class="mi">5</span> <span class="ow">or</span> <span class="nb">int</span><span class="p">(</span><span class="n">lengths</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&gt;</span> <span class="mi">4096</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reply</span><span class="p">(</span><span class="mi">413</span><span class="p">,</span> <span class="p">{</span><span class="s1">'error'</span><span class="p">:</span> <span class="s1">'size'</span><span class="p">})</span>
+        <span class="n">size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">lengths</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">raw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rfile</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">size</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="o">!=</span> <span class="n">size</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'truncated'</span><span class="p">)</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">RecursionError</span><span class="p">,</span> <span class="ne">TimeoutError</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reply</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="p">{</span><span class="s1">'error'</span><span class="p">:</span> <span class="s1">'body'</span><span class="p">})</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">!=</span> <span class="p">{</span><span class="s1">'request_id'</span><span class="p">,</span><span class="s1">'sample_id'</span><span class="p">,</span><span class="s1">'raw_od'</span><span class="p">,</span><span class="s1">'blank_od'</span><span class="p">,</span><span class="s1">'unit'</span><span class="p">}:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reply</span><span class="p">(</span><span class="mi">422</span><span class="p">,</span> <span class="p">{</span><span class="s1">'error'</span><span class="p">:</span> <span class="s1">'schema'</span><span class="p">})</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">number</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span> <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span> <span class="ow">and</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">and</span> <span class="n">v</span> <span class="o">&gt;=</span> <span class="mi">0</span>
+            <span class="k">except</span> <span class="ne">OverflowError</span><span class="p">:</span> <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s1">'unit'</span><span class="p">]</span> <span class="o">!=</span> <span class="s1">'OD600'</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">number</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'raw_od'</span><span class="p">,</span><span class="s1">'blank_od'</span><span class="p">))</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mi">40</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'request_id'</span><span class="p">,</span><span class="s1">'sample_id'</span><span class="p">))):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reply</span><span class="p">(</span><span class="mi">422</span><span class="p">,</span> <span class="p">{</span><span class="s1">'error'</span><span class="p">:</span> <span class="s1">'contract'</span><span class="p">})</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="s1">'request_id'</span><span class="p">]</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
+            <span class="n">previous</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">records</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">previous</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">status</span><span class="p">,</span> <span class="n">result</span> <span class="o">=</span> <span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="n">previous</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="n">previous</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">x</span> <span class="k">else</span> <span class="p">(</span><span class="mi">409</span><span class="p">,</span> <span class="p">{</span><span class="s1">'error'</span><span class="p">:</span><span class="s1">'conflict'</span><span class="p">})</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">net</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s1">'raw_od'</span><span class="p">])</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s1">'blank_od'</span><span class="p">])</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'sample_id'</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s1">'sample_id'</span><span class="p">],</span> <span class="s1">'net_od'</span><span class="p">:</span> <span class="n">net</span><span class="p">,</span>
+                          <span class="s1">'qc'</span><span class="p">:</span> <span class="s1">'QC_REVIEW'</span> <span class="k">if</span> <span class="n">net</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s1">'SUCCEEDED'</span><span class="p">}</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">records</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+                <span class="n">status</span> <span class="o">=</span> <span class="mi">201</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reply</span><span class="p">(</span><span class="n">status</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+
+<span class="n">opener</span> <span class="o">=</span> <span class="n">build_opener</span><span class="p">(</span><span class="n">ProxyHandler</span><span class="p">({}))</span>
+<span class="k">with</span> <span class="n">local_server</span><span class="p">(</span><span class="n">ODHandler</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">_</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">post</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+        <span class="n">req</span> <span class="o">=</span> <span class="n">Request</span><span class="p">(</span><span class="n">base</span> <span class="o">+</span> <span class="s1">'/measurements'</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(),</span>
+                      <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s1">'Content-Type'</span><span class="p">:</span><span class="s1">'application/json'</span><span class="p">},</span> <span class="n">method</span><span class="o">=</span><span class="s1">'POST'</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">opener</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">req</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">status</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">4096</span><span class="p">))</span>
+        <span class="k">except</span> <span class="n">HTTPError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">e</span><span class="p">:</span> <span class="k">return</span> <span class="n">e</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">4096</span><span class="p">))</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">request_id</span><span class="o">=</span><span class="s1">'R1'</span><span class="p">,</span> <span class="n">sample_id</span><span class="o">=</span><span class="s1">'S01'</span><span class="p">,</span> <span class="n">raw_od</span><span class="o">=</span><span class="mf">.32</span><span class="p">,</span> <span class="n">blank_od</span><span class="o">=</span><span class="mf">.05</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s1">'OD600'</span><span class="p">)</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">request_id</span><span class="o">=</span><span class="s1">'R2'</span><span class="p">,</span> <span class="n">sample_id</span><span class="o">=</span><span class="s1">'S02'</span><span class="p">,</span> <span class="n">raw_od</span><span class="o">=</span><span class="mf">.02</span><span class="p">)</span>
+    <span class="n">cases</span> <span class="o">=</span> <span class="p">[(</span><span class="n">a</span><span class="p">,</span><span class="mi">201</span><span class="p">),</span> <span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="mi">201</span><span class="p">),</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="mi">200</span><span class="p">),</span> <span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">raw_od</span><span class="o">=</span><span class="mf">.5</span><span class="p">),</span><span class="mi">409</span><span class="p">),</span>
+             <span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">request_id</span><span class="o">=</span><span class="s1">'R3'</span><span class="p">,</span><span class="n">unit</span><span class="o">=</span><span class="s1">'mL'</span><span class="p">),</span><span class="mi">422</span><span class="p">),</span> <span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">request_id</span><span class="o">=</span><span class="s1">'R4'</span><span class="p">,</span><span class="n">raw_od</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">)),</span><span class="mi">422</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="n">cases</span><span class="p">:</span>
+        <span class="n">code</span><span class="p">,</span> <span class="n">result</span> <span class="o">=</span> <span class="n">post</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s1">'request_id'</span><span class="p">],</span> <span class="n">code</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">code</span> <span class="o">==</span> <span class="n">expected</span>
+        <span class="k">if</span> <span class="n">code</span> <span class="o">==</span> <span class="mi">201</span><span class="p">:</span>
+            <span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'net_od'</span><span class="p">],</span> <span class="mf">.27</span> <span class="k">if</span> <span class="n">x</span> <span class="ow">is</span> <span class="n">a</span> <span class="k">else</span> <span class="o">-</span><span class="mf">.03</span><span class="p">)</span>
+            <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s1">'qc'</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="s1">'SUCCEEDED'</span> <span class="k">if</span> <span class="n">x</span> <span class="ow">is</span> <span class="n">a</span> <span class="k">else</span> <span class="s1">'QC_REVIEW'</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">ODHandler</span><span class="o">.</span><span class="n">records</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span></code></pre>
+<p>실행 결과 (환경에 따라 달라질 수 있음):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>R1 201 {'sample_id': 'S01', 'net_od': 0.27, 'qc': 'SUCCEEDED'}
+R2 201 {'sample_id': 'S02', 'net_od': -0.030000000000000002, 'qc': 'QC_REVIEW'}
+R1 200 {'sample_id': 'S01', 'net_od': 0.27, 'qc': 'SUCCEEDED'}
+R1 409 {'error': 'conflict'}
+R3 422 {'error': 'contract'}
+R4 422 {'error': 'contract'}</code></pre>
+<h3 id="무엇을-확인했는가">6.2 무엇을 확인했는가?</h3>
+<p>첫 번째 측정과 두 번째 측정은 새 기록을 생성한다. R1 재전송은 새
+기록을 만들지 않는다. R1의 값을 바꿔 전송하면 충돌을 반환한다. 잘못된
+단위와 NaN은 거부한다. 이는 전송 계층과 HTTP 상태, 연구 데이터 계약을
+분리한 실습이다. 결과가 수신되었더라도 실험 장비의 교정이나 분석 모델의
+타당성은 별도로 검증해야 한다(IV.03).</p>
+<h3 id="다른-과학-분야에-적용하기">6.3 다른 과학 분야에 적용하기</h3>
+<p>생명과학에서는 시료와 측정 데이터, 화학에서는 LC-MS 피크 및 분석
+조건, 물리학에서는 센서 시계열과 장비 교정 버전, 재료과학에서는 합성
+조건과 특성 측정값을 자원으로 표현할 수 있다. 각 분야마다 필요한 단위와
+메타데이터가 다르다. 큰 영상이나 스펙트럼 파일은 메타데이터 API와 파일
+전송 경로를 분리하고 해시 및 데이터 release 정보를 제공하는 구조를
+검토한다. 장시간 계산은 동기 HTTP 요청 하나에서 모두 처리하기보다는 작업
+접수 및 상태 조회 방식으로 설계할 수 있다.</p>
+<h2 id="quick-reference">7. Quick Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>역할</th>
+<th>주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>urlsplit()</code></td>
+<td>URL 분해</td>
+<td>보안 검증 아님</td>
+</tr>
+<tr class="even">
+<td><code>urlunsplit()</code></td>
+<td>구성 요소 결합</td>
+<td>값 검증 별도</td>
+</tr>
+<tr class="odd">
+<td><code>urljoin()</code></td>
+<td>상대 참조 해석</td>
+<td>호스트 변경 가능</td>
+</tr>
+<tr class="even">
+<td><code>quote()</code></td>
+<td>percent encoding</td>
+<td>safe 정책 확인</td>
+</tr>
+<tr class="odd">
+<td><code>unquote()</code></td>
+<td>percent decoding</td>
+<td>중복 decoding 주의</td>
+</tr>
+<tr class="even">
+<td><code>urlencode()</code></td>
+<td>query 생성</td>
+<td>doseq 옵션</td>
+</tr>
+<tr class="odd">
+<td><code>parse_qs()</code></td>
+<td>query → 값 목록</td>
+<td>반복 키, 빈 값</td>
+</tr>
+<tr class="even">
+<td><code>Request()</code></td>
+<td>요청 객체</td>
+<td>method, headers, data</td>
+</tr>
+<tr class="odd">
+<td><code>urlopen()</code></td>
+<td>URL 응답</td>
+<td>context, timeout</td>
+</tr>
+<tr class="even">
+<td><code>build_opener()</code></td>
+<td>요청 handler 구성</td>
+<td>proxy 및 redirect 정책</td>
+</tr>
+<tr class="odd">
+<td><code>HTTPError</code></td>
+<td>HTTP 오류 응답</td>
+<td>URLError보다 먼저 처리</td>
+</tr>
+<tr class="even">
+<td><code>URLError</code></td>
+<td>URL 요청 실패</td>
+<td>reason 확인</td>
+</tr>
+<tr class="odd">
+<td><code>HTTPConnection()</code></td>
+<td>HTTP 연결</td>
+<td>close 필요</td>
+</tr>
+<tr class="even">
+<td><code>HTTPSConnection()</code></td>
+<td>TLS 기반 HTTP 연결</td>
+<td>인증서 검증 유지</td>
+</tr>
+<tr class="odd">
+<td><code>request()</code></td>
+<td>연결에 요청 전송</td>
+<td>메서드 및 경로</td>
+</tr>
+<tr class="even">
+<td><code>getresponse()</code></td>
+<td>응답 객체 획득</td>
+<td>본문 수명 관리</td>
+</tr>
+<tr class="odd">
+<td><code>read()</code></td>
+<td>본문 bytes 수신</td>
+<td>크기 제한</td>
+</tr>
+<tr class="even">
+<td><code>ThreadingHTTPServer()</code></td>
+<td>로컬 실습 서버</td>
+<td>운영용 아님</td>
+</tr>
+<tr class="odd">
+<td><code>BaseHTTPRequestHandler</code></td>
+<td>요청 처리 기반 클래스</td>
+<td>메서드 구현</td>
+</tr>
+<tr class="even">
+<td><code>send_response()</code></td>
+<td>상태 코드 설정</td>
+<td>본문과 구분</td>
+</tr>
+<tr class="odd">
+<td><code>send_header()</code></td>
+<td>응답 헤더 설정</td>
+<td>신뢰하지 않는 값 주의</td>
+</tr>
+<tr class="even">
+<td><code>end_headers()</code></td>
+<td>헤더 종료</td>
+<td>본문 전에 호출</td>
+</tr>
+<tr class="odd">
+<td><code>shutdown()</code></td>
+<td>serve_forever 종료 요청</td>
+<td>다른 스레드에서 호출</td>
+</tr>
+<tr class="even">
+<td><code>server_close()</code></td>
+<td>서버 자원 해제</td>
+<td>with 문 활용</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="학습-과제-및-knowledge-guide">8. 학습 과제 및 Knowledge
+Guide</h2>
+<h3 id="직접-실행하기">8.1 직접 실행하기</h3>
+<p>ZIP의 public/code 디렉터리로 이동한 후 Windows에서는
+<code>py -3.13 V02-E08.py</code>, Linux에서는
+<code>python3.13 V02-E08.py</code>를 실행한다. 공유 모듈 local_http.py를
+함께 유지한다. 예제 E01~E08은 모두 표준 라이브러리를 사용한다. 실제 외부
+서비스와 연결하지 않는다.</p>
+<ol type="1">
+<li>시료명에 공백과 + 문자를 추가하여 urlencode의 결과와 parse_qs의
+결과를 비교한다.</li>
+<li>로컬 서버에 존재하지 않는 경로를 요청하고 HTTPError의 code와 본문을
+관찰한다.</li>
+<li>종합 실습의 잘못된 단위와 요청 ID 충돌의 상태 코드가 다른 이유를
+설명한다.</li>
+<li>메모리 저장소 대신 SQLite를 사용하는 구조를 설계한다. 요청 ID의
+unique 제약과 트랜잭션을 고려한다(III.05). 실제 DB 구현은 별도
+과제이다.</li>
+<li>분석 작업이 30분 걸린다고 가정하고 202 응답과 상태 조회 경로를
+설계한다.</li>
+</ol>
+<h3 id="knowledge-guide">8.2 Knowledge Guide</h3>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/urllib.parse.html">Python
+3.13 urllib.parse</a>: URL 구성 요소와 인코딩 함수의 자세한 규칙.</li>
+<li><a href="https://docs.python.org/3.13/library/urllib.request.html">Python
+3.13 urllib.request</a>: Request, opener, redirect, proxy, TLS
+context.</li>
+<li><a href="https://docs.python.org/3.13/library/urllib.error.html">Python
+3.13 urllib.error</a>: 예외 계층.</li>
+<li><a href="https://docs.python.org/3.13/library/http.client.html">Python 3.13
+http.client</a>: 연결과 응답 수명 및 본문 처리.</li>
+<li><a href="https://docs.python.org/3.13/library/http.server.html">Python 3.13
+http.server</a>: Handler와 서버 객체, 보안 제한.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110</a>:
+HTTP 의미와 메서드·상태 코드의 규약.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9112.html">RFC 9112</a>:
+HTTP/1.1 메시지 구조 및 프레이밍.</li>
+<li><a href="https://requests.readthedocs.io/">Requests
+documentation</a>: 고수준 클라이언트의 후속 학습 자료.</li>
+</ul>
+<p>본 장에서는 Python 3.13의 urllib.request, urllib.error, http.client,
+http.server 및 보안 문서의 일부 내용을 확인하였다. 위 링크 전체에 대한
+상세 대조는 후속 검토 대상이다.</p>
+<h2 id="faq">9. FAQ</h2>
+<h3 id="q1.-http와-tcp는-같은-것인가">Q1. HTTP와 TCP는 같은 것인가?</h3>
+<p>아니다. TCP는 바이트 스트림을 제공하고 HTTP는 자원에 관한 요청과
+응답의 의미를 정의한다. HTTP/3은 TCP가 아니라 QUIC을 사용한다.</p>
+<h3 id="q2.-json이면-안전하고-정확한-데이터인가">Q2. JSON이면 안전하고
+정확한 데이터인가?</h3>
+<p>아니다. 구조화된 표현 방식일 뿐이다. 크기, 타입, 단위, 값, 스키마와
+과학적 의미를 별도로 검증한다.</p>
+<h3 id="q3.-http-200은-분석-결과가-옳다는-뜻인가">Q3. HTTP 200은 분석
+결과가 옳다는 뜻인가?</h3>
+<p>아니다. HTTP 요청이 성공적으로 처리되었다는 의미이다. 수치 검증과 QC
+및 과학적 검증은 별도이다.</p>
+<h3 id="q4.-http.server를-실험실에서-공개해도-되는가">Q4. http.server를
+실험실에서 공개해도 되는가?</h3>
+<p>교육용 로컬 실행에 제한한다. 운영 서버에는 보안과 운영 요구를
+충족하는 별도의 서버 및 프레임워크가 필요하다.</p>
+<h3 id="q5.-timeout-후-무조건-다시-요청해도-되는가">Q5. timeout 후
+무조건 다시 요청해도 되는가?</h3>
+<p>아니다. 서버가 이미 요청을 처리했을 가능성이 있다. 메서드의 의미,
+멱등성 계약, 오류 종류, 재시도 횟수 및 deadline을 확인한다.</p>
+<h3 id="q6.-url이-파싱되면-접속해도-안전한가">Q6. URL이 파싱되면
+접속해도 안전한가?</h3>
+<p>아니다. URL 파싱은 정책 검증과 다르다. 고정된 승인 목적지, 리다이렉트
+및 실제 접속 대상 등을 검증해야 한다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="networking-security.html">← Previous: V.01 Networking &amp; Security</a><a href="email-network-encodings.html">Next →: V.03 Email &amp; Network Encodings</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

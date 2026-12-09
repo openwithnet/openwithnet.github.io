@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>V.01 Networking &amp; Security</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Specialized Python › V.01</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-실험실의-두-컴퓨터는-어떻게-대화할까">1. 들어가며 —
+실험실의 두 컴퓨터는 어떻게 대화할까?</a></li><li class="h2"><a href="#v.01.01-sockets-and-addressing-소켓과-주소">2. V.01.01 Sockets
+and addressing — 소켓과 주소</a></li><li class="h3"><a href="#주소는-사람의-이름과-같지-않다">2.1 주소는 사람의 이름과 같지
+않다</a></li><li class="h3"><a href="#이름-해석과-주소-후보">2.2 이름 해석과 주소 후보</a></li><li class="h3"><a href="#소켓-객체와-운영체제의-책임">2.3 소켓 객체와 운영체제의
+책임</a></li><li class="h2"><a href="#v.01.02-tcpudp-전송-프로토콜">3. V.01.02 TCP/UDP — 전송
+프로토콜</a></li><li class="h3"><a href="#tcp-서버는-왜-소켓이-두-개-필요한가">3.1 TCP 서버는 왜 소켓이 두
+개 필요한가?</a></li><li class="h3"><a href="#메시지-경계는-누가-결정하는가">3.2 메시지 경계는 누가
+결정하는가?</a></li><li class="h3"><a href="#udp의-데이터그램">3.3 UDP의 데이터그램</a></li><li class="h2"><a href="#v.01.03-tls-and-certificates-전송-보안과-인증서">4. V.01.03 TLS
+and certificates — 전송 보안과 인증서</a></li><li class="h3"><a href="#암호화와-상대-신원-확인">4.1 암호화와 상대 신원 확인</a></li><li class="h3"><a href="#sslcontext는-보안-정책-객체이다">4.2 SSLContext는 보안 정책
+객체이다</a></li><li class="h3"><a href="#로컬-tls-성공-및-실패-실험">4.3 로컬 TLS 성공 및 실패 실험</a></li><li class="h2"><a href="#v.01.04-network-timeouts-네트워크-시간-제한">5. V.01.04 Network
+timeouts — 네트워크 시간 제한</a></li><li class="h3"><a href="#기다림에도-계약이-필요하다">5.1 기다림에도 계약이 필요하다</a></li><li class="h3"><a href="#한-번의-recv와-전체-요청은-다르다">5.2 한 번의 recv와 전체
+요청은 다르다</a></li><li class="h3"><a href="#재시도는-안전한가">5.3 재시도는 안전한가?</a></li><li class="h2"><a href="#종합-실습-od600-수집-메시지의-계약">6. 종합 실습 — OD600 수집
+메시지의 계약</a></li><li class="h3"><a href="#작은-수집-프로그램을-설계한다">6.1 작은 수집 프로그램을
+설계한다</a></li><li class="h3"><a href="#실행-및-검증">6.2 실행 및 검증</a></li><li class="h3"><a href="#다른-과학-영역으로-확장하기">6.3 다른 과학 영역으로
+확장하기</a></li><li class="h2"><a href="#quick-reference">7. Quick Reference</a></li><li class="h2"><a href="#학습-과제-및-knowledge-guide">8. 학습 과제 및 Knowledge
+Guide</a></li><li class="h3"><a href="#직접-실험하기">8.1 직접 실험하기</a></li><li class="h3"><a href="#공식-문서와-추가-학습-경로">8.2 공식 문서와 추가 학습 경로</a></li><li class="h2"><a href="#faq">9. FAQ</a></li><li class="h3"><a href="#q1.-tcp를-쓰면-json-메시지-하나가-한-번에-도착하는가">Q1. TCP를
+쓰면 JSON 메시지 하나가 한 번에 도착하는가?</a></li><li class="h3"><a href="#q2.-udp는-언제나-tcp보다-빠른가">Q2. UDP는 언제나 TCP보다
+빠른가?</a></li><li class="h3"><a href="#q3.-tls-인증서-오류가-발생하면-어떻게-하는가">Q3. TLS 인증서
+오류가 발생하면 어떻게 하는가?</a></li><li class="h3"><a href="#q4.-소켓-timeout을-설정하면-전체-요청-제한이-보장되는가">Q4.
+소켓 timeout을 설정하면 전체 요청 제한이 보장되는가?</a></li><li class="h3"><a href="#q5.-tls로-보내면-연구-데이터-자체가-검증되는가">Q5. TLS로 보내면
+연구 데이터 자체가 검증되는가?</a></li><li class="h3"><a href="#q6.-이-실습-코드를-실제-장비-서버에-그대로-배포해도-되는가">Q6.
+이 실습 코드를 실제 장비 서버에 그대로 배포해도 되는가?</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">V.01 · Specialized Python · Python 3.13</div><h1 id="v.01-networking-security">V.01 Networking &amp; Security</h1>
+<p>Python 3.13 · Specialized Python · 심화 원고 v2.0</p>
+<h2 id="들어가며-실험실의-두-컴퓨터는-어떻게-대화할까">1. 들어가며 —
+실험실의 두 컴퓨터는 어떻게 대화할까?</h2>
+<p>배양기의 OD600 측정값을 분석하는 프로그램이 장비와 같은 컴퓨터에 있을
+때는 파일 하나를 열면 된다. 그런데 측정 장비와 분석 서버가 서로 다른
+컴퓨터에 있다면 어떻게 해야 할까? 파일 경로 대신 상대 컴퓨터를 찾아야
+하고, 보내는 데이터의 형식을 약속해야 한다. 중간에 연결이 끊어질 수도
+있으며, 상대가 정말 우리 연구실의 서버인지 확인해야 한다. 네트워크
+프로그래밍의 출발점은 이런 질문이다.</p>
+<p>네트워크는 Python 객체를 그대로 이동시키는 통로가 아니다. 데이터를
+바이트로 표현하고, 두 프로그램 사이에 통신 규약을 정하며, 수신 측에서
+다시 의미 있는 데이터로 해석한다. III.04의 직렬화, III.08의 동시성,
+III.10의 보안 유틸리티가 여기서 연결된다. HTTP와 URL은 V.02에서 별도로
+다룬다.</p>
+<blockquote>
+<p><strong>학습 목표</strong> — 주소와 소켓의 관계, TCP와 UDP의 계약,
+인증된 TLS 채널, 연결 및 수신 시간 제한을 이해하고 Python 표준
+라이브러리로 실습한다. 실제 장비 또는 외부 서버에 접속하지 않으며, 모든
+통신은 loopback 또는 로컬 소켓 쌍을 이용한다.</p>
+</blockquote>
+<figure>
+<img alt="그림 V01-F01. 연구 데이터의 네트워크 이동" src="../figures/V01-F01.svg"/>
+<figcaption aria-hidden="true">그림 V01-F01. 연구 데이터의 네트워크
+이동</figcaption>
+<p class="figure-zoom"><a href="../figures/V01-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="v.01.01-sockets-and-addressing-소켓과-주소">2. V.01.01 Sockets
+and addressing — 소켓과 주소</h2>
+<h3 id="주소는-사람의-이름과-같지-않다">2.1 주소는 사람의 이름과 같지
+않다</h3>
+<p>IP 주소는 네트워크 계층에서 패킷의 송수신 대상을 표현한다. 한
+컴퓨터에는 여러 네트워크 인터페이스와 주소가 존재할 수 있다. IPv4는
+32비트, IPv6는 128비트 주소를 사용한다. 포트는 TCP 또는 UDP에서 통신의
+끝점을 구별하는 번호이다. 같은 숫자 포트라도 TCP와 UDP는 서로 다른 전송
+프로토콜이다. TCP 연결은 양 끝점의 IP 주소와 포트 및 전송 프로토콜로
+식별되는 연결 상태를 갖는다. 포트 번호만으로 서버의 신원이나 권한을
+증명할 수 없다.</p>
+<figure>
+<img alt="그림 V01-F02. 주소와 연결의 구분" src="../figures/V01-F02.svg"/>
+<figcaption aria-hidden="true">그림 V01-F02. 주소와 연결의
+구분</figcaption>
+<p class="figure-zoom"><a href="../figures/V01-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><code>127.0.0.1</code>과 <code>::1</code>은 각각 IPv4와 IPv6의
+loopback 주소이다. 같은 컴퓨터 안에서 클라이언트와 서버를 실습하기에
+편리하다. <code>0.0.0.0</code>으로 bind하면 일반적으로 해당 IPv4
+인터페이스 전체에서 들어오는 연결을 받을 수 있으므로, 학습용 서버에서는
+명시적으로 loopback에 bind한다. 포트 0으로 bind하면 운영체제가 사용
+가능한 포트를 선택한다. <code>getsockname()</code>으로 선택된 주소를
+확인한다. 이것은 외부 서비스의 포트 0에 접속하는 의미가 아니다.</p>
+<p><strong>실행 예제 V01-E01 — IP 주소와 포트의 의미</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">ipaddress</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'127.0.0.1'</span><span class="p">,</span> <span class="s1">'::1'</span><span class="p">,</span> <span class="s1">'192.0.2.10'</span><span class="p">):</span>
+    <span class="n">ip</span> <span class="o">=</span> <span class="n">ipaddress</span><span class="o">.</span><span class="n">ip_address</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">ip</span><span class="o">.</span><span class="n">version</span><span class="p">,</span> <span class="n">ip</span><span class="o">.</span><span class="n">is_loopback</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_INET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_STREAM</span><span class="p">)</span> <span class="k">as</span> <span class="n">s</span><span class="p">:</span>
+    <span class="n">s</span><span class="o">.</span><span class="n">bind</span><span class="p">((</span><span class="s1">'127.0.0.1'</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'bound:'</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">getsockname</span><span class="p">())</span></code></pre>
+<p>실행 결과 (검증 환경; 주소·시간·TLS 버전은 달라질 수 있다):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>127.0.0.1 4 True
+::1 6 True
+192.0.2.10 4 False
+bound: ('127.0.0.1', 36567)</code></pre>
+<h3 id="이름-해석과-주소-후보">2.2 이름 해석과 주소 후보</h3>
+<p>사람은 보통 서버의 DNS 이름을 사용하지만 네트워크 계층은 주소를
+필요로 한다. <code>socket.getaddrinfo()</code>는 운영체제의 이름 해석
+기능을 통해 접속 후보를 반환한다. DNS만 사용하는 것은 아니며 hosts 파일
+등도 관여할 수 있다. 하나의 이름에 IPv4와 IPv6 주소가 여러 개 대응할
+수도 있다. 결과는 (family, type, proto, canonname, sockaddr) 튜플의
+목록이다. 숫자 주소만 허용하는 실험에는 <code>AI_NUMERICHOST</code>를
+이용할 수 있다.</p>
+<p><strong>실행 예제 V01-E02 — 숫자 주소의 주소 후보 조사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="k">for</span> <span class="n">family</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">proto</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">addr</span> <span class="ow">in</span> <span class="n">socket</span><span class="o">.</span><span class="n">getaddrinfo</span><span class="p">(</span>
+        <span class="s1">'127.0.0.1'</span><span class="p">,</span> <span class="mi">9000</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">AF_UNSPEC</span><span class="p">,</span>
+        <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_STREAM</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">AI_NUMERICHOST</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">family</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">kind</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">proto</span><span class="p">,</span> <span class="n">addr</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경; 주소·시간·TLS 버전은 달라질 수 있다):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>AF_INET SOCK_STREAM 6 ('127.0.0.1', 9000)</code></pre>
+<p><code>socket.create_connection((host, port), timeout=...)</code>은
+TCP 접속을 위한 편리한 고수준 함수이다. 가능한 주소들을 시도할 수 있어
+직접 첫 번째 주소만 골라 연결하는 것보다 일반적으로 편리하다. 다만 DNS
+해석 및 여러 주소 시도의 전체 시간이 timeout 하나로 완전히 제한된다고
+가정하면 안 된다. 실패한 주소별 원인을 조사할 필요가 있다면 Python
+3.11부터 지원하는 <code>all_errors=True</code> 옵션을 검토한다.</p>
+<h3 id="소켓-객체와-운영체제의-책임">2.3 소켓 객체와 운영체제의
+책임</h3>
+<p>Python의 <code>socket.socket</code> 객체는 운영체제의 소켓 자원을
+관리한다. Python 객체에서 메서드를 호출하면 OS가 관리하는 송수신 버퍼와
+통신 상태에 접근한다. 데이터를 <code>sendall()</code>로 넘겼다고 해서
+수신 프로그램의 분석이 완료되었다는 뜻은 아니다. <code>close()</code>는
+자원 정리이고 <code>shutdown()</code>은 연결의 송수신 방향을 종료하는
+동작이다. with 문으로 소켓을 관리하되 프로토콜상 필요한 종료 절차는
+별도로 설계한다(IV.06).</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>주소 계열</th>
+<th>소켓 종류</th>
+<th>대표 주소 형식</th>
+<th>용도</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>AF_INET</code></td>
+<td><code>SOCK_STREAM</code></td>
+<td>(host, port)</td>
+<td>IPv4 TCP</td>
+</tr>
+<tr class="even">
+<td><code>AF_INET6</code></td>
+<td><code>SOCK_STREAM</code></td>
+<td>(host, port, flowinfo, scope_id)</td>
+<td>IPv6 TCP</td>
+</tr>
+<tr class="odd">
+<td><code>AF_INET</code></td>
+<td><code>SOCK_DGRAM</code></td>
+<td>(host, port)</td>
+<td>IPv4 UDP</td>
+</tr>
+<tr class="even">
+<td><code>AF_UNIX</code></td>
+<td>플랫폼 지원에 따름</td>
+<td>로컬 경로 등</td>
+<td>동일 호스트 IPC</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="v.01.02-tcpudp-전송-프로토콜">3. V.01.02 TCP/UDP — 전송
+프로토콜</h2>
+<h3 id="tcp-서버는-왜-소켓이-두-개-필요한가">3.1 TCP 서버는 왜 소켓이 두
+개 필요한가?</h3>
+<p>TCP는 연결 기반의 순서 있는 바이트 스트림을 제공한다. 송신 측
+데이터가 손실되면 전송 계층이 재전송을 수행할 수 있다. 그렇다고 모든
+연결이 결국 성공하는 것은 아니다. 연결 자체가 실패할 수 있고, 응용
+프로그램의 처리 성공 여부는 TCP만으로 알 수 없다.</p>
+<p>서버는 먼저 소켓을 생성하고 <code>bind()</code>로 로컬 주소를
+지정하며 <code>listen()</code>으로 연결 요청을 받을 준비를 한다.
+<code>accept()</code>가 반환하는 것은 새로운 연결 소켓과 상대 주소이다.
+원래 listening socket은 새 연결을 받을 역할을 계속 수행한다. 따라서 수신
+데이터 처리는 새 소켓에서 이루어진다. 실제 서버에서는 여러 연결을
+스레드, 이벤트 루프 또는 프로세스로 처리할 수 있다. 이 장의 실험은 연결
+하나만 사용한다.</p>
+<figure>
+<img alt="그림 V01-F03. TCP 서버 소켓의 수명" src="../figures/V01-F03.svg"/>
+<figcaption aria-hidden="true">그림 V01-F03. TCP 서버 소켓의
+수명</figcaption>
+<p class="figure-zoom"><a href="../figures/V01-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 V01-E03 — TCP 연결과 수신 소켓의 구별</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="k">with</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">()</span> <span class="k">as</span> <span class="n">listener</span><span class="p">:</span>
+    <span class="n">listener</span><span class="o">.</span><span class="n">bind</span><span class="p">((</span><span class="s1">'127.0.0.1'</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="n">listener</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">listener</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">socket</span><span class="o">.</span><span class="n">create_connection</span><span class="p">(</span><span class="n">listener</span><span class="o">.</span><span class="n">getsockname</span><span class="p">(),</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+        <span class="n">conn</span><span class="p">,</span> <span class="n">peer</span> <span class="o">=</span> <span class="n">listener</span><span class="o">.</span><span class="n">accept</span><span class="p">()</span>
+        <span class="k">with</span> <span class="n">conn</span><span class="p">:</span>
+            <span class="n">conn</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+            <span class="n">client</span><span class="o">.</span><span class="n">sendall</span><span class="p">(</span><span class="sa">b</span><span class="s1">'OD600'</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'peer is loopback:'</span><span class="p">,</span> <span class="n">peer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'127.0.0.1'</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'received:'</span><span class="p">,</span> <span class="n">conn</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">conn</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경; 주소·시간·TLS 버전은 달라질 수 있다):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>peer is loopback: True
+received: b'OD' b'600'</code></pre>
+<p>이 예에서 <code>recv(2)</code>와 <code>recv(3)</code>은 각각 최대
+2바이트와 3바이트를 읽는다. 관찰된 결과는 실행마다 달라질 수 있다. TCP가
+송신 호출 단위를 보존하지 않으므로, 고정 길이 데이터를 정확히 읽으려면
+반복 수신해야 한다.</p>
+<h3 id="메시지-경계는-누가-결정하는가">3.2 메시지 경계는 누가
+결정하는가?</h3>
+<p>문자열 두 개를 연달아 전송하면 수신 측의 한 번의 recv에서 두 문자열이
+합쳐져 나타날 수도 있고, 한 문자열이 여러 조각으로 나뉠 수도 있다. TCP는
+응용 메시지 경계를 제공하지 않는다. <code>send()</code>는 실제로 전달한
+바이트 수를 반환하므로 부분 송신을 처리해야 한다.
+<code>sendall()</code>은 모든 바이트를 전송하도록 반복하거나 오류를
+발생시키지만, 오류 발생 시 이미 얼마만큼 전달되었는지는 알려 주지
+않는다. 따라서 불확실한 상태에서 같은 메시지를 무조건 재전송하면 중복
+처리가 일어날 수 있다.</p>
+<p>프레이밍(framing)은 바이트 스트림을 메시지 단위로 구분하는 약속이다.
+고정 크기, 구분자, 길이 접두사 등 다양한 방법이 있다. 구분자 방식은
+데이터 안에 구분자가 나타나는 경우의 규칙이 필요하다. 길이 접두사 방식은
+길이를 먼저 읽고 그만큼의 본문을 읽는다. 길이 자체가 잘못되거나 너무
+크면 거부하도록 상한도 설정해야 한다. 네트워크 바이트 순서(big endian)는
+<code>struct</code>의 <code>!</code> 형식 지정자로 표현할 수 있다.</p>
+<figure>
+<img alt="그림 V01-F04. TCP 프레임의 복원" src="../figures/V01-F04.svg"/>
+<figcaption aria-hidden="true">그림 V01-F04. TCP 프레임의
+복원</figcaption>
+<p class="figure-zoom"><a href="../figures/V01-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 V01-E04 — TCP 바이트 스트림의 프레임
+복원</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_exact</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">size</span><span class="p">:</span>
+        <span class="n">chunk</span> <span class="o">=</span> <span class="n">sock</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="n">size</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">EOFError</span><span class="p">(</span><span class="s1">'incomplete frame'</span><span class="p">)</span>
+        <span class="n">parts</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_frame</span><span class="p">(</span><span class="n">sock</span><span class="p">):</span>
+    <span class="n">size</span><span class="p">,</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s1">'!I'</span><span class="p">,</span> <span class="n">read_exact</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="mi">4096</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'frame too large'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">read_exact</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span>
+
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socketpair</span><span class="p">()</span>
+<span class="k">with</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">b</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">sendall</span><span class="p">(</span><span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s1">'!I'</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="o">+</span> <span class="sa">b</span><span class="s1">'abc'</span> <span class="o">+</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s1">'!I'</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="sa">b</span><span class="s1">'de'</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">read_frame</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">'abc'</span>
+    <span class="k">assert</span> <span class="n">read_frame</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">'de'</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'two frames recovered'</span><span class="p">)</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">shutdown</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">SHUT_WR</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">read_frame</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">EOFError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'end of stream detected'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경; 주소·시간·TLS 버전은 달라질 수 있다):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>two frames recovered
+end of stream detected</code></pre>
+<p>위 소켓 쌍은 동일 프로세스에서 스트림의 경계 복원을 실험하기 위한
+것이다. TCP 네트워크 지연이나 재전송을 재현하는 장치는 아니다.
+스트림에서 <code>recv()</code>가 빈 바이트열을 반환하면 상대의 송신 방향
+종료를 뜻한다(0바이트 요청은 제외). 길이 접두사만 읽고 본문이 끝나면
+불완전 메시지로 처리해야 한다. 프로토콜 오류 또는 타임아웃 뒤에는 이미
+일부 바이트를 소비했을 수 있으므로 같은 스트림을 무조건 재사용하지
+않는다.</p>
+<blockquote>
+<p><strong>설계 계약</strong> — JSON의 문자 수가 아니라 UTF-8로 인코딩한
+바이트 길이를 기록한다. 수신 길이 상한은 메모리 보호의 시작일 뿐이다.
+JSON 구조, 필드 수와 타입, 데이터 의미, 전체 요청 제한도 함께 검증해야
+한다.</p>
+</blockquote>
+<h3 id="udp의-데이터그램">3.3 UDP의 데이터그램</h3>
+<p>UDP는 연결을 설정하지 않고 개별 데이터그램을 전송할 수 있다. TCP와
+달리 데이터그램 단위가 유지되지만 도착, 순서, 중복 방지까지 보장하지는
+않는다. 수신 버퍼보다 큰 데이터그램은 잘리거나 플랫폼에 따라 오류를
+일으킬 수 있다. <code>recvfrom()</code>은 데이터와 발신 주소를 반환한다.
+UDP에서도 <code>connect()</code>를 호출할 수 있으나 TCP처럼 연결 협상을
+수행하는 것은 아니다. 상대 주소를 지정해 송수신을 편리하게 하는 효과와
+수신 필터링 등의 의미가 있다.</p>
+<p><strong>실행 예제 V01-E05 — UDP 데이터그램과 발신 주소</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="k">with</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_INET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_DGRAM</span><span class="p">)</span> <span class="k">as</span> <span class="n">receiver</span><span class="p">,</span> \
+     <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_INET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_DGRAM</span><span class="p">)</span> <span class="k">as</span> <span class="n">sender</span><span class="p">:</span>
+    <span class="n">receiver</span><span class="o">.</span><span class="n">bind</span><span class="p">((</span><span class="s1">'127.0.0.1'</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="n">receiver</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">message</span> <span class="ow">in</span> <span class="p">(</span><span class="sa">b</span><span class="s1">'1:0.32'</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'2:0.34'</span><span class="p">):</span>
+        <span class="n">sender</span><span class="o">.</span><span class="n">sendto</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">receiver</span><span class="o">.</span><span class="n">getsockname</span><span class="p">())</span>
+    <span class="n">messages</span> <span class="o">=</span> <span class="p">[</span><span class="n">receiver</span><span class="o">.</span><span class="n">recvfrom</span><span class="p">(</span><span class="mi">1024</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span>
+    <span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="sa">b</span><span class="s1">'1:0.32'</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'2:0.34'</span><span class="p">}</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경; 주소·시간·TLS 버전은 달라질 수 있다):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[b'1:0.32', b'2:0.34']</code></pre>
+<figure>
+<img alt="그림 V01-F05. TCP와 UDP의 의미 차이" src="../figures/V01-F05.svg"/>
+<figcaption aria-hidden="true">그림 V01-F05. TCP와 UDP의 의미
+차이</figcaption>
+<p class="figure-zoom"><a href="../figures/V01-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>특성</th>
+<th>TCP</th>
+<th>UDP</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>데이터 단위</td>
+<td>바이트 스트림</td>
+<td>데이터그램</td>
+</tr>
+<tr class="even">
+<td>전송 상태</td>
+<td>연결 기반</td>
+<td>비연결형 전송</td>
+</tr>
+<tr class="odd">
+<td>순서</td>
+<td>스트림 순서 보장</td>
+<td>순서 보장 없음</td>
+</tr>
+<tr class="even">
+<td>손실 복구</td>
+<td>전송 계층에서 수행</td>
+<td>필요하면 응용에서 구현</td>
+</tr>
+<tr class="odd">
+<td>적용 예</td>
+<td>완전한 파일/측정 기록 수집</td>
+<td>최신 상태 중심의 가벼운 센서 알림</td>
+</tr>
+</tbody>
+</table></div>
+<p>UDP가 항상 더 빠르다고 판단하거나 TCP가 항상 모든 실험 데이터를
+보존한다고 생각하면 안 된다. 실시간 상태 표시에서는 일부 손실을 허용할
+수 있지만, 연구 원자료라면 누락을 탐지하고 복구하거나 품질 상태로
+기록해야 한다. 다음 예제는 실제 UDP 손실을 일으키지 않고 순번 기록으로
+누락을 검출하는 실험이다.</p>
+<p><strong>실행 예제 V01-E06 — UDP 순번 누락과 중복의 모의
+검출</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="c1"># 네트워크 장애를 실제 유발하지 않는 합성 수신 기록</span>
+<span class="n">received</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+<span class="n">expected</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'missing:'</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">expected</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">received</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'duplicates:'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">received</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">received</span><span class="p">)))</span>
+<span class="k">assert</span> <span class="n">expected</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">received</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="mi">2</span><span class="p">}</span></code></pre>
+<p>실행 결과 (검증 환경; 주소·시간·TLS 버전은 달라질 수 있다):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>missing: [2]
+duplicates: 1</code></pre>
+<h2 id="v.01.03-tls-and-certificates-전송-보안과-인증서">4. V.01.03 TLS
+and certificates — 전송 보안과 인증서</h2>
+<h3 id="암호화와-상대-신원-확인">4.1 암호화와 상대 신원 확인</h3>
+<p>같은 네트워크에 있다는 사실만으로 상대를 신뢰할 수는 없다. TLS는 전송
+중 데이터의 기밀성과 무결성을 보호하며, 적절한 인증서 검증과 함께 상대
+신원을 확인한다. TCP는 전송 오류의 복구를 담당하지만 공격자의 조작을
+막는 보안 규약은 아니다. TLS는 TCP 바이트 스트림 위에 안전한 채널을
+구축할 수 있으며 그 위로 응용 프로토콜의 바이트를 전송한다. 일반적인
+Python <code>ssl</code> 모듈 사용은 TCP 기반 TLS를 대상으로 하며 UDP
+데이터그램에 그대로 적용할 수 없다.</p>
+<p>TLS 연결 과정에서 서버는 인증서와 개인키를 이용하여 신원을 증명하고,
+클라이언트는 신뢰하는 인증기관(CA)까지 이어지는 인증서 경로와 호스트
+이름, 유효기간 등을 확인한다. 실제 TLS 핸드셰이크는 암호 매개변수 협상
+및 키 합의를 포함한다. 여기서 공개키 인증과 대칭키 데이터 보호의 역할은
+다르다. 개인키를 상대에게 보내는 것이 아니다.</p>
+<figure>
+<img alt="그림 V01-F06. TLS 인증의 신뢰 관계" src="../figures/V01-F06.svg"/>
+<figcaption aria-hidden="true">그림 V01-F06. TLS 인증의 신뢰
+관계</figcaption>
+<p class="figure-zoom"><a href="../figures/V01-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="sslcontext는-보안-정책-객체이다">4.2 SSLContext는 보안 정책
+객체이다</h3>
+<p>클라이언트에는 <code>ssl.create_default_context()</code>를 사용하여
+인증서 검증 및 호스트 이름 검사를 활성화한 기본 정책을 얻는다. 사설 CA가
+필요한 경우 신뢰할 CA 인증서를 명시적으로 제공하고 검증을 유지한다.
+서버는 <code>ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)</code>로 서버
+정책을 만들고 <code>load_cert_chain()</code>으로 인증서 및 개인키를
+읽는다. <code>wrap_socket()</code>은 이미 생성된 소켓을 TLS 소켓으로
+감싼다. 클라이언트의 <code>server_hostname</code>은 접속하려는 논리적
+서버 이름이며 인증서 이름 검사에 사용된다. 인증서 검증 오류를 우회하여
+연결하는 것은 해결책이 아니다.</p>
+<p><strong>실행 예제 V01-E09 — TLS 정책의 기본값 조사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">ssl</span>
+<span class="n">ctx</span> <span class="o">=</span> <span class="n">ssl</span><span class="o">.</span><span class="n">create_default_context</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'hostname check:'</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">check_hostname</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'certificate required:'</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">verify_mode</span> <span class="o">==</span> <span class="n">ssl</span><span class="o">.</span><span class="n">CERT_REQUIRED</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'minimum TLS:'</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">minimum_version</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'OpenSSL:'</span><span class="p">,</span> <span class="n">ssl</span><span class="o">.</span><span class="n">OPENSSL_VERSION</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">ctx</span><span class="o">.</span><span class="n">check_hostname</span> <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">verify_mode</span> <span class="o">==</span> <span class="n">ssl</span><span class="o">.</span><span class="n">CERT_REQUIRED</span></code></pre>
+<p>실행 결과 (검증 환경; 주소·시간·TLS 버전은 달라질 수 있다):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>hostname check: True
+certificate required: True
+minimum TLS: MINIMUM_SUPPORTED
+OpenSSL: OpenSSL 3.5.5 27 Jan 2026</code></pre>
+<h3 id="로컬-tls-성공-및-실패-실험">4.3 로컬 TLS 성공 및 실패 실험</h3>
+<p>이 실험은 OpenSSL 명령줄 도구가 설치된 환경을 사용한다. 임시 CA와
+localhost 전용 서버 인증서를 실행할 때마다 생성하고 종료 시 삭제한다.
+시스템의 신뢰 저장소는 수정하지 않는다. 실제 서비스 배포용 인증서 또는
+CA 운영 절차가 아니며 생성된 개인키를 배포하지 않는다. 로컬 주소
+127.0.0.1에 접속하되 인증서가 나타내는 이름은 localhost이다. 호스트
+이름이 다르거나 CA를 신뢰하지 않으면 인증서 검증 실패를 기대한다.</p>
+<p><strong>실행 예제 V01-E10 — 임시 시험 CA와 TLS 인증서
+검증</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ssl</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">make_certs</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="c1"># 실습 전용 CA. 개인키는 임시 디렉터리에서만 사용한다.</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">):</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s1">'openssl'</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">],</span> <span class="n">cwd</span><span class="o">=</span><span class="n">root</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                       <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+    <span class="n">run</span><span class="p">(</span><span class="s1">'req'</span><span class="p">,</span> <span class="s1">'-x509'</span><span class="p">,</span> <span class="s1">'-newkey'</span><span class="p">,</span> <span class="s1">'rsa:2048'</span><span class="p">,</span> <span class="s1">'-noenc'</span><span class="p">,</span> <span class="s1">'-days'</span><span class="p">,</span> <span class="s1">'2'</span><span class="p">,</span>
+        <span class="s1">'-subj'</span><span class="p">,</span> <span class="s1">'/CN=OpenWith Test CA'</span><span class="p">,</span> <span class="s1">'-keyout'</span><span class="p">,</span> <span class="s1">'ca.key'</span><span class="p">,</span> <span class="s1">'-out'</span><span class="p">,</span> <span class="s1">'ca.pem'</span><span class="p">,</span>
+        <span class="s1">'-addext'</span><span class="p">,</span> <span class="s1">'basicConstraints=critical,CA:TRUE'</span><span class="p">,</span>
+        <span class="s1">'-addext'</span><span class="p">,</span> <span class="s1">'keyUsage=critical,keyCertSign,cRLSign'</span><span class="p">)</span>
+    <span class="n">run</span><span class="p">(</span><span class="s1">'req'</span><span class="p">,</span> <span class="s1">'-newkey'</span><span class="p">,</span> <span class="s1">'rsa:2048'</span><span class="p">,</span> <span class="s1">'-noenc'</span><span class="p">,</span> <span class="s1">'-subj'</span><span class="p">,</span> <span class="s1">'/CN=localhost'</span><span class="p">,</span>
+        <span class="s1">'-keyout'</span><span class="p">,</span> <span class="s1">'server.key'</span><span class="p">,</span> <span class="s1">'-out'</span><span class="p">,</span> <span class="s1">'server.csr'</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s1">'ext.cnf'</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s1">'basicConstraints=critical,CA:FALSE</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'keyUsage=critical,digitalSignature,keyEncipherment</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'extendedKeyUsage=serverAuth</span><span class="se">\n</span><span class="s1">subjectAltName=DNS:localhost</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+    <span class="n">run</span><span class="p">(</span><span class="s1">'x509'</span><span class="p">,</span> <span class="s1">'-req'</span><span class="p">,</span> <span class="s1">'-in'</span><span class="p">,</span> <span class="s1">'server.csr'</span><span class="p">,</span> <span class="s1">'-CA'</span><span class="p">,</span> <span class="s1">'ca.pem'</span><span class="p">,</span> <span class="s1">'-CAkey'</span><span class="p">,</span> <span class="s1">'ca.key'</span><span class="p">,</span>
+        <span class="s1">'-CAcreateserial'</span><span class="p">,</span> <span class="s1">'-out'</span><span class="p">,</span> <span class="s1">'server.pem'</span><span class="p">,</span> <span class="s1">'-days'</span><span class="p">,</span> <span class="s1">'1'</span><span class="p">,</span> <span class="s1">'-extfile'</span><span class="p">,</span> <span class="s1">'ext.cnf'</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">exchange</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">host</span><span class="p">,</span> <span class="n">trusted</span><span class="p">):</span>
+    <span class="n">server_ctx</span> <span class="o">=</span> <span class="n">ssl</span><span class="o">.</span><span class="n">SSLContext</span><span class="p">(</span><span class="n">ssl</span><span class="o">.</span><span class="n">PROTOCOL_TLS_SERVER</span><span class="p">)</span>
+    <span class="n">server_ctx</span><span class="o">.</span><span class="n">load_cert_chain</span><span class="p">(</span><span class="n">root</span><span class="o">/</span><span class="s1">'server.pem'</span><span class="p">,</span> <span class="n">root</span><span class="o">/</span><span class="s1">'server.key'</span><span class="p">)</span>
+    <span class="n">ctx</span> <span class="o">=</span> <span class="n">ssl</span><span class="o">.</span><span class="n">create_default_context</span><span class="p">(</span><span class="n">cafile</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="o">/</span><span class="s1">'ca.pem'</span><span class="p">))</span> <span class="k">if</span> <span class="n">trusted</span> <span class="k">else</span> <span class="n">ssl</span><span class="o">.</span><span class="n">create_default_context</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">()</span> <span class="k">as</span> <span class="n">listener</span><span class="p">,</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+        <span class="n">listener</span><span class="o">.</span><span class="n">bind</span><span class="p">((</span><span class="s1">'127.0.0.1'</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+        <span class="n">listener</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">listener</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">serve</span><span class="p">():</span>
+            <span class="n">conn</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">listener</span><span class="o">.</span><span class="n">accept</span><span class="p">()</span>
+            <span class="k">with</span> <span class="n">conn</span><span class="p">:</span>
+                <span class="n">conn</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="k">with</span> <span class="n">server_ctx</span><span class="o">.</span><span class="n">wrap_socket</span><span class="p">(</span><span class="n">conn</span><span class="p">,</span> <span class="n">server_side</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">secured</span><span class="p">:</span>
+                        <span class="n">secured</span><span class="o">.</span><span class="n">sendall</span><span class="p">(</span><span class="sa">b</span><span class="s1">'OK'</span><span class="p">)</span>
+                <span class="k">except</span> <span class="n">ssl</span><span class="o">.</span><span class="n">SSLError</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="s1">'handshake rejected'</span>
+            <span class="k">return</span> <span class="s1">'sent'</span>
+        <span class="n">future</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">serve</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">socket</span><span class="o">.</span><span class="n">create_connection</span><span class="p">(</span><span class="n">listener</span><span class="o">.</span><span class="n">getsockname</span><span class="p">(),</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="k">as</span> <span class="n">raw</span><span class="p">:</span>
+                <span class="k">with</span> <span class="n">ctx</span><span class="o">.</span><span class="n">wrap_socket</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">server_hostname</span><span class="o">=</span><span class="n">host</span><span class="p">)</span> <span class="k">as</span> <span class="n">secured</span><span class="p">:</span>
+                    <span class="n">result</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+                    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+                        <span class="n">chunk</span> <span class="o">=</span> <span class="n">secured</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="mi">2</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+                        <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
+                            <span class="k">raise</span> <span class="ne">EOFError</span><span class="p">(</span><span class="s1">'incomplete reply'</span><span class="p">)</span>
+                        <span class="n">result</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+                    <span class="k">assert</span> <span class="n">result</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">'OK'</span>
+                    <span class="n">outcome</span> <span class="o">=</span> <span class="s1">'verified '</span> <span class="o">+</span> <span class="n">secured</span><span class="o">.</span><span class="n">version</span><span class="p">()</span>
+        <span class="k">except</span> <span class="n">ssl</span><span class="o">.</span><span class="n">SSLCertVerificationError</span><span class="p">:</span>
+            <span class="n">outcome</span> <span class="o">=</span> <span class="s1">'certificate rejected'</span>
+        <span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">outcome</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span>
+        <span class="n">make_certs</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+        <span class="n">valid</span> <span class="o">=</span> <span class="n">exchange</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s1">'localhost'</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+        <span class="n">wrong_name</span> <span class="o">=</span> <span class="n">exchange</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s1">'wrong.invalid'</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+        <span class="n">untrusted</span> <span class="o">=</span> <span class="n">exchange</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s1">'localhost'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">valid</span><span class="p">,</span> <span class="n">wrong_name</span><span class="p">,</span> <span class="n">untrusted</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">valid</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'verified TLS'</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">wrong_name</span> <span class="o">==</span> <span class="n">untrusted</span> <span class="o">==</span> <span class="s1">'certificate rejected'</span></code></pre>
+<p>실행 결과 (검증 환경; 주소·시간·TLS 버전은 달라질 수 있다):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>verified TLSv1.3
+certificate rejected
+certificate rejected</code></pre>
+<p>이 실험에서 확인하는 것은 성공 경로뿐 아니라 신뢰 실패가 연결을
+중단하는 경로이다. TLS가 보장하는 상대 신원과 전송 보호는 응용 수준의
+사용자 권한, 시료 ID의 진실성, 장비 보정 상태와는 다르다. 서버
+인증만으로 클라이언트가 인증되는 것은 아니다. 클라이언트 인증이 필요하면
+인증서 기반 상호 TLS(mTLS) 또는 별도의 인증 체계를 설계한다. 로그에는
+비밀번호, 토큰, 개인키, 불필요한 연구 개인정보를 넣지 않는다. III.10과
+IV.04를 참조한다.</p>
+<h2 id="v.01.04-network-timeouts-네트워크-시간-제한">5. V.01.04 Network
+timeouts — 네트워크 시간 제한</h2>
+<h3 id="기다림에도-계약이-필요하다">5.1 기다림에도 계약이 필요하다</h3>
+<p>상대가 응답하지 않으면 블로킹 소켓은 오래 기다릴 수 있다.
+<code>settimeout(None)</code>은 블로킹 모드,
+<code>settimeout(0.0)</code>은 비블로킹 모드, 양수는 초 단위 타임아웃을
+설정한다. <code>TimeoutError</code>는 Python에서 시간 제한 초과를 처리할
+때 사용하는 예외이며, <code>socket.timeout</code>은 Python 3.10 이후 그
+별칭이다. 연결 거부, 이름 해석 실패, 정상 EOF, 인증 실패, 타임아웃은
+서로 다른 사건이다.</p>
+<p><strong>실행 예제 V01-E07 — 수신 타임아웃</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socketpair</span><span class="p">()</span>
+<span class="k">with</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span>
+    <span class="n">b</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">b</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'read timeout'</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'expected timeout'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경; 주소·시간·TLS 버전은 달라질 수 있다):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>read timeout</code></pre>
+<h3 id="한-번의-recv와-전체-요청은-다르다">5.2 한 번의 recv와 전체
+요청은 다르다</h3>
+<p>각 recv에 2초의 제한을 주더라도 상대가 조금씩 데이터를 보내면 전체
+메시지 수신에 더 긴 시간이 걸릴 수 있다. 요청 전체에 시간 예산을
+설정하려면 단조 시계 <code>time.monotonic()</code>을 사용해 deadline을
+계산하고, 각 작업에 남은 시간을 전달한다. 벽시계는 시스템 시간 조정에
+의해 달라질 수 있으므로 경과 시간 측정에 적합하지 않다.</p>
+<figure>
+<img alt="그림 V01-F07. 타임아웃과 전체 요청 시간" src="../figures/V01-F07.svg"/>
+<figcaption aria-hidden="true">그림 V01-F07. 타임아웃과 전체 요청
+시간</figcaption>
+<p class="figure-zoom"><a href="../figures/V01-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 V01-E08 — 전체 요청 시간 예산</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">receive_exact</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">budget</span><span class="p">):</span>
+    <span class="n">deadline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="n">budget</span>
+    <span class="n">previous</span> <span class="o">=</span> <span class="n">sock</span><span class="o">.</span><span class="n">gettimeout</span><span class="p">()</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">:</span>
+            <span class="n">remaining</span> <span class="o">=</span> <span class="n">deadline</span> <span class="o">-</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">remaining</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">TimeoutError</span><span class="p">(</span><span class="s1">'deadline exceeded'</span><span class="p">)</span>
+            <span class="n">sock</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="n">remaining</span><span class="p">)</span>
+            <span class="n">chunk</span> <span class="o">=</span> <span class="n">sock</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">EOFError</span><span class="p">(</span><span class="s1">'incomplete data'</span><span class="p">)</span>
+            <span class="n">data</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">sock</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="n">previous</span><span class="p">)</span>
+
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socketpair</span><span class="p">()</span>
+<span class="k">with</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">sendall</span><span class="p">(</span><span class="sa">b</span><span class="s1">'abc'</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">receive_exact</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">'abc'</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">receive_exact</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'request deadline enforced'</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'expected timeout'</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">b</span><span class="o">.</span><span class="n">gettimeout</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span></code></pre>
+<p>실행 결과 (검증 환경; 주소·시간·TLS 버전은 달라질 수 있다):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>request deadline enforced</code></pre>
+<p>이 함수는 하나의 고정 길이 수신 단계만 제한한다. 실제 요청 전체의
+제한은 이름 해석, 연결 후보 시도, TLS 협상, 송신, 프레임 헤더 및 본문
+수신까지 고려해야 한다. 같은 소켓을 여러 스레드가 동시에 사용하면서
+timeout 값을 변경하는 구조는 피한다. 비블로킹 소켓은
+<code>selectors</code> 또는 <code>asyncio</code>의 준비 상태 및 취소
+정책과 함께 사용하는 것이 일반적이다(III.08). <code>sendall()</code>의
+timeout은 호출 전체의 송신 제한으로 동작하지만 응용 처리 완료 시간까지
+제한하지는 않는다.</p>
+<h3 id="재시도는-안전한가">5.3 재시도는 안전한가?</h3>
+<p>서버가 데이터를 저장했지만 응답이 유실되었다면 클라이언트에는
+실패처럼 보인다. 이때 같은 측정 기록을 다시 보낼 경우 중복 저장할 수
+있다. 따라서 재시도 정책을 설계할 때는 요청 ID와 중복 방지, 재시도 대상
+오류, 최대 시도 수와 시간 예산, 지수적 대기 및 무작위 지연(jitter)을
+고려한다. 인증서 검증 실패나 스키마 오류는 일반적인 일시적 장애와
+구별해야 한다.</p>
+<figure>
+<img alt="그림 V01-F08. 재시도와 중복 처리" src="../figures/V01-F08.svg"/>
+<figcaption aria-hidden="true">그림 V01-F08. 재시도와 중복
+처리</figcaption>
+<p class="figure-zoom"><a href="../figures/V01-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>관측 사건</th>
+<th>해석</th>
+<th>처리 방향</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ConnectionRefusedError</code></td>
+<td>접속이 거부됨</td>
+<td>서비스 상태 조사</td>
+</tr>
+<tr class="even">
+<td><code>socket.gaierror</code></td>
+<td>주소 해석 실패</td>
+<td>설정·이름 조사</td>
+</tr>
+<tr class="odd">
+<td><code>TimeoutError</code></td>
+<td>주어진 작업의 시간 제한 초과</td>
+<td>결과 불확실성 기록, 정책적 재시도</td>
+</tr>
+<tr class="even">
+<td><code>recv()</code>의 빈 결과</td>
+<td>스트림 송신 방향 종료</td>
+<td>완전한 프레임인지 확인</td>
+</tr>
+<tr class="odd">
+<td><code>SSLCertVerificationError</code></td>
+<td>인증서 검증 실패</td>
+<td>신뢰 및 이름 설정 검토, 우회 금지</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code></td>
+<td>응용 데이터 계약 위반(예시)</td>
+<td>데이터 거부 및 진단</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="종합-실습-od600-수집-메시지의-계약">6. 종합 실습 — OD600 수집
+메시지의 계약</h2>
+<h3 id="작은-수집-프로그램을-설계한다">6.1 작은 수집 프로그램을
+설계한다</h3>
+<p>이전 Part IV에서 사용한 blank 보정 계산을 네트워크 메시지 처리의
+사례로 확장한다. 발신 프로그램은 요청 ID, 측정값, blank 및 단위를
+JSON으로 직렬화한다. 수신 프로그램은 길이 제한, 인코딩, 자료형과
+유한값을 확인하고 보정값을 계산한다. 합성 데이터의 음수 보정값은 교육용
+QC_REVIEW 상태로 분류한다. 실제 과학적 품질 기준은 장비 및 실험 설계에
+따라 별도로 정해야 한다.</p>
+<figure>
+<img alt="그림 V01-F09. 과학적 수집 계약" src="../figures/V01-F09.svg"/>
+<figcaption aria-hidden="true">그림 V01-F09. 과학적 수집
+계약</figcaption>
+<p class="figure-zoom"><a href="../figures/V01-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="실행-및-검증">6.2 실행 및 검증</h3>
+<p><strong>실행 예제 V01-E11 — OD600 수집 계약과 요청 ID 중복
+처리</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">receive</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="n">buf</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">:</span>
+        <span class="n">chunk</span> <span class="o">=</span> <span class="n">sock</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">buf</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">EOFError</span><span class="p">(</span><span class="s1">'truncated message'</span><span class="p">)</span>
+        <span class="n">buf</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="n">record</span><span class="p">):</span>
+    <span class="n">payload</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">4096</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'message too large'</span><span class="p">)</span>
+    <span class="n">sock</span><span class="o">.</span><span class="n">sendall</span><span class="p">(</span><span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s1">'!I'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">payload</span><span class="p">))</span> <span class="o">+</span> <span class="n">payload</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="n">sock</span><span class="p">):</span>
+    <span class="n">n</span><span class="p">,</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s1">'!I'</span><span class="p">,</span> <span class="n">receive</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">&gt;</span> <span class="mi">4096</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'message too large'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">receive</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">collect</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">seen</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">or</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'unit'</span><span class="p">)</span> <span class="o">!=</span> <span class="s1">'OD600'</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'invalid unit or record'</span><span class="p">)</span>
+    <span class="n">rid</span> <span class="o">=</span> <span class="n">record</span><span class="p">[</span><span class="s1">'request_id'</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rid</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">rid</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">rid</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">64</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'invalid request ID'</span><span class="p">)</span>
+    <span class="n">raw</span><span class="p">,</span> <span class="n">blank</span> <span class="o">=</span> <span class="n">record</span><span class="p">[</span><span class="s1">'raw'</span><span class="p">],</span> <span class="n">record</span><span class="p">[</span><span class="s1">'blank'</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">and</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">blank</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'invalid reading'</span><span class="p">)</span>
+    <span class="n">net</span> <span class="o">=</span> <span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">net</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'invalid corrected reading'</span><span class="p">)</span>
+    <span class="n">signature</span> <span class="o">=</span> <span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">blank</span><span class="p">,</span> <span class="n">record</span><span class="p">[</span><span class="s1">'unit'</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">rid</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+        <span class="n">old_signature</span><span class="p">,</span> <span class="n">result</span> <span class="o">=</span> <span class="n">seen</span><span class="p">[</span><span class="n">rid</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">signature</span> <span class="o">!=</span> <span class="n">old_signature</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'request ID conflict'</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">result</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'request_id'</span><span class="p">:</span> <span class="n">rid</span><span class="p">,</span> <span class="s1">'net'</span><span class="p">:</span> <span class="n">net</span><span class="p">,</span>
+              <span class="s1">'status'</span><span class="p">:</span> <span class="s1">'QC_REVIEW'</span> <span class="k">if</span> <span class="n">net</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s1">'SUCCEEDED'</span><span class="p">}</span>
+    <span class="n">seen</span><span class="p">[</span><span class="n">rid</span><span class="p">]</span> <span class="o">=</span> <span class="n">signature</span><span class="p">,</span> <span class="n">result</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socketpair</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span>
+        <span class="n">a</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+        <span class="n">b</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+        <span class="n">seen</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">rid</span><span class="p">,</span> <span class="n">raw</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'R1'</span><span class="p">,</span> <span class="mf">0.32</span><span class="p">),</span> <span class="p">(</span><span class="s1">'R2'</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">),</span> <span class="p">(</span><span class="s1">'R1'</span><span class="p">,</span> <span class="mf">0.32</span><span class="p">)]:</span>
+            <span class="n">send</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="p">{</span><span class="s1">'request_id'</span><span class="p">:</span> <span class="n">rid</span><span class="p">,</span> <span class="s1">'raw'</span><span class="p">:</span> <span class="n">raw</span><span class="p">,</span> <span class="s1">'blank'</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">,</span> <span class="s1">'unit'</span><span class="p">:</span> <span class="s1">'OD600'</span><span class="p">})</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">collect</span><span class="p">(</span><span class="n">read</span><span class="p">(</span><span class="n">b</span><span class="p">),</span> <span class="n">seen</span><span class="p">)</span>
+            <span class="n">send</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+            <span class="n">reply</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">reply</span><span class="p">[</span><span class="s1">'request_id'</span><span class="p">],</span> <span class="nb">round</span><span class="p">(</span><span class="n">reply</span><span class="p">[</span><span class="s1">'net'</span><span class="p">],</span> <span class="mi">3</span><span class="p">),</span> <span class="n">reply</span><span class="p">[</span><span class="s1">'status'</span><span class="p">])</span>
+        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">collect</span><span class="p">({</span><span class="s1">'request_id'</span><span class="p">:</span> <span class="s1">'R1'</span><span class="p">,</span> <span class="s1">'raw'</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s1">'blank'</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">,</span> <span class="s1">'unit'</span><span class="p">:</span> <span class="s1">'OD600'</span><span class="p">},</span> <span class="n">seen</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'conflicting duplicate rejected'</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'expected conflict'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경; 주소·시간·TLS 버전은 달라질 수 있다):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>R1 0.27 SUCCEEDED
+R2 -0.03 QC_REVIEW
+R1 0.27 SUCCEEDED
+conflicting duplicate rejected</code></pre>
+<p>같은 요청 ID와 같은 내용을 다시 보내면 저장된 결과를 반환하고, 같은
+ID에 다른 내용을 붙이면 오류를 발생시킨다. 이 구현은 메모리 내
+딕셔너리를 사용하며 순차 처리만 한다. 프로세스 재시작 후의 중복 방지,
+다중 클라이언트의 동시성, 트랜잭션을 통한 영속적 저장, 실제 TLS 전송과의
+통합, 권한 검사, 전체 메시지 deadline 및 오류 응답 프로토콜은 별도의
+구현 과제이다. 실습의 로컬 socketpair는 네트워크 서버 배포 예제가
+아니다.</p>
+<h3 id="다른-과학-영역으로-확장하기">6.3 다른 과학 영역으로
+확장하기</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>분야</th>
+<th>네트워크 데이터</th>
+<th>중요한 계약</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>생명과학</td>
+<td>배양기 OD600, 현미경 촬영 기록</td>
+<td>시료 ID, 단위, 장비 보정, 누락 탐지</td>
+</tr>
+<tr class="even">
+<td>화학</td>
+<td>분석기기의 스펙트럼</td>
+<td>파일 크기, 메타데이터, 완전성</td>
+</tr>
+<tr class="odd">
+<td>물리</td>
+<td>시간에 따른 센서 측정</td>
+<td>샘플 순번, 시간 기준, 지연 예산</td>
+</tr>
+<tr class="even">
+<td>재료과학</td>
+<td>공정 조건과 측정 데이터</td>
+<td>배치 ID, 변경 이력, 중복 방지</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="quick-reference">7. Quick Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>호출 예</th>
+<th>동작 및 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>socket.socket()</code></td>
+<td><code>socket.socket(AF_INET, SOCK_STREAM)</code></td>
+<td>OS 소켓 자원 생성</td>
+</tr>
+<tr class="even">
+<td><code>socket.getaddrinfo()</code></td>
+<td><code>socket.getaddrinfo(host, port)</code></td>
+<td>주소 후보 목록 반환</td>
+</tr>
+<tr class="odd">
+<td><code>socket.create_connection()</code></td>
+<td><code>socket.create_connection((host, port), timeout=2)</code></td>
+<td>TCP 연결</td>
+</tr>
+<tr class="even">
+<td><code>bind()</code></td>
+<td><code>s.bind(('127.0.0.1', 0))</code></td>
+<td>로컬 끝점 지정</td>
+</tr>
+<tr class="odd">
+<td><code>getsockname()</code></td>
+<td><code>s.getsockname()</code></td>
+<td>실제 로컬 주소 조사</td>
+</tr>
+<tr class="even">
+<td><code>listen()</code></td>
+<td><code>s.listen(1)</code></td>
+<td>연결 요청 수신 준비</td>
+</tr>
+<tr class="odd">
+<td><code>accept()</code></td>
+<td><code>conn, peer = s.accept()</code></td>
+<td>연결 소켓과 상대 주소</td>
+</tr>
+<tr class="even">
+<td><code>recv()</code></td>
+<td><code>conn.recv(4096)</code></td>
+<td>최대 지정 크기 수신</td>
+</tr>
+<tr class="odd">
+<td><code>send()</code></td>
+<td><code>conn.send(data)</code></td>
+<td>보낸 바이트 수 반환</td>
+</tr>
+<tr class="even">
+<td><code>sendall()</code></td>
+<td><code>conn.sendall(data)</code></td>
+<td>전송 반복 또는 예외</td>
+</tr>
+<tr class="odd">
+<td><code>sendto()</code></td>
+<td><code>s.sendto(data, address)</code></td>
+<td>UDP 데이터그램 전송</td>
+</tr>
+<tr class="even">
+<td><code>recvfrom()</code></td>
+<td><code>data, peer = s.recvfrom(4096)</code></td>
+<td>데이터와 발신 주소</td>
+</tr>
+<tr class="odd">
+<td><code>shutdown()</code></td>
+<td><code>s.shutdown(socket.SHUT_WR)</code></td>
+<td>송신 방향 종료</td>
+</tr>
+<tr class="even">
+<td><code>close()</code></td>
+<td><code>s.close()</code></td>
+<td>소켓 자원 정리</td>
+</tr>
+<tr class="odd">
+<td><code>settimeout()</code></td>
+<td><code>s.settimeout(2.0)</code></td>
+<td>작업 제한 시간 설정</td>
+</tr>
+<tr class="even">
+<td><code>gettimeout()</code></td>
+<td><code>s.gettimeout()</code></td>
+<td>현재 설정 조회</td>
+</tr>
+<tr class="odd">
+<td><code>ssl.create_default_context()</code></td>
+<td><code>ssl.create_default_context()</code></td>
+<td>기본 클라이언트 보안 정책</td>
+</tr>
+<tr class="even">
+<td><code>SSLContext.load_cert_chain()</code></td>
+<td><code>ctx.load_cert_chain(cert, key)</code></td>
+<td>인증서·개인키 로딩</td>
+</tr>
+<tr class="odd">
+<td><code>SSLContext.wrap_socket()</code></td>
+<td><code>ctx.wrap_socket(s, server_hostname=host)</code></td>
+<td>TLS 소켓 구성</td>
+</tr>
+<tr class="even">
+<td><code>SSLSocket.version()</code></td>
+<td><code>secured.version()</code></td>
+<td>협상된 TLS 버전</td>
+</tr>
+<tr class="odd">
+<td><code>time.monotonic()</code></td>
+<td><code>time.monotonic()</code></td>
+<td>경과 시간 측정용 시계</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="학습-과제-및-knowledge-guide">8. 학습 과제 및 Knowledge
+Guide</h2>
+<h3 id="직접-실험하기">8.1 직접 실험하기</h3>
+<ol type="1">
+<li>V01-E04의 프레임 본문을 한글 문자열의 UTF-8 바이트로 변경하고 문자
+수와 바이트 수를 비교한다. 길이 상한 위반과 불완전한 프레임에 대한
+테스트도 작성한다.</li>
+<li>V01-E06의 합성 순번 기록에 순서 뒤바뀜을 추가하고 누락·중복·순서
+변화를 별도로 보고한다.</li>
+<li>V01-E10에서 성공과 실패의 차이를 확인한다. 인증서 검증을 끄지 말고
+이름과 신뢰 경로의 계약을 설명한다.</li>
+<li>V01-E11의 중복 요청 테스트를 unittest로 작성한다. 동일 ID와 변경된
+데이터, NaN, 잘못된 단위를 각각 검증한다.</li>
+<li>요청 ID를 SQLite에 영속화하는 설계를 작성한다. 결과 저장과 중복
+방지가 같은 트랜잭션에서 이루어져야 하는 이유를 설명한다. 구현은 III.05
+및 IV.06과 연결한다.</li>
+</ol>
+<h3 id="공식-문서와-추가-학습-경로">8.2 공식 문서와 추가 학습 경로</h3>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/socket.html">Python
+3.13 socket</a>: 주소 체계, 소켓 생성, 송수신, 시간 제한을
+조사한다.</li>
+<li><a href="https://docs.python.org/3.13/howto/sockets.html">Python
+3.13 Socket Programming HOWTO</a>: 스트림 프레이밍과 서버 소켓의 역할을
+복습한다.</li>
+<li><a href="https://docs.python.org/3.13/library/ssl.html">Python 3.13
+ssl</a>: SSLContext, 인증서 확인, TLS 오류를 조사한다.</li>
+<li><a href="https://docs.python.org/3.13/library/struct.html">Python
+3.13 struct</a>: 길이 접두사와 바이트 순서를 복습한다.</li>
+<li><a href="https://docs.python.org/3.13/library/asyncio-stream.html">Python
+3.13 asyncio streams</a>: 다중 연결의 비동기 처리로 확장할 때
+참고한다.</li>
+</ul>
+<p>본 원고는 socket, ssl 및 Socket HOWTO의 3.13 관련 공식 자료를 선별
+확인하여 독자적인 예제와 설명을 작성했다. 나머지 링크는 후속 학습
+안내이며 모든 API를 문서와 전수 대조한 것은 아니다.</p>
+<h2 id="faq">9. FAQ</h2>
+<h3 id="q1.-tcp를-쓰면-json-메시지-하나가-한-번에-도착하는가">Q1. TCP를
+쓰면 JSON 메시지 하나가 한 번에 도착하는가?</h3>
+<p>아니다. TCP는 스트림을 제공한다. 메시지 경계는 응용 프로토콜이
+정한다. recv가 반환한 길이를 조사하고 필요한 만큼 반복 수신한다.</p>
+<h3 id="q2.-udp는-언제나-tcp보다-빠른가">Q2. UDP는 언제나 TCP보다
+빠른가?</h3>
+<p>아니다. 메시지 크기, 네트워크 상태, 재시도 및 응용의 신뢰성 요구에
+따라 다르다. 실제 목적과 데이터 손실 허용 범위에 맞춰 선택한다.</p>
+<h3 id="q3.-tls-인증서-오류가-발생하면-어떻게-하는가">Q3. TLS 인증서
+오류가 발생하면 어떻게 하는가?</h3>
+<p>서버 이름, 유효기간, 시스템 시간, 신뢰 저장소와 인증서 체인을
+조사한다. 검증을 끄는 방법으로 오류를 해결하지 않는다.</p>
+<h3 id="q4.-소켓-timeout을-설정하면-전체-요청-제한이-보장되는가">Q4.
+소켓 timeout을 설정하면 전체 요청 제한이 보장되는가?</h3>
+<p>아니다. 작업마다 제한이 적용되는 경우와 호출 전체 제한을 구분해야
+한다. 전체 deadline과 남은 시간 계산을 별도로 설계한다.</p>
+<h3 id="q5.-tls로-보내면-연구-데이터-자체가-검증되는가">Q5. TLS로 보내면
+연구 데이터 자체가 검증되는가?</h3>
+<p>아니다. 전송 보호와 데이터의 과학적 타당성은 다른 계약이다. 스키마,
+단위, 장비 상태, QC 및 데이터 provenance를 검증한다.</p>
+<h3 id="q6.-이-실습-코드를-실제-장비-서버에-그대로-배포해도-되는가">Q6.
+이 실습 코드를 실제 장비 서버에 그대로 배포해도 되는가?</h3>
+<p>아니다. 로컬 교육용 코드이다. 외부 공개 서버에는 인증·인가, 동시성,
+자원 제한, 영속적 중복 방지, 운영 로그, 장애 처리, 인증서 운영 등의 추가
+설계와 검증이 필요하다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="../engineering/compatibility-migration.html">← Previous: IV.07 Compatibility &amp; Migration</a><a href="http-clients-servers.html">Next →: V.02 HTTP Clients &amp; Servers</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

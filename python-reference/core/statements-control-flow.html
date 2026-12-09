@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Statements &amp; Control Flow</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Python Language Foundations › I.06</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-실험-절차를-프로그램으로-옮긴다면">1. 들어가며 — 실험
+절차를 프로그램으로 옮긴다면?</a></li><li class="h2"><a href="#표현식과-문장-값을-계산하는-일과-실행을-지시하는-일">2. 표현식과
+문장 — 값을 계산하는 일과 실행을 지시하는 일</a></li><li class="h3"><a href="#단순문과-복합문">2.1 단순문과 복합문</a></li><li class="h3"><a href="#대입-unpacking-증강-대입">2.2 대입, unpacking, 증강 대입</a></li><li class="h2"><a href="#조건-분기-무엇을-검사하고-어느-경로를-선택하는가">3. 조건 분기 —
+무엇을 검사하고 어느 경로를 선택하는가?</a></li><li class="h3"><a href="#if-elif-else">3.1 if, elif, else</a></li><li class="h3"><a href="#단락-평가와-조건-표현식">3.2 단락 평가와 조건 표현식</a></li><li class="h2"><a href="#반복문-다음-값은-어디서-오는가">4. 반복문 — 다음 값은 어디서
+오는가?</a></li><li class="h3"><a href="#for와-iterator">4.1 for와 Iterator</a></li><li class="h3"><a href="#while과-종료-조건">4.2 while과 종료 조건</a></li><li class="h3"><a href="#반복과-대입-표현식">4.3 반복과 대입 표현식</a></li><li class="h2"><a href="#반복의-중단과-건너뛰기">5. 반복의 중단과 건너뛰기</a></li><li class="h3"><a href="#break-continue-else">5.1 break, continue, else</a></li><li class="h3"><a href="#중첩-반복과-return">5.2 중첩 반복과 return</a></li><li class="h2"><a href="#matchcase-데이터의-형태에-따라-처리하기">6. match/case —
+데이터의 형태에 따라 처리하기</a></li><li class="h3"><a href="#구조적-패턴-매칭">6.1 구조적 패턴 매칭</a></li><li class="h3"><a href="#패턴의-종류와-주의-사항">6.2 패턴의 종류와 주의 사항</a></li><li class="h2"><a href="#예외와-자원-정상-흐름만으로는-부족하다">7. 예외와 자원 — 정상
+흐름만으로는 부족하다</a></li><li class="h2"><a href="#상태-머신-조건문을-연구-절차로-조직하기">8. 상태 머신 — 조건문을
+연구 절차로 조직하기</a></li><li class="h2"><a href="#반복문의-비용과-numpy-벡터화">9. 반복문의 비용과 NumPy
+벡터화</a></li><li class="h2"><a href="#scientific-ai-학습도-제어-흐름이다">10. Scientific AI — 학습도
+제어 흐름이다</a></li><li class="h2"><a href="#종합-실습-qc-결과를-보존하는-처리-파이프라인">11. 종합 실습 — QC
+결과를 보존하는 처리 파이프라인</a></li><li class="h2"><a href="#빠른-reference-및-학습-과제">12. 빠른 Reference 및 학습
+과제</a></li><li class="h3"><a href="#스스로-설명하기">12.1 스스로 설명하기</a></li><li class="h3"><a href="#직접-실습하기">12.2 직접 실습하기</a></li><li class="h2"><a href="#기존-v0.4-reference-보존본">13. 기존 v0.4 Reference 보존본</a></li><li class="h3"><a href="#대입과-unpacking">13.1 대입과 unpacking</a></li><li class="h3"><a href="#조건문과-반복문">13.2 조건문과 반복문</a></li><li class="h3"><a href="#구조적-패턴-매칭-1">13.3 구조적 패턴 매칭</a></li><li class="h3"><a href="#제어-이동">13.4 제어 이동</a></li><li class="h3"><a href="#예외-및-자원-관리">13.5 예외 및 자원 관리</a></li><li class="h3"><a href="#과학-응용">13.6 과학 응용</a></li><li class="h3"><a href="#관련-주제-및-공식-reference">13.7 관련 주제 및 공식
+Reference</a></li><li class="h2"><a href="#knowledge-guide">14. Knowledge Guide</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">I.06 · Python Language Foundations · Python 3.13</div><h1 id="statements-control-flow">Statements &amp; Control Flow</h1>
+<p><strong>OpenWith · Python Reference · I.06 | Python 3.13 | 심화 원고
+v2.0</strong></p>
+<h2 id="들어가며-실험-절차를-프로그램으로-옮긴다면">1. 들어가며 — 실험
+절차를 프로그램으로 옮긴다면?</h2>
+<p>배양액의 흡광도(OD600)를 여러 번 측정했다고 하자. 값이 없으면 재측정
+대상으로 분류하고, 값이 허용 범위를 벗어나면 검토 대상으로 표시한다.
+정상값만 다음 계산에 사용한다. 이 절차에는 계산뿐 아니라 판단과 반복이
+필요하다.</p>
+<p>프로그램의 제어 흐름(Control Flow)은 바로 이런 판단과 반복이 실행
+순서를 바꾸는 방법이다. 같은 코드도 입력에 따라 서로 다른 경로를
+지나간다. 이 장에서는 그 경로를 눈으로 확인하는 것부터 시작한다.</p>
+<blockquote>
+<p><strong>읽는 방법</strong> — 먼저 그림과 짧은 실험을 읽고, 구문 표는
+필요할 때 찾아본다. 예제의 QC 범위는 교육용 가정이지 실제 장비의 판정
+기준이 아니다.</p>
+</blockquote>
+<figure>
+<img alt="그림 1. 실험 기록의 처리 경로" src="../figures/I06-F01.svg"/>
+<figcaption aria-hidden="true">그림 1. 실험 기록의 처리
+경로</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 1 — 두 가지 실행 경로</strong>
+(<code>I06-E01.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">raw</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="s2">"accepted"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="s2">"review"</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.4 accepted
+-1.0 review</code></pre>
+<h2 id="표현식과-문장-값을-계산하는-일과-실행을-지시하는-일">2. 표현식과
+문장 — 값을 계산하는 일과 실행을 지시하는 일</h2>
+<p><code>raw - blank</code>는 값으로 평가되는 표현식(expression)이다.
+<code>corrected = raw - blank</code>는 계산 결과를 이름에 연결하는
+대입문(statement)이다. 표현식을 단독 문장으로 쓸 수도 있다. 예를 들어
+<code>print(corrected)</code>는 호출 표현식이자 표현식 문장이다. 문장
+자체가 모두 결과값을 반환하는 것은 아니다.</p>
+<h3 id="단순문과-복합문">2.1 단순문과 복합문</h3>
+<p>단순문은 한 논리적 줄에 놓일 수 있다. 복합문은 헤더와 그 헤더가
+제어하는 문장 묶음(suite)을 갖는다. 들여쓰기는 단순한 보기 좋기 위한
+장식이 아니라 문장 묶음의 경계를 결정한다. 한 줄에 여러 문장을
+세미콜론으로 붙일 수 있지만 연구 코드는 대체로 한 줄에 한 문장을 두는
+편이 읽기 좋다.</p>
+<figure>
+<img alt="그림 2. 표현식 평가와 대입" src="../figures/I06-F02.svg"/>
+<figcaption aria-hidden="true">그림 2. 표현식 평가와 대입</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 2 — AST에서 표현식과 문장 구분</strong>
+(<code>I06-E02.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
+<span class="k">for</span> <span class="n">source</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"raw - blank"</span><span class="p">,</span> <span class="s2">"corrected = raw - blank"</span><span class="p">,</span> <span class="s2">"if raw: pass"</span><span class="p">]:</span>
+    <span class="n">tree</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>Expr
+Assign
+If</code></pre>
+<h3 id="대입-unpacking-증강-대입">2.2 대입, unpacking, 증강 대입</h3>
+<p>대입의 오른쪽은 먼저 평가되고 대상은 왼쪽부터 처리된다. 여러 이름에
+값을 분배하는 unpacking은 시료 레코드를 읽을 때 유용하다. 별표 대상은
+남은 원소를 리스트로 받는다. 대상 수가 맞지 않으면 ValueError가
+발생한다. <code>+=</code>는 제자리 변경을 할 수도 있으므로 일반 대입과
+동일하다고 가정하지 않는다. <code>del</code>은 이름이나 항목 등을
+제거하며 객체 소멸을 보장하지 않는다(I.02 참조).</p>
+<figure>
+<img alt="그림 3. 레코드 분해와 이름 연결" src="../figures/I06-F03.svg"/>
+<figcaption aria-hidden="true">그림 3. 레코드 분해와 이름
+연결</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 3 — 별표 unpacking과 교환</strong>
+(<code>I06-E03.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">sample</span><span class="p">,</span> <span class="o">*</span><span class="n">readings</span><span class="p">,</span> <span class="n">unit</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"S01"</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.42</span><span class="p">,</span> <span class="s2">"OD600"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="n">readings</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">b</span><span class="p">,</span> <span class="n">a</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>S01 [0.35, 0.42] OD600</code></pre>
+<p><strong>실험 4 — 증강 대입과 공유</strong>
+(<code>I06-E04.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">a</span>
+<span class="n">a</span> <span class="o">+=</span> <span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">a</span> <span class="o">+</span> <span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">b</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[1, 2]
+[1, 2, 3] [1, 2]</code></pre>
+<h2 id="조건-분기-무엇을-검사하고-어느-경로를-선택하는가">3. 조건 분기 —
+무엇을 검사하고 어느 경로를 선택하는가?</h2>
+<h3 id="if-elif-else">3.1 if, elif, else</h3>
+<p>여러 조건 중 첫 번째로 참인 조건의 본문만 실행된다. 따라서 조건의
+순서는 의미를 가진다. 예를 들어 NaN을 먼저 검사하지 않고 범위 비교만
+하면 잘못된 값을 놓칠 수 있다. 독립적인 if 두 개는 둘 다 실행될 수
+있다는 점에서 elif와 다르다.</p>
+<p>조건식은 반드시 bool 객체일 필요는 없다. Python은 진릿값을 평가한다.
+None, 0, 빈 컨테이너는 모두 거짓이 될 수 있으나 과학적으로 서로 다른
+의미를 가지므로 <code>if not value</code>만으로 결측을 판단하지
+않는다.</p>
+<figure>
+<img alt="그림 4. 조건을 순서대로 검사하는 QC 분기" src="../figures/I06-F04.svg"/>
+<figcaption aria-hidden="true">그림 4. 조건을 순서대로 검사하는 QC
+분기</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 5 — 결측과 0을 구별하는 분기</strong>
+(<code>I06-E05.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">x</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">"missing"</span>
+    <span class="k">elif</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">x</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">"review"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">"accepted"</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">status</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>None missing
+0.0 accepted
+nan review
+3.0 review
+0.4 accepted</code></pre>
+<h3 id="단락-평가와-조건-표현식">3.2 단락 평가와 조건 표현식</h3>
+<p><code>and</code>는 왼쪽이 거짓이면 오른쪽을 평가하지 않고,
+<code>or</code>는 왼쪽이 참이면 오른쪽을 평가하지 않는다. 두 연산자는
+피연산자 중 하나를 반환할 수 있다. 조건 표현식
+<code>a if condition else b</code>는 선택된 쪽만 평가하며 값을 만든다.
+복잡한 판정은 읽기 쉬운 if 문으로 풀어 쓴다.</p>
+<figure>
+<img alt="그림 5. 단락 평가로 불필요한 계산 건너뛰기" src="../figures/I06-F05.svg"/>
+<figcaption aria-hidden="true">그림 5. 단락 평가로 불필요한 계산
+건너뛰기</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 6 — None 비교를 먼저 하는 이유</strong>
+(<code>I06-E06.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">valid</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">x</span> <span class="o">&lt;=</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">valid</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">valid</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"zero is valid"</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>zero is valid</code></pre>
+<h2 id="반복문-다음-값은-어디서-오는가">4. 반복문 — 다음 값은 어디서
+오는가?</h2>
+<h3 id="for와-iterator">4.1 for와 Iterator</h3>
+<p>for는 반복 대상에서 iterator를 얻고 다음 값을 요청한다. 정상 소진을
+알리는 StopIteration을 만나면 반복을 끝낸다. 리스트 길이를 직접 관리하는
+방식이 아니므로 파일, generator 등에도 같은 구문을 사용할 수 있다. 아래
+그림은 실행 계약을 설명한 것이지 CPython 내부 구현을 그대로 옮긴 것은
+아니다. II.04에서 더 깊게 다룬다.</p>
+<figure>
+<img alt="그림 6. for 문의 반복 계약" src="../figures/I06-F06.svg"/>
+<figcaption aria-hidden="true">그림 6. for 문의 반복 계약</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 7 — for의 동작을 수동으로 확인</strong>
+(<code>I06-E07.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">it</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.42</span><span class="p">])</span>
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">it</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">StopIteration</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">value</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.35
+0.42</code></pre>
+<h3 id="while과-종료-조건">4.2 while과 종료 조건</h3>
+<p>while은 매 반복 전에 조건을 다시 평가한다. 반복 횟수를 미리 알 수
+없거나 목표에 도달할 때까지 계산해야 하는 경우에 적합하다. 다만 수렴하지
+않는 입력이 있을 수 있으므로 허용 오차뿐 아니라 최대 반복 횟수도
+설정한다. 아래는 제곱근을 구하는 Newton 반복의 단순한 예이다. 실제
+모델의 수렴 기준은 별도로 설계해야 한다.</p>
+<figure>
+<img alt="그림 7. 수렴 반복과 안전한 종료" src="../figures/I06-F07.svg"/>
+<figcaption aria-hidden="true">그림 7. 수렴 반복과 안전한
+종료</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 8 — Newton 반복과 최대 횟수</strong>
+(<code>I06-E08.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="n">steps</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">while</span> <span class="nb">abs</span><span class="p">(</span><span class="n">x</span><span class="o">*</span><span class="n">x</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-12</span> <span class="ow">and</span> <span class="n">steps</span> <span class="o">&lt;</span> <span class="mi">30</span><span class="p">:</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="mi">2</span><span class="o">/</span><span class="n">x</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="n">steps</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.12f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">steps</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mf">1e-12</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1.414213562373 5</code></pre>
+<h3 id="반복과-대입-표현식">4.3 반복과 대입 표현식</h3>
+<p><code>:=</code>는 값을 이름에 연결하면서 그 값을 표현식으로 제공한다.
+입력을 한 번 읽어 종료 여부를 검사할 때 유용하다. 다음 예제에서 0은
+유효한 데이터이고 None만 종료 표시이다.
+<code>while value := ...</code>로 바꾸면 0에서도 멈출 수 있다. 실제
+데이터가 None을 포함한다면 별도의 고유 sentinel 객체를 사용하는 편이
+안전하다.</p>
+<p><strong>실험 9 — 0에서 종료하지 않는 스트림</strong>
+(<code>I06-E09.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">values</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.42</span><span class="p">])</span>
+<span class="k">while</span> <span class="p">(</span><span class="n">value</span> <span class="o">:=</span> <span class="nb">next</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">value</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0
+0.35
+0.42</code></pre>
+<h2 id="반복의-중단과-건너뛰기">5. 반복의 중단과 건너뛰기</h2>
+<h3 id="break-continue-else">5.1 break, continue, else</h3>
+<p>break는 가장 가까운 반복문을 종료한다. continue는 해당 반복의 남은
+본문을 생략하고 다음 반복으로 이동한다. 반복문의 else는 조건 분기의
+else와 다르다. for가 정상 소진되거나 while의 조건이 거짓이 될 때
+실행된다. break, return, 전파된 예외에 의해 벗어나면 실행되지 않는다.
+처음부터 빈 반복 대상이어도 else는 실행된다.</p>
+<figure>
+<img alt="그림 8. 반복문의 else는 정상 종료 경로" src="../figures/I06-F08.svg"/>
+<figcaption aria-hidden="true">그림 8. 반복문의 else는 정상 종료
+경로</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 10 — 검색 실패를 else로 표현</strong>
+(<code>I06-E10.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">locate</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">i</span>
+<span class="k">for</span> <span class="n">data</span> <span class="ow">in</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[]]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">locate</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1
+None
+None</code></pre>
+<p><strong>실험 11 — continue와 정상 소진</strong>
+(<code>I06-E11.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"exhausted"</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1
+2
+exhausted</code></pre>
+<h3 id="중첩-반복과-return">5.2 중첩 반복과 return</h3>
+<p>중첩된 반복문에서 break는 바깥 반복까지 끝내지 않는다. 여러 수준에서
+검색하다가 원하는 결과를 발견했을 때는 검색 전체를 함수로 분리하고
+return으로 종료할 수 있다. pass는 아무 동작도 하지 않는 문장이다. 아직
+구현하지 않은 분기를 조용히 통과시키는 데 사용하면 오류를 숨길 수
+있으므로 주의한다.</p>
+<figure>
+<img alt="그림 9. 중첩 반복에서 break와 return의 범위" src="../figures/I06-F09.svg"/>
+<figcaption aria-hidden="true">그림 9. 중첩 반복에서 break와 return의
+범위</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 12 — 검색 전체를 함수로 분리</strong>
+(<code>I06-E12.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">find</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">matrix</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">value</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span>
+    <span class="k">return</span> <span class="kc">None</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">find</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]],</span> <span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>(1, 0)</code></pre>
+<h2 id="matchcase-데이터의-형태에-따라-처리하기">6. match/case —
+데이터의 형태에 따라 처리하기</h2>
+<h3 id="구조적-패턴-매칭">6.1 구조적 패턴 매칭</h3>
+<p>실험 장비의 메시지는 측정 레코드, 상태 메시지, 오류 메시지 등 서로
+다른 구조를 가질 수 있다. match는 대상의 구조를 검사하고 필요한 부분을
+이름에 연결하는 데 유용하다. case는 위에서 아래로 선택되며 성공한 패턴에
+guard가 있다면 그것도 참이어야 본문이 실행된다. 일치하지 않는 경우 아무
+본문도 실행되지 않을 수 있다.</p>
+<figure>
+<img alt="그림 10. 패턴 매칭과 guard" src="../figures/I06-F10.svg"/>
+<figcaption aria-hidden="true">그림 10. 패턴 매칭과 guard</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 13 — 장비 메시지 분류</strong>
+(<code>I06-E13.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="n">message</span><span class="p">):</span>
+    <span class="k">match</span> <span class="n">message</span><span class="p">:</span>
+        <span class="k">case</span> <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"reading"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)}</span> <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">v</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"accepted"</span><span class="p">,</span> <span class="n">v</span>
+        <span class="k">case</span> <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"reading"</span><span class="p">}:</span>
+            <span class="k">return</span> <span class="s2">"review"</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="k">case</span> <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"error"</span><span class="p">,</span> <span class="s2">"code"</span><span class="p">:</span> <span class="n">code</span><span class="p">}:</span>
+            <span class="k">return</span> <span class="s2">"error"</span><span class="p">,</span> <span class="n">code</span>
+        <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"unknown"</span><span class="p">,</span> <span class="kc">None</span>
+<span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">[{</span><span class="s2">"kind"</span><span class="p">:</span><span class="s2">"reading"</span><span class="p">,</span><span class="s2">"value"</span><span class="p">:</span><span class="mf">0.4</span><span class="p">},</span> <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span><span class="s2">"reading"</span><span class="p">,</span><span class="s2">"value"</span><span class="p">:</span><span class="o">-</span><span class="mf">1.0</span><span class="p">},</span> <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span><span class="s2">"error"</span><span class="p">,</span><span class="s2">"code"</span><span class="p">:</span><span class="mi">7</span><span class="p">}]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">route</span><span class="p">(</span><span class="n">m</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>('accepted', 0.4)
+('review', None)
+('error', 7)</code></pre>
+<h3 id="패턴의-종류와-주의-사항">6.2 패턴의 종류와 주의 사항</h3>
+<p>단독 이름은 비교할 상수가 아니라 capture 대상이다. 상수 비교에는
+리터럴 또는 점으로 한정한 이름을 사용한다. OR 패턴의 각 대안은 같은 이름
+집합을 연결해야 한다. 시퀀스 패턴은 일반적인 문자열·bytes·bytearray를
+매칭하지 않는다. 매핑 패턴은 추가 키가 있어도 일치할 수 있으며 클래스
+패턴은 타입과 속성을 검사한다. 패턴 매칭을 외부 데이터의 완전한 스키마
+검증으로 오해해서는 안 된다.</p>
+<p><strong>실험 14 — 클래스 패턴과 OR 패턴</strong>
+(<code>I06-E14.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Reading</span><span class="p">:</span>
+    <span class="n">value</span><span class="p">:</span> <span class="nb">float</span>
+<span class="k">match</span> <span class="n">Reading</span><span class="p">(</span><span class="mf">0.8</span><span class="p">):</span>
+    <span class="k">case</span> <span class="n">Reading</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">v</span><span class="p">)</span> <span class="k">if</span> <span class="n">v</span> <span class="o">&gt;=</span> <span class="mf">0.5</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"review"</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+    <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"other"</span><span class="p">)</span>
+<span class="k">match</span> <span class="s2">"idle"</span><span class="p">:</span>
+    <span class="k">case</span> <span class="s2">"idle"</span> <span class="o">|</span> <span class="s2">"ready"</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"waiting"</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>review 0.8
+waiting</code></pre>
+<h2 id="예외와-자원-정상-흐름만으로는-부족하다">7. 예외와 자원 — 정상
+흐름만으로는 부족하다</h2>
+<p>try 본문에서 예외가 발생하면 맞는 except로 이동한다. else는 try
+본문이 예외 없이 정상 완료했을 때 실행된다. finally는 정상 또는 예외
+이탈 시 정리할 일을 지정한다. finally에서 return으로 이전 반환이나
+예외를 덮어쓰는 것은 피한다. with는 진입과 종료의 계약을 객체에 맡긴다.
+세부 원리는 II.05와 II.06을 참고한다.</p>
+<figure>
+<img alt="그림 11. 정상 흐름과 예외 흐름" src="../figures/I06-F11.svg"/>
+<figcaption aria-hidden="true">그림 11. 정상 흐름과 예외
+흐름</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 15 — 정상 처리와 오류 기록</strong>
+(<code>I06-E15.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"0.4"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">]:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"invalid"</span><span class="p">,</span> <span class="n">raw</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"valid"</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"processed"</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>valid 0.4
+processed
+invalid bad
+processed</code></pre>
+<p>assert는 개발 중 내부 불변조건을 검사하는 용도이다. 최적화 실행에서
+제거될 수 있으므로 실험 입력 검증에는 명시적인 if와 raise를 사용한다.
+<code>except*</code>는 ExceptionGroup에서 일치하는 하위 예외를 분리하며
+일반 except와 같은 try에서 혼용하지 않는다. 원래 예외를 도메인 예외로
+번역할 때 <code>raise ... from exc</code>로 원인을 보존할 수 있다.</p>
+<p><strong>실험 16 — 최적화 실행과 assert</strong>
+(<code>I06-E16.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">src</span> <span class="o">=</span> <span class="s2">"assert False; print('continued')"</span>
+<span class="k">for</span> <span class="n">flags</span> <span class="ow">in</span> <span class="p">[[],</span> <span class="p">[</span><span class="s2">"-O"</span><span class="p">]]:</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="o">*</span><span class="n">flags</span><span class="p">,</span> <span class="s2">"-c"</span><span class="p">,</span> <span class="n">src</span><span class="p">],</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">flags</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">returncode</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[] 1 
+['-O'] 0 continued</code></pre>
+<h2 id="상태-머신-조건문을-연구-절차로-조직하기">8. 상태 머신 — 조건문을
+연구 절차로 조직하기</h2>
+<p>장비의 대기, 측정, 검증, 완료 상태를 생각하자. 모든 상태에서 모든
+명령이 허용되는 것은 아니다. 상태 머신은 현재 상태와 이벤트의 조합에
+따른 다음 상태를 명시한다. 상태와 이벤트를 구분하면 단순히 if 문을 여러
+번 중첩하는 것보다 정책을 검토하기 쉽다. 실제 장비 제어에는 인터록, 비상
+정지, 통신 실패, 동시성 등의 별도 안전 설계가 필요하다. 아래 예시는 오직
+소프트웨어 상태 전이의 교육용 모델이다.</p>
+<figure>
+<img alt="그림 12. 측정 처리 상태의 전이" src="../figures/I06-F12.svg"/>
+<figcaption aria-hidden="true">그림 12. 측정 처리 상태의
+전이</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F12.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 17 — 허용된 상태 전이만 수행</strong>
+(<code>I06-E17.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">transitions</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"READY"</span><span class="p">,</span> <span class="s2">"record"</span><span class="p">):</span> <span class="s2">"MEASURED"</span><span class="p">,</span>
+               <span class="p">(</span><span class="s2">"MEASURED"</span><span class="p">,</span> <span class="s2">"pass"</span><span class="p">):</span> <span class="s2">"ACCEPTED"</span><span class="p">,</span>
+               <span class="p">(</span><span class="s2">"MEASURED"</span><span class="p">,</span> <span class="s2">"fail"</span><span class="p">):</span> <span class="s2">"REJECTED"</span><span class="p">}</span>
+<span class="n">state</span> <span class="o">=</span> <span class="s2">"READY"</span>
+<span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"record"</span><span class="p">,</span> <span class="s2">"pass"</span><span class="p">]:</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="n">transitions</span><span class="p">[</span><span class="n">state</span><span class="p">,</span> <span class="n">event</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">state</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>MEASURED
+ACCEPTED</code></pre>
+<h2 id="반복문의-비용과-numpy-벡터화">9. 반복문의 비용과 NumPy
+벡터화</h2>
+<p>두 개의 독립적인 반복문이 각각 n번과 m번 실행되면 총 반복량은 n+m에
+비례한다. 하나의 반복문 안에 다른 반복문을 넣어 모든 조합을 검사하면
+n×m에 비례할 수 있다. 중첩 반복을 없앤다고 계산량 자체가 항상 감소하는
+것은 아니다.</p>
+<p>NumPy는 배열 연산을 컴파일된 커널로 수행할 수 있다. Python 수준의
+반복을 줄이지만 배열 임시 객체, dtype, 메모리 대역폭에 따라 실제 성능이
+달라진다. <code>np.where</code>는 조건 표현식과 달리 인자로 전달할
+배열을 먼저 계산하므로 위험한 연산을 자동으로 건너뛰지는 않는다.</p>
+<figure>
+<img alt="그림 13. 순차 처리와 모든 조합 처리" src="../figures/I06-F13.svg"/>
+<figcaption aria-hidden="true">그림 13. 순차 처리와 모든 조합
+처리</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F13.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<figure>
+<img alt="그림 14. Python 반복과 배열 연산의 책임 경계" src="../figures/I06-F14.svg"/>
+<figcaption aria-hidden="true">그림 14. Python 반복과 배열 연산의 책임
+경계</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F14.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 18 — 마스크를 이용한 안전한 나눗셈</strong>
+(<code>I06-E18.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">])</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="mf">1.</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">out</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="n">x</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[1.  nan 0.5]</code></pre>
+<h2 id="scientific-ai-학습도-제어-흐름이다">10. Scientific AI — 학습도
+제어 흐름이다</h2>
+<p>AI 학습 루프는 반복, 조건, 함수 호출, 상태 변경이 결합된
+프로그램이다. 각 epoch에서 배치를 읽고 예측과 손실을 계산한 뒤
+gradient와 parameter를 갱신한다. 학습과 검증을 구분하고, 종료 기준은
+검증 지표에 근거해 결정한다. 데이터 분할이 독립적이지 않으면 조기 종료를
+올바르게 적용해도 연구 결과는 왜곡될 수 있다.</p>
+<figure>
+<img alt="그림 15. 학습 루프와 검증 종료 조건" src="../figures/I06-F15.svg"/>
+<figcaption aria-hidden="true">그림 15. 학습 루프와 검증 종료
+조건</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F15.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 19 — PyTorch의 작은 학습 루프</strong>
+(<code>I06-E19.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mf">1.</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.</span><span class="p">]])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="n">x</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">weight</span><span class="o">.</span><span class="n">zero_</span><span class="p">()</span>
+<span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
+    <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">-</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">square</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">torch</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">loss</span><span class="p">)</span><span class="o">.</span><span class="n">item</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"nonfinite loss"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+    <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">epoch</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">weight</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">weight</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.001</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>17 2.0</code></pre>
+<p>이 프로그램은 동일한 교육용 데이터를 사용한 수렴 실험이며 독립 검증을
+수행하는 실제 모델 학습의 예는 아니다. 실제 학습에서는 gradient 유한성,
+optimizer 상태, checkpoint, 검증 분할 등의 관리가 필요하다(II.06
+참조).</p>
+<h2 id="종합-실습-qc-결과를-보존하는-처리-파이프라인">11. 종합 실습 — QC
+결과를 보존하는 처리 파이프라인</h2>
+<p>지금까지 배운 기술을 결합한다. 원시 입력은 수정하지 않고, 변환 실패와
+범위 실패를 별도로 기록한다. 결과를 단순히 버리면 나중에 어떤 시료가 왜
+분석에서 제외되었는지 확인할 수 없다. 아래 범위는 예제용이며 실제 QC는
+측정 방법과 장비의 검증에 기반해야 한다.</p>
+<figure>
+<img alt="그림 16. 원시 데이터와 정상·거절 기록의 분리" src="../figures/I06-F16.svg"/>
+<figcaption aria-hidden="true">그림 16. 원시 데이터와 정상·거절 기록의
+분리</figcaption>
+<p class="figure-zoom"><a href="../figures/I06-F16.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실험 20 — 실패 사유를 보존하는 QC</strong>
+(<code>I06-E20.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="n">records</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"S1"</span><span class="p">,</span> <span class="s2">"0.4"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"S2"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"S3"</span><span class="p">,</span> <span class="s2">"nan"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"S4"</span><span class="p">,</span> <span class="s2">"-1"</span><span class="p">)]</span>
+<span class="n">accepted</span><span class="p">,</span> <span class="n">rejected</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">sample</span><span class="p">,</span> <span class="n">raw</span> <span class="ow">in</span> <span class="n">records</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="n">rejected</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">sample</span><span class="p">,</span> <span class="n">raw</span><span class="p">,</span> <span class="s2">"format"</span><span class="p">))</span>
+        <span class="k">continue</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">x</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">rejected</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">sample</span><span class="p">,</span> <span class="n">raw</span><span class="p">,</span> <span class="s2">"range_or_nonfinite"</span><span class="p">))</span>
+        <span class="k">continue</span>
+    <span class="n">accepted</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">sample</span><span class="p">,</span> <span class="n">x</span> <span class="o">-</span> <span class="mf">0.05</span><span class="p">))</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">accepted</span><span class="p">)</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">rejected</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">records</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">accepted</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rejected</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[('S1', 0.35000000000000003)]
+[('S2', 'bad', 'format'), ('S3', 'nan', 'range_or_nonfinite'), ('S4', '-1', 'range_or_nonfinite')]</code></pre>
+<h2 id="빠른-reference-및-학습-과제">12. 빠른 Reference 및 학습
+과제</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>구문</th>
+<th>의미</th>
+<th>주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>if</code> / <code>elif</code> / <code>else</code></td>
+<td>조건별 실행</td>
+<td>첫 참 조건 선택</td>
+</tr>
+<tr class="even">
+<td><code>for</code></td>
+<td>iterator 소비</td>
+<td>소진 시 정상 종료</td>
+</tr>
+<tr class="odd">
+<td><code>while</code></td>
+<td>조건 반복</td>
+<td>종료 조건과 한도</td>
+</tr>
+<tr class="even">
+<td><code>break</code></td>
+<td>가까운 반복 종료</td>
+<td>loop else 생략</td>
+</tr>
+<tr class="odd">
+<td><code>continue</code></td>
+<td>다음 반복</td>
+<td>else를 직접 생략하지 않음</td>
+</tr>
+<tr class="even">
+<td><code>match</code> / <code>case</code></td>
+<td>구조 검사와 바인딩</td>
+<td>capture와 guard</td>
+</tr>
+<tr class="odd">
+<td><code>:=</code></td>
+<td>대입 표현식</td>
+<td>문맥별 괄호 규칙</td>
+</tr>
+<tr class="even">
+<td><code>pass</code></td>
+<td>빈 동작</td>
+<td>구현 누락 주의</td>
+</tr>
+<tr class="odd">
+<td><code>return</code></td>
+<td>함수 종료</td>
+<td>finally의 영향</td>
+</tr>
+<tr class="even">
+<td><code>raise</code></td>
+<td>예외 발생</td>
+<td>원인 연결 가능</td>
+</tr>
+<tr class="odd">
+<td><code>assert</code></td>
+<td>내부 조건 검사</td>
+<td>최적화 시 제거 가능</td>
+</tr>
+<tr class="even">
+<td><code>try</code> / <code>except</code> / <code>else</code> /
+<code>finally</code></td>
+<td>실패 및 정리</td>
+<td>II.06</td>
+</tr>
+<tr class="odd">
+<td><code>with</code></td>
+<td>자원 수명 관리</td>
+<td>II.05</td>
+</tr>
+<tr class="even">
+<td><code>async for</code> / <code>async with</code></td>
+<td>비동기 반복·자원</td>
+<td>II.04–05</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="스스로-설명하기">12.1 스스로 설명하기</h3>
+<ol type="1">
+<li>0과 None을 같은 조건으로 처리하면 어떤 문제가 생기는가?</li>
+<li>빈 리스트에서 for-else의 else는 실행되는가?</li>
+<li>break 대신 return을 쓰면 어떤 실행 범위가 종료되는가?</li>
+<li>match의 단독 이름 패턴은 기존 변수와 비교하는가?</li>
+<li>NumPy의 벡터화는 언제 메모리 비용을 증가시키는가?</li>
+<li>QC 실패와 프로그램 예외를 어떻게 구분하여 기록할 것인가?</li>
+</ol>
+<h3 id="직접-실습하기">12.2 직접 실습하기</h3>
+<p>종합 예제에 중복 시료 ID 검사를 추가한다. 원본 레코드와 탈락 이유를
+모두 보존하고, 입력 건수와 결과 건수가 일치하는지 검사한다. 이후 동일한
+데이터를 NumPy 배열로 표현해 유한성 마스크를 적용하고 정상 결과의 ID
+대응이 유지되는지 확인한다.</p>
+<h2 id="기존-v0.4-reference-보존본">13. 기존 v0.4 Reference 보존본</h2>
+<p>아래는 기존 원고의 기술 설명을 그대로 보존한 보충 자료이다. 중복
+설명은 통합 편집 시 교차 참조로 정리할 수 있다.</p>
+<h3 id="대입과-unpacking">13.1 대입과 unpacking</h3>
+<p>대입은 이름을 객체에 바인딩한다. unpacking에서 원소 수가 맞지 않으면
+<code>ValueError</code>이다. 별표 대상은 나머지를 리스트로 받는다. 증강
+대입은 타입에 따라 원본을 변경할 수 있다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">first</span><span class="p">,</span> <span class="o">*</span><span class="n">middle</span><span class="p">,</span> <span class="n">last</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">middle</span><span class="p">,</span> <span class="n">last</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="mi">4</span><span class="p">)</span></code></pre>
+<h4 id="대입-방식과-증강-대입">13.1.1 대입 방식과 증강 대입</h4>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span>
+<span class="n">x</span> <span class="o">+=</span> <span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">y</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">y</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="ow">and</span> <span class="n">x</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">b</span><span class="p">,</span> <span class="n">a</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span></code></pre>
+<p><code>a += b</code>는 <code>a = a + b</code>와 동일한 결과를 항상
+보장하지 않는다. 증강 대입은 대상 평가를 한 번 수행하고 제자리 연산
+프로토콜을 사용할 수 있다. <code>del</code>은 이름, 속성, 항목 등 대상을
+제거한다.</p>
+<h3 id="조건문과-반복문">13.2 조건문과 반복문</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>구문</th>
+<th>동작</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>if</code> / <code>elif</code> / <code>else</code></td>
+<td>조건 분기</td>
+</tr>
+<tr class="even">
+<td><code>for target in iterable</code></td>
+<td>iterator 소비</td>
+</tr>
+<tr class="odd">
+<td><code>while condition</code></td>
+<td>조건이 참인 동안 반복</td>
+</tr>
+<tr class="even">
+<td><code>for ... else</code> / <code>while ... else</code></td>
+<td>break 없이 정상 종료 시 else</td>
+</tr>
+<tr class="odd">
+<td><code>:=</code></td>
+<td>대입 표현식; 문맥별 괄호 제약</td>
+</tr>
+</tbody>
+</table></div>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">x</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">break</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="k">assert</span> <span class="n">x</span> <span class="ow">is</span> <span class="kc">None</span></code></pre>
+<h4 id="반복-제어와-대입-표현식">13.2.1 반복 제어와 대입 표현식</h4>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">values</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">])</span>
+<span class="k">while</span> <span class="p">(</span><span class="n">value</span> <span class="o">:=</span> <span class="nb">next</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="o">==</span> <span class="mi">5</span><span class="p">:</span>
+        <span class="k">break</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'unexpected normal termination'</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">value</span> <span class="o">==</span> <span class="mi">5</span></code></pre>
+<p><code>for ... else</code>에서 else는 반복 대상이 비어 있는 경우에도
+실행된다. <code>break</code>로 빠져나오면 실행하지 않는다. 예외나
+return에 의한 이탈도 정상 종료가 아니다.</p>
+<h4 id="반복문의-else와-종료-조건">13.2.2 반복문의 else와 종료 조건</h4>
+<p><code>for ... else</code>의 else는 iterator가 정상 소진되면 실행되고
+<code>while ... else</code>의 else는 조건이 거짓이 되어 정상 종료되면
+실행된다. <code>break</code>로 해당 반복문을 벗어나면 실행되지 않는다.
+<code>continue</code>는 다음 반복으로 이동하며 else를 직접 건너뛰는
+명령이 아니다. <code>return</code>이나 전파된 예외로 반복문 밖으로
+이동해도 else에 도달하지 않는다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">locate</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">i</span>
+<span class="k">assert</span> <span class="n">locate</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">],</span> <span class="mf">0.4</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="k">assert</span> <span class="n">locate</span><span class="p">([],</span> <span class="mf">0.4</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="k">assert</span> <span class="n">locate</span><span class="p">([</span><span class="mf">0.1</span><span class="p">],</span> <span class="mf">0.4</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span></code></pre>
+<h3 id="구조적-패턴-매칭-1">13.3 구조적 패턴 매칭</h3>
+<p><code>match</code>는 값 비교만이 아니라 구조 분해와 이름 바인딩을
+수행한다. 단독 이름 패턴은 값 비교가 아니라 capture이다.
+<code>_</code>는 wildcard이고 guard는 매칭 뒤 평가된다. 문자열은
+sequence pattern 대상이 아니다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">classify</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
+    <span class="k">match</span> <span class="n">record</span><span class="p">:</span>
+        <span class="k">case</span> <span class="p">{</span><span class="s1">'sample'</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="s1">'value'</span><span class="p">:</span> <span class="n">value</span><span class="p">}</span> <span class="k">if</span> <span class="n">value</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">name</span>
+        <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+<span class="k">assert</span> <span class="n">classify</span><span class="p">({</span><span class="s1">'sample'</span><span class="p">:</span> <span class="s1">'A'</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">:</span> <span class="mf">0.4</span><span class="p">})</span> <span class="o">==</span> <span class="s1">'A'</span></code></pre>
+<h4 id="패턴-종류와-guard">13.3.1 패턴 종류와 guard</h4>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>패턴</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>case 0:</code></td>
+<td>리터럴 비교</td>
+</tr>
+<tr class="even">
+<td><code>case [first, *rest]:</code></td>
+<td>시퀀스 분해</td>
+</tr>
+<tr class="odd">
+<td><code>case {'id': name, **rest}:</code></td>
+<td>매핑 분해</td>
+</tr>
+<tr class="even">
+<td><code>case Point(x=px, y=py):</code></td>
+<td>클래스 및 속성 패턴</td>
+</tr>
+<tr class="odd">
+<td><code>case 1 \| 2:</code></td>
+<td>OR 패턴</td>
+</tr>
+<tr class="even">
+<td><code>case value if value &gt; 0:</code></td>
+<td>capture 및 guard</td>
+</tr>
+</tbody>
+</table></div>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Reading</span><span class="p">:</span>
+    <span class="n">value</span><span class="p">:</span> <span class="nb">float</span>
+<span class="k">match</span> <span class="n">Reading</span><span class="p">(</span><span class="mf">0.8</span><span class="p">):</span>
+    <span class="k">case</span> <span class="n">Reading</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">v</span><span class="p">)</span> <span class="k">if</span> <span class="n">v</span> <span class="o">&gt;=</span> <span class="mf">0.5</span><span class="p">:</span>
+        <span class="n">qc</span> <span class="o">=</span> <span class="s1">'pass'</span>
+    <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+        <span class="n">qc</span> <span class="o">=</span> <span class="s1">'review'</span>
+<span class="k">assert</span> <span class="n">qc</span> <span class="o">==</span> <span class="s1">'pass'</span></code></pre>
+<p>OR 패턴의 각 대안은 같은 이름 집합을 바인딩해야 한다. capture는 기존
+변수와의 비교가 아니다. 비교 상수는 리터럴 또는 점으로 한정된 이름을
+사용한다.</p>
+<h3 id="제어-이동">13.4 제어 이동</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>구문</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>break</code></td>
+<td>가장 가까운 반복 종료</td>
+</tr>
+<tr class="even">
+<td><code>continue</code></td>
+<td>다음 반복</td>
+</tr>
+<tr class="odd">
+<td><code>return</code></td>
+<td>함수 종료와 값 반환</td>
+</tr>
+<tr class="even">
+<td><code>pass</code></td>
+<td>아무 동작도 하지 않음</td>
+</tr>
+<tr class="odd">
+<td><code>raise</code></td>
+<td>예외 발생 또는 재발생</td>
+</tr>
+<tr class="even">
+<td><code>assert</code></td>
+<td>개발 중 조건 검사; 최적화 모드에서 제거 가능</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="예외-및-자원-관리">13.5 예외 및 자원 관리</h3>
+<p><code>try</code>의 <code>else</code>는 try 본문에서 예외 없이 정상
+완료했을 때 실행한다. <code>finally</code>는 정리 작업에 사용한다.
+<code>except*</code>는 exception group의 부분 예외 처리에 사용하며 일반
+<code>except</code>와 같은 try에서 혼용할 수 없다. <code>with</code>는
+context manager 프로토콜을 사용한다.</p>
+<h4 id="예외-연결과-자원-종료">13.5.1 예외 연결과 자원 종료</h4>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
+<span class="n">log</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="nd">@contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">resource</span><span class="p">():</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">'open'</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">yield</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">'close'</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">resource</span><span class="p">():</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="nb">int</span><span class="p">(</span><span class="s1">'bad'</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'invalid reading'</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+<span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="o">.</span><span class="n">__cause__</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">log</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'open'</span><span class="p">,</span> <span class="s1">'close'</span><span class="p">]</span></code></pre>
+<p><code>raise ... from exc</code>는 명시적 원인 연결이다.
+<code>finally</code>에서 return을 사용하면 이전 예외 또는 반환값을 덮을
+수 있으므로 피한다. context manager의 <code>__exit__</code>가 참을
+반환하면 본문의 예외를 억제할 수 있다. 상세 예외 계층 및 context
+manager는 II에서 다룬다.</p>
+<h4 id="예외-그룹과-여러-실패-처리">13.5.2 예외 그룹과 여러 실패
+처리</h4>
+<p>Python 3.11부터 <code>ExceptionGroup</code>과 <code>except*</code>를
+사용해 여러 독립 실패를 유형별로 처리할 수 있다. <code>except*</code>는
+그룹에서 일치하는 하위 예외를 처리하며 나머지는 전파된다. 같은
+<code>try</code>에서 일반 <code>except</code>와 <code>except*</code>를
+혼합할 수 없다. <code>finally</code>는 예외 발생 여부에 관계없이 정리
+작업을 수행하지만, 그 안에서 <code>return</code>하면 이전 반환값이나
+예외 전파를 덮어쓸 수 있으므로 피하는 편이 좋다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">seen</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="n">ExceptionGroup</span><span class="p">(</span><span class="s1">'measurement errors'</span><span class="p">,</span> <span class="p">[</span><span class="ne">ValueError</span><span class="p">(</span><span class="s1">'bad value'</span><span class="p">),</span> <span class="ne">OSError</span><span class="p">(</span><span class="s1">'read error'</span><span class="p">)])</span>
+<span class="k">except</span><span class="o">*</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">group</span><span class="p">:</span>
+    <span class="n">seen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="o">.</span><span class="n">exceptions</span><span class="p">))</span>
+<span class="k">except</span><span class="o">*</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">group</span><span class="p">:</span>
+    <span class="n">seen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="o">.</span><span class="n">exceptions</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">seen</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span></code></pre>
+<h3 id="과학-응용">13.6 과학 응용</h3>
+<p>잘못된 측정값을 정상값과 분리하고 오류 이유를 보존한다. 입력 검증을
+<code>assert</code>에 의존하지 않는다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">valid</span><span class="p">,</span> <span class="n">rejected</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'0.4'</span><span class="p">,</span> <span class="s1">'bad'</span><span class="p">,</span> <span class="s1">'-1'</span><span class="p">]:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'range'</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="n">rejected</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">raw</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">)))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">valid</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">valid</span> <span class="o">==</span> <span class="p">[</span><span class="mf">0.4</span><span class="p">]</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">rejected</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span></code></pre>
+<h3 id="관련-주제-및-공식-reference">13.7 관련 주제 및 공식
+Reference</h3>
+<p>관련: I.01–I.08, II.02, IV.03. 표의 짧은 호출은 독립 실행 프로그램이
+아니다. 생략 부호 또는 대괄호를 포함한 호출은 설명용 표기이다.</p>
+<ul>
+<li><a href="https://docs.python.org/3.13/reference/compound_stmts.html">Python
+3.13 공식 문서</a></li>
+<li><a href="https://docs.python.org/3.13/library/functions.html">Built-in
+Functions</a></li>
+<li><a href="https://docs.python.org/3.13/library/index.html">Standard
+Library</a></li>
+</ul>
+<h2 id="knowledge-guide">14. Knowledge Guide</h2>
+<ul>
+<li><a href="https://docs.python.org/3.13/reference/simple_stmts.html">Python
+3.13 — Simple statements</a></li>
+<li><a href="https://docs.python.org/3.13/reference/compound_stmts.html">Python
+3.13 — Compound statements</a></li>
+<li><a href="https://docs.python.org/3.13/reference/expressions.html">Python
+3.13 — Expressions</a></li>
+<li><a href="https://docs.python.org/3.13/tutorial/controlflow.html">Python
+3.13 — Control flow tutorial</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.divide.html">NumPy
+— divide</a></li>
+<li><a href="https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html">PyTorch
+— optimization tutorial</a></li>
+</ul>
+<p>관련 주제: I.01 실행, I.02 객체, I.03 연산자, I.05 Collections, I.07
+Functions, II.04 반복 프로토콜, II.05 자원 관리, II.06 예외 처리, II.07
+데이터 계약.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="collections.html">← Previous: I.05 Collections</a><a href="functions.html">Next →: I.07 Functions</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Exception Hierarchy</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Quick Reference &amp; Index › Q.06</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-실패에는-이름과-의미가-있다">1. 들어가며 — 실패에는
+이름과 의미가 있다</a></li><li class="h2"><a href="#q.06.01-exception-tree">2. Q.06.01 Exception tree</a></li><li class="h2"><a href="#q.06.02-common-exceptions-az-검색-색인">3. Q.06.02 Common
+exceptions — A–Z 검색 색인</a></li><li class="h3"><a href="#예외-객체의-진단-정보">3.1 예외 객체의 진단 정보</a></li><li class="h3"><a href="#표준-라이브러리-및-외부-라이브러리-예외">3.2 표준 라이브러리 및
+외부 라이브러리 예외</a></li><li class="h3"><a href="#과학-데이터-처리의-오류-정책">3.3 과학 데이터 처리의 오류
+정책</a></li><li class="h3"><a href="#독립-실행-실험">3.4 독립 실행 실험</a></li><li class="h2"><a href="#q.06.03-links-to-error-handling">4. Q.06.03 Links to error
+handling</a></li><li class="h2"><a href="#학습-과제와-knowledge-guide">5. 학습 과제와 Knowledge Guide</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">Q.06 · Quick Reference &amp; Index · Python 3.13</div><h1 id="exception-hierarchy">Exception Hierarchy</h1>
+<p><strong>ID:</strong> Q.06 · <strong>Python:</strong> 3.13 ·
+<strong>상태:</strong> 개별 심화 원고 v2.0</p>
+<h2 id="들어가며-실패에는-이름과-의미가-있다">1. 들어가며 — 실패에는
+이름과 의미가 있다</h2>
+<p>측정 파일이 없을 때와 파일 안의 숫자가 잘못되었을 때는 같은 실패일까?
+전자는 입력 자원의 문제이고 후자는 데이터 계약의 문제이다. 두 경우 모두
+프로그램이 멈출 수 있지만 복구 방법은 다르다. 예외 클래스는 실패를
+분류하고 호출 경계를 통해 전달하는 언어의 도구이다. 상세 원리와 실습은
+II.06 Exceptions &amp; Error Handling을 정본으로 삼는다.</p>
+<blockquote>
+<p><strong>개념 상자 — 예외와 과학적 판정</strong> 예외는 정상적인
+관측값이 아니다. QC 탈락은 정상적인 판정 결과로 표현할 수 있다. 실패를
+0으로 치환하면 실제 영점과 구별할 수 없다.</p>
+</blockquote>
+<h2 id="q.06.01-exception-tree">2. Q.06.01 Exception tree</h2>
+<p>예외 처리기는 상속 관계를 이용한다. FileNotFoundError는 OSError의
+하위 클래스이므로 OSError 처리기에도 들어간다. 구체적인 처리기를 먼저
+배치한다. BaseException을 포괄적으로 잡으면 종료나 사용자 중단까지
+가로막을 수 있다. 일반 사용자 정의 예외는 Exception 계열을 상속한다.</p>
+<figure>
+<img alt="그림 1. 주요 예외 계층과 ExceptionGroup의 다중 상속" src="../figures/Q06-F01.svg"/>
+<figcaption aria-hidden="true">그림 1. 주요 예외 계층과 ExceptionGroup의
+다중 상속</figcaption>
+<p class="figure-zoom"><a href="../figures/Q06-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>ExceptionGroup은 Exception과 BaseExceptionGroup 모두의 하위
+타입이므로 엄밀히는 전체 상속 구조가 단일 트리가 아니다. 그림은 주요
+가지이며 전체 직접 부모 관계는 다음 색인에 기록한다. BaseExceptionGroup
+생성 시 모든 구성원이 Exception이면 ExceptionGroup이 반환될 수 있다.
+ExceptionGroup에는 Exception 계열만 넣을 수 있다. 일반 except는 그룹
+자체를 처리하지만 except<em>는 구성 예외를 유형별로 분할한다. 한 try
+문에서 except와 except</em>를 혼용할 수 없다.</p>
+<figure>
+<img alt="그림 2. 운영체제 및 연결 예외의 계층" src="../figures/Q06-F02.svg"/>
+<figcaption aria-hidden="true">그림 2. 운영체제 및 연결 예외의
+계층</figcaption>
+<p class="figure-zoom"><a href="../figures/Q06-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>OSError의 errno, filename 등은 진단에 유용하다. 메시지 문자열만으로
+분류하지 않는다. IOError와 EnvironmentError는 OSError의 별칭이며
+WindowsError는 Windows에서 제공되는 별칭이다. 아래 표는 CPython 3.13.5의
+공개 내장 예외 클래스 고유 이름을 기준으로 한다. 비공개 이름과 별칭은
+제외하며 Warning 하위 타입도 포함한다.</p>
+<h2 id="q.06.02-common-exceptions-az-검색-색인">3. Q.06.02 Common
+exceptions — A–Z 검색 색인</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>예외</th>
+<th>직접 부모</th>
+<th>발생 조건</th>
+<th>대응 및 주의</th>
+<th>정본</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ArithmeticError</code></td>
+<td><code>Exception</code></td>
+<td>산술 예외의 기반</td>
+<td>구체적 하위 타입부터 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>AssertionError</code></td>
+<td><code>Exception</code></td>
+<td>assert 조건 실패</td>
+<td>내부 불변식 조사; 입력 검증에 의존하지 않는다</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>AttributeError</code></td>
+<td><code>Exception</code></td>
+<td>속성 조회 또는 설정 실패</td>
+<td>객체 인터페이스 확인; 내부 결함을 숨기지 않는다</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>BaseException</code></td>
+<td><code>object</code></td>
+<td>모든 예외의 기반</td>
+<td>일반 업무 처리에서 직접 잡지 않는다</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>BaseExceptionGroup</code></td>
+<td><code>BaseException</code></td>
+<td>여러 BaseException의 집합</td>
+<td>종료·취소 계열 포함 가능; except*로 분할</td>
+<td>II.06 §7</td>
+</tr>
+<tr class="even">
+<td><code>BlockingIOError</code></td>
+<td><code>OSError</code></td>
+<td>비차단 I/O가 즉시 진행 불가</td>
+<td>준비 이벤트를 기다리고 제한적으로 재시도</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>BrokenPipeError</code></td>
+<td><code>ConnectionError</code></td>
+<td>닫힌 파이프 또는 연결에 쓰기</td>
+<td>상대 종료 확인; 자원 정리</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>BufferError</code></td>
+<td><code>Exception</code></td>
+<td>버퍼 계약 위반</td>
+<td>활성 뷰와 버퍼 수명·크기 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>BytesWarning</code></td>
+<td><code>Warning</code></td>
+<td>bytes 관련 혼용 경고</td>
+<td>텍스트와 바이너리 경계 점검</td>
+<td>II.06 §8</td>
+</tr>
+<tr class="even">
+<td><code>ChildProcessError</code></td>
+<td><code>OSError</code></td>
+<td>자식 프로세스 관련 OS 실패</td>
+<td>프로세스 상태와 종료 기록 조사</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>ConnectionAbortedError</code></td>
+<td><code>ConnectionError</code></td>
+<td>연결 중단</td>
+<td>연결 상태 확인 후 멱등 작업만 재시도 고려</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>ConnectionError</code></td>
+<td><code>OSError</code></td>
+<td>연결 관련 오류의 기반</td>
+<td>구체적 원인과 작업 상태 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>ConnectionRefusedError</code></td>
+<td><code>ConnectionError</code></td>
+<td>연결 요청 거부</td>
+<td>서비스 및 주소 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>ConnectionResetError</code></td>
+<td><code>ConnectionError</code></td>
+<td>상대가 연결을 리셋</td>
+<td>부분 전송 및 재시도 안전성 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>DeprecationWarning</code></td>
+<td><code>Warning</code></td>
+<td>개발자 대상 폐기 예정 기능 경고</td>
+<td>대체 API와 테스트 확인</td>
+<td>II.06 §8</td>
+</tr>
+<tr class="even">
+<td><code>EOFError</code></td>
+<td><code>Exception</code></td>
+<td>input이 데이터 없이 EOF 도달</td>
+<td>입력 종료로 처리; 일반 read의 빈 값과 구별</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>EncodingWarning</code></td>
+<td><code>Warning</code></td>
+<td>기본 인코딩 사용 관련 경고</td>
+<td>명시적 encoding 지정</td>
+<td>II.06 §8</td>
+</tr>
+<tr class="even">
+<td><code>Exception</code></td>
+<td><code>BaseException</code></td>
+<td>일반 응용 예외의 기반</td>
+<td>최상위 작업 경계에서 기록 후 정책에 따라 전파</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>ExceptionGroup</code></td>
+<td><code>BaseExceptionGroup, Exception</code></td>
+<td>여러 Exception의 집합</td>
+<td>개별 유형별 except* 처리</td>
+<td>II.06 §7</td>
+</tr>
+<tr class="even">
+<td><code>FileExistsError</code></td>
+<td><code>OSError</code></td>
+<td>배타적 생성 대상 이미 존재</td>
+<td>덮어쓰기 정책 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>FileNotFoundError</code></td>
+<td><code>OSError</code></td>
+<td>파일 또는 경로 없음</td>
+<td>입력 누락과 경로 설정 조사</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>FloatingPointError</code></td>
+<td><code>ArithmeticError</code></td>
+<td>부동소수점 오류 신호</td>
+<td>CPython 일반 산술에서는 현재 사용하지 않음; 라이브러리 정책
+확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>FutureWarning</code></td>
+<td><code>Warning</code></td>
+<td>최종 사용자 대상 폐기 관련 경고</td>
+<td>호환성 변경 검토</td>
+<td>II.06 §8</td>
+</tr>
+<tr class="even">
+<td><code>GeneratorExit</code></td>
+<td><code>BaseException</code></td>
+<td>generator 또는 coroutine 닫힘</td>
+<td>자원 정리 후 종료 존중</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>ImportError</code></td>
+<td><code>Exception</code></td>
+<td>모듈 또는 import 이름 로딩 실패</td>
+<td>원인 및 환경 조사</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>ImportWarning</code></td>
+<td><code>Warning</code></td>
+<td>import 관련 경고</td>
+<td>모듈 로딩 설정 조사</td>
+<td>II.06 §8</td>
+</tr>
+<tr class="odd">
+<td><code>IndentationError</code></td>
+<td><code>SyntaxError</code></td>
+<td>잘못된 들여쓰기</td>
+<td>소스 수정</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>IndexError</code></td>
+<td><code>LookupError</code></td>
+<td>시퀀스 인덱스 범위 초과</td>
+<td>길이·축·인덱스 계약 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>InterruptedError</code></td>
+<td><code>OSError</code></td>
+<td>시스템 호출 인터럽트</td>
+<td>자동 재시도 여부와 호출 계약 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>IsADirectoryError</code></td>
+<td><code>OSError</code></td>
+<td>파일 작업에 디렉터리 사용</td>
+<td>경로 유형 수정</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>KeyError</code></td>
+<td><code>LookupError</code></td>
+<td>매핑 키 없음</td>
+<td>필수 필드와 선택 필드 구분</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>KeyboardInterrupt</code></td>
+<td><code>BaseException</code></td>
+<td>사용자 중단</td>
+<td>신속한 종료 및 필요한 정리</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>LookupError</code></td>
+<td><code>Exception</code></td>
+<td>키 또는 인덱스 조회 오류 기반</td>
+<td>조회 대상의 계약 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>MemoryError</code></td>
+<td><code>Exception</code></td>
+<td>메모리 할당 실패</td>
+<td>배치 크기 및 자원 계획 검토; 복구 보장 없음</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>ModuleNotFoundError</code></td>
+<td><code>ImportError</code></td>
+<td>모듈을 찾지 못함</td>
+<td>실행 인터프리터와 의존성 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>NameError</code></td>
+<td><code>Exception</code></td>
+<td>이름을 찾지 못함</td>
+<td>스코프와 정의 순서 조사</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>NotADirectoryError</code></td>
+<td><code>OSError</code></td>
+<td>디렉터리 필요한 위치에 다른 객체</td>
+<td>경로 구성 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>NotImplementedError</code></td>
+<td><code>RuntimeError</code></td>
+<td>필요한 구현이 제공되지 않음</td>
+<td>구현 보완; NotImplemented 반환값과 구별</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>OSError</code></td>
+<td><code>Exception</code></td>
+<td>운영체제·I/O 오류 기반</td>
+<td>errno와 경로 등 진단 정보 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>OverflowError</code></td>
+<td><code>ArithmeticError</code></td>
+<td>표현 가능한 범위를 초과한 결과</td>
+<td>수치 표현과 변환 범위 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>PendingDeprecationWarning</code></td>
+<td><code>Warning</code></td>
+<td>향후 폐기 예정 경고</td>
+<td>변경 계획 확인</td>
+<td>II.06 §8</td>
+</tr>
+<tr class="even">
+<td><code>PermissionError</code></td>
+<td><code>OSError</code></td>
+<td>접근 권한 부족</td>
+<td>권한과 소유권 확인; 무조건 권한 확대 금지</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>ProcessLookupError</code></td>
+<td><code>OSError</code></td>
+<td>대상 프로세스 없음</td>
+<td>프로세스 종료 및 ID 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>PythonFinalizationError</code></td>
+<td><code>RuntimeError</code></td>
+<td>인터프리터 종료 단계에서 금지된 작업</td>
+<td>종료 전에 작업자와 자원 정리</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>RecursionError</code></td>
+<td><code>RuntimeError</code></td>
+<td>최대 재귀 깊이 초과</td>
+<td>종료 조건 및 반복 알고리즘 검토</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>ReferenceError</code></td>
+<td><code>Exception</code></td>
+<td>약한 참조 대상 소멸</td>
+<td>객체 수명 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>ResourceWarning</code></td>
+<td><code>Warning</code></td>
+<td>자원 관리 관련 경고</td>
+<td>with 및 명시적 close 검토</td>
+<td>II.06 §8</td>
+</tr>
+<tr class="even">
+<td><code>RuntimeError</code></td>
+<td><code>Exception</code></td>
+<td>다른 분류에 맞지 않는 실행 오류</td>
+<td>메시지·상태·traceback 조사</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>RuntimeWarning</code></td>
+<td><code>Warning</code></td>
+<td>실행 중 경고</td>
+<td>수치·라이브러리 경고 정책 확인</td>
+<td>II.06 §8</td>
+</tr>
+<tr class="even">
+<td><code>StopAsyncIteration</code></td>
+<td><code>Exception</code></td>
+<td>비동기 iterator 종료</td>
+<td>정상 반복 종료 신호</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>StopIteration</code></td>
+<td><code>Exception</code></td>
+<td>iterator 종료</td>
+<td>정상 반복 종료 신호; generator 내부 유출은 RuntimeError로 변환
+가능</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>SyntaxError</code></td>
+<td><code>Exception</code></td>
+<td>문법 분석 실패</td>
+<td>lineno와 offset으로 소스 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>SyntaxWarning</code></td>
+<td><code>Warning</code></td>
+<td>의심스러운 문법 경고</td>
+<td>표현식 의미 재검토</td>
+<td>II.06 §8</td>
+</tr>
+<tr class="even">
+<td><code>SystemError</code></td>
+<td><code>Exception</code></td>
+<td>인터프리터 내부 오류 신호</td>
+<td>재현 사례와 환경 기록</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>SystemExit</code></td>
+<td><code>BaseException</code></td>
+<td>sys.exit 등에 의한 종료</td>
+<td>종료 코드 존중</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>TabError</code></td>
+<td><code>IndentationError</code></td>
+<td>탭과 공백의 일관되지 않은 들여쓰기</td>
+<td>들여쓰기 통일</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>TimeoutError</code></td>
+<td><code>OSError</code></td>
+<td>OS 작업 시간 제한 초과</td>
+<td>작업 완료 여부 확인 후 제한적 재시도</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>TypeError</code></td>
+<td><code>Exception</code></td>
+<td>부적절한 타입 또는 호출 형태</td>
+<td>입력 타입·서명 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>UnboundLocalError</code></td>
+<td><code>NameError</code></td>
+<td>지역 이름이 바인딩 전 참조됨</td>
+<td>할당 경로와 스코프 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>UnicodeDecodeError</code></td>
+<td><code>UnicodeError</code></td>
+<td>바이트에서 문자열 변환 실패</td>
+<td>원본 인코딩과 오류 위치 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>UnicodeEncodeError</code></td>
+<td><code>UnicodeError</code></td>
+<td>문자열에서 바이트 변환 실패</td>
+<td>출력 인코딩과 문자 범위 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>UnicodeError</code></td>
+<td><code>ValueError</code></td>
+<td>Unicode 처리 오류 기반</td>
+<td>구체적 변환 방향 조사</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>UnicodeTranslateError</code></td>
+<td><code>UnicodeError</code></td>
+<td>Unicode 변환 실패</td>
+<td>변환 규칙과 위치 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="even">
+<td><code>UnicodeWarning</code></td>
+<td><code>Warning</code></td>
+<td>Unicode 관련 경고</td>
+<td>문자 처리 계약 검토</td>
+<td>II.06 §8</td>
+</tr>
+<tr class="odd">
+<td><code>UserWarning</code></td>
+<td><code>Warning</code></td>
+<td>일반 사용자 경고</td>
+<td>경고의 의미와 후속 정책 확인</td>
+<td>II.06 §8</td>
+</tr>
+<tr class="even">
+<td><code>ValueError</code></td>
+<td><code>Exception</code></td>
+<td>타입은 적합하지만 값이 부적절</td>
+<td>허용 범위와 입력 형식 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+<tr class="odd">
+<td><code>Warning</code></td>
+<td><code>Exception</code></td>
+<td>경고 범주의 기반</td>
+<td>warnings 필터에 따라 출력·무시·예외화</td>
+<td>II.06 §8</td>
+</tr>
+<tr class="even">
+<td><code>ZeroDivisionError</code></td>
+<td><code>ArithmeticError</code></td>
+<td>0으로 나눔 또는 나머지 계산</td>
+<td>분모와 계산 정의 확인</td>
+<td>II.06 §2–5</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="예외-객체의-진단-정보">3.1 예외 객체의 진단 정보</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>속성 / 메서드</th>
+<th>의미와 사용 조건</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>args</code></td>
+<td>생성자 인자 튜플; 항상 메시지 하나인 것은 아니다</td>
+</tr>
+<tr class="even">
+<td><code>__traceback__</code></td>
+<td>예외가 전파된 호출 프레임의 기록</td>
+</tr>
+<tr class="odd">
+<td><code>__cause__</code></td>
+<td>raise … from … 으로 명시한 원인</td>
+</tr>
+<tr class="even">
+<td><code>__context__</code></td>
+<td>처리 중 새 예외가 생겼을 때의 이전 예외</td>
+</tr>
+<tr class="odd">
+<td><code>__suppress_context__</code></td>
+<td>기본 traceback에서 암묵적 문맥 표시 여부에 관여</td>
+</tr>
+<tr class="even">
+<td><code>add_note()</code> / <code>__notes__</code></td>
+<td>3.11부터 추가 진단 문자열; notes는 추가 시 생성</td>
+</tr>
+<tr class="odd">
+<td><code>OSError.errno</code>, <code>filename</code></td>
+<td>OS 오류 코드 및 관련 경로; 없을 수도 있음</td>
+</tr>
+<tr class="even">
+<td><code>UnicodeError</code> 하위 타입의 <code>start</code>,
+<code>end</code>, <code>reason</code></td>
+<td>변환 실패 위치와 이유</td>
+</tr>
+<tr class="odd">
+<td><code>BaseExceptionGroup.exceptions</code></td>
+<td>구성 예외 튜플; 중첩 가능</td>
+</tr>
+<tr class="even">
+<td><code>split()</code>, <code>subgroup()</code></td>
+<td>그룹 구조를 유지하며 부분 선택</td>
+</tr>
+</tbody>
+</table></div>
+<p>로그에 traceback을 남길 때 환자 식별자, 비밀번호, 원본 민감 데이터를
+노출하지 않도록 한다. 원인 연결은 오류의 의미를 바꾸되 원래 진단을
+보존하는 방법이다.</p>
+<h3 id="표준-라이브러리-및-외부-라이브러리-예외">3.2 표준 라이브러리 및
+외부 라이브러리 예외</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>이름</th>
+<th>구분</th>
+<th>대응</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>json.JSONDecodeError</code></td>
+<td>ValueError 하위</td>
+<td>JSON 구문과 위치 확인</td>
+</tr>
+<tr class="even">
+<td><code>csv.Error</code></td>
+<td>모듈 예외</td>
+<td>CSV 방언 및 파싱 조건 확인</td>
+</tr>
+<tr class="odd">
+<td><code>sqlite3.IntegrityError</code></td>
+<td>sqlite3.DatabaseError 하위</td>
+<td>제약 위반 및 트랜잭션 정책 확인</td>
+</tr>
+<tr class="even">
+<td><code>asyncio.CancelledError</code></td>
+<td>BaseException 하위</td>
+<td>정리 후 일반적으로 다시 전파</td>
+</tr>
+<tr class="odd">
+<td><code>concurrent.futures.CancelledError</code></td>
+<td>Exception 계열</td>
+<td>비동기 태스크 취소와 다른 타입임을 주의</td>
+</tr>
+<tr class="even">
+<td><code>numpy.linalg.LinAlgError</code></td>
+<td>외부 라이브러리</td>
+<td>행렬 조건과 알고리즘 전제 확인; 설치 버전 문서 참조</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="과학-데이터-처리의-오류-정책">3.3 과학 데이터 처리의 오류
+정책</h3>
+<figure>
+<img alt="그림 3. 입력 형식, 유한성, QC 판정을 구분하는 흐름" src="../figures/Q06-F03.svg"/>
+<figcaption aria-hidden="true">그림 3. 입력 형식, 유한성, QC 판정을
+구분하는 흐름</figcaption>
+<p class="figure-zoom"><a href="../figures/Q06-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림은 비어 있지 않은 입력에 대한 흐름이다. 빈 입력은 별도로
+MISSING으로 분류한다. 형식 오류는 INVALID_FORMAT, NaN/Inf는 NONFINITE,
+허용 범위 밖의 유한한 값은 QC_REJECTED로 남긴다. 실제 임계값은 실험
+프로토콜과 장비 검증에 따라 설정한다. QC 탈락은 반드시 예외를 발생시켜야
+하는 상황이 아니다. 원본 입력과 판정 이유를 보존한다. Python 스칼라의 0
+나눗셈과 NumPy의 IEEE 754 결과 및 경고 정책은 다를 수 있다. II.06 §9 및
+VI.01을 참조한다.</p>
+<h3 id="독립-실행-실험">3.4 독립 실행 실험</h3>
+<p><strong>실행 예제 Q06-E01 — 상속과 처리 순서</strong> · <a href="../code/Q06-E01.py">Q06-E01.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">assert</span> <span class="nb">issubclass</span><span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">)</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="nb">issubclass</span><span class="p">(</span><span class="ne">KeyboardInterrupt</span><span class="p">,</span> <span class="ne">Exception</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="s2">"sample.csv"</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"missing input"</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+    <span class="k">raise</span></code></pre>
+<p><strong>실행 예제 Q06-E02 — 예외 연결과 진단 정보</strong> · <a href="../code/Q06-E02.py">Q06-E02.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">MeasurementFormatError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="n">raw</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">MeasurementFormatError</span><span class="p">(</span><span class="s2">"invalid measurement"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">parse</span><span class="p">(</span><span class="s2">"bad"</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">MeasurementFormatError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="o">.</span><span class="n">__cause__</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span>
+    <span class="n">exc</span><span class="o">.</span><span class="n">add_note</span><span class="p">(</span><span class="s2">"sample=S01"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">exc</span><span class="o">.</span><span class="n">__notes__</span><span class="p">)</span></code></pre>
+<p><strong>실행 예제 Q06-E03 — 그룹 예외의 부분 처리</strong> · <a href="../code/Q06-E03.py">Q06-E03.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">seen</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="n">ExceptionGroup</span><span class="p">(</span><span class="s2">"batch"</span><span class="p">,</span> <span class="p">[</span><span class="ne">ValueError</span><span class="p">(</span><span class="s2">"S01"</span><span class="p">),</span> <span class="ne">OSError</span><span class="p">(</span><span class="s2">"S02"</span><span class="p">)])</span>
+<span class="k">except</span><span class="o">*</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">group</span><span class="p">:</span>
+    <span class="n">seen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"format"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">group</span><span class="p">)</span>
+<span class="k">except</span><span class="o">*</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">group</span><span class="p">:</span>
+    <span class="n">seen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"io"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">group</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">seen</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"format"</span><span class="p">,</span> <span class="s2">"io"</span><span class="p">]</span></code></pre>
+<p><strong>실행 예제 Q06-E04 — 경고의 국소 정책</strong> · <a href="../code/Q06-E04.py">Q06-E04.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"error"</span><span class="p">,</span> <span class="ne">RuntimeWarning</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">"synthetic warning"</span><span class="p">,</span> <span class="ne">RuntimeWarning</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">RuntimeWarning</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"warning promoted to error"</span><span class="p">)</span></code></pre>
+<p><strong>실행 예제 Q06-E05 — 측정값과 QC 상태</strong> · <a href="../code/Q06-E05.py">Q06-E05.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">classify</span><span class="p">(</span><span class="n">raw</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">raw</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"MISSING"</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"INVALID_FORMAT"</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"NONFINITE"</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.1</span> <span class="o">&lt;=</span> <span class="n">x</span> <span class="o">&lt;=</span> <span class="mf">0.8</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"QC_REJECTED"</span><span class="p">,</span> <span class="n">x</span>
+    <span class="k">return</span> <span class="s2">"ACCEPTED"</span><span class="p">,</span> <span class="n">x</span>
+
+<span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">,</span> <span class="s2">"nan"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"0.35"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">raw</span><span class="p">),</span> <span class="n">classify</span><span class="p">(</span><span class="n">raw</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">classify</span><span class="p">(</span><span class="s2">"0"</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"QC_REJECTED"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">classify</span><span class="p">(</span><span class="s2">"0.35"</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"ACCEPTED"</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">)</span></code></pre>
+<p><strong>실행 예제 Q06-E06 — 비동기 취소와 정리</strong> · <a href="../code/Q06-E06.py">Q06-E06.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">worker</span><span class="p">(</span><span class="n">started</span><span class="p">,</span> <span class="n">cleaned</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">started</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">cleaned</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">started</span><span class="p">,</span> <span class="n">cleaned</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Event</span><span class="p">(),</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+    <span class="n">task</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">worker</span><span class="p">(</span><span class="n">started</span><span class="p">,</span> <span class="n">cleaned</span><span class="p">))</span>
+    <span class="k">await</span> <span class="n">started</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+    <span class="n">task</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">task</span>
+    <span class="k">except</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">CancelledError</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">cleaned</span><span class="o">.</span><span class="n">is_set</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"cancelled and cleaned"</span><span class="p">)</span>
+
+<span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span></code></pre>
+<h2 id="q.06.03-links-to-error-handling">4. Q.06.03 Links to error
+handling</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>찾으려는 내용</th>
+<th>기존 정본</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>예외 객체, 계층, 진단</td>
+<td>II.06 §2</td>
+</tr>
+<tr class="even">
+<td>호출 스택과 전파</td>
+<td>II.06 §3</td>
+</tr>
+<tr class="odd">
+<td>try / except / else / finally</td>
+<td>II.06 §4, I.06</td>
+</tr>
+<tr class="even">
+<td>raise, chaining</td>
+<td>II.06 §5</td>
+</tr>
+<tr class="odd">
+<td>사용자 정의 예외 및 기록</td>
+<td>II.06 §6</td>
+</tr>
+<tr class="even">
+<td>ExceptionGroup, except*</td>
+<td>II.06 §7</td>
+</tr>
+<tr class="odd">
+<td>경고와 assert</td>
+<td>II.06 §8</td>
+</tr>
+<tr class="even">
+<td>수치 오류와 QC</td>
+<td>II.06 §9, VI.01</td>
+</tr>
+<tr class="odd">
+<td>학습 실패 및 상태 보존</td>
+<td>II.06 §10</td>
+</tr>
+<tr class="even">
+<td>취소, 재시도, 자원 정리</td>
+<td>II.06 §11, II.05</td>
+</tr>
+<tr class="odd">
+<td>종합 실습</td>
+<td>II.06 §12</td>
+</tr>
+</tbody>
+</table></div>
+<p>정본 참조는 현재 장·절 번호로 제공한다. 통합 시 배포 URL과 실제
+anchor를 연결한다.</p>
+<h2 id="학습-과제와-knowledge-guide">5. 학습 과제와 Knowledge Guide</h2>
+<ol type="1">
+<li>파일 없음, 권한 오류, CSV 숫자 변환 실패를 구분하고 각 경우의 복구
+정책을 작성한다.</li>
+<li>Q06-E03에 TypeError를 추가해 미처리 그룹이 어떻게 전파되는지
+조사한다.</li>
+<li>Q06-E05에서 누락과 실제 영점이 서로 다른 결과인지 확인한다. 허용
+범위를 바꿔도 형식 실패를 정상값으로 바꾸지 않는다.</li>
+<li>Q06-E06에서 finally가 실행되는 이유를 설명한다. 취소를 무조건 삼키지
+않는 이유를 II.06 §11과 연결한다.</li>
+</ol>
+<p>공식 Reference: <a href="https://docs.python.org/3.13/library/exceptions.html">Built-in
+Exceptions</a>, <a href="https://docs.python.org/3.13/tutorial/errors.html">Errors and
+Exceptions</a>, <a href="https://docs.python.org/3.13/reference/compound_stmts.html#the-try-statement">try
+statement</a>, <a href="https://docs.python.org/3.13/library/warnings.html">warnings</a>,
+<a href="https://docs.python.org/3.13/library/asyncio-exceptions.html">asyncio
+exceptions</a>, <a href="https://peps.python.org/pep-0654/">PEP 654</a>.
+PythonFinalizationError는 3.13에서 추가되었으며 종료 단계 관련 세부
+동작은 패치 버전별 문서를 확인한다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="standard-library-module-index.html">← Previous: Q.05 Standard Library Module Index</a><a href="alphabetical-api-index.html">Next →: Q.07 Alphabetical API Index</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Q.01 Built-in Functions</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Quick Reference &amp; Index › Q.01</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-이름은-기억나는데-인자가-기억나지-않을-때">1. 들어가며
+— 이름은 기억나는데 인자가 기억나지 않을 때</a></li><li class="h2"><a href="#q.01.01-built-in-callable-lookup">2. Q.01.01 — Built-in callable
+lookup</a></li><li class="h2"><a href="#q.01.02-호출-서명-읽는-법">3. Q.01.02 — 호출 서명 읽는 법</a></li><li class="h2"><a href="#az-빠른-reference-71개-항목">4. A–Z 빠른 Reference — 71개
+항목</a></li><li class="h2"><a href="#자주-틀리는-계약과-작은-실험">5. 자주 틀리는 계약과 작은
+실험</a></li><li class="h3"><a href="#반복자는-결과-목록이-아니다">5.1 반복자는 결과 목록이
+아니다</a></li><li class="h3"><a href="#빈-입력과-정렬">5.2 빈 입력과 정렬</a></li><li class="h3"><a href="#수치-계산">5.3 수치 계산</a></li><li class="h3"><a href="#비동기-반복">5.4 비동기 반복</a></li><li class="h2"><a href="#과학적-응용-데이터-정렬보다-먼저-계약을-확인한다">6. 과학적 응용
+— 데이터 정렬보다 먼저 계약을 확인한다</a></li><li class="h2"><a href="#q.01.03-정본으로-이동하기">7. Q.01.03 — 정본으로 이동하기</a></li><li class="h2"><a href="#학습-과제-및-knowledge-guide">8. 학습 과제 및 Knowledge
+Guide</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">Q.01 · Quick Reference &amp; Index · Python 3.13</div><h1 id="q.01-built-in-functions">Q.01 Built-in Functions</h1>
+<p>Python 3.13 · Quick Reference &amp; Index · 개별 심화 원고 v2.0</p>
+<h2 id="들어가며-이름은-기억나는데-인자가-기억나지-않을-때">1. 들어가며
+— 이름은 기억나는데 인자가 기억나지 않을 때</h2>
+<p>실험값의 최댓값을 구하려고 <code>max()</code>를 쓰다가 빈 데이터가
+들어오면 어떻게 되는지 궁금해졌다. 두 장비의 측정값을
+<code>zip()</code>으로 묶었는데 한 장비의 기록이 짧으면 어떻게 될까?
+이런 순간에 필요한 것은 긴 강의보다 정확한 호출 규칙과 실패 조건이다. 이
+장은 그 질문에서 출발한다. 상세 원리는 Part I–VI의 정본에서 읽고,
+여기에서는 이름에서 계약으로 빠르게 이동한다.</p>
+<figure>
+<img alt="그림 Q01-F01. 검색에서 정본으로" src="../figures/Q01-F01.svg"/>
+<figcaption aria-hidden="true">그림 Q01-F01. 검색에서
+정본으로</figcaption>
+<p class="figure-zoom"><a href="../figures/Q01-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<blockquote>
+<p><strong>Reference 사용법.</strong> 표의 이름을 검색한다. 호출 형태,
+반환값과 주의 사항을 확인한 뒤 정본 장으로 이동한다. 공식 목록의 71개
+항목을 다루며, 예외 클래스나 <code>None</code>, <code>True</code>,
+<code>False</code>, <code>NotImplemented</code>, <code>Ellipsis</code>,
+<code>__debug__</code> 등 다른 내장 이름까지 71개에 포함하는 것은
+아니다.</p>
+</blockquote>
+<h2 id="q.01.01-built-in-callable-lookup">2. Q.01.01 — Built-in callable
+lookup</h2>
+<p><code>len</code>은 함수이고 <code>list</code>는 타입이다. 둘 다
+괄호로 호출하지만 호출의 의미가 다르다. <code>list()</code>는 객체를
+만들고 <code>len()</code>은 객체의 길이 계약을 사용한다.
+<code>property</code>와 <code>classmethod</code>는 descriptor를 구성하는
+타입이다. <code>help</code>는 일반적인 site 초기화 환경에서 제공되는
+호출 가능 객체이다. 내장 이름을 지역 이름으로 가릴 수도 있으므로 변수에
+<code>list</code>, <code>sum</code> 등의 이름을 사용하지 않는 편이
+좋다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>찾고 싶은 기능</th>
+<th>대표 항목</th>
+<th>먼저 읽을 정본</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>수치 계산</td>
+<td><code>abs</code>, <code>divmod</code>, <code>pow</code>,
+<code>round</code>, <code>sum</code></td>
+<td>I.03, VI.01–02</td>
+</tr>
+<tr class="even">
+<td>자료형 생성</td>
+<td><code>int</code>, <code>float</code>, <code>list</code>,
+<code>dict</code>, <code>set</code>, <code>bytes</code></td>
+<td>I.02–05</td>
+</tr>
+<tr class="odd">
+<td>순회·변환</td>
+<td><code>iter</code>, <code>next</code>, <code>map</code>,
+<code>filter</code>, <code>zip</code>, <code>enumerate</code></td>
+<td>II.03–04</td>
+</tr>
+<tr class="even">
+<td>조건 검사</td>
+<td><code>all</code>, <code>any</code>, <code>bool</code>,
+<code>isinstance</code></td>
+<td>I.06, II.01</td>
+</tr>
+<tr class="odd">
+<td>객체 탐색</td>
+<td><code>dir</code>, <code>getattr</code>, <code>vars</code>,
+<code>type</code></td>
+<td>II.08</td>
+</tr>
+<tr class="even">
+<td>입출력</td>
+<td><code>open</code>, <code>input</code>, <code>print</code></td>
+<td>III.02, III.09</td>
+</tr>
+<tr class="odd">
+<td>실행·진단</td>
+<td><code>compile</code>, <code>eval</code>, <code>exec</code>,
+<code>breakpoint</code></td>
+<td>I.01, IV.04</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="q.01.02-호출-서명-읽는-법">3. Q.01.02 — 호출 서명 읽는 법</h2>
+<p><code>/</code> 앞의 인자는 위치로만 전달한다. <code>*</code> 뒤는
+키워드로만 전달한다. <code>*args</code>는 여러 위치 인자,
+<code>**kwargs</code>는 여러 키워드 인자를 받는다. <code>=</code> 뒤는
+기본값이다. 아래 표는 실용적 호출 형태를 나타내며 일부 생성자의 이름은
+설명용이다. 특히 C 구현 타입은 <code>inspect.signature()</code>에서
+서명을 얻지 못할 수 있다. 지원되는 정확한 키워드와 전체 오버로드는 공식
+항목을 확인한다.</p>
+<p>예를 들어 <code>sorted(values, reverse=True)</code>는 가능하지만
+<code>sorted(values, None, True)</code>는 허용되지 않는다.
+<code>max([], default=None)</code>은 빈 입력과 실제 None 값이 구별되어야
+하는 응용에서는 별도 sentinel 정책을 필요로 한다.</p>
+<p><strong>실행 예제 Q01-E01 — 내장 이름과 타입</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">builtins</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="nb">len</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="nb">isinstance</span><span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">type</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">callable</span><span class="p">(</span><span class="nb">list</span><span class="p">),</span> <span class="nb">callable</span><span class="p">(</span><span class="mi">42</span><span class="p">))</span>
+<span class="nb">list</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">builtins</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>builtin_function_or_method True
+True False
+[0, 1, 2]</code></pre>
+<h2 id="az-빠른-reference-71개-항목">4. A–Z 빠른 Reference — 71개
+항목</h2>
+<p>F는 일반 호출 가능 항목, T는 호출 가능한 타입이다. 정본 장 번호는
+기존 Master TOC 기준이며 공식 링크는 Python 3.13 항목으로 연결한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>이름</th>
+<th>분류</th>
+<th>호출 형태</th>
+<th>반환·조건·주의</th>
+<th>정본 장</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#abs"><code>abs</code></a></td>
+<td>F</td>
+<td><code>abs(x, /)</code></td>
+<td>절댓값; 복소수는 크기(float). 사용자 객체는 <strong>abs</strong>
+계약.</td>
+<td>I.03 Numbers &amp; Operators</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#aiter"><code>aiter</code></a></td>
+<td>F</td>
+<td><code>aiter(async_iterable, /)</code></td>
+<td>비동기 iterator; 두 인자 형태 없음.</td>
+<td>III.08 Concurrency &amp; Parallelism</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#all"><code>all</code></a></td>
+<td>F</td>
+<td><code>all(iterable, /)</code></td>
+<td>bool; 빈 입력 True, 거짓 항목에서 중단.</td>
+<td>I.06 Statements &amp; Control Flow</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#anext"><code>anext</code></a></td>
+<td>F</td>
+<td><code>anext(async_iterator, /); anext(async_iterator, default, /)</code></td>
+<td>awaitable; 소진 시 기본값 또는 StopAsyncIteration.</td>
+<td>III.08 Concurrency &amp; Parallelism</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#any"><code>any</code></a></td>
+<td>F</td>
+<td><code>any(iterable, /)</code></td>
+<td>bool; 빈 입력 False, 참 항목에서 중단.</td>
+<td>I.06 Statements &amp; Control Flow</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#ascii"><code>ascii</code></a></td>
+<td>F</td>
+<td><code>ascii(obj, /)</code></td>
+<td>str; repr의 비ASCII 문자를 escape.</td>
+<td>I.04 Strings, Bytes &amp; Encoding</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#bin"><code>bin</code></a></td>
+<td>F</td>
+<td><code>bin(x, /)</code></td>
+<td>str; 0b 접두사, 정수 또는 <strong>index</strong>.</td>
+<td>I.03 Numbers &amp; Operators</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#bool"><code>bool</code></a></td>
+<td>T</td>
+<td><code>bool(x=False, /)</code></td>
+<td>bool; truth testing, 문자열 ’False’도 참.</td>
+<td>I.02 Objects, Types &amp; Values</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#breakpoint"><code>breakpoint</code></a></td>
+<td>F</td>
+<td><code>breakpoint(*args, **kws)</code></td>
+<td>디버거 hook의 반환값; 기본 hook은 pdb 진입, 환경 설정 영향.</td>
+<td>IV.04 Debugging &amp; Logging</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#bytearray"><code>bytearray</code></a></td>
+<td>T</td>
+<td><code>bytearray(); bytearray(source); bytearray(source, encoding, errors='strict')</code></td>
+<td>가변 바이트 배열; 정수 크기 또는 0~255 원소, 문자열에는 인코딩
+필요.</td>
+<td>I.04 Strings, Bytes &amp; Encoding</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#bytes"><code>bytes</code></a></td>
+<td>T</td>
+<td><code>bytes(); bytes(source); bytes(source, encoding, errors='strict')</code></td>
+<td>불변 바이트열; 정수 크기 또는 0~255 원소, 문자열에는 인코딩
+필요.</td>
+<td>I.04 Strings, Bytes &amp; Encoding</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#callable"><code>callable</code></a></td>
+<td>F</td>
+<td><code>callable(obj, /)</code></td>
+<td>bool; 참이어도 실제 호출 성공 보장 아님.</td>
+<td>II.08 Introspection &amp; Runtime</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#chr"><code>chr</code></a></td>
+<td>F</td>
+<td><code>chr(i, /)</code></td>
+<td>str; Unicode 코드 포인트 0~0x10FFFF.</td>
+<td>I.04 Strings, Bytes &amp; Encoding</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#classmethod"><code>classmethod</code></a></td>
+<td>T</td>
+<td><code>classmethod(function)</code></td>
+<td>descriptor; 클래스가 첫 인자로 전달됨. 3.13에서 다른 descriptor
+wrapping 지원 제거.</td>
+<td>II.01 Object-Oriented Programming</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#compile"><code>compile</code></a></td>
+<td>F</td>
+<td><code>compile(source, filename, mode, flags=0, dont_inherit=False, optimize=-1)</code></td>
+<td>code 또는 AST; mode는 exec/eval/single. 실행 자체는 하지 않음.</td>
+<td>I.01 Language &amp; Execution</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#complex"><code>complex</code></a></td>
+<td>T</td>
+<td><code>complex(); complex(real); complex(real, imag); complex(string)</code></td>
+<td>complex; 문자열 형태와 두 인자 형태 구분.</td>
+<td>I.03 Numbers &amp; Operators</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#delattr"><code>delattr</code></a></td>
+<td>F</td>
+<td><code>delattr(obj, name, /)</code></td>
+<td>None; 속성 제거, 실패 시 AttributeError 등.</td>
+<td>II.08 Introspection &amp; Runtime</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#dict"><code>dict</code></a></td>
+<td>T</td>
+<td><code>dict(); dict(mapping, **kwargs); dict(iterable, **kwargs); dict(**kwargs)</code></td>
+<td>dict; 키는 hashable, 중복 키는 마지막 값.</td>
+<td>I.05 Collections</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#dir"><code>dir</code></a></td>
+<td>F</td>
+<td><code>dir(); dir(obj)</code></td>
+<td>list[str]; 탐색용 이름 목록, 완전한 계약 목록 아님.</td>
+<td>II.08 Introspection &amp; Runtime</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#divmod"><code>divmod</code></a></td>
+<td>F</td>
+<td><code>divmod(a, b, /)</code></td>
+<td>tuple; 몫과 나머지, 0으로 나누면 오류.</td>
+<td>I.03 Numbers &amp; Operators</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#enumerate"><code>enumerate</code></a></td>
+<td>T</td>
+<td><code>enumerate(iterable, start=0)</code></td>
+<td>iterator; (번호, 값) 쌍.</td>
+<td>II.04 Iterators &amp; Generators</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#eval"><code>eval</code></a></td>
+<td>F</td>
+<td><code>eval(source, /, globals=None, locals=None)</code></td>
+<td>표현식 결과; 신뢰할 수 없는 입력 실행 금지. 3.13 namespace 인자
+키워드 지원.</td>
+<td>I.01 Language &amp; Execution</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#exec"><code>exec</code></a></td>
+<td>F</td>
+<td><code>exec(source, /, globals=None, locals=None, *, closure=None)</code></td>
+<td>None; 코드 실행, 신뢰하지 않는 입력 금지. closure는 적합한 code
+object에만.</td>
+<td>I.01 Language &amp; Execution</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#filter"><code>filter</code></a></td>
+<td>T</td>
+<td><code>filter(function, iterable, /)</code></td>
+<td>iterator; function=None이면 truth testing.</td>
+<td>II.03 Functional Programming</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#float"><code>float</code></a></td>
+<td>T</td>
+<td><code>float(x=0, /)</code></td>
+<td>float; nan/inf 문자열 허용, 유효한 측정값 여부 별도 확인.</td>
+<td>VI.01 Numerical Representation &amp; Accuracy</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#format"><code>format</code></a></td>
+<td>F</td>
+<td><code>format(value, format_spec='', /)</code></td>
+<td>str; <strong>format</strong> 호출, 형식 명세는 타입별.</td>
+<td>I.04 Strings, Bytes &amp; Encoding</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#frozenset"><code>frozenset</code></a></td>
+<td>T</td>
+<td><code>frozenset(iterable=(), /)</code></td>
+<td>불변 집합; 원소 hashable.</td>
+<td>I.05 Collections</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#getattr"><code>getattr</code></a></td>
+<td>F</td>
+<td><code>getattr(obj, name, /); getattr(obj, name, default, /)</code></td>
+<td>속성 값; 없으면 기본값 또는 AttributeError.</td>
+<td>II.08 Introspection &amp; Runtime</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#globals"><code>globals</code></a></td>
+<td>F</td>
+<td><code>globals()</code></td>
+<td>현재 모듈의 전역 namespace dict.</td>
+<td>I.07 Functions</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#hasattr"><code>hasattr</code></a></td>
+<td>F</td>
+<td><code>hasattr(obj, name, /)</code></td>
+<td>bool; AttributeError를 확인하며 속성 접근 부작용 가능.</td>
+<td>II.08 Introspection &amp; Runtime</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#hash"><code>hash</code></a></td>
+<td>F</td>
+<td><code>hash(obj, /)</code></td>
+<td>int; hashable 객체 필요, 영속 ID로 사용 금지.</td>
+<td>II.02 Python Data Model &amp; Protocols</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#help"><code>help</code></a></td>
+<td>F</td>
+<td><code>help(); help(obj)</code></td>
+<td>도움말 표시; 대화형 사용, site 구성 영향.</td>
+<td>II.08 Introspection &amp; Runtime</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#hex"><code>hex</code></a></td>
+<td>F</td>
+<td><code>hex(x, /)</code></td>
+<td>str; 0x 접두사, 정수 또는 <strong>index</strong>.</td>
+<td>I.03 Numbers &amp; Operators</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#id"><code>id</code></a></td>
+<td>F</td>
+<td><code>id(obj, /)</code></td>
+<td>int; 생존 기간 내 identity, 영속 식별자 아님.</td>
+<td>I.02 Objects, Types &amp; Values</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#input"><code>input</code></a></td>
+<td>F</td>
+<td><code>input(prompt='', /)</code></td>
+<td>str; 줄 끝 개행 제거, EOFError 가능.</td>
+<td>III.09 Operating System &amp; Command Line</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#int"><code>int</code></a></td>
+<td>T</td>
+<td><code>int(x=0, /); int(x, /, base=10)</code></td>
+<td>int; float은 0 방향 절단, base 지정은 문자열 계열 입력.</td>
+<td>I.03 Numbers &amp; Operators</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#isinstance"><code>isinstance</code></a></td>
+<td>F</td>
+<td><code>isinstance(obj, classinfo, /)</code></td>
+<td>bool; 상속 포함, 타입/튜플/union 사용 가능.</td>
+<td>II.01 Object-Oriented Programming</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#issubclass"><code>issubclass</code></a></td>
+<td>F</td>
+<td><code>issubclass(cls, classinfo, /)</code></td>
+<td>bool; 클래스 관계 검사.</td>
+<td>II.01 Object-Oriented Programming</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#iter"><code>iter</code></a></td>
+<td>F</td>
+<td><code>iter(obj, /); iter(callable, sentinel, /)</code></td>
+<td>iterator; 두 인자 형태는 sentinel과 같을 때 종료.</td>
+<td>II.04 Iterators &amp; Generators</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#len"><code>len</code></a></td>
+<td>F</td>
+<td><code>len(obj, /)</code></td>
+<td>int; 길이 프로토콜, generator는 일반적으로 지원하지 않음.</td>
+<td>II.02 Python Data Model &amp; Protocols</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#list"><code>list</code></a></td>
+<td>T</td>
+<td><code>list(iterable=(), /)</code></td>
+<td>list; iterable 소비, 요소 참조의 얕은 복사.</td>
+<td>I.05 Collections</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#locals"><code>locals</code></a></td>
+<td>F</td>
+<td><code>locals()</code></td>
+<td>지역 namespace mapping; 3.13 최적화 scope에서는 호출마다
+snapshot.</td>
+<td>I.07 Functions</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#map"><code>map</code></a></td>
+<td>T</td>
+<td><code>map(function, iterable, *iterables)</code></td>
+<td>iterator; 3.13에서는 가장 짧은 입력에서 종료, strict 인자 없음.</td>
+<td>II.03 Functional Programming</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#max"><code>max</code></a></td>
+<td>F</td>
+<td><code>max(iterable, /, *, key=None); max(iterable, /, *, default, key=None); max(a, b, /, *args, key=None)</code></td>
+<td>최댓값 원소; 빈 iterable은 default 없으면 ValueError; 동률 첫
+원소.</td>
+<td>I.05 Collections</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#memoryview"><code>memoryview</code></a></td>
+<td>T</td>
+<td><code>memoryview(obj)</code></td>
+<td>buffer의 view; 지원 여부 및 read-only/수명 확인.</td>
+<td>I.04 Strings, Bytes &amp; Encoding</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#min"><code>min</code></a></td>
+<td>F</td>
+<td><code>min(iterable, /, *, key=None); min(iterable, /, *, default, key=None); min(a, b, /, *args, key=None)</code></td>
+<td>최솟값 원소; 빈 iterable은 default 없으면 ValueError; 동률 첫
+원소.</td>
+<td>I.05 Collections</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#next"><code>next</code></a></td>
+<td>F</td>
+<td><code>next(iterator, /); next(iterator, default, /)</code></td>
+<td>다음 값; 소진 시 기본값 또는 StopIteration.</td>
+<td>II.04 Iterators &amp; Generators</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#object"><code>object</code></a></td>
+<td>T</td>
+<td><code>object()</code></td>
+<td>기본 객체; 인자 없음, 일반 인스턴스 dict 없음.</td>
+<td>II.01 Object-Oriented Programming</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#oct"><code>oct</code></a></td>
+<td>F</td>
+<td><code>oct(x, /)</code></td>
+<td>str; 0o 접두사, 정수 또는 <strong>index</strong>.</td>
+<td>I.03 Numbers &amp; Operators</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#open"><code>open</code></a></td>
+<td>F</td>
+<td><code>open(file, mode='r', buffering=-1, encoding=None, errors=None, newline=None, closefd=True, opener=None)</code></td>
+<td>파일 스트림; text/binary 구분, with 권장.</td>
+<td>III.02 File, Directory &amp; Stream I/O</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#ord"><code>ord</code></a></td>
+<td>F</td>
+<td><code>ord(c, /)</code></td>
+<td>int; 한 문자 또는 길이 1의 bytes/bytearray.</td>
+<td>I.04 Strings, Bytes &amp; Encoding</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#pow"><code>pow</code></a></td>
+<td>F</td>
+<td><code>pow(base, exp, mod=None)</code></td>
+<td>거듭제곱; mod 지정 시 정수 모듈러 연산, 조건에 따라 역원 계산.</td>
+<td>I.03 Numbers &amp; Operators</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#print"><code>print</code></a></td>
+<td>F</td>
+<td><code>print(*objects, sep=' ', end='\n', file=None, flush=False)</code></td>
+<td>None; 텍스트 스트림 출력.</td>
+<td>III.09 Operating System &amp; Command Line</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#property"><code>property</code></a></td>
+<td>T</td>
+<td><code>property(fget=None, fset=None, fdel=None, doc=None)</code></td>
+<td>descriptor; 관리되는 속성, getter 등 지정.</td>
+<td>II.01 Object-Oriented Programming</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#range"><code>range</code></a></td>
+<td>T</td>
+<td><code>range(stop); range(start, stop, step=1)</code></td>
+<td>불변 정수 시퀀스; stop 제외, step 0 금지, 위치 인자만.</td>
+<td>I.06 Statements &amp; Control Flow</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#repr"><code>repr</code></a></td>
+<td>F</td>
+<td><code>repr(obj, /)</code></td>
+<td>str; 개발자용 표현, 재실행 가능한 표현 보장 아님.</td>
+<td>II.02 Python Data Model &amp; Protocols</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#reversed"><code>reversed</code></a></td>
+<td>T</td>
+<td><code>reversed(seq, /)</code></td>
+<td>역방향 iterator; <strong>reversed</strong> 또는 sequence 계약.</td>
+<td>II.04 Iterators &amp; Generators</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#round"><code>round</code></a></td>
+<td>F</td>
+<td><code>round(number, ndigits=None)</code></td>
+<td>반올림; 기본 내장 수치형은 동률 짝수 방향, float 표현 오차
+주의.</td>
+<td>VI.01 Numerical Representation &amp; Accuracy</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#set"><code>set</code></a></td>
+<td>T</td>
+<td><code>set(iterable=(), /)</code></td>
+<td>가변 집합; hashable 원소, 순서 보장 없음.</td>
+<td>I.05 Collections</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#setattr"><code>setattr</code></a></td>
+<td>F</td>
+<td><code>setattr(obj, name, value, /)</code></td>
+<td>None; 속성 설정, 객체 계약에 따라 실패 가능.</td>
+<td>II.08 Introspection &amp; Runtime</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#slice"><code>slice</code></a></td>
+<td>T</td>
+<td><code>slice(stop); slice(start, stop, step=None)</code></td>
+<td>slice 객체; 실제 적용 대상에 따라 의미 결정.</td>
+<td>I.05 Collections</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#sorted"><code>sorted</code></a></td>
+<td>F</td>
+<td><code>sorted(iterable, /, *, key=None, reverse=False)</code></td>
+<td>새 list; 안정 정렬, 원소 또는 key 비교 가능해야 함.</td>
+<td>I.05 Collections</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#staticmethod"><code>staticmethod</code></a></td>
+<td>T</td>
+<td><code>staticmethod(function)</code></td>
+<td>descriptor; self/cls 자동 전달 없음.</td>
+<td>II.01 Object-Oriented Programming</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#str"><code>str</code></a></td>
+<td>T</td>
+<td><code>str(obj=''); str(obj, encoding='utf-8', errors='strict')</code></td>
+<td>str; 객체 표현 또는 bytes-like decoding, 두 용법 구분.</td>
+<td>I.04 Strings, Bytes &amp; Encoding</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#sum"><code>sum</code></a></td>
+<td>F</td>
+<td><code>sum(iterable, /, start=0)</code></td>
+<td>합계; 문자열 결합 금지, float 정확도는 math.fsum과 비교.</td>
+<td>VI.02 Mathematical &amp; Statistical Computing</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#super"><code>super</code></a></td>
+<td>T</td>
+<td><code>super(); super(type); super(type, obj_or_type)</code></td>
+<td>proxy; MRO 기반 탐색, 단순 부모 클래스 지정 아님.</td>
+<td>II.01 Object-Oriented Programming</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#tuple"><code>tuple</code></a></td>
+<td>T</td>
+<td><code>tuple(iterable=(), /)</code></td>
+<td>불변 시퀀스; 내부 가변 객체까지 불변인 것은 아님.</td>
+<td>I.05 Collections</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#type"><code>type</code></a></td>
+<td>T</td>
+<td><code>type(obj); type(name, bases, namespace, **kwargs)</code></td>
+<td>타입 반환 또는 클래스 생성; 두 형태 구분.</td>
+<td>I.02 Objects, Types &amp; Values</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#vars"><code>vars</code></a></td>
+<td>F</td>
+<td><code>vars(); vars(obj, /)</code></td>
+<td>namespace dict 또는 mapping; <strong>dict</strong> 없는 객체는
+TypeError.</td>
+<td>II.08 Introspection &amp; Runtime</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/functions.html#zip"><code>zip</code></a></td>
+<td>T</td>
+<td><code>zip(*iterables, strict=False)</code></td>
+<td>iterator; 기본은 가장 짧은 입력에서 종료, strict=True는 길이 불일치
+오류.</td>
+<td>II.04 Iterators &amp; Generators</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/functions.html#__import__"><code>__import__</code></a></td>
+<td>F</td>
+<td><code>__import__(name, globals=None, locals=None, fromlist=(), level=0)</code></td>
+<td>모듈 객체; 일반 동적 import는 importlib.import_module 권장.</td>
+<td>I.08 Modules &amp; Packages</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="자주-틀리는-계약과-작은-실험">5. 자주 틀리는 계약과 작은
+실험</h2>
+<h3 id="반복자는-결과-목록이-아니다">5.1 반복자는 결과 목록이
+아니다</h3>
+<figure>
+<img alt="그림 Q01-F02. 반복자 소비" src="../figures/Q01-F02.svg"/>
+<figcaption aria-hidden="true">그림 Q01-F02. 반복자 소비</figcaption>
+<p class="figure-zoom"><a href="../figures/Q01-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><code>map</code>, <code>filter</code>, <code>zip</code>은 필요한
+시점에 결과를 생성한다. 이미 소비한 iterator를 다시 순회하면 남은 항목만
+나온다. <code>zip(strict=True)</code>의 길이 검사는 iterator를 실제
+소비할 때 발생한다.</p>
+<p><strong>실행 예제 Q01-E02 — 반복자 소비와 길이 불일치</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">pairs</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">pairs</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">pairs</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="n">pairs</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>(1, 10)
+[(2, 20)] []
+ValueError</code></pre>
+<h3 id="빈-입력과-정렬">5.2 빈 입력과 정렬</h3>
+<p>빈 데이터에서 <code>all()</code>이 참이라는 것은 측정 데이터가
+유효하다는 의미가 아니다. 존재 여부를 먼저 검사해야 한다. 안정 정렬은
+같은 key의 상대 순서를 유지한다.</p>
+<p><strong>실행 예제 Q01-E03 — 빈 입력과 truth testing</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="nb">print</span><span class="p">(</span><span class="nb">all</span><span class="p">([]),</span> <span class="nb">any</span><span class="p">([]),</span> <span class="nb">bool</span><span class="p">(</span><span class="s2">"False"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">max</span><span class="p">([],</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">([(</span><span class="s2">"B"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)],</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>True False True
+None
+[('B', 2), ('A', 2)]</code></pre>
+<h3 id="수치-계산">5.3 수치 계산</h3>
+<p>부동소수점은 실수의 유한 표현이다. <code>round</code>를 호출한다고
+계산 오차가 제거되지는 않는다. <code>sum</code>의 float 알고리즘은
+3.12에서 개선되었지만 모든 입력에서 정확한 합을 보장하지 않는다. VI.01과
+VI.02를 함께 읽는다.</p>
+<p><strong>실행 예제 Q01-E04 — 수치 표현과 합산</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1e16</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1e16</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="mf">2.5</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="mf">3.5</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="mf">2.675</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="mi">3</span><span class="o">+</span><span class="mi">4</span><span class="n">j</span><span class="p">),</span> <span class="nb">divmod</span><span class="p">(</span><span class="o">-</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1.0 1.0
+2 4 2.67
+5.0 (-3, 2)</code></pre>
+<h3 id="비동기-반복">5.4 비동기 반복</h3>
+<p>비동기 데이터 수집에서 <code>anext</code>의 결과는 기다려야 하는
+awaitable이다. 일반 <code>next</code>와 혼용하지 않는다.</p>
+<p><strong>실행 예제 Q01-E05 — 비동기 반복자</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">readings</span><span class="p">():</span>
+    <span class="k">yield</span> <span class="mf">0.42</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">it</span> <span class="o">=</span> <span class="nb">aiter</span><span class="p">(</span><span class="n">readings</span><span class="p">())</span>
+    <span class="nb">print</span><span class="p">(</span><span class="k">await</span> <span class="n">anext</span><span class="p">(</span><span class="n">it</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="k">await</span> <span class="n">anext</span><span class="p">(</span><span class="n">it</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+<span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.42
+None</code></pre>
+<h2 id="과학적-응용-데이터-정렬보다-먼저-계약을-확인한다">6. 과학적 응용
+— 데이터 정렬보다 먼저 계약을 확인한다</h2>
+<figure>
+<img alt="그림 Q01-F03. 측정값 QC" src="../figures/Q01-F03.svg"/>
+<figcaption aria-hidden="true">그림 Q01-F03. 측정값 QC</figcaption>
+<p class="figure-zoom"><a href="../figures/Q01-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>다음은 합성 OD600 값이다. 샘플 ID와 측정값의 개수 일치 여부 및
+유한성을 검사한다. 음수 거부는 이 예제에서 정한 정책이며 모든 배경 보정
+측정에 일반화할 수 없다. 단위, 측정 시각, 배치 및 교정 기록은 VI.04에서
+다룬다.</p>
+<p><strong>실행 예제 Q01-E06 — 합성 OD600 측정값 QC</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="n">sample_ids</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">]</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.42</span><span class="p">,</span> <span class="mf">0.48</span><span class="p">,</span> <span class="mf">0.50</span><span class="p">]</span>
+<span class="n">records</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">sample_ids</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">records</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">and</span> <span class="n">v</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">records</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid measurements"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mean=</span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>('C', 0.5)
+mean=0.466667</code></pre>
+<p>물리 센서 채널, 화학 반응 수율, 재료 시험의 시편 ID에도 같은 길이
+계약을 적용할 수 있다. 다만 값의 유효 범위는 각 실험 프로토콜에서
+정의해야 한다.</p>
+<h2 id="q.01.03-정본으로-이동하기">7. Q.01.03 — 정본으로 이동하기</h2>
+<p>아래는 기존 Part I–VI 통합 검토본에서 찾을 장이다. 독립 검토 HTML은
+한 파일로 읽을 수 있도록 외부 공식 링크와 장 번호를 제공한다. Part VII
+통합 시 장 간 실제 링크를 함께 재검증한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>정본</th>
+<th>주제</th>
+<th>관련 내장 이름</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>I.01</td>
+<td>Language &amp; Execution</td>
+<td><code>compile</code>, <code>eval</code>, <code>exec</code></td>
+</tr>
+<tr class="even">
+<td>I.02</td>
+<td>Objects, Types &amp; Values</td>
+<td><code>bool</code>, <code>id</code>, <code>type</code></td>
+</tr>
+<tr class="odd">
+<td>I.03</td>
+<td>Numbers &amp; Operators</td>
+<td><code>abs</code>, <code>bin</code>, <code>complex</code>,
+<code>divmod</code>, <code>hex</code>, <code>int</code>,
+<code>oct</code>, <code>pow</code></td>
+</tr>
+<tr class="even">
+<td>I.04</td>
+<td>Strings, Bytes &amp; Encoding</td>
+<td><code>ascii</code>, <code>bytearray</code>, <code>bytes</code>,
+<code>chr</code>, <code>format</code>, <code>memoryview</code>,
+<code>ord</code>, <code>str</code></td>
+</tr>
+<tr class="odd">
+<td>I.05</td>
+<td>Collections</td>
+<td><code>dict</code>, <code>frozenset</code>, <code>list</code>,
+<code>max</code>, <code>min</code>, <code>set</code>,
+<code>slice</code>, <code>sorted</code>, <code>tuple</code></td>
+</tr>
+<tr class="even">
+<td>I.06</td>
+<td>Statements &amp; Control Flow</td>
+<td><code>all</code>, <code>any</code>, <code>range</code></td>
+</tr>
+<tr class="odd">
+<td>I.07</td>
+<td>Functions</td>
+<td><code>globals</code>, <code>locals</code></td>
+</tr>
+<tr class="even">
+<td>I.08</td>
+<td>Modules &amp; Packages</td>
+<td><code>__import__</code></td>
+</tr>
+<tr class="odd">
+<td>II.01</td>
+<td>Object-Oriented Programming</td>
+<td><code>classmethod</code>, <code>isinstance</code>,
+<code>issubclass</code>, <code>object</code>, <code>property</code>,
+<code>staticmethod</code>, <code>super</code></td>
+</tr>
+<tr class="even">
+<td>II.02</td>
+<td>Python Data Model &amp; Protocols</td>
+<td><code>hash</code>, <code>len</code>, <code>repr</code></td>
+</tr>
+<tr class="odd">
+<td>II.03</td>
+<td>Functional Programming</td>
+<td><code>filter</code>, <code>map</code></td>
+</tr>
+<tr class="even">
+<td>II.04</td>
+<td>Iterators &amp; Generators</td>
+<td><code>enumerate</code>, <code>iter</code>, <code>next</code>,
+<code>reversed</code>, <code>zip</code></td>
+</tr>
+<tr class="odd">
+<td>II.08</td>
+<td>Introspection &amp; Runtime</td>
+<td><code>callable</code>, <code>delattr</code>, <code>dir</code>,
+<code>getattr</code>, <code>hasattr</code>, <code>help</code>,
+<code>setattr</code>, <code>vars</code></td>
+</tr>
+<tr class="even">
+<td>III.02</td>
+<td>File, Directory &amp; Stream I/O</td>
+<td><code>open</code></td>
+</tr>
+<tr class="odd">
+<td>III.08</td>
+<td>Concurrency &amp; Parallelism</td>
+<td><code>aiter</code>, <code>anext</code></td>
+</tr>
+<tr class="even">
+<td>III.09</td>
+<td>Operating System &amp; Command Line</td>
+<td><code>input</code>, <code>print</code></td>
+</tr>
+<tr class="odd">
+<td>IV.04</td>
+<td>Debugging &amp; Logging</td>
+<td><code>breakpoint</code></td>
+</tr>
+<tr class="even">
+<td>VI.01</td>
+<td>Numerical Representation &amp; Accuracy</td>
+<td><code>float</code>, <code>round</code></td>
+</tr>
+<tr class="odd">
+<td>VI.02</td>
+<td>Mathematical &amp; Statistical Computing</td>
+<td><code>sum</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="학습-과제-및-knowledge-guide">8. 학습 과제 및 Knowledge
+Guide</h2>
+<ol type="1">
+<li><code>zip</code> 입력의 길이를 다르게 하고
+<code>strict=True</code>를 제거했을 때 어떤 데이터가 사라지는지
+확인한다.</li>
+<li>빈 측정값 목록에 <code>all()</code>을 적용하는 코드에 존재 여부
+검사를 추가한다.</li>
+<li><code>inspect.signature(list)</code>와
+<code>inspect.signature(max)</code>를 비교하고 공식 서명과의 차이를
+확인한다.</li>
+<li><code>round</code>의 결과와 <code>decimal.Decimal</code>의 문자열
+입력을 비교한다. 자세한 원리는 VI.01을 참조한다.</li>
+</ol>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/functions.html">Python
+3.13 Built-in Functions</a> — 전체 호출 규칙의 기준.</li>
+<li><a href="https://docs.python.org/3.13/library/stdtypes.html">Built-in
+Types</a> — 타입과 메서드 상세 규칙.</li>
+<li><a href="https://docs.python.org/3.13/reference/datamodel.html">Data
+Model</a> — 객체 프로토콜과 특수 메서드.</li>
+<li><a href="https://docs.python.org/3.13/whatsnew/3.13.html">What’s New
+in Python 3.13</a> — 버전 차이 확인.</li>
+</ul>
+<p>Windows에서는 <code>py -3.13 public/code/Q01-E01.py</code>,
+Linux에서는 <code>python3.13 public/code/Q01-E01.py</code>처럼 실행한다.
+이 원고의 독립 예제는 Linux CPython 3.13.5에서 검증했다. Windows 실행은
+별도 검증 대상이다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="../scientific/scientific-python-ecosystem.html">← Previous: VI.06 Scientific Python Ecosystem</a><a href="built-in-types-methods.html">Next →: Q.02 Built-in Types &amp; Methods</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

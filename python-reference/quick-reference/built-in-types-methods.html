@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Q.02 Built-in Types &amp;
+Methods</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Quick Reference &amp; Index › Q.02</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-같은-이름-다른-계약">1. 들어가며 — 같은 이름, 다른
+계약</a></li><li class="h2"><a href="#q.02.01-built-in-type-lookup">2. Q.02.01 Built-in Type
+Lookup</a></li><li class="h2"><a href="#q.02.02-method-indexes">3. Q.02.02 Method Indexes</a></li><li class="h3"><a href="#bool">3.1 bool</a></li><li class="h3"><a href="#int">3.2 int</a></li><li class="h3"><a href="#float">3.3 float</a></li><li class="h3"><a href="#complex">3.4 complex</a></li><li class="h3"><a href="#str">3.5 str</a></li><li class="h3"><a href="#bytes">3.6 bytes</a></li><li class="h3"><a href="#bytearray">3.7 bytearray</a></li><li class="h3"><a href="#list">3.8 list</a></li><li class="h3"><a href="#tuple">3.9 tuple</a></li><li class="h3"><a href="#range">3.10 range</a></li><li class="h3"><a href="#dict">3.11 dict</a></li><li class="h3"><a href="#set">3.12 set</a></li><li class="h3"><a href="#frozenset">3.13 frozenset</a></li><li class="h3"><a href="#memoryview">3.14 memoryview</a></li><li class="h3"><a href="#slice">3.15 slice</a></li><li class="h2"><a href="#q.02.03-mutability-and-return-types">4. Q.02.03 Mutability and
+Return Types</a></li><li class="h3"><a href="#복사와-참조">4.1 복사와 참조</a></li><li class="h3"><a href="#동적-뷰와-버퍼">4.2 동적 뷰와 버퍼</a></li><li class="h3"><a href="#해시-가능성">4.3 해시 가능성</a></li><li class="h2"><a href="#작은-실험과-과학적-응용">5. 작은 실험과 과학적 응용</a></li><li class="h3"><a href="#정렬과-반환값">5.1 정렬과 반환값</a></li><li class="h3"><a href="#샘플별-메타데이터와-얕은-복사">5.2 샘플별 메타데이터와 얕은
+복사</a></li><li class="h3"><a href="#동적-뷰와-스냅샷">5.3 동적 뷰와 스냅샷</a></li><li class="h3"><a href="#바이너리-센서-버퍼">5.4 바이너리 센서 버퍼</a></li><li class="h3"><a href="#유전자-id-집합-비교">5.5 유전자 ID 집합 비교</a></li><li class="h3"><a href="#문자열과-실험-id">5.6 문자열과 실험 ID</a></li><li class="h2"><a href="#학습-과제와-knowledge-guide">6. 학습 과제와 Knowledge Guide</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">Q.02 · Quick Reference &amp; Index · Python 3.13</div><h1 id="q.02-built-in-types-methods">Q.02 Built-in Types &amp;
+Methods</h1>
+<p>Python 3.13 · OpenWith Python Reference · 심화 v2.0 검토본</p>
+<h2 id="들어가며-같은-이름-다른-계약">1. 들어가며 — 같은 이름, 다른
+계약</h2>
+<p>실험 측정값을 정렬하다가 <code>values = values.sort()</code>라고
+작성하면 다음 단계에서 리스트 대신 None을 만난다. 정렬은 성공했지만
+반환값을 오해한 것이다. Python에서 메서드 이름만으로는 충분하지 않다.
+어떤 객체가 받는지, 그 객체를 바꾸는지, 무엇을 돌려주는지를 함께 읽어야
+한다.</p>
+<blockquote>
+<p><strong>핵심 개념</strong> — 변경 가능성은 객체의 성질이고, 제자리
+변경은 특정 연산의 성질이다. 가변 객체의 모든 메서드가 객체를 변경하는
+것은 아니다. <code>list.copy()</code>는 원본을 바꾸지 않는다.</p>
+</blockquote>
+<h2 id="q.02.01-built-in-type-lookup">2. Q.02.01 Built-in Type
+Lookup</h2>
+<figure>
+<img alt="그림 Q.02-1. 기능별 내장 자료형 지도" src="../figures/Q02-F01.svg"/>
+<figcaption aria-hidden="true">그림 Q.02-1. 기능별 내장 자료형
+지도</figcaption>
+<p class="figure-zoom"><a href="../figures/Q02-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>아래 분류는 기능 중심이며 상속 계층도가 아니다. 문자열과 바이너리
+자료형도 시퀀스이다. 생성자의 상세 호출 형태는 Q.01을 참조한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>자료형</th>
+<th>생성 예</th>
+<th>변경 가능성</th>
+<th>정본</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>bool</code></td>
+<td><code>bool(1)</code></td>
+<td>불변; int 하위 타입</td>
+<td>I.03</td>
+</tr>
+<tr class="even">
+<td><code>int</code></td>
+<td><code>int('42')</code></td>
+<td>불변</td>
+<td>I.03</td>
+</tr>
+<tr class="odd">
+<td><code>float</code></td>
+<td><code>float('0.5')</code></td>
+<td>불변</td>
+<td>VI.01</td>
+</tr>
+<tr class="even">
+<td><code>complex</code></td>
+<td><code>complex(1, 2)</code></td>
+<td>불변</td>
+<td>I.03</td>
+</tr>
+<tr class="odd">
+<td><code>str</code></td>
+<td><code>str(42)</code></td>
+<td>불변</td>
+<td>I.04</td>
+</tr>
+<tr class="even">
+<td><code>bytes</code></td>
+<td><code>bytes([1, 2])</code></td>
+<td>불변</td>
+<td>I.04</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray</code></td>
+<td><code>bytearray(4)</code></td>
+<td>가변</td>
+<td>I.04</td>
+</tr>
+<tr class="even">
+<td><code>list</code></td>
+<td><code>list(range(3))</code></td>
+<td>가변</td>
+<td>I.05</td>
+</tr>
+<tr class="odd">
+<td><code>tuple</code></td>
+<td><code>tuple([1, 2])</code></td>
+<td>불변; 내부 객체 별도</td>
+<td>I.05</td>
+</tr>
+<tr class="even">
+<td><code>range</code></td>
+<td><code>range(0, 10, 2)</code></td>
+<td>불변</td>
+<td>I.05</td>
+</tr>
+<tr class="odd">
+<td><code>dict</code></td>
+<td><code>dict(sample='A')</code></td>
+<td>가변</td>
+<td>I.05</td>
+</tr>
+<tr class="even">
+<td><code>set</code></td>
+<td><code>set([1, 2])</code></td>
+<td>가변</td>
+<td>I.05</td>
+</tr>
+<tr class="odd">
+<td><code>frozenset</code></td>
+<td><code>frozenset([1, 2])</code></td>
+<td>불변</td>
+<td>I.05</td>
+</tr>
+<tr class="even">
+<td><code>memoryview</code></td>
+<td><code>memoryview(bytearray(4))</code></td>
+<td>쓰기 가능 여부는 버퍼에 의존</td>
+<td>I.04</td>
+</tr>
+<tr class="odd">
+<td><code>slice</code></td>
+<td><code>slice(1, 5, 2)</code></td>
+<td>불변</td>
+<td>I.05</td>
+</tr>
+</tbody>
+</table></div>
+<p>기타 내장 객체도 있다. NoneType, NotImplementedType, ellipsis, type,
+object, 함수, 메서드, iterator, generator, 코드 객체, 예외 객체 등이
+이에 해당한다. 이 장의 전수 검색 범위는 위 15개 자료형에서 노출되는
+밑줄로 시작하지 않는 공개 이름이다. 나머지 객체 및 특수 메서드는
+II.01–II.04, Q.04, Q.06을 참고한다.</p>
+<h2 id="q.02.02-method-indexes">3. Q.02.02 Method Indexes</h2>
+<p>표의 호출 형태는 수신 객체를 제외한 인자 중심이다. <code>/</code>는
+위치 전용, <code>*</code>는 뒤 인자의 키워드 전용 경계를 나타낸다.
+<code>[ ]</code>는 선택 인자의 설명 표기이며 그대로 입력하는 문법이
+아니다. 런타임에서 서명을 확인할 수 없는 일부 메서드는 간략 형태를
+적었다. 반환 타입은 표준 내장 객체의 일반 동작을 기준으로 하며 사용자
+정의 하위 클래스나 오버로드의 모든 계약을 뜻하지 않는다. 속성은 괄호
+없이 읽는다. 변경 열은 수신 객체 또는 뷰의 상태 변경을 뜻한다.</p>
+<h3 id="bool">3.1 bool</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>bool.as_integer_ratio</code></td>
+<td><code>()</code></td>
+<td>tuple</td>
+<td>아니오</td>
+<td>기약 정수 비율 (분자, 양의 분모)</td>
+</tr>
+<tr class="even">
+<td><code>bool.bit_count</code></td>
+<td><code>()</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>절댓값 이진 표현에서 1 개수</td>
+</tr>
+<tr class="odd">
+<td><code>bool.bit_length</code></td>
+<td><code>()</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>절댓값 표현에 필요한 비트 수</td>
+</tr>
+<tr class="even">
+<td><code>bool.conjugate</code></td>
+<td><code>()</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>켤레값</td>
+</tr>
+<tr class="odd">
+<td><code>bool.denominator</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>분모</td>
+</tr>
+<tr class="even">
+<td><code>bool.from_bytes</code></td>
+<td><code>(bytes, byteorder='big', *, signed=False)</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>바이트열을 정수로 해석</td>
+</tr>
+<tr class="odd">
+<td><code>bool.imag</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>허수부</td>
+</tr>
+<tr class="even">
+<td><code>bool.is_integer</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>정수 값인지 검사</td>
+</tr>
+<tr class="odd">
+<td><code>bool.numerator</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>분자</td>
+</tr>
+<tr class="even">
+<td><code>bool.real</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>실수부</td>
+</tr>
+<tr class="odd">
+<td><code>bool.to_bytes</code></td>
+<td><code>(length=1, byteorder='big', *, signed=False)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>정수를 지정 길이와 바이트 순서로 인코딩</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="int">3.2 int</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>int.as_integer_ratio</code></td>
+<td><code>()</code></td>
+<td>tuple</td>
+<td>아니오</td>
+<td>기약 정수 비율 (분자, 양의 분모)</td>
+</tr>
+<tr class="even">
+<td><code>int.bit_count</code></td>
+<td><code>()</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>절댓값 이진 표현에서 1 개수</td>
+</tr>
+<tr class="odd">
+<td><code>int.bit_length</code></td>
+<td><code>()</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>절댓값 표현에 필요한 비트 수</td>
+</tr>
+<tr class="even">
+<td><code>int.conjugate</code></td>
+<td><code>()</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>켤레값</td>
+</tr>
+<tr class="odd">
+<td><code>int.denominator</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>분모</td>
+</tr>
+<tr class="even">
+<td><code>int.from_bytes</code></td>
+<td><code>(bytes, byteorder='big', *, signed=False)</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>바이트열을 정수로 해석</td>
+</tr>
+<tr class="odd">
+<td><code>int.imag</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>허수부</td>
+</tr>
+<tr class="even">
+<td><code>int.is_integer</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>정수 값인지 검사</td>
+</tr>
+<tr class="odd">
+<td><code>int.numerator</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>분자</td>
+</tr>
+<tr class="even">
+<td><code>int.real</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>실수부</td>
+</tr>
+<tr class="odd">
+<td><code>int.to_bytes</code></td>
+<td><code>(length=1, byteorder='big', *, signed=False)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>정수를 지정 길이와 바이트 순서로 인코딩</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="float">3.3 float</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>float.as_integer_ratio</code></td>
+<td><code>()</code></td>
+<td>tuple</td>
+<td>아니오</td>
+<td>기약 정수 비율 (분자, 양의 분모); 비유한 값은 오류</td>
+</tr>
+<tr class="even">
+<td><code>float.conjugate</code></td>
+<td><code>()</code></td>
+<td>float</td>
+<td>아니오</td>
+<td>켤레값</td>
+</tr>
+<tr class="odd">
+<td><code>float.fromhex</code></td>
+<td><code>(string, /)</code></td>
+<td>float</td>
+<td>아니오</td>
+<td>16진 문자열에서 값 구성</td>
+</tr>
+<tr class="even">
+<td><code>float.hex</code></td>
+<td><code>()</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>16진 문자열 표현</td>
+</tr>
+<tr class="odd">
+<td><code>float.imag</code></td>
+<td><code>속성</code></td>
+<td>float</td>
+<td>아니오</td>
+<td>허수부</td>
+</tr>
+<tr class="even">
+<td><code>float.is_integer</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>정수 값인지 검사</td>
+</tr>
+<tr class="odd">
+<td><code>float.real</code></td>
+<td><code>속성</code></td>
+<td>float</td>
+<td>아니오</td>
+<td>실수부</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="complex">3.4 complex</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>complex.conjugate</code></td>
+<td><code>()</code></td>
+<td>complex</td>
+<td>아니오</td>
+<td>켤레값</td>
+</tr>
+<tr class="even">
+<td><code>complex.imag</code></td>
+<td><code>속성</code></td>
+<td>float</td>
+<td>아니오</td>
+<td>허수부</td>
+</tr>
+<tr class="odd">
+<td><code>complex.real</code></td>
+<td><code>속성</code></td>
+<td>float</td>
+<td>아니오</td>
+<td>실수부</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="str">3.5 str</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>str.capitalize</code></td>
+<td><code>()</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>첫 문자를 대문자화하고 나머지 소문자화</td>
+</tr>
+<tr class="even">
+<td><code>str.casefold</code></td>
+<td><code>()</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>대소문자 무시 비교를 위한 강한 정규화</td>
+</tr>
+<tr class="odd">
+<td><code>str.center</code></td>
+<td><code>(width, fillchar=' ', /)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>지정 폭 가운데 정렬</td>
+</tr>
+<tr class="even">
+<td><code>str.count</code></td>
+<td><code>(value[, start[, stop]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>일치 원소 또는 겹치지 않는 부분열 개수</td>
+</tr>
+<tr class="odd">
+<td><code>str.encode</code></td>
+<td><code>(encoding='utf-8', errors='strict')</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>문자열을 인코딩하여 바이트열 생성</td>
+</tr>
+<tr class="even">
+<td><code>str.endswith</code></td>
+<td><code>(suffix[, start[, end]])</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>지정 접미사인지 검사</td>
+</tr>
+<tr class="odd">
+<td><code>str.expandtabs</code></td>
+<td><code>(tabsize=8)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>탭을 공백으로 확장</td>
+</tr>
+<tr class="even">
+<td><code>str.find</code></td>
+<td><code>(sub[, start[, end]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>첫 부분열 위치; 없으면 -1</td>
+</tr>
+<tr class="odd">
+<td><code>str.format</code></td>
+<td><code>(*args, **kwargs)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>치환 필드에 인자 적용</td>
+</tr>
+<tr class="even">
+<td><code>str.format_map</code></td>
+<td><code>(mapping, /)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>매핑으로 치환 필드 처리</td>
+</tr>
+<tr class="odd">
+<td><code>str.index</code></td>
+<td><code>(value[, start[, stop]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>첫 일치 위치; 없으면 ValueError</td>
+</tr>
+<tr class="even">
+<td><code>str.isalnum</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 영숫자인지 검사</td>
+</tr>
+<tr class="odd">
+<td><code>str.isalpha</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 문자인지 검사</td>
+</tr>
+<tr class="even">
+<td><code>str.isascii</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>모든 문자가 ASCII인지 검사; 빈 값도 참</td>
+</tr>
+<tr class="odd">
+<td><code>str.isdecimal</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 십진 숫자인지 검사</td>
+</tr>
+<tr class="even">
+<td><code>str.isdigit</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 digit인지 검사</td>
+</tr>
+<tr class="odd">
+<td><code>str.isidentifier</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>유효한 식별자 형태인지 검사; 예약어는 별도 확인</td>
+</tr>
+<tr class="even">
+<td><code>str.islower</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>대소문자 있는 문자가 모두 소문자이고 적어도 하나 존재</td>
+</tr>
+<tr class="odd">
+<td><code>str.isnumeric</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 수치 문자인지 검사</td>
+</tr>
+<tr class="even">
+<td><code>str.isprintable</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>모든 문자가 출력 가능인지 검사; 빈 값도 참</td>
+</tr>
+<tr class="odd">
+<td><code>str.isspace</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 공백인지 검사</td>
+</tr>
+<tr class="even">
+<td><code>str.istitle</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>제목형 대소문자 규칙 검사</td>
+</tr>
+<tr class="odd">
+<td><code>str.isupper</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>대소문자 있는 문자가 모두 대문자이고 적어도 하나 존재</td>
+</tr>
+<tr class="even">
+<td><code>str.join</code></td>
+<td><code>(iterable, /)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>구분자를 사이에 넣어 원소 결합</td>
+</tr>
+<tr class="odd">
+<td><code>str.ljust</code></td>
+<td><code>(width, fillchar=' ', /)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>왼쪽 정렬</td>
+</tr>
+<tr class="even">
+<td><code>str.lower</code></td>
+<td><code>()</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>소문자로 변환</td>
+</tr>
+<tr class="odd">
+<td><code>str.lstrip</code></td>
+<td><code>(chars=None, /)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>왼쪽 끝에서 지정 문자 집합 제거</td>
+</tr>
+<tr class="even">
+<td><code>str.maketrans</code></td>
+<td><code>(x[, y[, z]])</code></td>
+<td>dict</td>
+<td>아니오</td>
+<td>변환용 테이블 생성</td>
+</tr>
+<tr class="odd">
+<td><code>str.partition</code></td>
+<td><code>(sep, /)</code></td>
+<td>tuple</td>
+<td>아니오</td>
+<td>첫 구분자 기준 3개 원소로 분할</td>
+</tr>
+<tr class="even">
+<td><code>str.removeprefix</code></td>
+<td><code>(prefix, /)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>정확히 일치하는 접두사 제거</td>
+</tr>
+<tr class="odd">
+<td><code>str.removesuffix</code></td>
+<td><code>(suffix, /)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>정확히 일치하는 접미사 제거</td>
+</tr>
+<tr class="even">
+<td><code>str.replace</code></td>
+<td><code>(old, new, /, count=-1)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>부분열 치환; count로 횟수 제한</td>
+</tr>
+<tr class="odd">
+<td><code>str.rfind</code></td>
+<td><code>(sub[, start[, end]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>마지막 부분열 위치; 없으면 -1</td>
+</tr>
+<tr class="even">
+<td><code>str.rindex</code></td>
+<td><code>(sub[, start[, end]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>마지막 부분열 위치; 없으면 ValueError</td>
+</tr>
+<tr class="odd">
+<td><code>str.rjust</code></td>
+<td><code>(width, fillchar=' ', /)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>오른쪽 정렬</td>
+</tr>
+<tr class="even">
+<td><code>str.rpartition</code></td>
+<td><code>(sep, /)</code></td>
+<td>tuple</td>
+<td>아니오</td>
+<td>마지막 구분자 기준 3개 원소로 분할</td>
+</tr>
+<tr class="odd">
+<td><code>str.rsplit</code></td>
+<td><code>(sep=None, maxsplit=-1)</code></td>
+<td>list</td>
+<td>아니오</td>
+<td>오른쪽부터 분할 횟수 제한</td>
+</tr>
+<tr class="even">
+<td><code>str.rstrip</code></td>
+<td><code>(chars=None, /)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>오른쪽 끝에서 지정 문자 집합 제거</td>
+</tr>
+<tr class="odd">
+<td><code>str.split</code></td>
+<td><code>(sep=None, maxsplit=-1)</code></td>
+<td>list</td>
+<td>아니오</td>
+<td>구분자 기준 분할</td>
+</tr>
+<tr class="even">
+<td><code>str.splitlines</code></td>
+<td><code>(keepends=False)</code></td>
+<td>list</td>
+<td>아니오</td>
+<td>줄 경계 기준 분할</td>
+</tr>
+<tr class="odd">
+<td><code>str.startswith</code></td>
+<td><code>(prefix[, start[, end]])</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>지정 접두사인지 검사</td>
+</tr>
+<tr class="even">
+<td><code>str.strip</code></td>
+<td><code>(chars=None, /)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>양쪽 끝에서 지정 문자 집합 제거</td>
+</tr>
+<tr class="odd">
+<td><code>str.swapcase</code></td>
+<td><code>()</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>대소문자 교환</td>
+</tr>
+<tr class="even">
+<td><code>str.title</code></td>
+<td><code>()</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>제목형으로 변환</td>
+</tr>
+<tr class="odd">
+<td><code>str.translate</code></td>
+<td><code>(table, /)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>변환 테이블을 적용</td>
+</tr>
+<tr class="even">
+<td><code>str.upper</code></td>
+<td><code>()</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>대문자로 변환</td>
+</tr>
+<tr class="odd">
+<td><code>str.zfill</code></td>
+<td><code>(width, /)</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>부호 뒤에 0을 채워 지정 폭 확보</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="bytes">3.6 bytes</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>bytes.capitalize</code></td>
+<td><code>()</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>첫 문자를 대문자화하고 나머지 소문자화</td>
+</tr>
+<tr class="even">
+<td><code>bytes.center</code></td>
+<td><code>(width, fillchar=b' ', /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>지정 폭 가운데 정렬</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.count</code></td>
+<td><code>(value[, start[, stop]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>일치 원소 또는 겹치지 않는 부분열 개수</td>
+</tr>
+<tr class="even">
+<td><code>bytes.decode</code></td>
+<td><code>(encoding='utf-8', errors='strict')</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>바이트열을 디코딩하여 문자열 생성</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.endswith</code></td>
+<td><code>(suffix[, start[, end]])</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>지정 접미사인지 검사</td>
+</tr>
+<tr class="even">
+<td><code>bytes.expandtabs</code></td>
+<td><code>(tabsize=8)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>탭을 공백으로 확장</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.find</code></td>
+<td><code>(sub[, start[, end]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>첫 부분열 위치; 없으면 -1</td>
+</tr>
+<tr class="even">
+<td><code>bytes.fromhex</code></td>
+<td><code>(string, /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>16진 문자열에서 값 구성</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.hex</code></td>
+<td><code>([sep[, bytes_per_sep]])</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>16진 문자열 표현</td>
+</tr>
+<tr class="even">
+<td><code>bytes.index</code></td>
+<td><code>(value[, start[, stop]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>첫 일치 위치; 없으면 ValueError</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.isalnum</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 영숫자인지 검사 (ASCII 기준)</td>
+</tr>
+<tr class="even">
+<td><code>bytes.isalpha</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 문자인지 검사 (ASCII 기준)</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.isascii</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>모든 문자가 ASCII인지 검사; 빈 값도 참 (ASCII 기준)</td>
+</tr>
+<tr class="even">
+<td><code>bytes.isdigit</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 digit인지 검사 (ASCII 기준)</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.islower</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>대소문자 있는 문자가 모두 소문자이고 적어도 하나 존재 (ASCII
+기준)</td>
+</tr>
+<tr class="even">
+<td><code>bytes.isspace</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 공백인지 검사 (ASCII 기준)</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.istitle</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>제목형 대소문자 규칙 검사 (ASCII 기준)</td>
+</tr>
+<tr class="even">
+<td><code>bytes.isupper</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>대소문자 있는 문자가 모두 대문자이고 적어도 하나 존재 (ASCII
+기준)</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.join</code></td>
+<td><code>(iterable_of_bytes, /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>구분자를 사이에 넣어 원소 결합</td>
+</tr>
+<tr class="even">
+<td><code>bytes.ljust</code></td>
+<td><code>(width, fillchar=b' ', /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>왼쪽 정렬</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.lower</code></td>
+<td><code>()</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>소문자로 변환</td>
+</tr>
+<tr class="even">
+<td><code>bytes.lstrip</code></td>
+<td><code>(bytes=None, /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>왼쪽 끝에서 지정 문자 집합 제거</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.maketrans</code></td>
+<td><code>(from, to, /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>변환용 테이블 생성</td>
+</tr>
+<tr class="even">
+<td><code>bytes.partition</code></td>
+<td><code>(sep, /)</code></td>
+<td>tuple</td>
+<td>아니오</td>
+<td>첫 구분자 기준 3개 원소로 분할</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.removeprefix</code></td>
+<td><code>(prefix, /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>정확히 일치하는 접두사 제거</td>
+</tr>
+<tr class="even">
+<td><code>bytes.removesuffix</code></td>
+<td><code>(suffix, /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>정확히 일치하는 접미사 제거</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.replace</code></td>
+<td><code>(old, new, count=-1, /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>부분열 치환; count로 횟수 제한</td>
+</tr>
+<tr class="even">
+<td><code>bytes.rfind</code></td>
+<td><code>(sub[, start[, end]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>마지막 부분열 위치; 없으면 -1</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.rindex</code></td>
+<td><code>(sub[, start[, end]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>마지막 부분열 위치; 없으면 ValueError</td>
+</tr>
+<tr class="even">
+<td><code>bytes.rjust</code></td>
+<td><code>(width, fillchar=b' ', /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>오른쪽 정렬</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.rpartition</code></td>
+<td><code>(sep, /)</code></td>
+<td>tuple</td>
+<td>아니오</td>
+<td>마지막 구분자 기준 3개 원소로 분할</td>
+</tr>
+<tr class="even">
+<td><code>bytes.rsplit</code></td>
+<td><code>(sep=None, maxsplit=-1)</code></td>
+<td>list</td>
+<td>아니오</td>
+<td>오른쪽부터 분할 횟수 제한</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.rstrip</code></td>
+<td><code>(bytes=None, /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>오른쪽 끝에서 지정 문자 집합 제거</td>
+</tr>
+<tr class="even">
+<td><code>bytes.split</code></td>
+<td><code>(sep=None, maxsplit=-1)</code></td>
+<td>list</td>
+<td>아니오</td>
+<td>구분자 기준 분할</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.splitlines</code></td>
+<td><code>(keepends=False)</code></td>
+<td>list</td>
+<td>아니오</td>
+<td>줄 경계 기준 분할</td>
+</tr>
+<tr class="even">
+<td><code>bytes.startswith</code></td>
+<td><code>(prefix[, start[, end]])</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>지정 접두사인지 검사</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.strip</code></td>
+<td><code>(bytes=None, /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>양쪽 끝에서 지정 문자 집합 제거</td>
+</tr>
+<tr class="even">
+<td><code>bytes.swapcase</code></td>
+<td><code>()</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>대소문자 교환</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.title</code></td>
+<td><code>()</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>제목형으로 변환</td>
+</tr>
+<tr class="even">
+<td><code>bytes.translate</code></td>
+<td><code>(table, /, delete=b'')</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>변환 테이블을 적용</td>
+</tr>
+<tr class="odd">
+<td><code>bytes.upper</code></td>
+<td><code>()</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>대문자로 변환</td>
+</tr>
+<tr class="even">
+<td><code>bytes.zfill</code></td>
+<td><code>(width, /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>부호 뒤에 0을 채워 지정 폭 확보</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="bytearray">3.7 bytearray</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>bytearray.append</code></td>
+<td><code>(item, /)</code></td>
+<td>None</td>
+<td>예</td>
+<td>끝에 원소 하나 추가; 값은 0~255 정수</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.capitalize</code></td>
+<td><code>()</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>첫 문자를 대문자화하고 나머지 소문자화</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.center</code></td>
+<td><code>(width, fillchar=b' ', /)</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>지정 폭 가운데 정렬</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.clear</code></td>
+<td><code>()</code></td>
+<td>None</td>
+<td>예</td>
+<td>모든 원소 제거</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.copy</code></td>
+<td><code>()</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>얕은 복사; 내부 객체는 공유될 수 있음</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.count</code></td>
+<td><code>(value[, start[, stop]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>일치 원소 또는 겹치지 않는 부분열 개수</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.decode</code></td>
+<td><code>(encoding='utf-8', errors='strict')</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>바이트열을 디코딩하여 문자열 생성</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.endswith</code></td>
+<td><code>(suffix[, start[, end]])</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>지정 접미사인지 검사</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.expandtabs</code></td>
+<td><code>(tabsize=8)</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>탭을 공백으로 확장</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.extend</code></td>
+<td><code>(iterable_of_ints, /)</code></td>
+<td>None</td>
+<td>예</td>
+<td>iterable의 원소를 차례로 추가</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.find</code></td>
+<td><code>(sub[, start[, end]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>첫 부분열 위치; 없으면 -1</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.fromhex</code></td>
+<td><code>(string, /)</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>16진 문자열에서 값 구성</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.hex</code></td>
+<td><code>([sep[, bytes_per_sep]])</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>16진 문자열 표현</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.index</code></td>
+<td><code>(value[, start[, stop]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>첫 일치 위치; 없으면 ValueError</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.insert</code></td>
+<td><code>(index, item, /)</code></td>
+<td>None</td>
+<td>예</td>
+<td>지정 위치에 원소 삽입; 값은 0~255 정수</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.isalnum</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 영숫자인지 검사 (ASCII 기준)</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.isalpha</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 문자인지 검사 (ASCII 기준)</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.isascii</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>모든 문자가 ASCII인지 검사; 빈 값도 참 (ASCII 기준)</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.isdigit</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 digit인지 검사 (ASCII 기준)</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.islower</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>대소문자 있는 문자가 모두 소문자이고 적어도 하나 존재 (ASCII
+기준)</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.isspace</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>비어 있지 않고 모든 문자가 공백인지 검사 (ASCII 기준)</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.istitle</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>제목형 대소문자 규칙 검사 (ASCII 기준)</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.isupper</code></td>
+<td><code>()</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>대소문자 있는 문자가 모두 대문자이고 적어도 하나 존재 (ASCII
+기준)</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.join</code></td>
+<td><code>(iterable_of_bytes, /)</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>구분자를 사이에 넣어 원소 결합</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.ljust</code></td>
+<td><code>(width, fillchar=b' ', /)</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>왼쪽 정렬</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.lower</code></td>
+<td><code>()</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>소문자로 변환</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.lstrip</code></td>
+<td><code>(bytes=None, /)</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>왼쪽 끝에서 지정 문자 집합 제거</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.maketrans</code></td>
+<td><code>(from, to, /)</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>변환용 테이블 생성</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.partition</code></td>
+<td><code>(sep, /)</code></td>
+<td>tuple</td>
+<td>아니오</td>
+<td>첫 구분자 기준 3개 원소로 분할</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.pop</code></td>
+<td><code>(index=-1, /)</code></td>
+<td>int</td>
+<td>예</td>
+<td>원소 제거 후 반환; 빈 컨테이너 또는 없는 키에 주의</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.remove</code></td>
+<td><code>(value, /)</code></td>
+<td>None</td>
+<td>예</td>
+<td>일치 원소 제거; 없으면 오류; 값은 0~255 정수</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.removeprefix</code></td>
+<td><code>(prefix, /)</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>정확히 일치하는 접두사 제거</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.removesuffix</code></td>
+<td><code>(suffix, /)</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>정확히 일치하는 접미사 제거</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.replace</code></td>
+<td><code>(old, new, count=-1, /)</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>부분열 치환; count로 횟수 제한</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.reverse</code></td>
+<td><code>()</code></td>
+<td>None</td>
+<td>예</td>
+<td>원소 순서를 제자리에서 뒤집음</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.rfind</code></td>
+<td><code>(sub[, start[, end]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>마지막 부분열 위치; 없으면 -1</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.rindex</code></td>
+<td><code>(sub[, start[, end]])</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>마지막 부분열 위치; 없으면 ValueError</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.rjust</code></td>
+<td><code>(width, fillchar=b' ', /)</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>오른쪽 정렬</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.rpartition</code></td>
+<td><code>(sep, /)</code></td>
+<td>tuple</td>
+<td>아니오</td>
+<td>마지막 구분자 기준 3개 원소로 분할</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.rsplit</code></td>
+<td><code>(sep=None, maxsplit=-1)</code></td>
+<td>list</td>
+<td>아니오</td>
+<td>오른쪽부터 분할 횟수 제한</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.rstrip</code></td>
+<td><code>(bytes=None, /)</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>오른쪽 끝에서 지정 문자 집합 제거</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.split</code></td>
+<td><code>(sep=None, maxsplit=-1)</code></td>
+<td>list</td>
+<td>아니오</td>
+<td>구분자 기준 분할</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.splitlines</code></td>
+<td><code>(keepends=False)</code></td>
+<td>list</td>
+<td>아니오</td>
+<td>줄 경계 기준 분할</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.startswith</code></td>
+<td><code>(prefix[, start[, end]])</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>지정 접두사인지 검사</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.strip</code></td>
+<td><code>(bytes=None, /)</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>양쪽 끝에서 지정 문자 집합 제거</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.swapcase</code></td>
+<td><code>()</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>대소문자 교환</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.title</code></td>
+<td><code>()</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>제목형으로 변환</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.translate</code></td>
+<td><code>(table, /, delete=b'')</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>변환 테이블을 적용</td>
+</tr>
+<tr class="odd">
+<td><code>bytearray.upper</code></td>
+<td><code>()</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>대문자로 변환</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.zfill</code></td>
+<td><code>(width, /)</code></td>
+<td>bytearray</td>
+<td>아니오</td>
+<td>부호 뒤에 0을 채워 지정 폭 확보</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="list">3.8 list</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>list.append</code></td>
+<td><code>(object, /)</code></td>
+<td>None</td>
+<td>예</td>
+<td>끝에 원소 하나 추가</td>
+</tr>
+<tr class="even">
+<td><code>list.clear</code></td>
+<td><code>()</code></td>
+<td>None</td>
+<td>예</td>
+<td>모든 원소 제거</td>
+</tr>
+<tr class="odd">
+<td><code>list.copy</code></td>
+<td><code>()</code></td>
+<td>list</td>
+<td>아니오</td>
+<td>얕은 복사; 내부 객체는 공유될 수 있음</td>
+</tr>
+<tr class="even">
+<td><code>list.count</code></td>
+<td><code>(value, /)</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>일치 원소 또는 겹치지 않는 부분열 개수</td>
+</tr>
+<tr class="odd">
+<td><code>list.extend</code></td>
+<td><code>(iterable, /)</code></td>
+<td>None</td>
+<td>예</td>
+<td>iterable의 원소를 차례로 추가</td>
+</tr>
+<tr class="even">
+<td><code>list.index</code></td>
+<td><code>(value, start=0, stop=9223372036854775807, /)</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>첫 일치 위치; 없으면 ValueError</td>
+</tr>
+<tr class="odd">
+<td><code>list.insert</code></td>
+<td><code>(index, object, /)</code></td>
+<td>None</td>
+<td>예</td>
+<td>지정 위치에 원소 삽입</td>
+</tr>
+<tr class="even">
+<td><code>list.pop</code></td>
+<td><code>(index=-1, /)</code></td>
+<td>원소/값</td>
+<td>예</td>
+<td>원소 제거 후 반환; 빈 컨테이너 또는 없는 키에 주의</td>
+</tr>
+<tr class="odd">
+<td><code>list.remove</code></td>
+<td><code>(value, /)</code></td>
+<td>None</td>
+<td>예</td>
+<td>일치 원소 제거; 없으면 오류</td>
+</tr>
+<tr class="even">
+<td><code>list.reverse</code></td>
+<td><code>()</code></td>
+<td>None</td>
+<td>예</td>
+<td>원소 순서를 제자리에서 뒤집음</td>
+</tr>
+<tr class="odd">
+<td><code>list.sort</code></td>
+<td><code>(*, key=None, reverse=False)</code></td>
+<td>None</td>
+<td>예</td>
+<td>제자리 정렬; key와 reverse 지원</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="tuple">3.9 tuple</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tuple.count</code></td>
+<td><code>(value, /)</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>일치 원소 또는 겹치지 않는 부분열 개수</td>
+</tr>
+<tr class="even">
+<td><code>tuple.index</code></td>
+<td><code>(value, start=0, stop=9223372036854775807, /)</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>첫 일치 위치; 없으면 ValueError</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="range">3.10 range</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>range.count</code></td>
+<td><code>(value, /)</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>일치 원소 또는 겹치지 않는 부분열 개수</td>
+</tr>
+<tr class="even">
+<td><code>range.index</code></td>
+<td><code>(object, /)</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>첫 일치 위치; 없으면 ValueError</td>
+</tr>
+<tr class="odd">
+<td><code>range.start</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>시작값</td>
+</tr>
+<tr class="even">
+<td><code>range.step</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>간격</td>
+</tr>
+<tr class="odd">
+<td><code>range.stop</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>끝 경계 (포함하지 않음)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="dict">3.11 dict</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dict.clear</code></td>
+<td><code>()</code></td>
+<td>None</td>
+<td>예</td>
+<td>모든 원소 제거</td>
+</tr>
+<tr class="even">
+<td><code>dict.copy</code></td>
+<td><code>()</code></td>
+<td>dict</td>
+<td>아니오</td>
+<td>얕은 복사; 내부 객체는 공유될 수 있음</td>
+</tr>
+<tr class="odd">
+<td><code>dict.fromkeys</code></td>
+<td><code>(iterable, value=None, /)</code></td>
+<td>dict</td>
+<td>아니오</td>
+<td>새 dict 생성; 모든 값이 동일 객체를 참조</td>
+</tr>
+<tr class="even">
+<td><code>dict.get</code></td>
+<td><code>(key, default=None, /)</code></td>
+<td>원소/값</td>
+<td>아니오</td>
+<td>키에 대응하는 값; 없으면 기본값</td>
+</tr>
+<tr class="odd">
+<td><code>dict.items</code></td>
+<td><code>()</code></td>
+<td>dict_items</td>
+<td>아니오</td>
+<td>키와 값 쌍의 동적 뷰</td>
+</tr>
+<tr class="even">
+<td><code>dict.keys</code></td>
+<td><code>()</code></td>
+<td>dict_keys</td>
+<td>아니오</td>
+<td>키의 동적 뷰</td>
+</tr>
+<tr class="odd">
+<td><code>dict.pop</code></td>
+<td><code>(key[, default])</code></td>
+<td>원소/값</td>
+<td>예</td>
+<td>원소 제거 후 반환; 빈 컨테이너 또는 없는 키에 주의</td>
+</tr>
+<tr class="even">
+<td><code>dict.popitem</code></td>
+<td><code>()</code></td>
+<td>tuple</td>
+<td>예</td>
+<td>마지막 삽입 키·값 쌍 제거 및 반환</td>
+</tr>
+<tr class="odd">
+<td><code>dict.setdefault</code></td>
+<td><code>(key, default=None, /)</code></td>
+<td>원소/값</td>
+<td>조건부</td>
+<td>키가 없을 때 기본값 삽입 후 값 반환</td>
+</tr>
+<tr class="even">
+<td><code>dict.update</code></td>
+<td><code>([other], **kwargs)</code></td>
+<td>None</td>
+<td>예</td>
+<td>키·값 갱신; 기존 키는 덮어씀</td>
+</tr>
+<tr class="odd">
+<td><code>dict.values</code></td>
+<td><code>()</code></td>
+<td>dict_values</td>
+<td>아니오</td>
+<td>값의 동적 뷰</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="set">3.12 set</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>set.add</code></td>
+<td><code>(object, /)</code></td>
+<td>None</td>
+<td>예</td>
+<td>원소 추가</td>
+</tr>
+<tr class="even">
+<td><code>set.clear</code></td>
+<td><code>()</code></td>
+<td>None</td>
+<td>예</td>
+<td>모든 원소 제거</td>
+</tr>
+<tr class="odd">
+<td><code>set.copy</code></td>
+<td><code>()</code></td>
+<td>set</td>
+<td>아니오</td>
+<td>얕은 복사; 내부 객체는 공유될 수 있음</td>
+</tr>
+<tr class="even">
+<td><code>set.difference</code></td>
+<td><code>(*others)</code></td>
+<td>set</td>
+<td>아니오</td>
+<td>차집합</td>
+</tr>
+<tr class="odd">
+<td><code>set.difference_update</code></td>
+<td><code>(*others)</code></td>
+<td>None</td>
+<td>예</td>
+<td>차집합으로 제자리 변경</td>
+</tr>
+<tr class="even">
+<td><code>set.discard</code></td>
+<td><code>(object, /)</code></td>
+<td>None</td>
+<td>예</td>
+<td>원소 제거; 없어도 오류 없음</td>
+</tr>
+<tr class="odd">
+<td><code>set.intersection</code></td>
+<td><code>(*others)</code></td>
+<td>set</td>
+<td>아니오</td>
+<td>교집합</td>
+</tr>
+<tr class="even">
+<td><code>set.intersection_update</code></td>
+<td><code>(*others)</code></td>
+<td>None</td>
+<td>예</td>
+<td>교집합으로 제자리 변경</td>
+</tr>
+<tr class="odd">
+<td><code>set.isdisjoint</code></td>
+<td><code>(other, /)</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>공통 원소가 없는지 검사</td>
+</tr>
+<tr class="even">
+<td><code>set.issubset</code></td>
+<td><code>(other, /)</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>부분집합인지 검사</td>
+</tr>
+<tr class="odd">
+<td><code>set.issuperset</code></td>
+<td><code>(other, /)</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>상위집합인지 검사</td>
+</tr>
+<tr class="even">
+<td><code>set.pop</code></td>
+<td><code>()</code></td>
+<td>원소/값</td>
+<td>예</td>
+<td>원소 제거 후 반환; 빈 컨테이너 또는 없는 키에 주의</td>
+</tr>
+<tr class="odd">
+<td><code>set.remove</code></td>
+<td><code>(object, /)</code></td>
+<td>None</td>
+<td>예</td>
+<td>일치 원소 제거; 없으면 오류</td>
+</tr>
+<tr class="even">
+<td><code>set.symmetric_difference</code></td>
+<td><code>(other, /)</code></td>
+<td>set</td>
+<td>아니오</td>
+<td>대칭차집합</td>
+</tr>
+<tr class="odd">
+<td><code>set.symmetric_difference_update</code></td>
+<td><code>(other, /)</code></td>
+<td>None</td>
+<td>예</td>
+<td>대칭차집합으로 제자리 변경</td>
+</tr>
+<tr class="even">
+<td><code>set.union</code></td>
+<td><code>(*others)</code></td>
+<td>set</td>
+<td>아니오</td>
+<td>합집합</td>
+</tr>
+<tr class="odd">
+<td><code>set.update</code></td>
+<td><code>(*others)</code></td>
+<td>None</td>
+<td>예</td>
+<td>iterable 원소를 집합에 추가</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="frozenset">3.13 frozenset</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>frozenset.copy</code></td>
+<td><code>()</code></td>
+<td>frozenset</td>
+<td>아니오</td>
+<td>불변 집합 복사; 동일 객체일 수 있음</td>
+</tr>
+<tr class="even">
+<td><code>frozenset.difference</code></td>
+<td><code>(*others)</code></td>
+<td>frozenset</td>
+<td>아니오</td>
+<td>차집합</td>
+</tr>
+<tr class="odd">
+<td><code>frozenset.intersection</code></td>
+<td><code>(*others)</code></td>
+<td>frozenset</td>
+<td>아니오</td>
+<td>교집합</td>
+</tr>
+<tr class="even">
+<td><code>frozenset.isdisjoint</code></td>
+<td><code>(other, /)</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>공통 원소가 없는지 검사</td>
+</tr>
+<tr class="odd">
+<td><code>frozenset.issubset</code></td>
+<td><code>(other, /)</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>부분집합인지 검사</td>
+</tr>
+<tr class="even">
+<td><code>frozenset.issuperset</code></td>
+<td><code>(other, /)</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>상위집합인지 검사</td>
+</tr>
+<tr class="odd">
+<td><code>frozenset.symmetric_difference</code></td>
+<td><code>(other, /)</code></td>
+<td>frozenset</td>
+<td>아니오</td>
+<td>대칭차집합</td>
+</tr>
+<tr class="even">
+<td><code>frozenset.union</code></td>
+<td><code>(*others)</code></td>
+<td>frozenset</td>
+<td>아니오</td>
+<td>합집합</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="memoryview">3.14 memoryview</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>memoryview.c_contiguous</code></td>
+<td><code>속성</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>C 순서 연속성</td>
+</tr>
+<tr class="even">
+<td><code>memoryview.cast</code></td>
+<td><code>(format[, shape])</code></td>
+<td>memoryview</td>
+<td>아니오</td>
+<td>버퍼를 다른 형식/shape의 뷰로 해석; 연속성 등 제약</td>
+</tr>
+<tr class="odd">
+<td><code>memoryview.contiguous</code></td>
+<td><code>속성</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>연속 메모리 여부</td>
+</tr>
+<tr class="even">
+<td><code>memoryview.f_contiguous</code></td>
+<td><code>속성</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>Fortran 순서 연속성</td>
+</tr>
+<tr class="odd">
+<td><code>memoryview.format</code></td>
+<td><code>속성</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>원소 형식 문자열</td>
+</tr>
+<tr class="even">
+<td><code>memoryview.hex</code></td>
+<td><code>([sep[, bytes_per_sep]])</code></td>
+<td>str</td>
+<td>아니오</td>
+<td>16진 문자열 표현</td>
+</tr>
+<tr class="odd">
+<td><code>memoryview.itemsize</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>원소 하나의 바이트 크기</td>
+</tr>
+<tr class="even">
+<td><code>memoryview.nbytes</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>논리적 원소의 총 바이트 수</td>
+</tr>
+<tr class="odd">
+<td><code>memoryview.ndim</code></td>
+<td><code>속성</code></td>
+<td>int</td>
+<td>아니오</td>
+<td>차원 수</td>
+</tr>
+<tr class="even">
+<td><code>memoryview.obj</code></td>
+<td><code>속성</code></td>
+<td>object</td>
+<td>아니오</td>
+<td>원본 버퍼 제공 객체</td>
+</tr>
+<tr class="odd">
+<td><code>memoryview.readonly</code></td>
+<td><code>속성</code></td>
+<td>bool</td>
+<td>아니오</td>
+<td>읽기 전용 여부</td>
+</tr>
+<tr class="even">
+<td><code>memoryview.release</code></td>
+<td><code>()</code></td>
+<td>None</td>
+<td>뷰 해제</td>
+<td>현재 뷰 해제; 이후 접근은 ValueError</td>
+</tr>
+<tr class="odd">
+<td><code>memoryview.shape</code></td>
+<td><code>속성</code></td>
+<td>tuple</td>
+<td>아니오</td>
+<td>차원별 길이</td>
+</tr>
+<tr class="even">
+<td><code>memoryview.strides</code></td>
+<td><code>속성</code></td>
+<td>tuple</td>
+<td>아니오</td>
+<td>차원별 바이트 간격</td>
+</tr>
+<tr class="odd">
+<td><code>memoryview.suboffsets</code></td>
+<td><code>속성</code></td>
+<td>tuple</td>
+<td>아니오</td>
+<td>간접 버퍼 접근 정보</td>
+</tr>
+<tr class="even">
+<td><code>memoryview.tobytes</code></td>
+<td><code>(order='C')</code></td>
+<td>bytes</td>
+<td>아니오</td>
+<td>버퍼 내용을 bytes로 복사</td>
+</tr>
+<tr class="odd">
+<td><code>memoryview.tolist</code></td>
+<td><code>()</code></td>
+<td>list</td>
+<td>아니오</td>
+<td>버퍼 내용을 리스트로 변환</td>
+</tr>
+<tr class="even">
+<td><code>memoryview.toreadonly</code></td>
+<td><code>()</code></td>
+<td>memoryview</td>
+<td>아니오</td>
+<td>읽기 전용 뷰 생성; 원본 변경을 막지 않음</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="slice">3.15 slice</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드/속성</th>
+<th>호출 인자</th>
+<th>반환</th>
+<th>변경</th>
+<th>동작/주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>slice.indices</code></td>
+<td><code>(object, /)</code></td>
+<td>tuple</td>
+<td>아니오</td>
+<td>주어진 길이에 맞춘 슬라이스 정규화</td>
+</tr>
+<tr class="even">
+<td><code>slice.start</code></td>
+<td><code>속성</code></td>
+<td>int 또는 None</td>
+<td>아니오</td>
+<td>시작값</td>
+</tr>
+<tr class="odd">
+<td><code>slice.step</code></td>
+<td><code>속성</code></td>
+<td>int 또는 None</td>
+<td>아니오</td>
+<td>간격</td>
+</tr>
+<tr class="even">
+<td><code>slice.stop</code></td>
+<td><code>속성</code></td>
+<td>int 또는 None</td>
+<td>아니오</td>
+<td>끝 경계 (포함하지 않음)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="q.02.03-mutability-and-return-types">4. Q.02.03 Mutability and
+Return Types</h2>
+<figure>
+<img alt="그림 Q.02-2. 제자리 변경과 새 객체 반환" src="../figures/Q02-F02.svg"/>
+<figcaption aria-hidden="true">그림 Q.02-2. 제자리 변경과 새 객체
+반환</figcaption>
+<p class="figure-zoom"><a href="../figures/Q02-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><code>list.sort()</code>는 원본을 변경하고 None을 반환한다.
+<code>sorted()</code>는 새 리스트를 반환하지만 원소를 깊은 복사하지
+않는다. <code>dict.pop()</code>은 원본을 변경하면서 제거한 값을
+돌려준다. 따라서 반환값이 None인지 여부만 보고 변경을 판단하면 안
+된다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>작업</th>
+<th>원본 변경</th>
+<th>반환</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>list.sort()</code></td>
+<td>예</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td><code>sorted(list_obj)</code></td>
+<td>아니오</td>
+<td>list</td>
+</tr>
+<tr class="odd">
+<td><code>list.pop()</code></td>
+<td>예</td>
+<td>원소</td>
+</tr>
+<tr class="even">
+<td><code>dict.setdefault()</code></td>
+<td>키가 없으면</td>
+<td>값</td>
+</tr>
+<tr class="odd">
+<td><code>str.replace()</code></td>
+<td>아니오</td>
+<td>str</td>
+</tr>
+<tr class="even">
+<td><code>bytearray.replace()</code></td>
+<td>아니오</td>
+<td>bytearray</td>
+</tr>
+<tr class="odd">
+<td><code>set.update()</code></td>
+<td>예</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td><code>set.union()</code></td>
+<td>아니오</td>
+<td>set</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="복사와-참조">4.1 복사와 참조</h3>
+<p>얕은 복사는 바깥 컨테이너만 새로 만든다. 중첩 리스트, dict 등의
+객체는 공유될 수 있다. 독립적인 상태가 필요하면
+<code>copy.deepcopy()</code>의 계약과 비용을 검토한다. 불변 객체를
+포함한다고 해서 반드시 새 identity를 얻는 것도 아니다.</p>
+<h3 id="동적-뷰와-버퍼">4.2 동적 뷰와 버퍼</h3>
+<figure>
+<img alt="그림 Q.02-3. 원본과 뷰의 관계" src="../figures/Q02-F03.svg"/>
+<figcaption aria-hidden="true">그림 Q.02-3. 원본과 뷰의
+관계</figcaption>
+<p class="figure-zoom"><a href="../figures/Q02-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><code>dict.keys()</code>는 키 목록의 스냅샷이 아니다. 원본 dict
+변경을 반영한다. 순회 도중 크기를 변경하면 RuntimeError가 발생할 수
+있으므로 필요하면 <code>list(d)</code>로 스냅샷을 만든다.
+<code>memoryview</code>는 버퍼를 복사하지 않고 참조할 수 있다. 읽기 전용
+뷰라도 다른 경로에서 원본이 변경되면 관찰값이 달라질 수 있다. 뷰가 살아
+있는 동안 bytearray의 크기 변경은 BufferError를 일으킬 수 있다.</p>
+<h3 id="해시-가능성">4.3 해시 가능성</h3>
+<p>불변성과 hashable은 동일한 개념이 아니다. tuple 내부에 list가 있으면
+hash할 수 없다. dict의 키와 set의 원소는 hashable이어야 한다.
+<code>frozenset</code>은 집합을 키로 사용할 때 유용하다. Python 3.13의
+slice는 구성 요소가 hashable일 때 hashable이다.</p>
+<h2 id="작은-실험과-과학적-응용">5. 작은 실험과 과학적 응용</h2>
+<p>다음 독립 프로그램은 Python 3.13 표준 라이브러리만 사용한다. 각
+예제를 별도 파일로 실행한다. Windows: <code>py -3.13 Q02-E01.py</code>,
+Linux: <code>python3.13 Q02-E01.py</code>. 데이터는 교육용 가상 값이며
+실제 실험 결과가 아니다.</p>
+<h3 id="정렬과-반환값">5.1 정렬과 반환값</h3>
+<p>독립 실행 프로그램: <a href="../code/Q02-E01.py">Q02-E01.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]</span>
+<span class="n">ordered</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">values</span> <span class="o">==</span> <span class="p">[</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">values</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="k">assert</span> <span class="n">values</span> <span class="o">==</span> <span class="n">ordered</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ordered</span><span class="p">)</span></code></pre>
+<h3 id="샘플별-메타데이터와-얕은-복사">5.2 샘플별 메타데이터와 얕은
+복사</h3>
+<p>독립 실행 프로그램: <a href="../code/Q02-E02.py">Q02-E02.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">sample</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"readings"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">]}</span>
+<span class="n">replica</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">replica</span><span class="p">[</span><span class="s2">"readings"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">0.4</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sample</span><span class="p">[</span><span class="s2">"readings"</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">]</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<span class="n">independent</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span>
+<span class="n">independent</span><span class="p">[</span><span class="s2">"readings"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">0.6</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">sample</span><span class="p">[</span><span class="s2">"readings"</span><span class="p">])</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="n">independent</span><span class="p">)</span></code></pre>
+<h3 id="동적-뷰와-스냅샷">5.3 동적 뷰와 스냅샷</h3>
+<p>독립 실행 프로그램: <a href="../code/Q02-E03.py">Q02-E03.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">samples</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"A"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">}</span>
+<span class="n">view</span> <span class="o">=</span> <span class="n">samples</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>
+<span class="n">snapshot</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">view</span><span class="p">)</span>
+<span class="n">samples</span><span class="p">[</span><span class="s2">"B"</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.3</span>
+<span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">view</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">snapshot</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">view</span><span class="p">),</span> <span class="n">snapshot</span><span class="p">)</span></code></pre>
+<h3 id="바이너리-센서-버퍼">5.4 바이너리 센서 버퍼</h3>
+<p>독립 실행 프로그램: <a href="../code/Q02-E04.py">Q02-E04.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">raw</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">])</span>
+<span class="k">with</span> <span class="nb">memoryview</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="k">as</span> <span class="n">view</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">view</span><span class="o">.</span><span class="n">toreadonly</span><span class="p">()</span> <span class="k">as</span> <span class="n">observer</span><span class="p">:</span>
+        <span class="n">view</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">42</span>
+        <span class="k">assert</span> <span class="n">observer</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">42</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">raw</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">BufferError</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"resize blocked"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">"expected BufferError"</span><span class="p">)</span>
+<span class="n">raw</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">raw</span> <span class="o">==</span> <span class="nb">bytearray</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">42</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">50</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span></code></pre>
+<h3 id="유전자-id-집합-비교">5.5 유전자 ID 집합 비교</h3>
+<p>독립 실행 프로그램: <a href="../code/Q02-E05.py">Q02-E05.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">measured</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"G1"</span><span class="p">,</span> <span class="s2">"G2"</span><span class="p">,</span> <span class="s2">"G3"</span><span class="p">}</span>
+<span class="n">validated</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"G2"</span><span class="p">,</span> <span class="s2">"G3"</span><span class="p">,</span> <span class="s2">"G4"</span><span class="p">}</span>
+<span class="k">assert</span> <span class="n">measured</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">validated</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"G2"</span><span class="p">,</span> <span class="s2">"G3"</span><span class="p">}</span>
+<span class="k">assert</span> <span class="n">measured</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">validated</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"G1"</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">measured</span> <span class="o">&amp;</span> <span class="n">validated</span><span class="p">))</span></code></pre>
+<h3 id="문자열과-실험-id">5.6 문자열과 실험 ID</h3>
+<p>독립 실행 프로그램: <a href="../code/Q02-E06.py">Q02-E06.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">label</span> <span class="o">=</span> <span class="s2">"SAMPLE_A_FASTQ"</span>
+<span class="k">assert</span> <span class="n">label</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"SAMPLE_"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"A_FASTQ"</span>
+<span class="k">assert</span> <span class="s2">"ABBA"</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"AB"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">""</span>
+<span class="k">assert</span> <span class="n">label</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"missing"</span><span class="p">)</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span>
+<span class="k">assert</span> <span class="n">label</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"SAMPLE"</span><span class="p">,</span> <span class="s2">"A_FASTQ"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">label</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span></code></pre>
+<h2 id="학습-과제와-knowledge-guide">6. 학습 과제와 Knowledge Guide</h2>
+<ol type="1">
+<li><code>dict.fromkeys(['A','B'], [])</code>로 초기화한 뒤 A의 리스트에
+값을 추가하고 B를 관찰한다. 독립 리스트를 만드는 dict comprehension으로
+수정한다.</li>
+<li>문자열 <code>strip('AC')</code>와 <code>removeprefix('AC')</code>의
+차이를 DNA 문자 예제로 확인한다. 생물학적 서열 전처리에서는 접두사와
+문자 집합 제거를 혼동하지 않는다.</li>
+<li><code>bytearray.replace()</code>와 슬라이스 대입의 원본 변경 여부를
+비교한다.</li>
+<li><code>memoryview</code>가 원본 데이터를 복사하지 않는 조건과
+<code>tobytes()</code>로 복사하는 경우를 비교한다. 실제 영상 배열은
+NumPy의 shape, dtype, strides 계약도 함께 검토한다.</li>
+</ol>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>정본</th>
+<th>이동 목적</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>I.02 Objects, Types &amp; Values</td>
+<td>identity, aliasing, 복사</td>
+</tr>
+<tr class="even">
+<td>I.03 Numbers &amp; Operators</td>
+<td>수치형 및 연산</td>
+</tr>
+<tr class="odd">
+<td>I.04 Strings, Bytes &amp; Encoding</td>
+<td>문자열, 인코딩, 버퍼</td>
+</tr>
+<tr class="even">
+<td>I.05 Collections</td>
+<td>컨테이너, 정렬</td>
+</tr>
+<tr class="odd">
+<td>II.02 Python Data Model &amp; Protocols</td>
+<td>특수 메서드와 프로토콜</td>
+</tr>
+<tr class="even">
+<td>II.04 Iterators &amp; Generators</td>
+<td>순회, 지연 평가</td>
+</tr>
+<tr class="odd">
+<td>VI.01 Numerical Representation &amp; Accuracy</td>
+<td>수치 표현과 정밀도</td>
+</tr>
+<tr class="even">
+<td>Q.01 Built-in Functions</td>
+<td>생성자 및 전역 내장 함수</td>
+</tr>
+<tr class="odd">
+<td>Q.04 Special Methods &amp; Protocols</td>
+<td>프로토콜 중심 Reference (예정)</td>
+</tr>
+</tbody>
+</table></div>
+<p>정본 간 직접 링크는 Part VII 통합에서 연결한다. 공식 문서: <a href="https://docs.python.org/3.13/library/stdtypes.html">Built-in Types
+(Python 3.13)</a>, <a href="https://docs.python.org/3.13/library/functions.html">Built-in
+Functions</a>, <a href="https://docs.python.org/3.13/reference/datamodel.html">Data
+Model</a>.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="built-in-functions.html">← Previous: Q.01 Built-in Functions</a><a href="syntax-operators.html">Next →: Q.03 Syntax &amp; Operators</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

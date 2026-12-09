@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>VI.01 Numerical
+Representation &amp; Accuracy</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Scientific Python › VI.01</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-컴퓨터는-0.1을-알고-있을까">1. 들어가며 — 컴퓨터는
+0.1을 알고 있을까?</a></li><li class="h2"><a href="#binary-floating-point-유한한-비트로-실수를-표현하기">2. Binary
+Floating Point — 유한한 비트로 실수를 표현하기</a></li><li class="h3"><a href="#왜-0.1은-정확하게-표현되지-않는가">2.1 왜 0.1은 정확하게
+표현되지 않는가?</a></li><li class="h3"><a href="#ieee-754-binary64의-내부-구조">2.2 IEEE 754 binary64의 내부
+구조</a></li><li class="h3"><a href="#정상수-비정상수-무한대와-nan">2.3 정상수, 비정상수, 무한대와
+NaN</a></li><li class="h3"><a href="#수직선-위의-간격-ulp와-machine-epsilon">2.4 수직선 위의 간격 —
+ULP와 machine epsilon</a></li><li class="h3"><a href="#반올림의-원리와-double-rounding">2.5 반올림의 원리와 double
+rounding</a></li><li class="h2"><a href="#decimal-십진수-자체가-계산-계약일-때">3. Decimal — 십진수 자체가
+계산 계약일 때</a></li><li class="h3"><a href="#생성-방식에-따라-달라지는-값">3.1 생성 방식에 따라 달라지는
+값</a></li><li class="h3"><a href="#context-정밀도-반올림-signal">3.2 Context — 정밀도, 반올림,
+signal</a></li><li class="h3"><a href="#quantize-정해진-십진-단위의-반올림">3.3 quantize — 정해진 십진
+단위의 반올림</a></li><li class="h3"><a href="#decimal의-사용-경계">3.4 Decimal의 사용 경계</a></li><li class="h2"><a href="#fraction-비율을-끝까지-정확하게-유지하기">4. Fraction — 비율을
+끝까지 정확하게 유지하기</a></li><li class="h3"><a href="#유리수의-내부-표현">4.1 유리수의 내부 표현</a></li><li class="h3"><a href="#근사된-값을-간단한-비율로-되돌릴-수-있을까">4.2 근사된 값을
+간단한 비율로 되돌릴 수 있을까?</a></li><li class="h2"><a href="#precision-and-error-정확도와-정밀도는-같은-말인가">5. Precision
+and Error — 정확도와 정밀도는 같은 말인가?</a></li><li class="h3"><a href="#측정-오차와-계산-오차를-분리하기">5.1 측정 오차와 계산 오차를
+분리하기</a></li><li class="h3"><a href="#허용-오차-비교-연산의-과학적-계약">5.2 허용 오차 — 비교 연산의
+과학적 계약</a></li><li class="h3"><a href="#오차-전파와-condition-number">5.3 오차 전파와 condition
+number</a></li><li class="h3"><a href="#cancellation-가까운-두-수를-빼면-왜-위험한가">5.4 Cancellation —
+가까운 두 수를 빼면 왜 위험한가?</a></li><li class="h3"><a href="#누적-합산-결합법칙과-fma">5.5 누적 합산, 결합법칙과 FMA</a></li><li class="h3"><a href="#overflow-underflow와-안정적인-스케일링">5.6 overflow,
+underflow와 안정적인 스케일링</a></li><li class="h2"><a href="#reproducible-numerics-같은-코드의-결과가-달라지는-이유">6.
+Reproducible Numerics — 같은 코드의 결과가 달라지는 이유</a></li><li class="h3"><a href="#dtype-누산-정밀도-및-연산-순서">6.1 dtype, 누산 정밀도 및 연산
+순서</a></li><li class="h3"><a href="#병렬-reduction과-재현성의-수준">6.2 병렬 reduction과 재현성의
+수준</a></li><li class="h3"><a href="#실행-기록과-수치-계약">6.3 실행 기록과 수치 계약</a></li><li class="h2"><a href="#종합-실습-미생물-성장-측정값의-수치-계약">7. 종합 실습 — 미생물
+성장 측정값의 수치 계약</a></li><li class="h2"><a href="#빠른-reference">8. 빠른 Reference</a></li><li class="h2"><a href="#문제-해결-및-학습-과제">9. 문제 해결 및 학습 과제</a></li><li class="h3"><a href="#문제-해결-순서">9.1 문제 해결 순서</a></li><li class="h3"><a href="#직접-실험하기">9.2 직접 실험하기</a></li><li class="h3"><a href="#faq">9.3 FAQ</a></li><li class="h2"><a href="#knowledge-guide">10. Knowledge Guide</a></li><li class="h2"><a href="#추가-검토-및-실행-실험-2026-12-09-재구성본">추가 검토 및 실행
+실험 — 2026-12-09 재구성본</a></li><li class="h3"><a href="#vi01-e-r01">수치 판정 경계의 회귀 테스트</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">VI.01 · Scientific Python · Python 3.13</div><h1 id="vi.01-numerical-representation-accuracy">VI.01 Numerical
+Representation &amp; Accuracy</h1>
+<p>Python 3.13 · Scientific Python · 심화 원고 v2.0</p>
+<h2 id="들어가며-컴퓨터는-0.1을-알고-있을까">1. 들어가며 — 컴퓨터는
+0.1을 알고 있을까?</h2>
+<p>배양액의 OD600 값이 0.1, 0.2, 0.3으로 기록되었다. 두 앞선 값을 더해
+세 번째 값과 비교하는 프로그램을 작성했는데 예상과 달리 False가 나온다.
+연구자가 계산을 잘못한 것일까, Python의 오류일까? 어느 쪽도 아니다.
+우리가 종이에 쓰는 수와 컴퓨터가 저장하는 수의 표현 방식이 다르기
+때문이다.</p>
+<p>숫자를 다루는 프로그램에서는 값을 읽는 순간부터 계산 결과를 저장하는
+순간까지 여러 변환이 일어난다. 기기가 측정한 물리량 자체의 불확실성,
+파일에 기록된 자릿수, 메모리에 저장되는 이진 근사값, 연산 중의 반올림,
+결과를 표시할 때의 자릿수 제한은 서로 다른 문제이다. 이 장에서는 이를
+분리하여 이해한다. I.03 Numbers &amp; Operators에서 배운 숫자 타입과
+연산을 바탕으로 수치 표현의 내부 원리와 과학 계산의 정확성에
+집중한다.</p>
+<blockquote>
+<p><strong>학습 목표</strong> — 이진 부동소수점의 구조를 이해하고, 계산
+목적에 맞게 float, Decimal, Fraction을 선택한다. 오차의 크기와 원인을
+구분하고, 안정적인 알고리즘과 검증 가능한 수치 계약을 설계한다.</p>
+</blockquote>
+<figure>
+<img alt="그림 VI01-F01. 측정에서 결과까지 — 서로 다른 오차의 발생 지점" src="../figures/VI01-F01.svg"/>
+<figcaption aria-hidden="true">그림 VI01-F01. 측정에서 결과까지 — 서로
+다른 오차의 발생 지점</figcaption>
+<p class="figure-zoom"><a href="../figures/VI01-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI01-E01 — 0.1 + 0.2의 정체</strong> · <a href="../code/VI01-E01.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="n">x</span> <span class="o">=</span> <span class="mf">0.1</span> <span class="o">+</span> <span class="mf">0.2</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">x</span> <span class="o">==</span> <span class="mf">0.3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">format</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s1">'.17g'</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">format</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s1">'.2f'</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">hex</span><span class="p">(),</span> <span class="p">(</span><span class="mf">0.3</span><span class="p">)</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.30000000000000004 False
+0.30000000000000004
+0.30
+True
+0x1.3333333333334p-2 0x1.3333333333333p-2</code></pre>
+<p><code>format</code>으로 소수점 두 자리까지 표시하면 0.30이 된다.
+그러나 이는 문자열 표현일 뿐 저장된 수를 수정하지 않는다.
+<code>repr</code>은 보통 같은 float로 다시 읽을 수 있는 짧은 십진
+문자열을 제공한다. 실제 저장된 이진 수의 정확한 값은
+<code>as_integer_ratio()</code> 또는 <code>Decimal.from_float()</code>로
+조사할 수 있다.</p>
+<h2 id="binary-floating-point-유한한-비트로-실수를-표현하기">2. Binary
+Floating Point — 유한한 비트로 실수를 표현하기</h2>
+<h3 id="왜-0.1은-정확하게-표현되지-않는가">2.1 왜 0.1은 정확하게
+표현되지 않는가?</h3>
+<p>십진수 0.125는 1/8이다. 이진 소수점 아래 세 번째 자리가 1이면
+정확하게 표현된다. 0.1은 1/10이며 분모 10에는 2뿐 아니라 5가 포함되어
+있다. 기약분수의 분모가 2의 거듭제곱일 때만 유한한 이진 소수로 표현할 수
+있다. 0.1의 이진 표현은 0.0001100110011…처럼 반복된다. 십진법에서 1/3을
+유한한 자릿수로 쓸 수 없는 것과 같은 현상이다.</p>
+<p>이진 소수를 직접 만들어 보자. 분수 부분을 2배 한 뒤 정수 부분을 다음
+비트로 취하고, 남은 분수 부분에 같은 작업을 반복한다. 이 방법을 정확한
+유리수 연산으로 구현하면 부동소수점 자체의 오차에 방해받지 않고 비트의
+반복을 관찰할 수 있다.</p>
+<p><strong>실행 예제 VI01-E02 — 정확한 유리수로 이진 소수
+만들기</strong> · <a href="../code/VI01-E02.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'0.125'</span><span class="p">,</span> <span class="s1">'0.1'</span><span class="p">):</span>
+    <span class="n">rest</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">bits</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">24</span><span class="p">):</span>
+        <span class="n">rest</span> <span class="o">*=</span> <span class="mi">2</span>
+        <span class="n">bit</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">rest</span><span class="p">)</span>
+        <span class="n">bits</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">bit</span><span class="p">))</span>
+        <span class="n">rest</span> <span class="o">-=</span> <span class="n">bit</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="s1">'=&gt; 0.'</span> <span class="o">+</span> <span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">bits</span><span class="p">),</span> <span class="s1">'remainder:'</span><span class="p">,</span> <span class="n">rest</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.125 =&gt; 0.001000000000000000000000 remainder: 0
+0.1 =&gt; 0.000110011001100110011001 remainder: 3/5</code></pre>
+<figure>
+<img alt="그림 VI01-F02. 십진 입력과 이진 저장의 관계" src="../figures/VI01-F02.svg"/>
+<figcaption aria-hidden="true">그림 VI01-F02. 십진 입력과 이진 저장의
+관계</figcaption>
+<p class="figure-zoom"><a href="../figures/VI01-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="ieee-754-binary64의-내부-구조">2.2 IEEE 754 binary64의 내부
+구조</h3>
+<p>일반적인 CPython 환경의 float는 C double, 즉 IEEE 754 binary64를
+사용한다. Python 언어의 모든 구현이 반드시 동일한 하드웨어와 표현을 쓰는
+것은 아니므로 <code>sys.float_info</code>로 실제 환경을 확인한다.
+binary64에는 부호 1비트, 지수 11비트, fraction 52비트가 있다.
+정상수(normal)의 유효숫자는 숨은 선행 1까지 포함하여 53비트이다.</p>
+<p>정상수의 값은 (-1)^s × (1 + F/2^52) × 2^(E−1023)이다. s는 부호, E는
+저장된 지수, F는 fraction 필드의 정수값이다. 지수에 1023을 더해 저장하는
+방식은 음의 지수도 부호 없는 비트 필드로 나타낼 수 있게 한다. 예를 들어
+5.25 = 101.01₂ = 1.0101₂ × 2²이므로 E=1025이며 F의 상위 비트는
+0101이다.</p>
+<figure>
+<img alt="그림 VI01-F03. binary64의 64비트 필드 (비율은 개념적)" src="../figures/VI01-F03.svg"/>
+<figcaption aria-hidden="true">그림 VI01-F03. binary64의 64비트 필드
+(비율은 개념적)</figcaption>
+<p class="figure-zoom"><a href="../figures/VI01-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI01-E03 — struct로 실제 비트 필드
+해부하기</strong> · <a href="../code/VI01-E03.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">struct</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">float_info</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">5.25</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.0</span><span class="p">):</span>
+    <span class="n">bits</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s1">'&gt;d'</span><span class="p">,</span> <span class="n">x</span><span class="p">),</span> <span class="s1">'big'</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">bits</span> <span class="o">&gt;&gt;</span> <span class="mi">63</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="p">(</span><span class="n">bits</span> <span class="o">&gt;&gt;</span> <span class="mi">52</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0x7ff</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">bits</span> <span class="o">&amp;</span> <span class="p">((</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">52</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s1"> | </span><span class="si">{</span><span class="n">e</span><span class="si">:</span><span class="s1">011b</span><span class="si">}</span><span class="s1"> | </span><span class="si">{</span><span class="n">f</span><span class="si">:</span><span class="s1">052b</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">e</span> <span class="o">&lt;</span> <span class="mi">2047</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">**</span><span class="n">s</span> <span class="o">*</span> <span class="n">Fraction</span><span class="p">((</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">52</span><span class="p">)</span> <span class="o">+</span> <span class="n">f</span><span class="p">,</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">52</span><span class="p">)</span> <span class="o">*</span> <span class="n">Fraction</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">**</span><span class="p">(</span><span class="n">e</span><span class="o">-</span><span class="mi">1023</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">value</span> <span class="o">==</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'exact:'</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>sys.float_info(max=1.7976931348623157e+308, max_exp=1024, max_10_exp=308, min=2.2250738585072014e-308, min_exp=-1021, min_10_exp=-307, dig=15, mant_dig=53, epsilon=2.220446049250313e-16, radix=2, rounds=1)
+5.25: 0 | 10000000001 | 0101000000000000000000000000000000000000000000000000
+exact: 21/4
+0.1: 0 | 01111111011 | 1001100110011001100110011001100110011001100110011010
+exact: 3602879701896397/36028797018963968
+-0.0: 1 | 00000000000 | 0000000000000000000000000000000000000000000000000000</code></pre>
+<p><code>&gt;d</code>는 big-endian binary64를 지정한다. 이는 파일이나
+네트워크에서 비트를 해석하는 방법이며 메모리의 native byte order와
+구별한다. struct의 상세한 포맷 문자는 III.03 Binary Data, Archives &amp;
+Compression을 참조한다.</p>
+<h3 id="정상수-비정상수-무한대와-nan">2.3 정상수, 비정상수, 무한대와
+NaN</h3>
+<p>지수 필드가 0일 때 숨은 선행 1은 없다. fraction이 0이면 부호 있는
+0이며, 그 외에는 subnormal(비정상수 또는 준정규수)이다. 값은 (-1)^s ×
+(F/2^52) × 2^(-1022)이다. 따라서 가장 작은 양의 subnormal은
+2^(-1074)이다. 정상수에서 바로 0으로 떨어지는 대신 점진적 언더플로가
+가능하지만 상대적인 정밀도는 낮아진다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>E</th>
+<th>F</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>0</td>
+<td>+0 또는 -0</td>
+</tr>
+<tr class="even">
+<td>0</td>
+<td>0 아님</td>
+<td>subnormal</td>
+</tr>
+<tr class="odd">
+<td>1–2046</td>
+<td>임의</td>
+<td>normal</td>
+</tr>
+<tr class="even">
+<td>2047</td>
+<td>0</td>
+<td>양·음의 무한대</td>
+</tr>
+<tr class="odd">
+<td>2047</td>
+<td>0 아님</td>
+<td>NaN</td>
+</tr>
+</tbody>
+</table></div>
+<p>NaN(Not a Number)은 결측값 표현에 활용되기도 하지만 모든 결측의
+의미를 표현할 수 있는 것은 아니다. NaN은 자기 자신과도 같지 않다.
+Python에서 1.0/0.0은 IEEE 하드웨어 결과를 그대로 반환하지 않고
+ZeroDivisionError를 발생시키며, math.sqrt(-1.0)은 ValueError를
+발생시킨다. Python API의 예외 계약과 부동소수점 표현을 구별해야 한다.
+NumPy 배열의 오류 정책은 별도로 설정할 수 있다.</p>
+<p><strong>실행 예제 VI01-E04 — 특수값과 경계 조사</strong> · <a href="../code/VI01-E04.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'min normal:'</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">float_info</span><span class="o">.</span><span class="n">min</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'min subnormal:'</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">nextafter</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'max:'</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">float_info</span><span class="o">.</span><span class="n">max</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">)):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">x</span> <span class="o">==</span> <span class="n">x</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'sign of -0:'</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">copysign</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.0</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="mf">0.0</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ZeroDivisionError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>min normal: 2.2250738585072014e-308
+min subnormal: 5e-324
+max: 1.7976931348623157e+308
+-0.0 True False False True
+inf False True False True
+nan False False True False
+sign of -0: -1.0
+ZeroDivisionError</code></pre>
+<h3 id="수직선-위의-간격-ulp와-machine-epsilon">2.4 수직선 위의 간격 —
+ULP와 machine epsilon</h3>
+<p>정수와 달리 float의 격자 간격은 일정하지 않다. 정상수 구간 [2^e,
+2^(e+1))에서 인접한 수 사이의 간격은 2^(e−52)이다. 즉 값의 크기가 두
+배가 되는 지점에서 간격도 두 배로 커진다. ULP(unit in the last place)는
+이러한 국소 해상도를 이해하는 척도이다. <code>math.ulp(x)</code>는
+유한한 양의 정상수에서 일반적으로 다음 큰 표현 가능 수와의 간격을
+제공한다(최대 유한값은 예외적으로 아래쪽 간격). 2의 거듭제곱 경계에서는
+위쪽과 아래쪽 간격이 다르다.</p>
+<p><code>sys.float_info.epsilon</code>은 1.0과 다음 큰 float 사이의
+차이인 2^(-52)이다. 최근접 반올림의 unit roundoff는 통상 그 절반인
+2^(-53)으로 정의한다. 두 용어가 문헌에서 다르게 쓰일 수 있으므로 정의를
+확인한다. epsilon은 모든 계산에 사용할 수 있는 절대 허용 오차가
+아니다.</p>
+<figure>
+<img alt="그림 VI01-F04. 가상 3비트 유효숫자의 수직선 — 간격 변화" src="../figures/VI01-F04.svg"/>
+<figcaption aria-hidden="true">그림 VI01-F04. 가상 3비트 유효숫자의
+수직선 — 간격 변화</figcaption>
+<p class="figure-zoom"><a href="../figures/VI01-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI01-E05 — 크기에 따라 달라지는 간격</strong> · <a href="../code/VI01-E05.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">1e16</span><span class="p">):</span>
+    <span class="n">up</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">nextafter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
+    <span class="n">down</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">nextafter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s1">'up:'</span><span class="p">,</span> <span class="n">up</span><span class="o">-</span><span class="n">x</span><span class="p">,</span> <span class="s1">'down:'</span><span class="p">,</span> <span class="n">x</span><span class="o">-</span><span class="n">down</span><span class="p">,</span> <span class="s1">'ulp:'</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">ulp</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'epsilon:'</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">float_info</span><span class="o">.</span><span class="n">epsilon</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="mf">1e16</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">==</span> <span class="mf">1e16</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">53</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="nb">float</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">53</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.5 up: 1.1102230246251565e-16 down: 5.551115123125783e-17 ulp: 1.1102230246251565e-16
+1.0 up: 2.220446049250313e-16 down: 1.1102230246251565e-16 ulp: 2.220446049250313e-16
+2.0 up: 4.440892098500626e-16 down: 2.220446049250313e-16 ulp: 4.440892098500626e-16
+1e+16 up: 2.0 down: 2.0 ulp: 2.0
+epsilon: 2.220446049250313e-16
+True
+True</code></pre>
+<p>그림의 3비트 형식은 교육용 축소 모델이다. 실제 binary64의 간격을
+그대로 그린 것은 아니다. 2^53까지 모든 정수는 정확하게 표현되지만 그
+다음 정수부터는 일부만 표현된다. 큰 정수 식별자, sequencing read ID,
+타임스탬프 등을 float로 변환하면 다른 값이 동일해질 수 있다. 정수로
+처리할 수 있는 계수와 ID는 int로 유지한다.</p>
+<h3 id="반올림의-원리와-double-rounding">2.5 반올림의 원리와 double
+rounding</h3>
+<p>계산의 정확한 결과가 표현 가능한 두 수 사이에 있으면 가까운 수로
+반올림하는 것이 일반적이다. IEEE 754의 기본 모드는 round to nearest,
+ties to even이다. 정확히 중간인 경우 마지막 유효 비트가 짝수인 쪽을
+선택한다. Python의 <code>round</code> 역시 지원되는 내장 숫자에서 동점
+짝수 반올림을 사용하지만 입력 float가 이미 근사값이라는 점이 중요하다.
+<code>round(2.675, 2)</code>가 2.67인 것은 2.675의 float 값이 정확한
+십진 중간값보다 조금 작기 때문이다.</p>
+<p>중간값을 먼저 거친 정밀도로 반올림하고 다시 반올림하면 한 번만
+반올림한 결과와 달라질 수 있다. 출력 목적이 아니라면 반복 계산에서 중간
+자릿수를 불필요하게 잘라내지 않는다. 반올림이 업무 규정의 일부라면 대상,
+시점, 모드를 명시한다.</p>
+<p><strong>실행 예제 VI01-E06 — 동점 반올림과 이중 반올림</strong> · <a href="../code/VI01-E06.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span><span class="p">,</span> <span class="n">ROUND_HALF_EVEN</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="mf">2.5</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="mf">3.5</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="mf">2.675</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Decimal</span><span class="o">.</span><span class="n">from_float</span><span class="p">(</span><span class="mf">2.675</span><span class="p">))</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">Decimal</span><span class="p">(</span><span class="s1">'2.6749'</span><span class="p">)</span>
+<span class="n">q</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">v</span><span class="p">,</span> <span class="n">unit</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">quantize</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="n">unit</span><span class="p">),</span> <span class="n">rounding</span><span class="o">=</span><span class="n">ROUND_HALF_EVEN</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">q</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s1">'0.01'</span><span class="p">),</span> <span class="n">q</span><span class="p">(</span><span class="n">q</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s1">'0.001'</span><span class="p">),</span> <span class="s1">'0.01'</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>2 4 2.67
+2.67499999999999982236431605997495353221893310546875
+2.67 2.68</code></pre>
+<h2 id="decimal-십진수-자체가-계산-계약일-때">3. Decimal — 십진수 자체가
+계산 계약일 때</h2>
+<h3 id="생성-방식에-따라-달라지는-값">3.1 생성 방식에 따라 달라지는
+값</h3>
+<p>Decimal은 부호, 십진 coefficient, exponent로 값을 표현한다. 문자열
+’0.1’에서 만든 Decimal은 정확한 1/10을 저장한다. 그러나 float에서
+생성하면 이미 근사된 이진 값을 정확한 십진수로 옮긴다. Decimal을
+사용했다는 사실만으로 입력의 정확성이 복구되는 것은 아니다. CSV의 십진
+표기가 계약이라면 float를 거치지 않고 원래 문자열에서 생성한다.</p>
+<figure>
+<img alt="그림 VI01-F05. Decimal의 입력 경로" src="../figures/VI01-F05.svg"/>
+<figcaption aria-hidden="true">그림 VI01-F05. Decimal의 입력
+경로</figcaption>
+<p class="figure-zoom"><a href="../figures/VI01-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI01-E07 — Decimal 생성자와 자릿수 보존</strong> ·
+<a href="../code/VI01-E07.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">Decimal</span><span class="p">(</span><span class="s1">'0.100'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">as_tuple</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="s1">'0.1'</span><span class="p">)</span> <span class="o">+</span> <span class="n">Decimal</span><span class="p">(</span><span class="s1">'0.2'</span><span class="p">)</span> <span class="o">==</span> <span class="n">Decimal</span><span class="p">(</span><span class="s1">'0.3'</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="mf">0.1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Decimal</span><span class="o">.</span><span class="n">from_float</span><span class="p">(</span><span class="mf">0.1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span> <span class="o">==</span> <span class="n">Decimal</span><span class="p">(</span><span class="s1">'0.1'</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.100 DecimalTuple(sign=0, digits=(1, 0, 0), exponent=-3)
+True
+0.1000000000000000055511151231257827021181583404541015625
+0.1000000000000000055511151231257827021181583404541015625
+True</code></pre>
+<p><code>0.100</code>과 <code>0.1</code>은 수치로 같지만 표현상의
+exponent가 다르다. 이것은 입력에 나타난 자릿수를 보존하는 데 유용하다.
+다만 측정값의 유효숫자나 불확실성이 Decimal 객체 하나에서 자동으로
+추론되는 것은 아니다. 별도의 측정 메타데이터를 유지한다.</p>
+<h3 id="context-정밀도-반올림-signal">3.2 Context — 정밀도, 반올림,
+signal</h3>
+<p>Decimal도 모든 계산이 정확한 것은 아니다. 1/3은 십진수로 무한
+반복되며 context의 정밀도(유효 십진 자릿수)와 반올림 규칙에 따라 결과가
+정해진다. 문자열 생성자는 현재 context의 precision에 맞춰 입력을 자르지
+않지만 산술 연산이나 <code>Context.create_decimal()</code>은 context를
+적용한다. <code>localcontext()</code>를 사용하면 특정 계산 범위에만
+정책을 적용할 수 있다.</p>
+<p>연산 중 반올림이나 표현 불가능한 상태가 발생하면 signal을 통해 알 수
+있다. flag는 해당 조건 발생을 기록하며, trap이 활성화된 조건은 예외로
+바뀐다. flag는 누적되므로 검사 구간의 시작에서
+<code>clear_flags()</code>를 호출한다. Rounded는 버려진 자릿수가
+있었다는 뜻이며 Inexact는 버려진 자릿수 때문에 정확한 값에서 벗어났다는
+뜻이다.</p>
+<p><strong>실행 예제 VI01-E08 — context와 반올림 감시</strong> · <a href="../code/VI01-E08.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span><span class="p">,</span> <span class="n">localcontext</span><span class="p">,</span> <span class="n">Inexact</span><span class="p">,</span> <span class="n">Rounded</span>
+<span class="k">with</span> <span class="n">localcontext</span><span class="p">(</span><span class="n">prec</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span> <span class="k">as</span> <span class="n">ctx</span><span class="p">:</span>
+    <span class="n">ctx</span><span class="o">.</span><span class="n">clear_flags</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="s1">'1.23456789'</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">Decimal</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Inexact:'</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">flags</span><span class="p">[</span><span class="n">Inexact</span><span class="p">],</span> <span class="s1">'Rounded:'</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">flags</span><span class="p">[</span><span class="n">Rounded</span><span class="p">])</span>
+    <span class="n">ctx</span><span class="o">.</span><span class="n">traps</span><span class="p">[</span><span class="n">Inexact</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">Decimal</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">Decimal</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">Inexact</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'Inexact trapped'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1.23456789
+0.333333
+Inexact: True Rounded: True
+Inexact trapped</code></pre>
+<h3 id="quantize-정해진-십진-단위의-반올림">3.3 quantize — 정해진 십진
+단위의 반올림</h3>
+<p>precision은 유효 자릿수의 수를 제한하는 정책이고
+<code>quantize</code>는 지정한 exponent를 가진 결과를 만든다. 예를 들어
+질량 분주 기록을 0.01 mg 단위로 보고하도록 계약했다면
+<code>Decimal('0.01')</code>을 quantize의 단위로 사용한다. 이는 물리적인
+측정 정확도를 높이는 기능이 아니다. 결과 coefficient가 context 정밀도를
+초과하면 InvalidOperation이 발생할 수 있다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>모드</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ROUND_HALF_EVEN</code></td>
+<td>가장 가까운 값, 동점은 짝수</td>
+</tr>
+<tr class="even">
+<td><code>ROUND_HALF_UP</code></td>
+<td>가장 가까운 값, 동점은 0에서 먼 방향</td>
+</tr>
+<tr class="odd">
+<td><code>ROUND_HALF_DOWN</code></td>
+<td>가장 가까운 값, 동점은 0에 가까운 방향</td>
+</tr>
+<tr class="even">
+<td><code>ROUND_UP</code></td>
+<td>0에서 먼 방향</td>
+</tr>
+<tr class="odd">
+<td><code>ROUND_DOWN</code></td>
+<td>0에 가까운 방향</td>
+</tr>
+<tr class="even">
+<td><code>ROUND_CEILING</code></td>
+<td>양의 무한대 방향</td>
+</tr>
+<tr class="odd">
+<td><code>ROUND_FLOOR</code></td>
+<td>음의 무한대 방향</td>
+</tr>
+<tr class="even">
+<td><code>ROUND_05UP</code></td>
+<td>0 쪽으로 반올림했을 때 마지막 숫자가 0 또는 5이면 0에서 멀어지는
+방향, 그 외에는 0 방향</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>실행 예제 VI01-E09 — 보고 단위와 반올림 규칙 비교</strong> ·
+<a href="../code/VI01-E09.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span><span class="p">,</span> <span class="n">ROUND_HALF_EVEN</span><span class="p">,</span> <span class="n">ROUND_HALF_UP</span><span class="p">,</span> <span class="n">ROUND_FLOOR</span>
+<span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'2.345'</span><span class="p">,</span> <span class="s1">'-2.345'</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">Decimal</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">mode</span> <span class="ow">in</span> <span class="p">(</span><span class="n">ROUND_HALF_EVEN</span><span class="p">,</span> <span class="n">ROUND_HALF_UP</span><span class="p">,</span> <span class="n">ROUND_FLOOR</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">quantize</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="s1">'0.01'</span><span class="p">),</span> <span class="n">rounding</span><span class="o">=</span><span class="n">mode</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>2.345 ROUND_HALF_EVEN 2.34
+2.345 ROUND_HALF_UP 2.35
+2.345 ROUND_FLOOR 2.34
+-2.345 ROUND_HALF_EVEN -2.34
+-2.345 ROUND_HALF_UP -2.35
+-2.345 ROUND_FLOOR -2.35</code></pre>
+<blockquote>
+<p><strong>주의</strong> — Decimal(‘0.05’)로 quantize한다고 해서 0.05의
+배수로 반올림되는 것은 아니다. exponent가 -2로 지정될 뿐이다. 0.05
+단위의 격자 반올림이 필요하면 단위로 나눈 뒤 정수로 반올림하고 다시
+곱한다. 이때 context 정밀도와 중간 반올림도 검토한다.</p>
+</blockquote>
+<h3 id="decimal의-사용-경계">3.4 Decimal의 사용 경계</h3>
+<p>십진 계량 기록, 정해진 소수 단위의 보고 값, 계산 규칙이 십진법으로
+정의된 업무에 적합하다. 하지만 대규모 신경망의 행렬 계산에 Decimal을
+선택한다고 GPU의 성능이나 정확성이 자동으로 향상되지 않는다. NumPy의
+일반적인 수치 dtype과 Decimal 객체 배열은 계산 경로가 다르며 후자는
+벡터화의 장점을 잃을 수 있다. 과학 계산의 대부분에서 float를 사용하는
+이유는 충분한 정확성과 연산 효율 사이의 균형 때문이다.</p>
+<h2 id="fraction-비율을-끝까지-정확하게-유지하기">4. Fraction — 비율을
+끝까지 정확하게 유지하기</h2>
+<h3 id="유리수의-내부-표현">4.1 유리수의 내부 표현</h3>
+<p>Fraction은 정수 분자와 양의 정수 분모로 유리수를 나타낸다. 생성할 때
+최대공약수로 약분되어 <code>Fraction(2, 6)</code>은
+<code>Fraction(1, 3)</code>이 된다. Python int가 임의 정밀도이므로
+분자와 분모를 크게 표현할 수 있다. 그러나 메모리와 연산 시간은 유한하다.
+연산이 반복되면서 분모가 커지는 경우 비용이 증가한다.</p>
+<p><strong>실행 예제 VI01-E10 — 정확한 배합비와 희석비</strong> · <a href="../code/VI01-E10.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span>
+<span class="n">stock</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">diluted</span> <span class="o">=</span> <span class="n">stock</span> <span class="o">*</span> <span class="n">Fraction</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">diluted</span><span class="p">,</span> <span class="n">diluted</span><span class="o">.</span><span class="n">numerator</span><span class="p">,</span> <span class="n">diluted</span><span class="o">.</span><span class="n">denominator</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="s1">'0.1'</span><span class="p">),</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="s1">'0.1'</span><span class="p">)),</span> <span class="n">Fraction</span><span class="p">(</span><span class="mf">0.1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span><span class="o">.</span><span class="n">limit_denominator</span><span class="p">(</span><span class="mi">100</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="mi">355</span><span class="p">,</span> <span class="mi">113</span><span class="p">)</span><span class="o">.</span><span class="n">limit_denominator</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1/30 1 30
+1/10 1/10 3602879701896397/36028797018963968
+1/10
+22/7</code></pre>
+<h3 id="근사된-값을-간단한-비율로-되돌릴-수-있을까">4.2 근사된 값을
+간단한 비율로 되돌릴 수 있을까?</h3>
+<p><code>limit_denominator(max_denominator)</code>는 지정한 분모 상한
+안에서 가까운 유리수를 찾는다. 예를 들어 float 0.1을 분모 100 이하의
+유리수로 근사하면 1/10을 얻을 수 있다. 그러나 이것은 원래 측정값이나
+원래 의도에 대한 증명이 아니다. 동일한 float에 여러 원래 값이 대응할 수
+있다. 분모 상한은 실험 프로토콜 등 외부 지식에 의해 정해야 한다.</p>
+<p>Fraction은 정확한 희석 비율, 이산 확률의 작은 예제, 수치 알고리즘의
+참조값 검증에 유용하다. sqrt(2), exp(1)처럼 무리수인 결과를 정확한
+유리수로 표현할 수는 없다. Fraction으로 만든 값에 float를 섞으면 결과가
+float로 바뀔 수 있다. Decimal과 Fraction의 혼합 산술도 자동 지원된다고
+가정하지 않는다. 변환 경계를 코드로 드러내는 편이 좋다.</p>
+<figure>
+<img alt="그림 VI01-F06. 수의 표현 방식 선택" src="../figures/VI01-F06.svg"/>
+<figcaption aria-hidden="true">그림 VI01-F06. 수의 표현 방식
+선택</figcaption>
+<p class="figure-zoom"><a href="../figures/VI01-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>타입</th>
+<th>정확히 나타낼 수 있는 범위</th>
+<th>비용과 한계</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>int</code></td>
+<td>임의 정밀도 정수(메모리 한계)</td>
+<td>실수 연산으로 변환 시 오차 가능</td>
+</tr>
+<tr class="even">
+<td><code>float</code></td>
+<td>유한한 binary64 격자(일반 CPython)</td>
+<td>빠른 계산, 표현과 연산의 반올림</td>
+</tr>
+<tr class="odd">
+<td><code>Decimal</code></td>
+<td>유한 십진수</td>
+<td>context 제한, 계산 비용</td>
+</tr>
+<tr class="even">
+<td><code>Fraction</code></td>
+<td>유리수</td>
+<td>큰 분자·분모, 무리수 불가</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="precision-and-error-정확도와-정밀도는-같은-말인가">5. Precision
+and Error — 정확도와 정밀도는 같은 말인가?</h2>
+<h3 id="측정-오차와-계산-오차를-분리하기">5.1 측정 오차와 계산 오차를
+분리하기</h3>
+<p>정확도(accuracy)는 참조값 또는 참값에 얼마나 가까운지를, 측정의
+정밀도(precision)는 반복 측정의 일관성을 가리키는 경우가 많다. 수치
+표현에서 precision은 유효 자릿수나 해상도를 뜻하기도 한다. 문맥에 따라
+의미가 다르다. 정밀한 숫자 표현을 사용하더라도 잘못 보정된 장비로 측정한
+값은 정확해지지 않는다. 참값을 알 수 없는 실제 연구에서는 검증된
+기준값과 불확실성 평가가 필요하다.</p>
+<p>참조값 r, 계산값 x가 있을 때 절대 오차는 |x−r|, 상대 오차는 |x−r|/|r|
+(r≠0)이다. 절대 오차는 원래 물리량의 단위를 가지며 상대 오차는
+무차원이다. 0 근처에서 상대 오차는 지나치게 커지거나 정의되지 않으므로
+절대 오차를 함께 사용한다. 측정 불확실성, 모델 오차, 이산화 오차, 반올림
+오차를 하나의 epsilon으로 처리해서는 안 된다.</p>
+<figure>
+<img alt="그림 VI01-F07. 오차의 원인과 검증 방법" src="../figures/VI01-F07.svg"/>
+<figcaption aria-hidden="true">그림 VI01-F07. 오차의 원인과 검증
+방법</figcaption>
+<p class="figure-zoom"><a href="../figures/VI01-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="허용-오차-비교-연산의-과학적-계약">5.2 허용 오차 — 비교 연산의
+과학적 계약</h3>
+<p><code>math.isclose(a, b, rel_tol=..., abs_tol=...)</code>는 |a−b| ≤
+max(rel_tol × max(|a|, |b|), abs_tol)인지 검사한다. 기본 rel_tol은
+1e-9이고 abs_tol은 0이다. 따라서 0과 비교할 때 실질적인 절대 기준을 직접
+설정해야 한다. 두 허용 오차를 모두 설정하면 큰 쪽이 기준이 된다. 이는
+대칭적인 수치 비교이다. NumPy <code>isclose</code>는 일반적으로 b를
+기준값으로 두는 다른 식을 사용하므로 기본값이나 인자 순서를 그대로
+옮기지 않는다.</p>
+<p>허용 오차는 과학적 목적에서 정한다. OD600의 QC 허용 기준과 분자
+동역학 에너지 보존의 검증 기준은 동일할 이유가 없다. 예제의 수치들은
+합성 데이터의 교육용 기준이며 실제 실험 규격이 아니다. IV.03 Testing
+&amp; Validation에서 다룬 테스트 계약과 연결한다.</p>
+<p><strong>실행 예제 VI01-E11 — 절대·상대 허용 오차와 특수값</strong> ·
+<a href="../code/VI01-E11.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">((</span><span class="mf">0.1</span><span class="o">+</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">),</span> <span class="p">(</span><span class="mf">1e-12</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1000001.</span><span class="p">,</span> <span class="mf">1000000.</span><span class="p">)):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">rel_tol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="mf">1e-12</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.30000000000000004 0.3 True
+1e-12 0.0 True
+1000001.0 1000000.0 True
+True
+False
+False</code></pre>
+<h3 id="오차-전파와-condition-number">5.3 오차 전파와 condition
+number</h3>
+<p>입력 x에 작은 변화 δx가 있을 때 미분 가능한 함수 f의 출력 변화는 일차
+근사로 δf ≈ f′(x)δx이다. 상대 변화의 증폭 정도를 나타내는 국소 상대
+조건수는 |x f′(x)/f(x)|이다(분모가 0이 아닌 경우). 조건수가 크면 입력의
+작은 상대 오차가 출력에 크게 영향을 줄 수 있다. 여러 입력인 경우 각
+입력에 대한 편미분과 입력 오차의 관계를 고려해야 한다. 이는 측정
+불확실성 전파의 출발점이기도 하지만 통계적 분산 전파는 입력의 공분산까지
+고려하는 별도 문제이다.</p>
+<p>조건(conditioning)은 문제가 입력의 변화에 얼마나 민감한가에 관한
+성질이다. 안정성(stability)은 선택한 알고리즘이 계산 중 오차를 얼마나 잘
+제어하는가에 관한 성질이다. 불안정한 알고리즘은 좋은 조건의 문제도 망칠
+수 있다. 반대로 근본적으로 나쁜 조건의 문제는 안정적인 알고리즘을
+사용해도 입력 정확도의 한계를 넘지 못한다.</p>
+<p>예를 들어 두 매우 가까운 OD 측정값의 차이로 초기 성장량을 계산한다면
+차이의 상대 오차가 커질 수 있다. 측정 기준값의 불확실성이 차이 자체보다
+크다면 정밀도를 64비트에서 128비트로 높이는 것으로는 해결되지 않는다.
+실험 설계나 측정 방법을 재검토해야 한다.</p>
+<figure>
+<img alt="그림 VI01-F08. 조건과 안정성을 분리해서 생각하기" src="../figures/VI01-F08.svg"/>
+<figcaption aria-hidden="true">그림 VI01-F08. 조건과 안정성을 분리해서
+생각하기</figcaption>
+<p class="figure-zoom"><a href="../figures/VI01-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI01-E12 — 작은 입력 변화가 차분에 미치는
+영향</strong> · <a href="../code/VI01-E12.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span> <span class="k">as</span> <span class="n">D</span>
+<span class="n">base</span> <span class="o">=</span> <span class="n">D</span><span class="p">(</span><span class="s1">'0.500000'</span><span class="p">)</span>
+<span class="n">post</span> <span class="o">=</span> <span class="n">D</span><span class="p">(</span><span class="s1">'0.500010'</span><span class="p">)</span>
+<span class="n">perturbed</span> <span class="o">=</span> <span class="n">post</span> <span class="o">+</span> <span class="n">D</span><span class="p">(</span><span class="s1">'0.000001'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'input relative change:'</span><span class="p">,</span> <span class="p">(</span><span class="n">perturbed</span><span class="o">-</span><span class="n">post</span><span class="p">)</span><span class="o">/</span><span class="n">post</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'difference:'</span><span class="p">,</span> <span class="n">post</span><span class="o">-</span><span class="n">base</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'output relative change:'</span><span class="p">,</span> <span class="p">(</span><span class="n">perturbed</span><span class="o">-</span><span class="n">post</span><span class="p">)</span><span class="o">/</span><span class="p">(</span><span class="n">post</span><span class="o">-</span><span class="n">base</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>input relative change: 0.000001999960000799984000319993600
+difference: 0.000010
+output relative change: 0.1</code></pre>
+<h3 id="cancellation-가까운-두-수를-빼면-왜-위험한가">5.4 Cancellation —
+가까운 두 수를 빼면 왜 위험한가?</h3>
+<p>두 수의 앞쪽 유효 자릿수가 같으면 뺄셈에서 공통 부분이 사라지고
+뒤쪽의 소수 자릿수만 남는다. 각 수에 이미 포함된 오차는 차이의 크기에
+비해 커질 수 있다. 이를 catastrophic cancellation이라고 한다. 뺄셈
+자체가 항상 부정확한 것은 아니다. 가까운 float의 뺄셈은 특정 범위에서
+정확할 수도 있지만, 피연산자가 앞선 계산에서 근사되었다면 그 근사 오차가
+상대적으로 확대된다.</p>
+<p>예로 sqrt(1+x)−1을 계산한다. x가 아주 작으면 sqrt(1+x)가 1에 가깝기
+때문에 문제가 생긴다. 분자와 분모에 sqrt(1+x)+1을 곱하여
+x/(sqrt(1+x)+1)로 바꾸면 뺄셈을 피할 수 있다. 수학적으로 같은 식이 유한
+정밀도에서는 다른 알고리즘이다.</p>
+<p><strong>실행 예제 VI01-E13 — 대수적 변형으로 cancellation
+줄이기</strong> · <a href="../code/VI01-E13.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1e-6</span><span class="p">,</span> <span class="mf">1e-12</span><span class="p">,</span> <span class="mf">1e-16</span><span class="p">,</span> <span class="mf">1e-20</span><span class="p">):</span>
+    <span class="n">naive</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">1</span><span class="o">+</span><span class="n">x</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span>
+    <span class="n">stable</span> <span class="o">=</span> <span class="n">x</span><span class="o">/</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">1</span><span class="o">+</span><span class="n">x</span><span class="p">)</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s1">.0e</span><span class="si">}</span><span class="s1">: naive=</span><span class="si">{</span><span class="n">naive</span><span class="si">:</span><span class="s1">.17g</span><span class="si">}</span><span class="s1"> stable=</span><span class="si">{</span><span class="n">stable</span><span class="si">:</span><span class="s1">.17g</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'log:'</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">1</span><span class="o">+</span><span class="mf">1e-16</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'exp:'</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">expm1</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1e-06: naive=4.9999987505877641e-07 stable=4.9999987500006242e-07
+1e-12: naive=5.0004445029117051e-13 stable=4.9999999999987498e-13
+1e-16: naive=0 stable=4.9999999999999999e-17
+1e-20: naive=0 stable=4.9999999999999997e-21
+log: 0.0 1e-16
+exp: 0.0 1e-16</code></pre>
+<p><code>log1p</code>와 <code>expm1</code>은 각각 log(1+x), exp(x)−1을
+작은 x에서 더 정확하게 계산하도록 제공되는 함수이다. 안정적인 수치
+함수를 이미 라이브러리에서 제공한다면 직접 불안정한 조합을 만들 필요가
+없다.</p>
+<h3 id="누적-합산-결합법칙과-fma">5.5 누적 합산, 결합법칙과 FMA</h3>
+<p>실수의 덧셈은 결합법칙을 만족한다. 그러나 float의 덧셈은 각 연산 뒤
+반올림되므로 순서에 따라 결과가 바뀔 수 있다. 1e16에 1을 더하면 1이 격자
+사이에 놓여 사라질 수 있다. 큰 수와 작은 수가 섞인 데이터를 합산하거나
+양·음 항이 상쇄될 때 특히 중요하다.</p>
+<p>Python 3.12부터 내장 <code>sum</code>의 float 합산 알고리즘은
+정확도를 개선했다. 따라서 Python 3.13에서 <code>sum</code>을 단순한
+왼쪽부터의 덧셈으로 설명하면 안 된다. <code>math.fsum</code>은 여러
+부분합을 추적하여 정확한 합산에 가깝게 계산한다. 플랫폼의 확장 정밀도
+등으로 마지막 비트 차이가 생길 수 있다는 문서상 한계도 있다. Kahan 보상
+합산은 손실된 작은 항을 보상하는 원리를 보여주는 대표 알고리즘이지만
+모든 순서와 모든 데이터에서 정확한 합을 보장하지 않는다.</p>
+<p><strong>실행 예제 VI01-E14 — 합산 순서와 보상 합산</strong> · <a href="../code/VI01-E14.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">naive</span><span class="p">(</span><span class="n">xs</span><span class="p">):</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">xs</span><span class="p">:</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">x</span>
+    <span class="k">return</span> <span class="n">total</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">kahan</span><span class="p">(</span><span class="n">xs</span><span class="p">):</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">correction</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">xs</span><span class="p">:</span>
+        <span class="n">y</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">correction</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">total</span> <span class="o">+</span> <span class="n">y</span>
+        <span class="n">correction</span> <span class="o">=</span> <span class="p">(</span><span class="n">t</span><span class="o">-</span><span class="n">total</span><span class="p">)</span><span class="o">-</span><span class="n">y</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">t</span>
+    <span class="k">return</span> <span class="n">total</span>
+
+<span class="k">for</span> <span class="n">xs</span> <span class="ow">in</span> <span class="p">([</span><span class="mf">1e16</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="o">-</span><span class="mf">1e16</span><span class="p">],</span> <span class="p">[</span><span class="mf">1e16</span><span class="p">]</span><span class="o">+</span><span class="p">[</span><span class="mf">1.</span><span class="p">]</span><span class="o">*</span><span class="mi">1000</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'naive:'</span><span class="p">,</span> <span class="n">naive</span><span class="p">(</span><span class="n">xs</span><span class="p">),</span> <span class="s1">'reverse:'</span><span class="p">,</span> <span class="n">naive</span><span class="p">(</span><span class="nb">reversed</span><span class="p">(</span><span class="n">xs</span><span class="p">)))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'sum:'</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">xs</span><span class="p">),</span> <span class="s1">'fsum:'</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">xs</span><span class="p">),</span> <span class="s1">'Kahan:'</span><span class="p">,</span> <span class="n">kahan</span><span class="p">(</span><span class="n">xs</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'exact input sum:'</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">Fraction</span><span class="p">,</span> <span class="n">xs</span><span class="p">)))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>naive: 0.0 reverse: 0.0
+sum: 1.0 fsum: 1.0 Kahan: 0.0
+exact input sum: 1
+naive: 1e+16 reverse: 1.0000000000001e+16
+sum: 1.0000000000001e+16 fsum: 1.0000000000001e+16 Kahan: 1.0000000000001e+16
+exact input sum: 10000000000001000</code></pre>
+<p>Python 3.13에 추가된 <code>math.fma(x, y, z)</code>는 x*y+z를 무한
+정밀도에서 계산한 뒤 float로 한 번만 반올림한 것과 같은 결과를 목표로
+한다. 별도의 곱셈과 덧셈은 각각 반올림될 수 있다. FMA를 사용하면 특정
+계산의 정확도가 향상되지만, 기존 구현과 마지막 비트가 동일하리라는
+보장은 없다. 하드웨어 및 컴파일러의 FMA 사용 여부가 재현성에 영향을 주는
+이유이다.</p>
+<p><strong>실행 예제 VI01-E15 — 두 번 반올림과 한 번 반올림</strong> ·
+<a href="../code/VI01-E15.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="n">x</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="mf">2.0</span><span class="o">**-</span><span class="mi">27</span>
+<span class="n">y</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="mf">2.0</span><span class="o">**-</span><span class="mi">27</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'separate:'</span><span class="p">,</span> <span class="n">x</span><span class="o">*</span><span class="n">y</span><span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'fma:'</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">fma</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="o">-</span><span class="mf">1.0</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">fma</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="o">-</span><span class="mf">1.0</span><span class="p">)</span> <span class="o">==</span> <span class="o">-</span><span class="mf">2.0</span><span class="o">**-</span><span class="mi">54</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>separate: 0.0
+fma: -5.551115123125783e-17</code></pre>
+<h3 id="overflow-underflow와-안정적인-스케일링">5.6 overflow,
+underflow와 안정적인 스케일링</h3>
+<p>유한한 결과를 얻을 수 있는 식에서도 중간 계산이 표현 범위를 넘을 수
+있다. sqrt(x²+y²)에서 x와 y가 1e200이면 제곱이 무한대로 넘치지만 길이
+자체는 유한하다. <code>math.hypot</code>은 이러한 문제를 피하도록 구현된
+함수이다. 작은 값의 제곱이 0으로 언더플로하는 경우에도 유용하다.</p>
+<p>AI 모델의 softmax는 exp(zᵢ)/Σexp(zⱼ)로 표현된다. 큰 양의 logit에서
+exp가 넘칠 수 있다. 모든 logit에서 최대값을 빼면 비율을 유지하면서 가장
+큰 exponent를 0으로 만들 수 있다. 이것은 수치 안정화를 위한 대수적
+변환이다. 입력이 NaN이나 inf인 경우는 별도의 계약이 필요하다.</p>
+<p><strong>실행 예제 VI01-E16 — 안정적인 norm과 softmax</strong> · <a href="../code/VI01-E16.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="n">x</span> <span class="o">=</span> <span class="mf">1e200</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="o">+</span><span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">x</span><span class="p">))</span>
+<span class="n">z</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1000.</span><span class="p">,</span> <span class="mf">1001.</span><span class="p">,</span> <span class="mf">1002.</span><span class="p">]</span>
+<span class="n">m</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+<span class="n">e</span> <span class="o">=</span> <span class="p">[</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">v</span><span class="o">-</span><span class="n">m</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">z</span><span class="p">]</span>
+<span class="n">p</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span><span class="o">/</span><span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">e</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">p</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">p</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>inf 1.414213562373095e+200
+[0.09003057317038046, 0.24472847105479764, 0.6652409557748218] 0.9999999999999999</code></pre>
+<h2 id="reproducible-numerics-같은-코드의-결과가-달라지는-이유">6.
+Reproducible Numerics — 같은 코드의 결과가 달라지는 이유</h2>
+<h3 id="dtype-누산-정밀도-및-연산-순서">6.1 dtype, 누산 정밀도 및 연산
+순서</h3>
+<p>float64의 정밀도와 범위는 float32, float16, bfloat16 등의 형식과
+다르다. 형식 선택은 메모리와 처리량뿐 아니라 입력 양자화, 누산 오차,
+overflow/underflow 가능성에 영향을 준다. 예를 들어 float32는 정상수
+유효숫자가 24비트이고 float64는 53비트이다. float16은 유효숫자 11비트,
+bfloat16은 8비트이며 bfloat16은 float32와 같은 8비트 지수 필드를 가진다.
+실제 계산 장치가 중간 결과를 어떤 dtype으로 누산하는지는 저장 dtype과
+별도로 확인해야 한다. VI.03 Arrays, Memory &amp; Buffer Protocol 및
+VI.05 Vectorization &amp; Accelerated Computing에서 확장한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>형식</th>
+<th>부호 / 지수 / fraction 비트</th>
+<th>정상수 유효 비트</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>binary16</td>
+<td>1 / 5 / 10</td>
+<td>11</td>
+</tr>
+<tr class="even">
+<td>bfloat16</td>
+<td>1 / 8 / 7</td>
+<td>8</td>
+</tr>
+<tr class="odd">
+<td>binary32</td>
+<td>1 / 8 / 23</td>
+<td>24</td>
+</tr>
+<tr class="even">
+<td>binary64</td>
+<td>1 / 11 / 52</td>
+<td>53</td>
+</tr>
+</tbody>
+</table></div>
+<p>NumPy의 dtype을 바꾸는 작은 실험을 통해 저장 단계에서 잃은 정보와
+누산 단계에서 잃은 정보를 구분한다. float32로 변환한 뒤 float64로
+합산해도 이미 저장 단계에서 사라진 정보는 복구되지 않는다.</p>
+<p><strong>실행 예제 VI01-E17 — NumPy 저장 dtype과 누산 dtype</strong> ·
+<a href="../code/VI01-E17.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'NumPy:'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
+<span class="n">xs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">16777216.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="o">-</span><span class="mf">16777216.</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'float32 accumulation:'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'float64 accumulation:'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">))</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">16777217.</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'stored then widened:'</span><span class="p">,</span> <span class="n">y</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'eps:'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>NumPy: 2.3.5
+float32 accumulation: 0.0
+float64 accumulation: 1.0
+stored then widened: [16777216.]
+eps: 1.1920929e-07 2.220446049250313e-16</code></pre>
+<h3 id="병렬-reduction과-재현성의-수준">6.2 병렬 reduction과 재현성의
+수준</h3>
+<p>병렬 합산은 데이터를 여러 블록으로 나누고 부분합을 다시 합친다. 블록
+분할, 스레드 스케줄링, GPU kernel, BLAS 구현에 따라 연산 트리가 달라질
+수 있다. 같은 입력에 대한 수학적 결과는 같지만 부동소수점 반올림 경로는
+다르다. 난수 seed를 고정해도 이런 차이를 제거하지 못한다. 반대로 모든
+병렬 계산이 비결정적인 것도 아니다. 구현과 환경에 따라 결정적 알고리즘을
+제공할 수 있다.</p>
+<figure>
+<img alt="그림 VI01-F09. 같은 항을 다른 reduction tree로 계산" src="../figures/VI01-F09.svg"/>
+<figcaption aria-hidden="true">그림 VI01-F09. 같은 항을 다른 reduction
+tree로 계산</figcaption>
+<p class="figure-zoom"><a href="../figures/VI01-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>재현성은 목적에 따라 정의한다. 비트 동일성(bitwise reproducibility)은
+저장된 결과 비트까지 같음을 요구한다. 수치적 재현성은 미리 정한 허용
+오차 안에 결과가 있는지 검사한다. 과학적 재현성은 독립적인 실험이나
+분석에서 결론이 유지되는지 평가하는 더 넓은 문제이다. 비트 동일성이
+과학적으로 옳다는 뜻도 아니고, 비트가 달라졌다는 이유로 과학적 결론이
+반드시 달라지는 것도 아니다.</p>
+<h3 id="실행-기록과-수치-계약">6.3 실행 기록과 수치 계약</h3>
+<p>연구 시스템에서는 입력 데이터와 코드의 버전, Python 및 NumPy/SciPy
+등의 버전, dtype, 장치, BLAS 및 스레드 설정, 난수 생성기와 seed, 결정성
+설정, 알고리즘 및 허용 오차, 검증 결과를 기록한다. 환경 관리(IV.01),
+테스트(IV.03), 성능 검증(IV.05), 버전 호환성(IV.07)을 함께 적용한다.
+재현성 검사는 실제 목표 플랫폼에서 수행해야 하며 기록만으로 결과의
+동일성을 보장하지 않는다.</p>
+<p>특히 모델 학습의 mixed precision에서는 저장 정밀도와 누산 정밀도,
+loss scaling, 장치별 연산 정책을 구분해야 한다. 이 장은 표현과 오차의
+기반을 다루며 GPU의 구체적 구현은 VI.05와 Scientific AI Programming에서
+다룬다.</p>
+<h2 id="종합-실습-미생물-성장-측정값의-수치-계약">7. 종합 실습 — 미생물
+성장 측정값의 수치 계약</h2>
+<p>합성 OD600 데이터에서 blank를 보정하고 평균을 계산한다. 십진 기록의
+참조 계산은 Fraction으로 수행하여 원래 십진 문자열에 대응하는 정확한
+유리수 평균을 얻는다. 실제 분석 경로는 float와 <code>math.fsum</code>을
+사용한다. float 입력의 유한성과 물리적 범위를 확인하고, 기준값과 절대
+오차를 검사한다. 표시용 값만 Decimal로 반올림한다. 이 예제의 blank 및
+허용 오차는 교육용이며 실제 장비의 측정 정확도나 QC 기준을 대신하지
+않는다.</p>
+<figure>
+<img alt="그림 VI01-F10. 실습의 두 계산 경로와 검증" src="../figures/VI01-F10.svg"/>
+<figcaption aria-hidden="true">그림 VI01-F10. 실습의 두 계산 경로와
+검증</figcaption>
+<p class="figure-zoom"><a href="../figures/VI01-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI01-E18 — 합성 데이터 수치 검증 및
+manifest</strong> · <a href="../code/VI01-E18.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">platform</span><span class="o">,</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span><span class="p">,</span> <span class="n">ROUND_HALF_EVEN</span><span class="p">,</span> <span class="n">localcontext</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'0.412'</span><span class="p">,</span> <span class="s1">'0.418'</span><span class="p">,</span> <span class="s1">'0.421'</span><span class="p">,</span> <span class="s1">'0.415'</span><span class="p">]</span>
+<span class="n">blank</span> <span class="o">=</span> <span class="s1">'0.050'</span>
+<span class="n">xs</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">raw</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">blank</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">and</span> <span class="n">v</span> <span class="o">&gt;=</span> <span class="n">b</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">xs</span><span class="p">)</span>
+<span class="n">reference</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((</span><span class="n">Fraction</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="o">-</span><span class="n">Fraction</span><span class="p">(</span><span class="n">blank</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">raw</span><span class="p">),</span> <span class="n">Fraction</span><span class="p">())</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">v</span><span class="o">-</span><span class="n">b</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">xs</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span>
+<span class="c1"># Compare exact binary result to exact decimal-input reference.</span>
+<span class="n">error</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">result</span><span class="p">)</span><span class="o">-</span><span class="n">reference</span><span class="p">)</span>
+<span class="n">tolerance</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="s1">'0.000000000001'</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">error</span> <span class="o">&lt;=</span> <span class="n">tolerance</span>
+<span class="k">with</span> <span class="n">localcontext</span><span class="p">(</span><span class="n">prec</span><span class="o">=</span><span class="mi">40</span><span class="p">):</span>
+    <span class="n">display</span> <span class="o">=</span> <span class="n">Decimal</span><span class="o">.</span><span class="n">from_float</span><span class="p">(</span><span class="n">result</span><span class="p">)</span><span class="o">.</span><span class="n">quantize</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="s1">'0.001'</span><span class="p">),</span> <span class="n">rounding</span><span class="o">=</span><span class="n">ROUND_HALF_EVEN</span><span class="p">)</span>
+    <span class="n">exact_display</span> <span class="o">=</span> <span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="n">reference</span><span class="o">.</span><span class="n">numerator</span><span class="p">)</span> <span class="o">/</span> <span class="n">Decimal</span><span class="p">(</span><span class="n">reference</span><span class="o">.</span><span class="n">denominator</span><span class="p">))</span><span class="o">.</span><span class="n">quantize</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="s1">'0.001'</span><span class="p">),</span> <span class="n">rounding</span><span class="o">=</span><span class="n">ROUND_HALF_EVEN</span><span class="p">)</span>
+<span class="n">record</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s1">'input_sha256'</span><span class="p">:</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">([</span><span class="n">raw</span><span class="p">,</span><span class="n">blank</span><span class="p">])</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span>
+    <span class="s1">'python'</span><span class="p">:</span> <span class="n">platform</span><span class="o">.</span><span class="n">python_version</span><span class="p">(),</span> <span class="s1">'platform'</span><span class="p">:</span> <span class="n">platform</span><span class="o">.</span><span class="n">machine</span><span class="p">(),</span>
+    <span class="s1">'float_mantissa_bits'</span><span class="p">:</span> <span class="n">sys</span><span class="o">.</span><span class="n">float_info</span><span class="o">.</span><span class="n">mant_dig</span><span class="p">,</span>
+    <span class="s1">'algorithm'</span><span class="p">:</span> <span class="s1">'math.fsum of blank-corrected values / n'</span><span class="p">,</span>
+    <span class="s1">'reference'</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s1">'result_hex'</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">hex</span><span class="p">(),</span>
+    <span class="s1">'absolute_error'</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">),</span> <span class="s1">'absolute_tolerance'</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">tolerance</span><span class="p">),</span>
+    <span class="s1">'display_OD600'</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">display</span><span class="p">),</span> <span class="s1">'reference_display_OD600'</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">exact_display</span><span class="p">),</span> <span class="s1">'status'</span><span class="p">:</span> <span class="s1">'PASS'</span>
+<span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{
+  "input_sha256": "02a5996722d81d7960f1dbc6f37189e5fce0c872167eb66e55425fe70ccc1fd3",
+  "python": "3.13.5",
+  "platform": "x86_64",
+  "float_mantissa_bits": 53,
+  "algorithm": "math.fsum of blank-corrected values / n",
+  "reference": "733/2000",
+  "result_hex": "0x1.774bc6a7ef9dbp-2",
+  "absolute_error": "17/2251799813685248000",
+  "absolute_tolerance": "1/1000000000000",
+  "display_OD600": "0.366",
+  "reference_display_OD600": "0.366",
+  "status": "PASS"
+}</code></pre>
+<p>여기서 오차는 합성 데이터의 정확한 유리수 참조값과 float 결과 사이의
+계산 오차이다. 실제 미생물 성장 측정의 불확실성이 아니다. 표시 결과가
+이번 실행에서는 참조 경로와 같지만, 정확한 평균 0.3665처럼 반올림 경계에
+놓인 값은 작은 이진 표현 오차 때문에 보고 자릿수가 달라질 수 있다. 십진
+반올림 자체가 계약이라면 정확한 십진 입력에서 출발한 참조 경로의
+보고값을 사용해야 한다. <code>assert</code>는 개발 실습을 위한 것이며
+Python의 최적화 옵션에서 제거될 수 있다. 생산용 데이터 검증은 명시적
+조건문과 예외, 검증 기록을 사용한다. manifest는 stdout에 출력하는 교육용
+기록이며 전체 환경, 코드 해시, 실제 데이터 저장소, 실패 상태를 관리하는
+생산용 Run Manifest는 아니다.</p>
+<h2 id="빠른-reference">8. 빠른 Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API / 기술</th>
+<th>의미와 사용 목적</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sys.float_info</code></td>
+<td>float의 기반 표현 정보</td>
+</tr>
+<tr class="even">
+<td><code>float.hex()</code> / <code>float.fromhex()</code></td>
+<td>유한 float의 정확한 16진 표현과 복원</td>
+</tr>
+<tr class="odd">
+<td><code>float.as_integer_ratio()</code></td>
+<td>유한 float의 정확한 정수 비율</td>
+</tr>
+<tr class="even">
+<td><code>float.is_integer()</code></td>
+<td>유한 float가 정수값인지 검사</td>
+</tr>
+<tr class="odd">
+<td><code>math.frexp()</code> / <code>math.ldexp()</code></td>
+<td>이진 지수 분리와 재결합</td>
+</tr>
+<tr class="even">
+<td><code>math.ulp()</code> / <code>math.nextafter()</code></td>
+<td>국소 격자 간격과 인접값 이동</td>
+</tr>
+<tr class="odd">
+<td><code>math.isfinite()</code> / <code>math.isinf()</code> /
+<code>math.isnan()</code></td>
+<td>특수값 검사</td>
+</tr>
+<tr class="even">
+<td><code>math.copysign()</code></td>
+<td>부호 복사</td>
+</tr>
+<tr class="odd">
+<td><code>math.isclose()</code></td>
+<td>상대·절대 허용 오차 비교</td>
+</tr>
+<tr class="even">
+<td><code>round()</code></td>
+<td>내장 숫자 반올림</td>
+</tr>
+<tr class="odd">
+<td><code>format()</code></td>
+<td>표시 형식 지정</td>
+</tr>
+<tr class="even">
+<td><code>math.fsum()</code> / <code>sum()</code></td>
+<td>합산(알고리즘 차이 유의)</td>
+</tr>
+<tr class="odd">
+<td><code>math.fma()</code></td>
+<td>곱셈과 덧셈의 단일 반올림, 3.13 추가</td>
+</tr>
+<tr class="even">
+<td><code>math.log1p()</code> / <code>math.expm1()</code></td>
+<td>작은 인자에서 안정적인 함수</td>
+</tr>
+<tr class="odd">
+<td><code>math.hypot()</code></td>
+<td>유클리드 norm</td>
+</tr>
+<tr class="even">
+<td><code>Decimal()</code> / <code>Decimal.from_float()</code></td>
+<td>십진 생성 및 float의 정확한 변환</td>
+</tr>
+<tr class="odd">
+<td><code>Decimal.as_tuple()</code> /
+<code>Decimal.as_integer_ratio()</code></td>
+<td>십진 표현 구성 및 비율</td>
+</tr>
+<tr class="even">
+<td><code>getcontext()</code> / <code>localcontext()</code></td>
+<td>십진 계산 정책 조회 및 범위 지정</td>
+</tr>
+<tr class="odd">
+<td><code>Context.create_decimal()</code></td>
+<td>context 적용 생성</td>
+</tr>
+<tr class="even">
+<td><code>Context.clear_flags()</code></td>
+<td>signal flags 초기화</td>
+</tr>
+<tr class="odd">
+<td><code>Decimal.quantize()</code></td>
+<td>exponent에 따른 반올림</td>
+</tr>
+<tr class="even">
+<td><code>Decimal.normalize()</code></td>
+<td>context 반올림 후 표현 정규화</td>
+</tr>
+<tr class="odd">
+<td><code>Decimal.sqrt()</code> / <code>Decimal.exp()</code> /
+<code>Decimal.ln()</code></td>
+<td>context 기반 십진 함수</td>
+</tr>
+<tr class="even">
+<td><code>Inexact</code> / <code>Rounded</code> /
+<code>FloatOperation</code></td>
+<td>signal과 trap 설정에 사용</td>
+</tr>
+<tr class="odd">
+<td><code>Fraction()</code></td>
+<td>정확한 유리수 생성</td>
+</tr>
+<tr class="even">
+<td><code>Fraction.numerator</code> /
+<code>Fraction.denominator</code></td>
+<td>약분된 분자·분모</td>
+</tr>
+<tr class="odd">
+<td><code>Fraction.limit_denominator()</code></td>
+<td>제한된 분모의 근사값</td>
+</tr>
+<tr class="even">
+<td><code>numpy.finfo()</code></td>
+<td>배열 부동소수점 dtype의 한계</td>
+</tr>
+<tr class="odd">
+<td><code>numpy.sum(..., dtype=...)</code></td>
+<td>누산 dtype 지정</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="문제-해결-및-학습-과제">9. 문제 해결 및 학습 과제</h2>
+<h3 id="문제-해결-순서">9.1 문제 해결 순서</h3>
+<p>예상 결과와 다른 숫자를 만났다면 먼저 입력 문자열과 단위, dtype,
+NaN/inf 여부를 확인한다. 다음으로 정확한 참조값을 작은 데이터에서
+계산하고 절대·상대 오차를 구한다. 큰 값과 작은 값이 혼합되는지, 가까운
+두 수를 빼는지, exp나 제곱에서 표현 범위를 넘는지 살핀다. 알고리즘과
+정밀도를 각각 바꾸어 비교한다. 마지막으로 실행 환경 및 연산 순서가
+결과에 미치는 영향을 확인한다. 처음부터 소수 자릿수를 무작정 늘리거나
+허용 오차를 느슨하게 하지 않는다.</p>
+<h3 id="직접-실험하기">9.2 직접 실험하기</h3>
+<ol type="1">
+<li><code>math.nextafter</code>로 1.0에서 양방향으로 세 번 이동하여
+간격을 비교한다. 2.0에서도 반복한다.</li>
+<li>Decimal의 precision을 6, 12, 30으로 바꾸어 1/7의 계산 결과와 Inexact
+flag를 비교한다.</li>
+<li>세 번의 희석을 Fraction과 float로 계산하고, Fraction(float 결과)와
+정확한 비율 사이의 차이를 조사한다.</li>
+<li>합산 예제에 큰 양·음의 값과 작은 값의 순서를 여러 가지로 넣는다.
+단순 합산, Kahan, sum, fsum을 정확한 유리수 합과 비교한다.</li>
+<li><code>sqrt(1+x)-1</code>의 x를 10의 음의 거듭제곱으로 바꾸어 오차가
+증가하는 구간을 조사한다.</li>
+<li>종합 실습에 NaN, blank보다 작은 값, 소수 자릿수가 더 많은 값을
+추가하고 입력 검증과 계산 오차 기준을 구분한다.</li>
+<li>Chemistry: 흡광도 차분, Physics: 센서 baseline 보정, Materials
+Science: 두 유사 에너지의 차이 중 하나를 선택해 조건수와 안정성의
+관점에서 분석한다.</li>
+</ol>
+<h3 id="faq">9.3 FAQ</h3>
+<p><strong>Q1. float 대신 무조건 Decimal을 쓰면 안전한가?</strong>
+아니다. 십진 계약에는 유용하지만 context에 의해 연산이 반올림될 수 있고
+과학 배열 연산의 성능과 호환성이 다르다.</p>
+<p><strong>Q2. 소수점 아래 15자리까지 표시하면 정확한가?</strong> 표시
+자릿수와 실제 정확성은 다르다. binary64의 유효 정밀도와 측정 불확실성 및
+알고리즘 오차를 구분한다.</p>
+<p><strong>Q3. 같은 seed로 GPU 계산을 반복하면 항상 같아지는가?</strong>
+난수 조건의 일부를 통제하는 것이며 병렬 reduction, 커널 및 환경의
+차이까지 통제하지는 않는다.</p>
+<p><strong>Q4. epsilon을 모든 테스트에 사용하면 되는가?</strong> 아니다.
+비교 대상의 크기, 단위 및 검증 목적에 맞는 절대·상대 허용 오차가
+필요하다.</p>
+<h2 id="knowledge-guide">10. Knowledge Guide</h2>
+<ul>
+<li><a href="https://docs.python.org/3.13/tutorial/floatingpoint.html">Python
+3.13 — Floating-Point Arithmetic: Issues and Limitations</a>: 표현
+오차와 실제 Python 예제의 출발점.</li>
+<li><a href="https://docs.python.org/3.13/library/sys.html#sys.float_info">Python
+3.13 — sys.float_info</a>: 환경의 float 표현 특성.</li>
+<li><a href="https://docs.python.org/3.13/library/math.html">Python 3.13
+— math</a>: 안정적인 함수, 비교, FMA 및 특수값.</li>
+<li><a href="https://docs.python.org/3.13/library/decimal.html">Python
+3.13 — decimal</a>: context, rounding, signal, trap의 상세 계약.</li>
+<li><a href="https://docs.python.org/3.13/library/fractions.html">Python
+3.13 — fractions</a>: 정확한 유리수와 근사.</li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.finfo.html">NumPy
+— finfo</a>: dtype별 표현의 한계.</li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.sum.html">NumPy
+— sum</a>: 배열 합산의 dtype 및 정확도.</li>
+<li><a href="https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html">Goldberg
+— What Every Computer Scientist Should Know About Floating-Point
+Arithmetic</a>: 표현 오차와 수치 계산의 이론적 배경.</li>
+<li><a href="https://standards.ieee.org/standard/754-2019.html">IEEE 754
+standard</a>: 부동소수점 표준의 원전(접근 조건 확인 필요).</li>
+</ul>
+<p><strong>연결 학습:</strong> I.03 Numbers &amp; Operators, III.03
+Binary Data, Archives &amp; Compression, IV.03 Testing &amp; Validation,
+IV.05 Performance &amp; Profiling, IV.07 Compatibility &amp; Migration.
+다음 VI.02 Mathematical &amp; Statistical Computing에서 실제 수학·통계
+함수와 알고리즘을 확장한다. VI.03은 배열 메모리와 dtype, VI.04는 단위와
+결측의 데이터 계약, VI.05는 가속 계산을 다룬다.</p>
+<h2 id="추가-검토-및-실행-실험-2026-12-09-재구성본">추가 검토 및 실행
+실험 — 2026-12-09 재구성본</h2>
+<h3 id="vi01-e-r01">수치 판정 경계의 회귀 테스트</h3>
+<p>nextafter로 인접한 표현 가능 값을 생성해 QC 경계 구현을 검증한다. 0.5
+아래와 위의 간격은 서로 다르다. 수치 허용 오차, 판정 경계, 측정
+불확실성, 과학적 타당성은 구분해야 한다. 합성 기준값은 실제 생물학적
+규격이 아니다.</p>
+<p><strong>재구성 실행 예제 VI01-E-R01</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">classify</span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="n">upper</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">and</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">upper</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="s1">'INVALID'</span>
+    <span class="k">return</span> <span class="s1">'PASS'</span> <span class="k">if</span> <span class="n">value</span><span class="o">&lt;=</span><span class="n">upper</span> <span class="k">else</span> <span class="s1">'FAIL'</span>
+<span class="n">upper</span><span class="o">=</span><span class="mf">0.5</span>
+<span class="n">cases</span><span class="o">=</span><span class="p">[(</span><span class="n">math</span><span class="o">.</span><span class="n">nextafter</span><span class="p">(</span><span class="n">upper</span><span class="p">,</span><span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">),</span><span class="s1">'PASS'</span><span class="p">),(</span><span class="n">upper</span><span class="p">,</span><span class="s1">'PASS'</span><span class="p">),(</span><span class="n">math</span><span class="o">.</span><span class="n">nextafter</span><span class="p">(</span><span class="n">upper</span><span class="p">,</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">),</span><span class="s1">'FAIL'</span><span class="p">),(</span><span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span><span class="s1">'INVALID'</span><span class="p">),(</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span><span class="s1">'INVALID'</span><span class="p">),(</span><span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span><span class="s1">'INVALID'</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">value</span><span class="p">,</span><span class="n">expected</span> <span class="ow">in</span> <span class="n">cases</span><span class="p">:</span>
+    <span class="n">actual</span><span class="o">=</span><span class="n">classify</span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="n">upper</span><span class="p">);</span> <span class="k">assert</span> <span class="n">actual</span><span class="o">==</span><span class="n">expected</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">value</span><span class="p">),</span><span class="n">actual</span><span class="p">)</span></code></pre>
+<p><a href="../code/VI01-E-R01.py">프로그램 파일</a></p>
+<p>이번 재구성 환경의 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.49999999999999994 PASS
+0.5 PASS
+0.5000000000000001 FAIL
+nan INVALID
+inf INVALID
+-inf INVALID</code></pre>
+<p>공식 문서 참고: <a href="https://docs.python.org/3.13/library/math.html#math.nextafter">관련
+기술 문서</a>.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="../specialized/additional-standard-library-topics.html">← Previous: V.06 Additional Standard Library Topics</a><a href="mathematical-statistical-computing.html">Next →: VI.02 Mathematical &amp; Statistical Computing</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

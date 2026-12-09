@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>V.06 Additional
+Standard Library Topics</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Specialized Python › V.06</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-계산-프로그램을-다른-연구자도-사용할-수-있게-하려면">1.
+들어가며 — 계산 프로그램을 다른 연구자도 사용할 수 있게 하려면?</a></li><li class="h2"><a href="#v.06.01-gui-그래픽-사용자-인터페이스">2. V.06.01 GUI — 그래픽
+사용자 인터페이스</a></li><li class="h3"><a href="#명령행-프로그램과-이벤트-기반-프로그램">2.1 명령행 프로그램과
+이벤트 기반 프로그램</a></li><li class="h3"><a href="#위젯-컨테이너-레이아웃">2.2 위젯, 컨테이너, 레이아웃</a></li><li class="h3"><a href="#이벤트-루프를-막지-않는-설계">2.3 이벤트 루프를 막지 않는
+설계</a></li><li class="h3"><a href="#백그라운드-작업과-gui-스레드">2.4 백그라운드 작업과 GUI
+스레드</a></li><li class="h3"><a href="#연구-gui의-도구-선택">2.5 연구 GUI의 도구 선택</a></li><li class="h2"><a href="#v.06.02-gettext-internationalization">3. V.06.02 gettext /
+Internationalization</a></li><li class="h3"><a href="#국제화와-지역화">3.1 국제화와 지역화</a></li><li class="h3"><a href="#gettext의-기본-구조">3.2 gettext의 기본 구조</a></li><li class="h3"><a href="#복수형과-문맥">3.3 복수형과 문맥</a></li><li class="h3"><a href="#지역별-표시와-연구-데이터의-의미">3.4 지역별 표시와 연구
+데이터의 의미</a></li><li class="h2"><a href="#v.06.03-platform-specific-apis">4. V.06.03 Platform-specific
+APIs</a></li><li class="h3"><a href="#공통-인터페이스와-플랫폼별-기능">4.1 공통 인터페이스와 플랫폼별
+기능</a></li><li class="h3"><a href="#플랫폼별-api의-목적">4.2 플랫폼별 API의 목적</a></li><li class="h3"><a href="#파일-잠금과-자원-소유권">4.3 파일 잠금과 자원 소유권</a></li><li class="h2"><a href="#v.06.04-additional-library-inventory">5. V.06.04 Additional
+Library Inventory</a></li><li class="h3"><a href="#표준-라이브러리의-지식-지도">5.1 표준 라이브러리의 지식
+지도</a></li><li class="h3"><a href="#작은-도구의-조합">5.2 작은 도구의 조합</a></li><li class="h3"><a href="#모듈-선택의-기준">5.3 모듈 선택의 기준</a></li><li class="h2"><a href="#종합-실습-다국어-od600-검토-도구">6. 종합 실습 — 다국어 OD600
+검토 도구</a></li><li class="h3"><a href="#요구사항과-계산-계약">6.1 요구사항과 계산 계약</a></li><li class="h3"><a href="#실행-프로그램">6.2 실행 프로그램</a></li><li class="h3"><a href="#검증-결과-및-한계">6.3 검증 결과 및 한계</a></li><li class="h2"><a href="#quick-reference">7. Quick Reference</a></li><li class="h2"><a href="#학습-과제-및-knowledge-guide">8. 학습 과제 및 Knowledge
+Guide</a></li><li class="h3"><a href="#학습-과제">8.1 학습 과제</a></li><li class="h3"><a href="#knowledge-guide">8.2 Knowledge Guide</a></li><li class="h2"><a href="#faq">9. FAQ</a></li><li class="h3"><a href="#q1.-tkinter는-반드시-설치되어-있는가">Q1. Tkinter는 반드시
+설치되어 있는가?</a></li><li class="h3"><a href="#q2.-gui에-계산-함수를-직접-작성해도-되는가">Q2. GUI에 계산
+함수를 직접 작성해도 되는가?</a></li><li class="h3"><a href="#q3.-after는-백그라운드-스레드를-생성하는가">Q3. after는
+백그라운드 스레드를 생성하는가?</a></li><li class="h3"><a href="#q4.-gettext가-연구-데이터의-숫자-형식도-자동-변환하는가">Q4.
+gettext가 연구 데이터의 숫자 형식도 자동 변환하는가?</a></li><li class="h3"><a href="#q5.-linux에서-windows-전용-모듈을-설치하면-사용할-수-있는가">Q5.
+Linux에서 Windows 전용 모듈을 설치하면 사용할 수 있는가?</a></li><li class="h3"><a href="#q6.-표준-라이브러리-목록-전체를-암기해야-하는가">Q6. 표준
+라이브러리 목록 전체를 암기해야 하는가?</a></li><li class="h3"><a href="#q7.-part-v-다음에는-무엇을-학습하는가">Q7. Part V 다음에는
+무엇을 학습하는가?</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">V.06 · Specialized Python · Python 3.13</div><h1 id="v.06-additional-standard-library-topics">V.06 Additional
+Standard Library Topics</h1>
+<p>Python 3.13 · Specialized Python · 개별 심화 원고 v2.0</p>
+<h2 id="들어가며-계산-프로그램을-다른-연구자도-사용할-수-있게-하려면">1.
+들어가며 — 계산 프로그램을 다른 연구자도 사용할 수 있게 하려면?</h2>
+<p>연구자가 작성한 OD600 보정 함수는 정확한 계산을 수행할 수 있다.
+그러나 동료가 매번 소스 코드를 열어 숫자를 바꾸고 실행해야 한다면,
+기능이 정확하더라도 사용하기 불편하다. 작은 입력 화면과 결과 표시 기능을
+추가하면 연구자는 계산 자체에 집중할 수 있다. 또 다른 연구실에서 영어로
+사용하거나, Windows와 Linux 환경에서 동일한 계산을 실행할 수 있다면 활용
+범위는 더 넓어진다.</p>
+<p>이번 장은 이러한 문제를 해결하는 데 유용한 표준 라이브러리를
+살펴본다. 표준 라이브러리는 모든 분야에서 가장 좋은 도구를 제공한다는
+의미가 아니다. Python과 함께 제공되는 공통 기반이며, 일부 모듈은
+운영체제나 설치 옵션에 따라 사용할 수 없다. Python 표준 라이브러리
+전체의 검색 색인은 Part VII에서 다룬다.</p>
+<blockquote>
+<p><strong>학습 목표</strong> — GUI의 이벤트 기반 실행, 국제화와 지역화,
+플랫폼별 기능의 탐지와 분리, 추가 라이브러리의 선택 기준을 이해한다.
+계산 로직을 화면이나 운영체제에 종속시키지 않는 작은 연구 프로그램을
+구현한다.</p>
+</blockquote>
+<h2 id="v.06.01-gui-그래픽-사용자-인터페이스">2. V.06.01 GUI — 그래픽
+사용자 인터페이스</h2>
+<h3 id="명령행-프로그램과-이벤트-기반-프로그램">2.1 명령행 프로그램과
+이벤트 기반 프로그램</h3>
+<p>명령행 프로그램은 일반적으로 입력을 읽고 계산하고 결과를 출력한 뒤
+종료한다. GUI에서는 창이 열린 상태에서 사용자가 버튼을 누르거나 값을
+입력하거나 창을 닫는 사건(Event)을 기다린다. 운영체제와 GUI 라이브러리는
+이러한 사건을 전달하며, 프로그램은 등록한 콜백(Callback)을 호출한다.
+실행 순서가 소스 코드에만 정해져 있는 것이 아니라 사건의 발생 순서에
+의해 결정되는 것이다.</p>
+<p>Tkinter는 Python에서 Tcl/Tk를 이용하는 표준 인터페이스이다.
+<code>tkinter</code>는 기본 위젯과 창 관리를, <code>tkinter.ttk</code>는
+테마 기반 위젯을 제공한다. 설치에 따라 Tcl/Tk 지원이 빠져 있을 수 있다.
+Windows에서 <code>py -3.13 -m tkinter</code>, Linux에서
+<code>python3.13 -m tkinter</code>를 실행하여 시험 창이 열리는지
+확인한다. import 성공과 실제 디스플레이 연결 성공은 다른 검사이다.
+서버에 화면이 없으면 가상 디스플레이나 별도의 GUI 실행 환경이
+필요하다.</p>
+<figure>
+<img alt="그림 V06-F01. GUI 이벤트 흐름" src="../figures/V06-F01.svg"/>
+<figcaption aria-hidden="true">그림 V06-F01. GUI 이벤트
+흐름</figcaption>
+<p class="figure-zoom"><a href="../figures/V06-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="위젯-컨테이너-레이아웃">2.2 위젯, 컨테이너, 레이아웃</h3>
+<p>창을 구성하는 버튼, 입력 칸, 라벨 등을 위젯(Widget)이라 한다. 위젯의
+생성과 배치는 별도 작업이다. <code>Tk()</code>로 루트 창을 만들고
+<code>Frame</code> 내부에 관련 위젯을 묶는다. <code>pack()</code>은
+순차적인 배치에 편리하며, <code>grid()</code>는 행과 열이 있는 입력
+양식에 적합하다. <code>place()</code>는 지정 위치에 배치하지만 화면
+크기와 글자 크기 변화에 대응하기 어렵다. 같은 부모 컨테이너에 pack과
+grid를 혼용하지 않는다. 서로 다른 Frame에는 각각 다른 배치 관리자를
+사용할 수 있다.</p>
+<figure>
+<img alt="그림 V06-F02. 위젯 트리와 레이아웃" src="../figures/V06-F02.svg"/>
+<figcaption aria-hidden="true">그림 V06-F02. 위젯 트리와
+레이아웃</figcaption>
+<p class="figure-zoom"><a href="../figures/V06-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><code>StringVar</code>나 <code>IntVar</code>는 Tk가 관리하는 변수와
+Python 측의 연결을 제공한다. 일반 Python 변수의 대입을 GUI가 자동으로
+관찰하는 것은 아니다. <code>textvariable</code>로 위젯과 연결하고
+<code>get()</code> 및 <code>set()</code>으로 값을 읽고 변경한다.
+<code>command</code>에는 호출 결과가 아니라 호출할 함수 객체를 전달한다.
+<code>command=calculate()</code>라고 쓰면 위젯 생성 시점에 함수가
+실행되어 버린다.</p>
+<p><strong>실행 예제 V06-E01 — Tkinter 위젯과 이벤트</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">tkinter</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tk</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tkinter</span><span class="w"> </span><span class="kn">import</span> <span class="n">ttk</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">root</span> <span class="o">=</span> <span class="n">tk</span><span class="o">.</span><span class="n">Tk</span><span class="p">()</span>
+<span class="n">root</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">'Counter'</span><span class="p">)</span>
+<span class="n">value</span> <span class="o">=</span> <span class="n">tk</span><span class="o">.</span><span class="n">IntVar</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ttk</span><span class="o">.</span><span class="n">Label</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">textvariable</span><span class="o">=</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="n">padx</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">pady</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">button</span> <span class="o">=</span> <span class="n">ttk</span><span class="o">.</span><span class="n">Button</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="s1">'Count'</span><span class="p">,</span> <span class="n">command</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">value</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">get</span><span class="p">()</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">button</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="n">padx</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">pady</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test</span><span class="p">():</span>
+    <span class="n">button</span><span class="o">.</span><span class="n">invoke</span><span class="p">()</span>
+    <span class="n">button</span><span class="o">.</span><span class="n">invoke</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">value</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="o">==</span> <span class="mi">2</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'button callback:'</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">get</span><span class="p">())</span>
+    <span class="n">root</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+<span class="k">if</span> <span class="s1">'--test'</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">:</span>
+    <span class="n">root</span><span class="o">.</span><span class="n">after</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="n">test</span><span class="p">)</span>
+<span class="n">root</span><span class="o">.</span><span class="n">mainloop</span><span class="p">()</span></code></pre>
+<p>실제 실행 결과 (Linux, Xvfb, <code>--test</code>):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>button callback: 2</code></pre>
+<h3 id="이벤트-루프를-막지-않는-설계">2.3 이벤트 루프를 막지 않는
+설계</h3>
+<p><code>mainloop()</code>가 실행 중일 때 Tk는 입력 사건과 화면 갱신을
+처리한다. 버튼의 콜백이 몇 초 동안 파일을 읽거나 반복 계산을 수행하면
+그동안 다른 이벤트에 응답하기 어려워진다. 화면이 멈췄다고 해서 반드시
+계산이 실패한 것은 아니다. 이벤트 처리가 지연된 상태일 수 있다.</p>
+<p><code>after(ms, callback)</code>은 지정 시간이 지난 뒤 실행 가능한
+시점에 콜백을 예약한다. 정밀한 실시간 제어 타이머가 아니며, 이벤트
+루프가 바쁘면 호출이 늦어질 수 있다. 긴 작업을 작은 단위로 나눌 수
+있다면 after로 다음 작업을 예약하는 방법이 유용하다. 반복 예약을
+중단하려면 반환된 예약 ID를 저장하고 <code>after_cancel()</code>을
+사용한다. 창이 파괴된 뒤 예약된 콜백이 위젯에 접근하지 않도록 종료
+정책도 설계한다.</p>
+<p><strong>실행 예제 V06-E02 — 이벤트 루프와 after 예약</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">tkinter</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tk</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tkinter</span><span class="w"> </span><span class="kn">import</span> <span class="n">ttk</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">root</span> <span class="o">=</span> <span class="n">tk</span><span class="o">.</span><span class="n">Tk</span><span class="p">()</span>
+<span class="n">label</span> <span class="o">=</span> <span class="n">ttk</span><span class="o">.</span><span class="n">Label</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="s1">'0'</span><span class="p">)</span>
+<span class="n">label</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="n">padx</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span><span class="n">pady</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">tick</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">count</span>
+    <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="n">label</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">count</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">count</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">:</span>
+        <span class="n">root</span><span class="o">.</span><span class="n">after</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="n">tick</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="s1">'--test'</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">label</span><span class="o">.</span><span class="n">cget</span><span class="p">(</span><span class="s1">'text'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'5'</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'scheduled callbacks:'</span><span class="p">,</span> <span class="n">count</span><span class="p">)</span>
+        <span class="n">root</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+<span class="n">root</span><span class="o">.</span><span class="n">after</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="n">tick</span><span class="p">)</span>
+<span class="n">root</span><span class="o">.</span><span class="n">mainloop</span><span class="p">()</span></code></pre>
+<p>실제 실행 결과 (Linux, Xvfb, <code>--test</code>):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>scheduled callbacks: 5</code></pre>
+<h3 id="백그라운드-작업과-gui-스레드">2.4 백그라운드 작업과 GUI
+스레드</h3>
+<p>큰 CSV 읽기, 네트워크 요청, 현미경 영상 분석 등의 작업은 GUI를 생성한
+스레드에서 직접 오래 수행하지 않는 것이 바람직하다. Python의 스레드와
+Tcl/Tk의 스레드 모델은 다르며 일부 호출이 다른 스레드에서 중계될 수
+있지만, 실습에서는 모든 위젯 변경을 GUI 스레드로 제한한다. 작업 스레드는
+결과나 오류를 큐에 넣고, GUI 스레드는 <code>after()</code>로 큐를
+확인한다. 이 설계는 구현을 이해하고 검증하기도 쉽다.</p>
+<figure>
+<img alt="그림 V06-F03. GUI와 계산 스레드의 분리" src="../figures/V06-F03.svg"/>
+<figcaption aria-hidden="true">그림 V06-F03. GUI와 계산 스레드의
+분리</figcaption>
+<p class="figure-zoom"><a href="../figures/V06-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 V06-E03 — 작업 스레드와 GUI 메시지 큐</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">tkinter</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tk</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tkinter</span><span class="w"> </span><span class="kn">import</span> <span class="n">ttk</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">threading</span><span class="w"> </span><span class="kn">import</span> <span class="n">Thread</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">queue</span><span class="w"> </span><span class="kn">import</span> <span class="n">Queue</span><span class="p">,</span> <span class="n">Empty</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">sleep</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">root</span> <span class="o">=</span> <span class="n">tk</span><span class="o">.</span><span class="n">Tk</span><span class="p">()</span>
+<span class="n">label</span> <span class="o">=</span> <span class="n">ttk</span><span class="o">.</span><span class="n">Label</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="s1">'Ready'</span><span class="p">)</span>
+<span class="n">label</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="n">padx</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span><span class="n">pady</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">queue</span> <span class="o">=</span> <span class="n">Queue</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">worker</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>  <span class="c1"># 장시간 계산을 대신하는 모의 작업</span>
+        <span class="n">queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s1">'ok'</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">))))</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="n">queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s1">'error'</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">)))</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">poll</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">status</span><span class="p">,</span> <span class="n">result</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">get_nowait</span><span class="p">()</span>
+    <span class="k">except</span> <span class="n">Empty</span><span class="p">:</span>
+        <span class="n">root</span><span class="o">.</span><span class="n">after</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">poll</span><span class="p">)</span>
+        <span class="k">return</span>
+    <span class="n">label</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s1">'--test'</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">status</span> <span class="o">==</span> <span class="s1">'ok'</span> <span class="ow">and</span> <span class="n">result</span> <span class="o">==</span> <span class="mi">499500</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">label</span><span class="o">.</span><span class="n">cget</span><span class="p">(</span><span class="s1">'text'</span><span class="p">))</span>
+        <span class="n">root</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+<span class="n">thread</span> <span class="o">=</span> <span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">worker</span><span class="p">)</span>
+<span class="n">thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="n">root</span><span class="o">.</span><span class="n">after</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">poll</span><span class="p">)</span>
+<span class="n">root</span><span class="o">.</span><span class="n">mainloop</span><span class="p">()</span>
+<span class="n">thread</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>  <span class="c1"># 이 유한한 모의 작업만 대상으로 함</span></code></pre>
+<p>실제 실행 결과 (Linux, Xvfb, <code>--test</code>):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>ok: 499500</code></pre>
+<blockquote>
+<p><strong>주의 — 스레드와 성능</strong>: 스레드 사용은 응답성을 개선할
+수 있지만 CPU 계산의 자동 병렬 가속을 의미하지 않는다. 일반 CPython
+3.13의 GIL과 네이티브 계산 라이브러리의 실행 방식은 III.08 및 IV.05를
+참고한다. 실제 장시간 작업은 취소 신호, 오류 보고, 종료 순서를 구현해야
+한다. 이 예제는 유한한 모의 작업에 한정한다.</p>
+</blockquote>
+<h3 id="연구-gui의-도구-선택">2.5 연구 GUI의 도구 선택</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>도구</th>
+<th>적합한 활용</th>
+<th>고려 사항</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tkinter/ttk</td>
+<td>소규모 로컬 입력·검토 도구</td>
+<td>Tcl/Tk 설치, 복잡한 시각화의 한계</td>
+</tr>
+<tr class="even">
+<td>PySide/PyQt</td>
+<td>복잡한 데스크톱 응용</td>
+<td>외부 패키지, 배포 및 라이선스</td>
+</tr>
+<tr class="odd">
+<td>Jupyter widgets</td>
+<td>탐색적 연구·교육</td>
+<td>Notebook 실행 환경</td>
+</tr>
+<tr class="even">
+<td>웹 기반 GUI</td>
+<td>여러 사용자의 원격 접근</td>
+<td>서버 운영, 인증·보안</td>
+</tr>
+<tr class="odd">
+<td>CLI</td>
+<td>자동화·배치 처리</td>
+<td>명령행 사용 능력</td>
+</tr>
+</tbody>
+</table></div>
+<p>외부 라이브러리는 선택 안내이며 이 장에서 실행하지 않는다. 연구
+도구는 GUI와 CLI가 동일한 계산 모듈을 호출할 수 있도록 설계하는 편이
+좋다. GUI 자체는 모델이나 계산의 정확성을 보장하지 않는다. IV.03과
+IV.06의 검증 및 모듈 경계 원칙이 적용된다.</p>
+<h2 id="v.06.02-gettext-internationalization">3. V.06.02 gettext /
+Internationalization</h2>
+<h3 id="국제화와-지역화">3.1 국제화와 지역화</h3>
+<p>국제화(Internationalization, i18n)는 소프트웨어가 여러 언어와 지역
+규칙을 수용할 수 있도록 구조를 준비하는 작업이다. 지역화(Localization,
+l10n)는 준비된 구조를 이용해 특정 언어와 지역에 맞는 표현을 만드는
+작업이다. 번역은 지역화의 일부이다. 날짜, 숫자, 통화, 정렬 규칙, 글꼴,
+문자 방향 및 레이아웃도 영향을 받는다.</p>
+<p>예를 들어 연구 데이터의 QC 코드를 <code>QC_REVIEW</code>로 저장하고
+화면에서는 ‘품질 검토 필요’ 또는 ’Review required’로 표현한다. 저장 코드
+자체를 번역하면 데이터베이스 조회 및 다른 시스템과의 교환이
+불안정해진다. 반대로 화면에만 고정 코드를 보여 주면 사용성이 떨어질 수
+있다. 계산 결과와 표시 문자열을 분리하면 이 문제를 해결할 수 있다.</p>
+<h3 id="gettext의-기본-구조">3.2 gettext의 기본 구조</h3>
+<p><code>gettext</code>는 원문 메시지 식별자(msgid)를 번역문(msgstr)에
+대응시키는 기능을 제공한다. Python 코드에서
+<code>_ = translation.gettext</code>처럼 해당 번역 객체의 메서드를 짧은
+이름으로 사용할 수 있다. <code>_</code>는 특별한 Python 문법이 아니라
+관례이다. 여러 언어를 동시에 사용하는 프로그램에서는 전역 builtins에
+<code>_</code>를 설치하기보다 화면이나 요청마다 적절한 번역 객체를
+선택하는 편이 안전하다.</p>
+<p>카탈로그는 일반적으로 POT 템플릿을 만들고 언어별 PO 파일에 번역을
+작성한 뒤 MO 바이너리로 컴파일한다. <code>gettext.translation()</code>의
+기본 경로 구조는 <code>localedir/언어/LC_MESSAGES/domain.mo</code>이다.
+예를 들어 <code>locale/ko/LC_MESSAGES/odlab.mo</code>와
+<code>locale/en/LC_MESSAGES/odlab.mo</code>를 둘 수 있다. GNU gettext의
+xgettext와 msgfmt는 Python 표준 라이브러리 자체의 API가 아닌 별도 제작
+도구이다.</p>
+<figure>
+<img alt="그림 V06-F04. 번역 카탈로그의 제작 및 실행" src="../figures/V06-F04.svg"/>
+<figcaption aria-hidden="true">그림 V06-F04. 번역 카탈로그의 제작 및
+실행</figcaption>
+<p class="figure-zoom"><a href="../figures/V06-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>카탈로그가 없을 때 <code>fallback=True</code>를 지정하면 원문을
+사용하는 번역 객체가 반환될 수 있다. 번역 누락을 허용하는 배포
+정책에서는 유용하지만, 반드시 번역되어야 하는 사용자 화면을 검증할 때는
+누락이 숨겨지지 않도록 별도의 검사를 수행한다.</p>
+<p><strong>실행 예제 V06-E04 — gettext 기본 번역 및
+fallback</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">gettext</span>
+<span class="n">tr</span> <span class="o">=</span> <span class="n">gettext</span><span class="o">.</span><span class="n">translation</span><span class="p">(</span><span class="s1">'odlab'</span><span class="p">,</span> <span class="n">localedir</span><span class="o">=</span><span class="s1">'nonexistent_demo_locale'</span><span class="p">,</span>
+                         <span class="n">languages</span><span class="o">=</span><span class="p">[</span><span class="s1">'ko'</span><span class="p">],</span> <span class="n">fallback</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">tr</span><span class="o">.</span><span class="n">gettext</span><span class="p">(</span><span class="s1">'Ready'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'Ready'</span>
+<span class="k">assert</span> <span class="n">tr</span><span class="o">.</span><span class="n">ngettext</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1"> sample'</span><span class="p">,</span> <span class="s1">'</span><span class="si">%d</span><span class="s1"> samples'</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="s1">'2 samples'</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">tr</span><span class="o">.</span><span class="n">gettext</span><span class="p">(</span><span class="s1">'Ready'</span><span class="p">),</span> <span class="n">tr</span><span class="o">.</span><span class="n">ngettext</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1"> sample'</span><span class="p">,</span><span class="s1">'</span><span class="si">%d</span><span class="s1"> samples'</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span><span class="p">)</span></code></pre>
+<p>실제 실행 결과 (Linux):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>Ready 2 samples</code></pre>
+<h3 id="복수형과-문맥">3.3 복수형과 문맥</h3>
+<p>영어에서는 one sample과 two samples의 형태가 다르다. 언어마다 복수형
+규칙이 다르므로 단순히 숫자가 1인가를 검사해서 모든 언어의 문장을 만드는
+방식은 적절하지 않다. <code>ngettext(singular, plural, n)</code>은 번역
+카탈로그에 정의된 복수형 규칙을 활용한다.
+<code>pgettext(context, message)</code>는 같은 원문이라도 문맥이 다른
+번역을 선택하게 해 준다. 예를 들어 Open이 파일 열기 동작인지 열린
+상태인지 구분할 수 있다.</p>
+<p>번역 대상 문장 전체를 msgid로 유지하고 변하는 숫자나 시료 이름은 번역
+후 삽입한다. 번역 전에 f-string으로 숫자를 넣으면 매번 다른 msgid가 되어
+번역을 찾기 어렵다. 번역문이 자리표시자와 호환되는지 테스트한다. 다음은
+실제 GNU MO 형식의 바이트를 생성하여 읽는 작은 실험이다. 일반
+프로젝트에서 MO 포맷을 직접 구현할 필요는 없으며, 공식 gettext 도구를
+사용하는 것이 바람직하다.</p>
+<p><strong>실행 예제 V06-E05 — 실제 GNU MO 번역 카탈로그</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">gettext</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="c1"># 교육용 최소 MO 생성기: little-endian, UTF-8, 정렬된 msgid.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_mo</span><span class="p">(</span><span class="n">messages</span><span class="p">):</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">),</span> <span class="n">v</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">))</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span><span class="n">v</span> <span class="ow">in</span> <span class="n">messages</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span>
+    <span class="n">offset</span> <span class="o">=</span> <span class="mi">28</span> <span class="o">+</span> <span class="mi">16</span><span class="o">*</span><span class="n">n</span>
+    <span class="n">originals</span><span class="p">,</span> <span class="n">translations</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">table</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="n">originals</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">translations</span><span class="p">)]:</span>
+        <span class="k">for</span> <span class="n">pair</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">pair</span><span class="p">[</span><span class="n">column</span><span class="p">]</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">),</span> <span class="n">offset</span><span class="o">+</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)))</span>
+            <span class="n">data</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">value</span><span class="o">+</span><span class="sa">b</span><span class="s1">'</span><span class="se">\0</span><span class="s1">'</span><span class="p">)</span>
+    <span class="n">header</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s1">'&lt;7I'</span><span class="p">,</span> <span class="mh">0x950412de</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">28</span><span class="o">+</span><span class="mi">8</span><span class="o">*</span><span class="n">n</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">header</span> <span class="o">+</span> <span class="sa">b</span><span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s1">'&lt;2I'</span><span class="p">,</span><span class="o">*</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">originals</span><span class="o">+</span><span class="n">translations</span><span class="p">)</span> <span class="o">+</span> <span class="n">data</span>
+<span class="n">messages</span> <span class="o">=</span> <span class="p">{</span><span class="s1">''</span><span class="p">:</span> <span class="s1">'Content-Type: text/plain; charset=UTF-8</span><span class="se">\n</span><span class="s1">Plural-Forms: nplurals=1; plural=0;</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span>
+            <span class="s1">'Ready'</span><span class="p">:</span> <span class="s1">'준비'</span><span class="p">,</span> <span class="s1">'</span><span class="si">%d</span><span class="s1"> sample</span><span class="se">\0</span><span class="si">%d</span><span class="s1"> samples'</span><span class="p">:</span> <span class="s1">'시료 </span><span class="si">%d</span><span class="s1">개'</span><span class="p">}</span>
+<span class="n">tr</span> <span class="o">=</span> <span class="n">gettext</span><span class="o">.</span><span class="n">GNUTranslations</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">make_mo</span><span class="p">(</span><span class="n">messages</span><span class="p">)))</span>
+<span class="k">assert</span> <span class="n">tr</span><span class="o">.</span><span class="n">gettext</span><span class="p">(</span><span class="s1">'Ready'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'준비'</span>
+<span class="k">assert</span> <span class="n">tr</span><span class="o">.</span><span class="n">ngettext</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1"> sample'</span><span class="p">,</span><span class="s1">'</span><span class="si">%d</span><span class="s1"> samples'</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="s1">'시료 2개'</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">tr</span><span class="o">.</span><span class="n">gettext</span><span class="p">(</span><span class="s1">'Ready'</span><span class="p">),</span> <span class="n">tr</span><span class="o">.</span><span class="n">ngettext</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1"> sample'</span><span class="p">,</span><span class="s1">'</span><span class="si">%d</span><span class="s1"> samples'</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span><span class="p">)</span></code></pre>
+<p>실제 실행 결과 (Linux):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>준비 시료 2개</code></pre>
+<h3 id="지역별-표시와-연구-데이터의-의미">3.4 지역별 표시와 연구
+데이터의 의미</h3>
+<p>같은 숫자 1234.50이 지역에 따라 <code>1,234.50</code>이나
+<code>1.234,50</code>으로 표시될 수 있다. 그렇다고 기계 간 교환 파일의
+숫자 문자열을 임의로 바꾸면 안 된다. 파일의 스키마와 단위, 정밀도 계약을
+먼저 정하고 사용자 표시만 지역에 맞게 변환한다. 아래 실험은 두 표시
+형태의 차이를 단순하게 재현하는 교육용 함수이며 모든 지역의 숫자 규칙을
+구현한 것이 아니다.</p>
+<figure>
+<img alt="그림 V06-F05. 표시와 데이터의 분리" src="../figures/V06-F05.svg"/>
+<figcaption aria-hidden="true">그림 V06-F05. 표시와 데이터의
+분리</figcaption>
+<p class="figure-zoom"><a href="../figures/V06-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 V06-E06 — 표시 형식과 저장 형식 분리</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span>
+<span class="n">value</span> <span class="o">=</span> <span class="n">Decimal</span><span class="p">(</span><span class="s1">'1234.50'</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">display</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">language</span><span class="p">):</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s1">,.2f</span><span class="si">}</span><span class="s1">'</span>
+    <span class="k">if</span> <span class="n">language</span> <span class="o">==</span> <span class="s1">'de'</span><span class="p">:</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="nb">str</span><span class="o">.</span><span class="n">maketrans</span><span class="p">({</span><span class="s1">','</span><span class="p">:</span> <span class="s1">'.'</span><span class="p">,</span> <span class="s1">'.'</span><span class="p">:</span> <span class="s1">','</span><span class="p">}))</span>
+    <span class="k">return</span> <span class="n">text</span>
+<span class="n">record</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s1">'value'</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">),</span> <span class="s1">'unit'</span><span class="p">:</span> <span class="s1">'OD600'</span><span class="p">})</span>
+<span class="k">assert</span> <span class="n">Decimal</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">record</span><span class="p">)[</span><span class="s1">'value'</span><span class="p">])</span> <span class="o">==</span> <span class="n">value</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">display</span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="s1">'en'</span><span class="p">),</span> <span class="n">display</span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="s1">'de'</span><span class="p">),</span> <span class="n">record</span><span class="p">)</span></code></pre>
+<p>실제 실행 결과 (Linux):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1,234.50 1.234,50 {"value": "1234.50", "unit": "OD600"}</code></pre>
+<p><code>locale.setlocale()</code>은 프로세스의 지역 설정에 영향을 미칠
+수 있고 지역 이름도 운영체제에 따라 다르다. 여러 스레드나 요청이 동시에
+서로 다른 지역 설정을 요구하는 서비스에서 매번 전역 locale을 바꾸는
+구조는 피한다. 필요하면 명시적인 지역 설정을 전달하는 외부 라이브러리를
+고려한다. 날짜 및 locale의 기본 내용은 III.06, 정확한 수치 표현은
+VI.01에서 연결한다.</p>
+<h2 id="v.06.03-platform-specific-apis">4. V.06.03 Platform-specific
+APIs</h2>
+<h3 id="공통-인터페이스와-플랫폼별-기능">4.1 공통 인터페이스와 플랫폼별
+기능</h3>
+<p>Python은 여러 운영체제에서 실행되지만 운영체제의 기능까지 동일하게
+만들지는 않는다. 파일 권한, 레지스트리, 터미널, 파일 잠금, 프로세스 자원
+제한 등의 의미는 플랫폼마다 다르다. <code>os</code>와
+<code>pathlib</code>는 공통 작업에 유용한 추상화를 제공하지만 모든
+차이를 제거하지는 않는다.</p>
+<p><code>sys.platform</code>, <code>os.name</code>,
+<code>platform.system()</code>은 실행 환경을 구분하는 데 도움이 된다.
+그러나 필요한 기능을 사용할 수 있는지 여부는 별도로 조사해야 한다.
+모듈이 탐색 가능하더라도 권한, 실행 환경, 네이티브 의존성 때문에 실제
+호출이 실패할 수 있다. 플랫폼 이름만으로 지원 여부를 단정하거나 모든
+예외를 무시해서는 안 된다.</p>
+<p><strong>실행 예제 V06-E07 — 플랫폼 및 기능 탐지</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">platform</span><span class="o">,</span><span class="w"> </span><span class="nn">importlib.util</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">(),</span> <span class="n">sys</span><span class="o">.</span><span class="n">platform</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'home:'</span><span class="p">,</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'winreg'</span><span class="p">,</span><span class="s1">'msvcrt'</span><span class="p">,</span><span class="s1">'fcntl'</span><span class="p">,</span><span class="s1">'resource'</span><span class="p">,</span><span class="s1">'tkinter'</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span></code></pre>
+<p>실제 실행 결과 (Linux):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>Linux linux posix
+home: oai
+winreg False
+msvcrt False
+fcntl True
+resource True
+tkinter True</code></pre>
+<figure>
+<img alt="그림 V06-F06. 플랫폼 기능 선택" src="../figures/V06-F06.svg"/>
+<figcaption aria-hidden="true">그림 V06-F06. 플랫폼 기능
+선택</figcaption>
+<p class="figure-zoom"><a href="../figures/V06-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="플랫폼별-api의-목적">4.2 플랫폼별 API의 목적</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>플랫폼</th>
+<th>모듈</th>
+<th>대표 기능 및 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Windows</td>
+<td><code>winreg</code></td>
+<td>레지스트리 접근; 읽기 권한과 32/64비트 뷰 고려</td>
+</tr>
+<tr class="even">
+<td>Windows</td>
+<td><code>msvcrt</code></td>
+<td>콘솔 및 파일 관련 CRT 기능; Unix API와 계약이 다름</td>
+</tr>
+<tr class="odd">
+<td>Windows</td>
+<td><code>winsound</code></td>
+<td>Windows 소리 재생 기능; 실행 환경에 의존</td>
+</tr>
+<tr class="even">
+<td>Unix 계열</td>
+<td><code>pwd</code>, <code>grp</code></td>
+<td>사용자·그룹 정보; 계정 조회 서비스에 의존</td>
+</tr>
+<tr class="odd">
+<td>Unix 계열</td>
+<td><code>fcntl</code></td>
+<td>파일 디스크립터 제어 및 잠금</td>
+</tr>
+<tr class="even">
+<td>Unix 계열</td>
+<td><code>termios</code>, <code>tty</code></td>
+<td>터미널 입출력 제어; 원래 설정 복구 필요</td>
+</tr>
+<tr class="odd">
+<td>Unix 계열</td>
+<td><code>pty</code></td>
+<td>의사 터미널; 지원 범위 확인</td>
+</tr>
+<tr class="even">
+<td>Unix 계열</td>
+<td><code>resource</code></td>
+<td>자원 사용량 및 제한; 단위와 지원 항목 확인</td>
+</tr>
+<tr class="odd">
+<td>Unix 계열</td>
+<td><code>syslog</code></td>
+<td>시스템 로그 연동; 환경별 정책 확인</td>
+</tr>
+</tbody>
+</table></div>
+<p>Windows 예제는 읽기 전용 작업으로 한정한다. 아래는 Windows 전용
+미실행 코드 스니펫이다. 레지스트리에 값을 쓰지 않으며 현재 사용자의
+Console 키에 접근할 수 있는지 확인한다. 키가 없거나 읽기 권한이 없으면
+오류가 발생할 수 있다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="c1"># CODE SNIPPET — Windows 전용, 이 환경에서는 미실행</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">winreg</span>
+<span class="k">with</span> <span class="n">winreg</span><span class="o">.</span><span class="n">OpenKey</span><span class="p">(</span><span class="n">winreg</span><span class="o">.</span><span class="n">HKEY_CURRENT_USER</span><span class="p">,</span> <span class="s1">'Console'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">winreg</span><span class="o">.</span><span class="n">KEY_READ</span><span class="p">)</span> <span class="k">as</span> <span class="n">key</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">winreg</span><span class="o">.</span><span class="n">QueryInfoKey</span><span class="p">(</span><span class="n">key</span><span class="p">))</span></code></pre>
+<p>Linux의 파일 시스템에서 파일의 논리적 길이와 디스크 할당량은 서로
+다를 수 있다. 희소 파일(Sparse File), 파일 시스템 블록 크기, 압축 등의
+영향이 있기 때문이다. <code>st_blocks</code>가 제공되는 환경에서는
+512바이트 단위의 할당량 정보를 활용할 수 있다. 해당 정보가 없다면 0으로
+위장하지 말고 미지원 상태를 명시한다.</p>
+<p><strong>실행 예제 V06-E08 — 읽기 전용 플랫폼 어댑터</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">allocated_file_size</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="n">st</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span>
+    <span class="n">blocks</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">st</span><span class="p">,</span> <span class="s1">'st_blocks'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">blocks</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">blocks</span> <span class="o">*</span> <span class="mi">512</span>
+<span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s1">'record.txt'</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s1">'OD600'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span> <span class="o">==</span> <span class="mi">5</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'logical bytes:'</span><span class="p">,</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'allocated bytes (if available):'</span><span class="p">,</span> <span class="n">allocated_file_size</span><span class="p">(</span><span class="n">path</span><span class="p">))</span></code></pre>
+<p>실제 실행 결과 (Linux):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>logical bytes: 5
+allocated bytes (if available): 4096</code></pre>
+<h3 id="파일-잠금과-자원-소유권">4.3 파일 잠금과 자원 소유권</h3>
+<p>여러 연구 프로세스가 동일한 파일을 변경할 때 동시에 쓰는 문제가
+발생할 수 있다. Unix의 <code>flock()</code>은 협조하는 프로세스 사이에서
+파일 잠금에 사용할 수 있지만, 모든 파일 시스템에서 같은 동작을 보장하지
+않는다. Windows의 <code>msvcrt.locking()</code>은 바이트 범위 잠금이므로
+단순히 이름만 바꿔 동일한 구현으로 취급해서는 안 된다. 잠금 범위, 수명,
+충돌 처리, 네트워크 파일 시스템의 의미를 계약으로 정의하고 시험해야
+한다. 데이터베이스 트랜잭션이 더 적절할 수도 있다.</p>
+<p><strong>실행 예제 V06-E09 — Unix 파일 잠금의 해제</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">fcntl</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'SKIP: fcntl unavailable'</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryFile</span><span class="p">()</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+        <span class="n">fcntl</span><span class="o">.</span><span class="n">flock</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">LOCK_EX</span> <span class="o">|</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">LOCK_NB</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s1">'OD600'</span><span class="p">)</span>
+            <span class="n">file</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="n">fcntl</span><span class="o">.</span><span class="n">flock</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">LOCK_UN</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'local lock acquired and released'</span><span class="p">)</span></code></pre>
+<p>실제 실행 결과 (Linux):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>local lock acquired and released</code></pre>
+<blockquote>
+<p><strong>설계 원칙</strong> — 지원되지 않는 기능은 명시적으로 알린다.
+플랫폼별 코드의 위치를 어댑터에 모으고 공통 계산 모듈에서는 운영체제를
+직접 판별하지 않는다. 파일 잠금의 해제는 예외가 발생하더라도 수행되도록
+한다. 위 실습은 하나의 로컬 프로세스에서 획득과 해제를 확인한 것이며
+경쟁 프로세스 또는 분산 잠금 검증은 아니다.</p>
+</blockquote>
+<h2 id="v.06.04-additional-library-inventory">5. V.06.04 Additional
+Library Inventory</h2>
+<h3 id="표준-라이브러리의-지식-지도">5.1 표준 라이브러리의 지식
+지도</h3>
+<p>표준 라이브러리를 암기하는 것보다 문제에 적합한 모듈을 찾는 능력이
+중요하다. 이미 다룬 영역을 반복하기보다는 활용 목적을 기준으로 관련 장과
+연결한다. 아래 목록은 Python 3.13 공식 색인에 근거한 선별 학습 지도이며
+모든 모듈의 완전한 목록이 아니다. 최종 모듈 색인은 Part VII Q.05에서
+제작한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>문제 영역</th>
+<th>모듈 후보</th>
+<th>활용 예</th>
+<th>연결</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>문자열 차이</td>
+<td><code>difflib</code>, <code>textwrap</code>,
+<code>string</code></td>
+<td>설정 변경 비교, 보고서 정리</td>
+<td>III.01</td>
+</tr>
+<tr class="even">
+<td>바이너리와 표현</td>
+<td><code>struct</code>, <code>codecs</code>, <code>binascii</code></td>
+<td>장비 데이터, 바이트 변환</td>
+<td>III.03, V.03</td>
+</tr>
+<tr class="odd">
+<td>데이터 구조</td>
+<td><code>collections</code>, <code>heapq</code>, <code>bisect</code>,
+<code>array</code></td>
+<td>우선순위 큐, 정렬 검색, 연속 배열</td>
+<td>III.07, VI.03</td>
+</tr>
+<tr class="even">
+<td>과학 수치</td>
+<td><code>math</code>, <code>statistics</code>, <code>decimal</code>,
+<code>fractions</code>, <code>random</code></td>
+<td>수치 계산 및 모의 데이터</td>
+<td>VI.01–02</td>
+</tr>
+<tr class="odd">
+<td>실행과 환경</td>
+<td><code>runpy</code>, <code>sysconfig</code>,
+<code>platform</code></td>
+<td>모듈 실행, 빌드 설정 조사</td>
+<td>IV.01, IV.07, V.05</td>
+</tr>
+<tr class="even">
+<td>패키지 자원</td>
+<td><code>importlib.resources</code>,
+<code>importlib.metadata</code></td>
+<td>내장 설정 파일 및 버전 조회</td>
+<td>IV.02</td>
+</tr>
+<tr class="odd">
+<td>소스 분석</td>
+<td><code>ast</code>, <code>tokenize</code>, <code>dis</code>,
+<code>inspect</code></td>
+<td>코드 구조 및 실행 명령 조사</td>
+<td>II.08</td>
+</tr>
+<tr class="even">
+<td>소스 품질</td>
+<td><code>tabnanny</code>, <code>py_compile</code>,
+<code>compileall</code></td>
+<td>들여쓰기 및 구문 컴파일 검사</td>
+<td>IV.03, IV.06</td>
+</tr>
+<tr class="odd">
+<td>파일 탐색</td>
+<td><code>glob</code>, <code>fnmatch</code>, <code>filecmp</code>,
+<code>linecache</code></td>
+<td>실험 파일 탐색 및 비교</td>
+<td>III.02</td>
+</tr>
+<tr class="even">
+<td>대화형 도구</td>
+<td><code>cmd</code>, <code>code</code>, <code>codeop</code>,
+<code>readline</code></td>
+<td>연구 콘솔 및 셸</td>
+<td>III.09</td>
+</tr>
+<tr class="odd">
+<td>디버깅</td>
+<td><code>faulthandler</code>, <code>trace</code>, <code>pdb</code></td>
+<td>오류 추적</td>
+<td>IV.04</td>
+</tr>
+<tr class="even">
+<td>실행 제어</td>
+<td><code>atexit</code>, <code>signal</code>,
+<code>contextlib</code></td>
+<td>종료 처리 및 자원 정리</td>
+<td>II.05, III.09</td>
+</tr>
+<tr class="odd">
+<td>네트워크 데이터</td>
+<td><code>ipaddress</code>, <code>urllib.robotparser</code>,
+<code>mimetypes</code></td>
+<td>주소 해석, 크롤링 정책 조회, 미디어 타입 추정</td>
+<td>V.01–03</td>
+</tr>
+<tr class="even">
+<td>문서 처리</td>
+<td><code>html</code>, <code>xml.dom</code>, <code>xml.sax</code>,
+<code>xml.etree</code></td>
+<td>문서 구조와 이벤트</td>
+<td>V.04</td>
+</tr>
+<tr class="odd">
+<td>사용자 인터페이스</td>
+<td><code>tkinter</code>, <code>gettext</code>, <code>locale</code></td>
+<td>GUI 및 다국어 화면</td>
+<td>V.06</td>
+</tr>
+</tbody>
+</table></div>
+<p>모듈이 표준 라이브러리에 있다는 이유로 모든 Python 설치에서 사용할 수
+있다고 가정하지 않는다. 예를 들어 tkinter는 Tcl/Tk 의존성이 있고
+readline은 플랫폼에 따라 지원이 다르다. 3.13에서 제거된 모듈은 IV.07을
+참조하며 새 버전의 표준 라이브러리 항목을 3.13에 소급하지 않는다.</p>
+<h3 id="작은-도구의-조합">5.2 작은 도구의 조합</h3>
+<p>실험 조건이 달라졌을 때 두 설정 파일의 변경 내용을 사람이 쉽게
+검토하도록 <code>difflib.unified_diff()</code>를 사용할 수 있다. 이때
+차이를 표시한다는 것과 변경의 과학적 영향을 판단한다는 것은 다르다.
+패키지 내부의 예제 데이터와 설정 파일을 읽을 때는
+<code>importlib.resources.files()</code>로 자원에 접근할 수 있다. 반환
+객체가 항상 실제 파일 시스템의 Path인 것은 아니므로 물리적 경로가
+필요하면 <code>as_file()</code> 컨텍스트 관리자를 이용한다.</p>
+<p><strong>실행 예제 V06-E10 — 추가 라이브러리: 차이와 자원
+탐색</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">difflib</span><span class="w"> </span><span class="kn">import</span> <span class="n">unified_diff</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib.resources</span><span class="w"> </span><span class="kn">import</span> <span class="n">files</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">importlib.util</span>
+<span class="n">before</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'unit=OD600</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span> <span class="s1">'blank=0.05</span><span class="se">\n</span><span class="s1">'</span><span class="p">]</span>
+<span class="n">after</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'unit=OD600</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span> <span class="s1">'blank=0.06</span><span class="se">\n</span><span class="s1">'</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">unified_diff</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="n">after</span><span class="p">,</span><span class="n">fromfile</span><span class="o">=</span><span class="s1">'old'</span><span class="p">,</span><span class="n">tofile</span><span class="o">=</span><span class="s1">'new'</span><span class="p">)))</span>
+<span class="k">assert</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="s1">'csv'</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'package resources root:'</span><span class="p">,</span> <span class="n">files</span><span class="p">(</span><span class="s1">'email'</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">)</span></code></pre>
+<p>실제 실행 결과 (Linux):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>--- old
++++ new
+@@ -1,2 +1,2 @@
+ unit=OD600
+-blank=0.05
++blank=0.06
+
+package resources root: email</code></pre>
+<h3 id="모듈-선택의-기준">5.3 모듈 선택의 기준</h3>
+<p>표준 모듈을 우선 고려하면 별도 의존성을 줄일 수 있다. 하지만 대규모
+수치 계산의 경우 NumPy가 제공하는 배열 연산이, 복잡한 GUI에는 전문
+프레임워크가 더 적합할 수 있다. 계산 정확성, 데이터 규모, 실행 환경,
+유지보수, 보안, 배포를 기준으로 선택한다. 표준 라이브러리의 기능만으로
+모든 문제를 해결해야 한다는 원칙은 없다.</p>
+<h2 id="종합-실습-다국어-od600-검토-도구">6. 종합 실습 — 다국어 OD600
+검토 도구</h2>
+<h3 id="요구사항과-계산-계약">6.1 요구사항과 계산 계약</h3>
+<p>IV.02~V.05에서 다룬 합성 OD600 측정값을 GUI에서 입력하고 보정 결과를
+확인하는 작은 도구를 만든다. 입력 단위는 OD600으로 고정한다. 측정값과
+공시험값은 유한한 실수여야 하며 보정 결과 역시 유한해야 한다. 보정
+결과가 음수이면 교육용 QC 정책에 따라 검토 대상으로 표시한다. 실제
+실험에 적합한 품질 기준은 별도로 정의해야 한다.</p>
+<p>핵심은 화면 언어가 바뀌어도 계산 결과와 QC 상태 코드가 바뀌지
+않는다는 점이다. 입력 필드가 잘못된 경우 이전 결과가 남아 마치 성공한
+것처럼 표시되지 않도록 결과값과 상태를 초기화한다. 화면이 없는 테스트
+환경에서는 Xvfb의 가상 디스플레이를 사용하고, 사용자가 직접 창을
+이용하려면 <code>--test</code> 없이 실행한다.</p>
+<figure>
+<img alt="그림 V06-F07. OD600 GUI의 책임 분리" src="../figures/V06-F07.svg"/>
+<figcaption aria-hidden="true">그림 V06-F07. OD600 GUI의 책임
+분리</figcaption>
+<p class="figure-zoom"><a href="../figures/V06-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="실행-프로그램">6.2 실행 프로그램</h3>
+<p>아래 프로그램은 순수 계산 함수, 화면 클래스, 교육용 번역 객체를
+분리한다. 번역 객체는 별도 카탈로그 파일이 없어도 실행할 수 있도록 사전
+기반으로 구현하였다. 3.3의 실제 GNU MO 실습과 구분한다. 대규모 번역
+프로젝트에서는 별도 PO/MO 카탈로그 관리로 확장한다.</p>
+<p><strong>실행 예제 V06-E11 — 종합 실습 — 다국어 OD600 GUI</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">tkinter</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tk</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tkinter</span><span class="w"> </span><span class="kn">import</span> <span class="n">ttk</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">gettext</span>
+
+<span class="c1"># 화면과 무관한 과학 계산 계약</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze</span><span class="p">(</span><span class="n">raw</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">blank</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">unit</span> <span class="o">!=</span> <span class="s1">'OD600'</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="n">raw</span><span class="p">,</span><span class="n">blank</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'invalid measurement'</span><span class="p">)</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">raw</span><span class="o">-</span><span class="n">blank</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'nonfinite result'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">value</span><span class="p">,</span> <span class="s1">'QC_REVIEW'</span> <span class="k">if</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s1">'SUCCEEDED'</span>
+
+<span class="c1"># 실제 배포에서는 GNUTranslations 카탈로그로 교체할 수 있는 교육용 구현</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DemoTranslations</span><span class="p">(</span><span class="n">gettext</span><span class="o">.</span><span class="n">NullTranslations</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">language</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">language</span> <span class="o">=</span> <span class="n">language</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">gettext</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+        <span class="n">ko</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'Raw'</span><span class="p">:</span><span class="s1">'측정값'</span><span class="p">,</span> <span class="s1">'Blank'</span><span class="p">:</span><span class="s1">'공시험값'</span><span class="p">,</span> <span class="s1">'Calculate'</span><span class="p">:</span><span class="s1">'계산'</span><span class="p">,</span>
+              <span class="s1">'Invalid input'</span><span class="p">:</span><span class="s1">'잘못된 입력'</span><span class="p">,</span> <span class="s1">'Review required'</span><span class="p">:</span><span class="s1">'품질 검토 필요'</span><span class="p">,</span>
+              <span class="s1">'Success'</span><span class="p">:</span><span class="s1">'처리 성공'</span><span class="p">}</span>
+        <span class="k">return</span> <span class="n">ko</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">message</span><span class="p">,</span><span class="n">message</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">language</span> <span class="o">==</span> <span class="s1">'ko'</span> <span class="k">else</span> <span class="n">message</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">App</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">root</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">=</span> <span class="n">root</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">language</span> <span class="o">=</span> <span class="n">tk</span><span class="o">.</span><span class="n">StringVar</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="s1">'ko'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">raw</span> <span class="o">=</span> <span class="n">tk</span><span class="o">.</span><span class="n">StringVar</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="s1">'0.32'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">blank</span> <span class="o">=</span> <span class="n">tk</span><span class="o">.</span><span class="n">StringVar</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="s1">'0.05'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">result</span> <span class="o">=</span> <span class="n">tk</span><span class="o">.</span><span class="n">StringVar</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">root</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">'OpenWith OD600'</span><span class="p">)</span>
+        <span class="n">frame</span> <span class="o">=</span> <span class="n">ttk</span><span class="o">.</span><span class="n">Frame</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+        <span class="n">frame</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">sticky</span><span class="o">=</span><span class="s1">'nsew'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">variable</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">raw</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">blank</span><span class="p">)):</span>
+            <span class="n">label</span> <span class="o">=</span> <span class="n">ttk</span><span class="o">.</span><span class="n">Label</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+            <span class="n">label</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">row</span><span class="o">=</span><span class="n">row</span><span class="p">,</span><span class="n">column</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="n">sticky</span><span class="o">=</span><span class="s1">'w'</span><span class="p">,</span><span class="n">pady</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+            <span class="n">ttk</span><span class="o">.</span><span class="n">Entry</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span><span class="n">textvariable</span><span class="o">=</span><span class="n">variable</span><span class="p">,</span><span class="n">width</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">row</span><span class="o">=</span><span class="n">row</span><span class="p">,</span><span class="n">column</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="n">pady</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+        <span class="n">selector</span> <span class="o">=</span> <span class="n">ttk</span><span class="o">.</span><span class="n">Combobox</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span><span class="n">textvariable</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">language</span><span class="p">,</span><span class="n">values</span><span class="o">=</span><span class="p">[</span><span class="s1">'ko'</span><span class="p">,</span><span class="s1">'en'</span><span class="p">],</span><span class="n">state</span><span class="o">=</span><span class="s1">'readonly'</span><span class="p">,</span><span class="n">width</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+        <span class="n">selector</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">row</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span><span class="n">column</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">selector</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="s1">'&lt;&lt;ComboboxSelected&gt;&gt;'</span><span class="p">,</span><span class="k">lambda</span> <span class="n">event</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">render</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">button</span> <span class="o">=</span> <span class="n">ttk</span><span class="o">.</span><span class="n">Button</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span><span class="n">command</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">calculate</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">button</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">row</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span><span class="n">column</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="n">pady</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+        <span class="n">ttk</span><span class="o">.</span><span class="n">Label</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span><span class="n">textvariable</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">result</span><span class="p">)</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">row</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span><span class="n">columnspan</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span><span class="n">sticky</span><span class="o">=</span><span class="s1">'w'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">render</span><span class="p">()</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calculate</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="n">analyze</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">()),</span><span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">blank</span><span class="o">.</span><span class="n">get</span><span class="p">()),</span><span class="s1">'OD600'</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span><span class="ne">OverflowError</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span><span class="s1">'INVALID'</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">render</span><span class="p">()</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">_</span> <span class="o">=</span> <span class="n">DemoTranslations</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">language</span><span class="o">.</span><span class="n">get</span><span class="p">())</span><span class="o">.</span><span class="n">gettext</span>
+        <span class="k">for</span> <span class="n">label</span><span class="p">,</span><span class="n">key</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">,[</span><span class="s1">'Raw'</span><span class="p">,</span><span class="s1">'Blank'</span><span class="p">]):</span>
+            <span class="n">label</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="n">_</span><span class="p">(</span><span class="n">key</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">button</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="n">_</span><span class="p">(</span><span class="s1">'Calculate'</span><span class="p">))</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s1">'INVALID'</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">_</span><span class="p">(</span><span class="s1">'Invalid input'</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="s1">'Success'</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s1">'SUCCEEDED'</span> <span class="k">else</span> <span class="s1">'Review required'</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1"> OD600 | </span><span class="si">{</span><span class="n">_</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">tk</span><span class="o">.</span><span class="n">Tk</span><span class="p">()</span>
+    <span class="n">app</span> <span class="o">=</span> <span class="n">App</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test</span><span class="p">():</span>
+        <span class="n">app</span><span class="o">.</span><span class="n">button</span><span class="o">.</span><span class="n">invoke</span><span class="p">()</span>
+        <span class="k">assert</span> <span class="n">app</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s1">'SUCCEEDED'</span> <span class="ow">and</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">app</span><span class="o">.</span><span class="n">value</span><span class="p">,</span><span class="mf">0.27</span><span class="p">)</span>
+        <span class="n">app</span><span class="o">.</span><span class="n">raw</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'0.02'</span><span class="p">);</span> <span class="n">app</span><span class="o">.</span><span class="n">button</span><span class="o">.</span><span class="n">invoke</span><span class="p">()</span>
+        <span class="k">assert</span> <span class="n">app</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s1">'QC_REVIEW'</span> <span class="ow">and</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">app</span><span class="o">.</span><span class="n">value</span><span class="p">,</span><span class="o">-</span><span class="mf">0.03</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="s1">'품질 검토'</span> <span class="ow">in</span> <span class="n">app</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+        <span class="n">app</span><span class="o">.</span><span class="n">language</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'en'</span><span class="p">);</span> <span class="n">app</span><span class="o">.</span><span class="n">render</span><span class="p">()</span>
+        <span class="k">assert</span> <span class="s1">'Review required'</span> <span class="ow">in</span> <span class="n">app</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="ow">and</span> <span class="n">app</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s1">'QC_REVIEW'</span>
+        <span class="n">app</span><span class="o">.</span><span class="n">raw</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">);</span> <span class="n">app</span><span class="o">.</span><span class="n">button</span><span class="o">.</span><span class="n">invoke</span><span class="p">()</span>
+        <span class="k">assert</span> <span class="n">app</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s1">'INVALID'</span> <span class="ow">and</span> <span class="n">app</span><span class="o">.</span><span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'normal, QC review, translation, invalid input: PASS'</span><span class="p">)</span>
+        <span class="n">root</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+    <span class="k">if</span> <span class="s1">'--test'</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">:</span>
+        <span class="n">root</span><span class="o">.</span><span class="n">after</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span><span class="n">test</span><span class="p">)</span>
+    <span class="n">root</span><span class="o">.</span><span class="n">mainloop</span><span class="p">()</span></code></pre>
+<p>실제 실행 결과 (Linux, Xvfb, <code>--test</code>):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>normal, QC review, translation, invalid input: PASS</code></pre>
+<h3 id="검증-결과-및-한계">6.3 검증 결과 및 한계</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>시험</th>
+<th>예상 계약</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.32 − 0.05</td>
+<td>0.27 및 SUCCEEDED</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>0.02 − 0.05</td>
+<td>−0.03 및 QC_REVIEW</td>
+<td>PASS</td>
+</tr>
+<tr class="odd">
+<td>한국어 → 영어</td>
+<td>결과와 QC 코드 유지, 표시 문자열 변경</td>
+<td>PASS</td>
+</tr>
+<tr class="even">
+<td>NaN</td>
+<td>INVALID 및 이전 결과 제거</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table></div>
+<p>이 실습은 화면의 콜백 및 프로그램 상태를 자동 검사한 것이다. 실제
+장비 연결, 데이터베이스 저장, 측정 장비의 교정, 사용자 접근성 평가 및
+실제 연구 데이터의 타당성 검증은 수행하지 않는다. 사용자에게는 단일
+시료의 보정값을 확인하는 교육용 도구로 제공한다.</p>
+<p>생명과학에서는 현미경 영상의 threshold 검토, 화학에서는 스펙트럼의
+peak 후보 확인, 물리학에서는 센서 시계열의 품질 표시, 재료과학에서는
+시편별 물성값 비교 등에 같은 구조를 적용할 수 있다. 계산 함수와 화면을
+분리하는 원칙은 분야와 무관하다.</p>
+<h2 id="quick-reference">7. Quick Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>의미 / 사용 시 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tk.Tk()</code></td>
+<td>루트 창 생성; 디스플레이 연결 필요</td>
+</tr>
+<tr class="even">
+<td><code>ttk.Frame()</code></td>
+<td>위젯 컨테이너</td>
+</tr>
+<tr class="odd">
+<td><code>ttk.Label()</code></td>
+<td>정보 표시</td>
+</tr>
+<tr class="even">
+<td><code>ttk.Entry()</code></td>
+<td>한 줄 입력</td>
+</tr>
+<tr class="odd">
+<td><code>ttk.Button()</code></td>
+<td>command 콜백 등록</td>
+</tr>
+<tr class="even">
+<td><code>ttk.Combobox()</code></td>
+<td>목록 선택</td>
+</tr>
+<tr class="odd">
+<td><code>grid()</code></td>
+<td>행·열 배치</td>
+</tr>
+<tr class="even">
+<td><code>pack()</code></td>
+<td>순차 배치</td>
+</tr>
+<tr class="odd">
+<td><code>bind()</code></td>
+<td>이벤트 콜백 연결</td>
+</tr>
+<tr class="even">
+<td><code>StringVar()</code></td>
+<td>Tk 문자열 변수</td>
+</tr>
+<tr class="odd">
+<td><code>get()</code></td>
+<td>Tk 변수 값 조회</td>
+</tr>
+<tr class="even">
+<td><code>set()</code></td>
+<td>Tk 변수 값 변경</td>
+</tr>
+<tr class="odd">
+<td><code>mainloop()</code></td>
+<td>이벤트 처리 루프</td>
+</tr>
+<tr class="even">
+<td><code>after()</code></td>
+<td>콜백 예약</td>
+</tr>
+<tr class="odd">
+<td><code>after_cancel()</code></td>
+<td>예약 취소</td>
+</tr>
+<tr class="even">
+<td><code>destroy()</code></td>
+<td>위젯 및 하위 위젯 제거</td>
+</tr>
+<tr class="odd">
+<td><code>Queue()</code></td>
+<td>스레드 간 메시지 전달</td>
+</tr>
+<tr class="even">
+<td><code>get_nowait()</code></td>
+<td>큐의 비차단 읽기; Empty 가능</td>
+</tr>
+<tr class="odd">
+<td><code>gettext.translation()</code></td>
+<td>번역 객체 선택</td>
+</tr>
+<tr class="even">
+<td><code>GNUTranslations()</code></td>
+<td>MO 카탈로그 읽기</td>
+</tr>
+<tr class="odd">
+<td><code>gettext()</code></td>
+<td>단일 메시지 번역</td>
+</tr>
+<tr class="even">
+<td><code>ngettext()</code></td>
+<td>복수형 번역</td>
+</tr>
+<tr class="odd">
+<td><code>pgettext()</code></td>
+<td>문맥 기반 번역</td>
+</tr>
+<tr class="even">
+<td><code>locale.setlocale()</code></td>
+<td>프로세스 지역 설정; 부작용 주의</td>
+</tr>
+<tr class="odd">
+<td><code>platform.system()</code></td>
+<td>OS 이름 조사</td>
+</tr>
+<tr class="even">
+<td><code>sys.platform</code></td>
+<td>Python 플랫폼 식별자</td>
+</tr>
+<tr class="odd">
+<td><code>find_spec()</code></td>
+<td>모듈 탐색 가능성 확인</td>
+</tr>
+<tr class="even">
+<td><code>winreg.OpenKey()</code></td>
+<td>Windows 레지스트리 열기</td>
+</tr>
+<tr class="odd">
+<td><code>fcntl.flock()</code></td>
+<td>지원 Unix 환경의 파일 잠금</td>
+</tr>
+<tr class="even">
+<td><code>difflib.unified_diff()</code></td>
+<td>텍스트 변경 비교</td>
+</tr>
+<tr class="odd">
+<td><code>importlib.resources.files()</code></td>
+<td>패키지 자원 탐색</td>
+</tr>
+<tr class="even">
+<td><code>importlib.resources.as_file()</code></td>
+<td>자원의 실제 경로를 일시 제공</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="학습-과제-및-knowledge-guide">8. 학습 과제 및 Knowledge
+Guide</h2>
+<h3 id="학습-과제">8.1 학습 과제</h3>
+<ol type="1">
+<li>버튼 콜백에 sleep을 넣은 경우와 after를 이용한 경우의 화면 반응성을
+비교하라. 장시간 작업에는 취소 기능을 어떻게 추가할지 설계하라.</li>
+<li>종합 실습에 공시험값이 잘못된 경우 및 아주 큰 유한 입력의 결과
+overflow를 검증하는 테스트를 추가하라.</li>
+<li>GNU MO 실습에 문맥별 번역을 추가하고 번역 전후의 QC 코드가 같은지
+확인하라.</li>
+<li>Windows와 Linux에서 모듈 탐지 결과를 비교하라. 실행되지 않은 플랫폼
+기능을 성공으로 기록하지 않는다.</li>
+<li>GUI와 CLI가 동일한 analyze 함수를 사용하는 패키지 구조를 설계하라.
+IV.02 패키징 및 IV.06의 모듈 경계를 활용한다.</li>
+</ol>
+<h3 id="knowledge-guide">8.2 Knowledge Guide</h3>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/index.html">Python
+3.13 표준 라이브러리</a> — 모듈별 기능 탐색 및 Python 버전 확인.</li>
+<li><a href="https://docs.python.org/3.13/library/tkinter.html">Tkinter</a> 및
+<a href="https://docs.python.org/3.13/library/tkinter.ttk.html">ttk</a>
+— 위젯, 이벤트 루프, 스레드 모델과 레이아웃.</li>
+<li><a href="https://docs.python.org/3.13/library/gettext.html">gettext</a>, <a href="https://docs.python.org/3.13/library/locale.html">locale</a> —
+메시지 카탈로그 및 지역 설정의 범위.</li>
+<li><a href="https://docs.python.org/3.13/library/windows.html">Windows
+전용 서비스</a>, <a href="https://docs.python.org/3.13/library/unix.html">Unix 전용
+서비스</a> — 플랫폼별 모듈의 가용성과 API.</li>
+<li><a href="https://docs.python.org/3.13/library/importlib.resources.html">importlib.resources</a>,
+<a href="https://docs.python.org/3.13/library/difflib.html">difflib</a>
+— 배포된 자원 및 텍스트 차이 처리.</li>
+<li>후속 외부 학습: Qt for Python, Jupyter widgets, GNU gettext 도구. 이
+원고에서는 해당 외부 도구의 실제 설치 및 배포를 검증하지 않았다.</li>
+</ul>
+<h2 id="faq">9. FAQ</h2>
+<h3 id="q1.-tkinter는-반드시-설치되어-있는가">Q1. Tkinter는 반드시
+설치되어 있는가?</h3>
+<p>아니다. Python 빌드 및 OS 패키지에 따라 Tcl/Tk가 없을 수 있다.
+import와 시험 창 실행을 각각 확인한다.</p>
+<h3 id="q2.-gui에-계산-함수를-직접-작성해도-되는가">Q2. GUI에 계산
+함수를 직접 작성해도 되는가?</h3>
+<p>아주 작은 실험에서는 가능하지만 반복 사용될 계산은 독립 함수나 모듈로
+분리하는 편이 테스트와 재사용에 유리하다.</p>
+<h3 id="q3.-after는-백그라운드-스레드를-생성하는가">Q3. after는
+백그라운드 스레드를 생성하는가?</h3>
+<p>아니다. 콜백을 이벤트 루프에서 실행할 시점을 예약한다. 긴 콜백은
+여전히 화면 응답을 지연시킬 수 있다.</p>
+<h3 id="q4.-gettext가-연구-데이터의-숫자-형식도-자동-변환하는가">Q4.
+gettext가 연구 데이터의 숫자 형식도 자동 변환하는가?</h3>
+<p>아니다. gettext는 메시지 번역에 초점을 둔다. 숫자와 날짜 표시에는
+별도 지역화 규칙이 필요하다. 저장 형식은 별도로 고정한다.</p>
+<h3 id="q5.-linux에서-windows-전용-모듈을-설치하면-사용할-수-있는가">Q5.
+Linux에서 Windows 전용 모듈을 설치하면 사용할 수 있는가?</h3>
+<p>그렇지 않다. 모듈이 실제로 의존하는 운영체제 기능을 확인해야 한다.
+공통 인터페이스와 플랫폼별 구현을 구분한다.</p>
+<h3 id="q6.-표준-라이브러리-목록-전체를-암기해야-하는가">Q6. 표준
+라이브러리 목록 전체를 암기해야 하는가?</h3>
+<p>아니다. 공식 색인에서 목적에 맞는 도구를 찾고, 호출 규칙과 지원 환경,
+실패 경로를 확인하는 습관이 더 중요하다.</p>
+<h3 id="q7.-part-v-다음에는-무엇을-학습하는가">Q7. Part V 다음에는
+무엇을 학습하는가?</h3>
+<p>Part VI Python for Scientific Computing에서는 이 장까지 다룬 Python의
+데이터 표현, 프로그램 구조, 메모리 및 실행 환경에 관한 지식을 수치
+계산과 과학 데이터 처리의 관점에서 연결한다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="system-integration-extension.html">← Previous: V.05 System Integration &amp; Extension</a><a href="../scientific/numerical-representation-accuracy.html">Next →: VI.01 Numerical Representation &amp; Accuracy</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

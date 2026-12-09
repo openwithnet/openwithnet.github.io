@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>VI.05 Vectorization
+&amp; Accelerated Computing</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Scientific Python › VI.05</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-같은-계산인데-왜-시간이-다를까">1. 들어가며 — 같은
+계산인데 왜 시간이 다를까?</a></li><li class="h2"><a href="#vectorization-반복문이-사라진-것처럼-보이는-이유">2.
+Vectorization — 반복문이 사라진 것처럼 보이는 이유</a></li><li class="h3"><a href="#python-loop에서-native-loop로">2.1 Python loop에서 native
+loop로</a></li><li class="h3"><a href="#ufunc-broadcasting-reduction">2.2 ufunc, broadcasting,
+reduction</a></li><li class="h3"><a href="#simd-threads-blas는-서로-다른-개념이다">2.3 SIMD, threads,
+BLAS는 서로 다른 개념이다</a></li><li class="h3"><a href="#임시-배열과-연산-융합">2.4 임시 배열과 연산 융합</a></li><li class="h2"><a href="#memory-locality-계산보다-데이터-이동이-느릴-때">3. Memory
+locality — 계산보다 데이터 이동이 느릴 때</a></li><li class="h3"><a href="#cpu와-메모리-계층">3.1 CPU와 메모리 계층</a></li><li class="h3"><a href="#stride와-접근-패턴">3.2 Stride와 접근 패턴</a></li><li class="h3"><a href="#arithmetic-intensity와-roofline의-직관">3.3 Arithmetic
+intensity와 Roofline의 직관</a></li><li class="h3"><a href="#chunking과-데이터-이동-비용">3.4 Chunking과 데이터 이동
+비용</a></li><li class="h2"><a href="#gpu-transfer-gpu를-사용하면-왜-오히려-느려질까">4. GPU transfer
+— GPU를 사용하면 왜 오히려 느려질까?</a></li><li class="h3"><a href="#host와-device">4.1 Host와 Device</a></li><li class="h3"><a href="#전송-비용의-간단한-모형">4.2 전송 비용의 간단한 모형</a></li><li class="h3"><a href="#비동기-실행-stream과-동기화">4.3 비동기 실행, stream과
+동기화</a></li><li class="h3"><a href="#dtype과-가속기의-관계">4.4 dtype과 가속기의 관계</a></li><li class="h2"><a href="#jit-실행-중에-계산-코드를-준비하기">5. JIT — 실행 중에 계산
+코드를 준비하기</a></li><li class="h3"><a href="#interpreter-aot-jit">5.1 Interpreter, AOT, JIT</a></li><li class="h3"><a href="#numba-수치-반복문의-컴파일">5.2 Numba — 수치 반복문의
+컴파일</a></li><li class="h3"><a href="#jax-tracing과-컴파일-pytorch와의-차이">5.3 JAX — tracing과
+컴파일, PyTorch와의 차이</a></li><li class="h3"><a href="#손익분기점과-준비-비용">5.4 손익분기점과 준비 비용</a></li><li class="h2"><a href="#benchmarking-과학-실험처럼-성능을-측정하기">6. Benchmarking —
+과학 실험처럼 성능을 측정하기</a></li><li class="h3"><a href="#측정의-범위를-정한다">6.1 측정의 범위를 정한다</a></li><li class="h3"><a href="#작은-배열과-큰-배열의-비교">6.2 작은 배열과 큰 배열의 비교</a></li><li class="h3"><a href="#메모리-접근-패턴을-측정한다">6.3 메모리 접근 패턴을
+측정한다</a></li><li class="h3"><a href="#결과를-해석하는-방법">6.4 결과를 해석하는 방법</a></li><li class="h2"><a href="#종합-실습-현미경-영상-배경-보정의-성능과-정확성">7. 종합 실습 —
+현미경 영상 배경 보정의 성능과 정확성</a></li><li class="h2"><a href="#빠른-reference">8. 빠른 Reference</a></li><li class="h2"><a href="#문제-해결-학습-과제-및-faq">9. 문제 해결, 학습 과제 및 FAQ</a></li><li class="h3"><a href="#문제-해결">9.1 문제 해결</a></li><li class="h3"><a href="#학습-과제">9.2 학습 과제</a></li><li class="h3"><a href="#faq">9.3 FAQ</a></li><li class="h2"><a href="#knowledge-guide">10. Knowledge Guide</a></li><li class="h2"><a href="#추가-검토-및-실행-실험-2026-12-09-재구성본">추가 검토 및 실행
+실험 — 2026-12-09 재구성본</a></li><li class="h3"><a href="#vi05-e-r01">마스크 연산과 출력 버퍼 초기화</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">VI.05 · Scientific Python · Python 3.13</div><h1 id="vi.05-vectorization-accelerated-computing">VI.05 Vectorization
+&amp; Accelerated Computing</h1>
+<p>Python 3.13 · Scientific Python · 심화 원고 v2.0</p>
+<h2 id="들어가며-같은-계산인데-왜-시간이-다를까">1. 들어가며 — 같은
+계산인데 왜 시간이 다를까?</h2>
+<p>현미경에서 2048×2048 픽셀의 영상을 받았다. 픽셀마다 배경 밝기를 빼고
+음수이면 0으로 바꾸는 작업을 생각해 보자. 수학적으로는 단순한 뺄셈과
+비교이다. 그러나 400만 번 이상 Python 함수를 호출하는 구현과 수치 배열
+전체를 한꺼번에 처리하는 구현은 실행 비용이 다르다. 영상 1장에서는 작은
+차이여도 수천 장의 영상이나 반복적인 모델 학습에서는 큰 차이가 된다.</p>
+<p>VI.01에서는 정확성, VI.03에서는 저장소와 stride, VI.04에서는 과학적
+의미와 dtype을 살펴보았다. 이번에는 동일한 과학적 계산 계약을 지키면서
+수행 비용을 줄이는 방법을 배운다. IV.05의 프로파일링, III.08의 동시성과
+병렬성, V.05의 C 확장과 연결된다. 벡터화나 GPU의 목적은 단순히 빠른
+숫자를 만드는 것이 아니라 검증 가능한 결과를 적절한 비용으로 만드는
+것이다.</p>
+<blockquote>
+<p><strong>학습 목표</strong> — Python loop와 native array kernel의
+차이, SIMD와 memory locality, GPU 전송과 비동기 실행, JIT의 준비 비용,
+올바른 benchmark를 이해한다. NumPy, Numba, JAX, PyTorch의 전체 사용법은
+후속 Learning Guide 및 Scientific AI Programming에서 다룬다.</p>
+</blockquote>
+<figure>
+<img alt="그림 VI05-F01. 계산 가속의 서로 다른 층" src="../figures/VI05-F01.svg"/>
+<figcaption aria-hidden="true">그림 VI05-F01. 계산 가속의 서로 다른
+층</figcaption>
+<p class="figure-zoom"><a href="../figures/VI05-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="vectorization-반복문이-사라진-것처럼-보이는-이유">2.
+Vectorization — 반복문이 사라진 것처럼 보이는 이유</h2>
+<h3 id="python-loop에서-native-loop로">2.1 Python loop에서 native
+loop로</h3>
+<p>Python의 for는 iterator에서 다음 객체를 받아 연산한다. CPython은
+객체의 타입과 연산 규칙을 처리하며 각 원소의 연산을 수행한다. 반면
+NumPy의 일반적인 수치 dtype 배열은 균일한 크기의 값을 저장한다.
+ndarray의 덧셈은 전체 배열에 대해 연산을 요청하고, 적절한 dtype 및
+stride에 맞는 내부 루프가 수행된다. Python 호출 횟수가 줄어든다. 루프
+자체가 사라지는 것은 아니다. object dtype에서는 Python 객체 연산이 다시
+필요할 수 있다.</p>
+<p>다음은 배경 보정의 두 구현이다. 양의 uint16 원시 영상을 먼저
+float32로 변환하여 unsigned 정수의 wraparound를 피한다. 비교 대상의 계산
+의미와 출력 dtype을 맞춘다.</p>
+<p><strong>실행 예제 VI05-E01 — 동일한 배경 보정의 scalar loop와 배열
+연산</strong> · <a href="../code/VI05-E01.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">12</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint16</span><span class="p">)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">scalar</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">vector</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">x</span><span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">scalar</span><span class="p">,</span> <span class="n">vector</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">vector</span><span class="p">,</span> <span class="n">vector</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'raw:'</span><span class="p">,</span> <span class="n">raw</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[  0.  10.  70. 370.] float32
+raw: [ 12  40 100 400]</code></pre>
+<figure>
+<img alt="그림 VI05-F02. Python loop와 ufunc 호출의 차이" src="../figures/VI05-F02.svg"/>
+<figcaption aria-hidden="true">그림 VI05-F02. Python loop와 ufunc 호출의
+차이</figcaption>
+<p class="figure-zoom"><a href="../figures/VI05-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="ufunc-broadcasting-reduction">2.2 ufunc, broadcasting,
+reduction</h3>
+<p>Universal function(ufunc)은 원소별 연산을 제공한다. np.add,
+np.multiply, np.exp 등이 대표적이다. broadcasting은 오른쪽 차원부터
+크기를 비교하여 같거나 한쪽이 1인 축을 호환시킨다. 입력을 실제로
+복제하지 않고 반복 참조할 수 있지만, 연산 결과의 크기는 여전히 커질 수
+있다. 배양 조건별 blank를 각 시간점에 적용하는 예를 보자. 행은 배양
+조건, 열은 시간이라는 VI.04의 축 계약을 유지한다.</p>
+<p><strong>실행 예제 VI05-E02 — 조건별 blank의 broadcasting과 시간축
+평균</strong> · <a href="../code/VI05-E02.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">x</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">.20</span><span class="p">,</span><span class="mf">.42</span><span class="p">,</span><span class="mf">.81</span><span class="p">],[</span><span class="mf">.18</span><span class="p">,</span><span class="mf">.35</span><span class="p">,</span><span class="mf">.66</span><span class="p">]],</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="n">blank</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">.05</span><span class="p">,</span><span class="mf">.03</span><span class="p">])[:,</span><span class="kc">None</span><span class="p">]</span>
+<span class="n">y</span><span class="o">=</span><span class="n">x</span><span class="o">-</span><span class="n">blank</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'shapes:'</span><span class="p">,</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span><span class="n">blank</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span><span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'time mean per condition:'</span><span class="p">,</span><span class="n">y</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="o">==</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>shapes: (2, 3) (2, 1) (2, 3)
+[[0.15 0.37 0.76]
+ [0.15 0.32 0.63]]
+time mean per condition: [0.42666667 0.36666667]</code></pre>
+<figure>
+<img alt="그림 VI05-F03. Broadcasting: (2, 3)에서 (2, 1) 빼기" src="../figures/VI05-F03.svg"/>
+<figcaption aria-hidden="true">그림 VI05-F03. Broadcasting: (2, 3)에서
+(2, 1) 빼기</figcaption>
+<p class="figure-zoom"><a href="../figures/VI05-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>Reduction은 여러 값을 하나로 축약하는 연산이다. sum, mean, max 등이
+대표적이다. axis를 생략하면 전체 데이터에 적용되는 경우가 있으므로 축의
+의미를 명시한다. 부동소수점 reduction은 순서에 따라 결과가 달라질 수
+있다(VI.01). np.vectorize는 함수 호출의 편의성을 제공하는 도구이지
+일반적인 성능 최적화 수단이 아니다.</p>
+<h3 id="simd-threads-blas는-서로-다른-개념이다">2.3 SIMD, threads,
+BLAS는 서로 다른 개념이다</h3>
+<p>SIMD(Single Instruction Multiple Data)는 하나의 명령으로 여러 데이터
+lane을 처리하는 CPU 실행 방식이다. 예를 들어 256-bit 레지스터는 float32
+값 8개를 담을 수 있다. 다만 실제 SIMD 사용 여부는 CPU 기능, 빌드, 연산
+종류, 정렬, stride 등에 따라 달라진다. 8개 lane이 있다는 사실만으로 8배
+빨라진다고 단정할 수 없다. 멀티스레딩은 여러 실행 흐름을 이용하는
+방식으로 SIMD와 함께 사용할 수 있다. BLAS는 벡터·행렬 연산의 표준화된
+인터페이스이며 NumPy의 행렬곱은 빌드 및 배열 조건에 따라 최적화된 BLAS를
+이용할 수 있다. 모든 ufunc가 BLAS를 호출하는 것은 아니다.</p>
+<figure>
+<img alt="그림 VI05-F04. SIMD와 스레드 병렬성의 구별" src="../figures/VI05-F04.svg"/>
+<figcaption aria-hidden="true">그림 VI05-F04. SIMD와 스레드 병렬성의
+구별</figcaption>
+<p class="figure-zoom"><a href="../figures/VI05-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="임시-배열과-연산-융합">2.4 임시 배열과 연산 융합</h3>
+<p>표현식 a*b+c는 간단하지만 일반적인 NumPy eager 실행에서는 곱셈 결과를
+위한 임시 배열이 생길 수 있다. 대용량 배열에서는 추가 메모리 이동이
+계산보다 더 큰 비용이 된다. out 매개변수로 결과 저장소를 재사용할 수
+있다. 단, 원본을 변경할지 여부와 dtype 변환 규칙을 검토해야 한다. 두
+개의 ufunc에 out을 지정한다고 해서 단일 kernel로 융합되는 것은
+아니다.</p>
+<p><strong>실행 예제 VI05-E03 — out을 이용한 작업 버퍼 재사용</strong> ·
+<a href="../code/VI05-E03.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">x</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">y</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="n">out</span><span class="o">=</span><span class="n">y</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">y</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="n">out</span><span class="o">=</span><span class="n">y</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">y</span><span class="p">,</span><span class="mi">2</span><span class="o">*</span><span class="n">x</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'input:'</span><span class="p">,</span><span class="n">x</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[ 1.  3.  5.  7.  9. 11.]
+input: [0. 1. 2. 3. 4. 5.]</code></pre>
+<blockquote>
+<p><strong>주의 — 벡터화가 항상 빠르지는 않다.</strong> 데이터가 작으면
+함수 호출, dtype 검사와 배열 생성 비용이 상대적으로 크다. 조건에 따라
+조기 종료하는 알고리즘은 전체 배열을 계산하는 방식보다 유리할 수 있다.
+모든 쌍의 거리를 broadcasting으로 계산하면 N×N×D 크기의 임시 배열이
+만들어질 수 있다. 알고리즘의 복잡도, chunking, sparse representation을
+먼저 고려한다.</p>
+</blockquote>
+<h2 id="memory-locality-계산보다-데이터-이동이-느릴-때">3. Memory
+locality — 계산보다 데이터 이동이 느릴 때</h2>
+<h3 id="cpu와-메모리-계층">3.1 CPU와 메모리 계층</h3>
+<p>CPU 레지스터에서 연산이 이루어지지만 대규모 배열 전체를 레지스터에 둘
+수 없다. 일반적으로 L1, L2, L3 cache와 주 메모리 사이에서 데이터가
+이동한다. cache는 최근 사용한 데이터와 인접 데이터를 재사용할 가능성을
+이용한다. temporal locality는 같은 데이터를 가까운 시간에 다시 사용하는
+특성, spatial locality는 가까운 주소를 순차적으로 접근하는 특성이다.
+cache line 크기와 계층 구성은 CPU마다 다르다. 흔히 64-byte cache line을
+볼 수 있지만 일반적인 보장은 아니다.</p>
+<figure>
+<img alt="그림 VI05-F05. CPU 메모리 계층과 데이터 이동" src="../figures/VI05-F05.svg"/>
+<figcaption aria-hidden="true">그림 VI05-F05. CPU 메모리 계층과 데이터
+이동</figcaption>
+<p class="figure-zoom"><a href="../figures/VI05-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="stride와-접근-패턴">3.2 Stride와 접근 패턴</h3>
+<p>C-order float32 행렬에서 마지막 축의 stride는 보통 4바이트이다. 첫
+번째 축의 stride는 열 수×4바이트이다. 행을 따라 접근하면 인접 원소를
+읽지만, 한 열만 따라 이동하면 큰 간격으로 읽는다. Fortran-order에서는
+반대가 된다. VI.03에서 살펴본 stride가 바로 성능의 문제로 연결된다. 다만
+NumPy 내부 루프는 축을 재정렬하거나 특수한 처리를 할 수 있으므로 Python
+코드의 축 번호만 보고 실행 속도를 단정하지 않는다.</p>
+<p><strong>실행 예제 VI05-E04 — 같은 shape, 다른 strides와
+연속성</strong> · <a href="../code/VI05-E04.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">x</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">y</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">asfortranarray</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span><span class="n">a</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'C'</span><span class="p">,</span><span class="n">x</span><span class="p">),(</span><span class="s1">'F'</span><span class="p">,</span><span class="n">y</span><span class="p">),(</span><span class="s1">'slice'</span><span class="p">,</span><span class="n">x</span><span class="p">[:,::</span><span class="mi">2</span><span class="p">])]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="n">a</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span><span class="n">a</span><span class="o">.</span><span class="n">strides</span><span class="p">,</span><span class="n">a</span><span class="o">.</span><span class="n">flags</span><span class="o">.</span><span class="n">c_contiguous</span><span class="p">,</span><span class="n">a</span><span class="o">.</span><span class="n">flags</span><span class="o">.</span><span class="n">f_contiguous</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'logical equality:'</span><span class="p">,</span><span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">))</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>C (3, 4) (16, 4) True False
+F (3, 4) (4, 12) False True
+slice (3, 2) (16, 8) False False
+logical equality: True</code></pre>
+<figure>
+<img alt="그림 VI05-F06. 연속 접근과 큰 stride 접근의 개념" src="../figures/VI05-F06.svg"/>
+<figcaption aria-hidden="true">그림 VI05-F06. 연속 접근과 큰 stride
+접근의 개념</figcaption>
+<p class="figure-zoom"><a href="../figures/VI05-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="arithmetic-intensity와-roofline의-직관">3.3 Arithmetic
+intensity와 Roofline의 직관</h3>
+<p>계산량(FLOP)을 메모리 이동량(byte)으로 나눈 값을 arithmetic
+intensity라고 한다. 단순한 float32 배열 덧셈은 이상적으로 원소당
+4+4바이트 읽기와 4바이트 쓰기, 1 FLOP이므로 약 1/12 FLOP/byte이다. 실제
+메모리 트래픽은 cache, write allocation 등의 영향을 받는다. 반대로 큰
+행렬곱은 같은 데이터를 반복 재사용하여 높은 intensity를 얻을 수 있다.
+Roofline의 단순 모델은 성능 상한을 min(peak FLOP/s, bandwidth ×
+intensity)로 설명한다. 이는 상한 모델이지 실제 실행 속도 예측을 보장하지
+않는다.</p>
+<p>예를 들어 지속 가능한 메모리 대역폭 50 GB/s, peak 500 GFLOP/s인 가상
+장치의 경계는 10 FLOP/byte이다. intensity 0.083인 배열 덧셈은 약 4.2
+GFLOP/s의 대역폭 기반 상한을 갖는다. 연산기의 peak만 높여도 이러한
+작업의 시간이 크게 줄지 않을 수 있다.</p>
+<figure>
+<img alt="그림 VI05-F07. Roofline 판단 과정 (가상 장치)" src="../figures/VI05-F07.svg"/>
+<figcaption aria-hidden="true">그림 VI05-F07. Roofline 판단 과정 (가상
+장치)</figcaption>
+<p class="figure-zoom"><a href="../figures/VI05-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="chunking과-데이터-이동-비용">3.4 Chunking과 데이터 이동
+비용</h3>
+<p>데이터 전체를 메모리에 적재할 필요가 없는 연산이라면 블록 단위로
+처리할 수 있다. 예컨대 1억 개 float32 원소는 배열 하나만 약 400
+MB이다(십진 단위). 입력, 임시 배열, 출력까지 세 개면 약 1.2 GB의 배열
+저장 공간이 필요하다. chunking은 임시 저장 공간을 제한하지만 경계 처리와
+reduction 순서가 달라질 수 있다. convolution처럼 주변 원소에 의존하는
+계산에서는 halo 영역도 필요하다. 아래 예제는 원소별 계산이므로 블록
+경계에 의존하지 않는다.</p>
+<p><strong>실행 예제 VI05-E05 — 블록 단위 계산과 전체 계산의 결과
+비교</strong> · <a href="../code/VI05-E05.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">x</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">10003</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">y</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="n">x</span><span class="o">.</span><span class="n">size</span><span class="p">,</span><span class="mi">1024</span><span class="p">):</span>
+    <span class="n">s</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="n">i</span><span class="o">+</span><span class="mi">1024</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">s</span><span class="p">],</span><span class="mi">0</span><span class="p">,</span><span class="n">out</span><span class="o">=</span><span class="n">y</span><span class="p">[</span><span class="n">s</span><span class="p">])</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">y</span><span class="p">,</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="mi">0</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'elements:'</span><span class="p">,</span><span class="n">y</span><span class="o">.</span><span class="n">size</span><span class="p">,</span><span class="s1">'block:'</span><span class="p">,</span><span class="mi">1024</span><span class="p">,</span><span class="s1">'dtype:'</span><span class="p">,</span><span class="n">y</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>elements: 10003 block: 1024 dtype: float32</code></pre>
+<h2 id="gpu-transfer-gpu를-사용하면-왜-오히려-느려질까">4. GPU transfer
+— GPU를 사용하면 왜 오히려 느려질까?</h2>
+<h3 id="host와-device">4.1 Host와 Device</h3>
+<p>GPU는 많은 연산을 병렬로 처리하도록 설계되어 있다. 일반적인 discrete
+GPU 시스템에서는 CPU의 host memory와 GPU의 device memory가 분리되어 있고
+PCIe 또는 다른 인터커넥트를 통해 데이터를 이동한다. 통합 메모리 구조는
+다를 수 있으므로 모든 GPU가 독립 VRAM을 갖는다고 일반화하지 않는다. GPU
+작업에는 입력 전송, kernel launch, 계산, 동기화, 출력 전송 등의 비용이
+있다. GPU에 데이터를 유지하며 여러 계산을 수행하면 반복 전송을 줄일 수
+있다.</p>
+<figure>
+<img alt="그림 VI05-F08. GPU 작업의 end-to-end 경로" src="../figures/VI05-F08.svg"/>
+<figcaption aria-hidden="true">그림 VI05-F08. GPU 작업의 end-to-end
+경로</figcaption>
+<p class="figure-zoom"><a href="../figures/VI05-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="전송-비용의-간단한-모형">4.2 전송 비용의 간단한 모형</h3>
+<p>입출력 전송량이 각각 40 MB, 유효 대역폭이 12 GB/s라고 가정하면 양방향
+전송에만 약 6.67 ms가 필요하다. GPU kernel이 1 ms라도 직렬 실행의
+총시간은 최소 약 7.67 ms에 launch와 동기화 비용을 추가한 값이다. CPU가 5
+ms에 작업을 끝낸다면 GPU는 오히려 불리하다. 다음 코드는 가상의 대역폭
+모델이며 실제 GPU를 측정하지 않는다. 전송과 계산이 겹치는 경우 단순 합산
+모델은 적절하지 않을 수 있다.</p>
+<p><strong>실행 예제 VI05-E06 — 가상의 GPU 전송 비용 모델 — 실제 GPU
+실행 아님</strong> · <a href="../code/VI05-E06.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">bytes_each</span><span class="o">=</span><span class="mi">40_000_000</span>
+<span class="n">bandwidth</span><span class="o">=</span><span class="mi">12_000_000_000</span>
+<span class="n">transfer_ms</span><span class="o">=</span><span class="mi">2</span><span class="o">*</span><span class="n">bytes_each</span><span class="o">/</span><span class="n">bandwidth</span><span class="o">*</span><span class="mi">1000</span>
+<span class="n">kernel_ms</span><span class="o">=</span><span class="mf">1.0</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'transfer: </span><span class="si">{</span><span class="n">transfer_ms</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1"> ms'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'serial total (without launch): </span><span class="si">{</span><span class="n">transfer_ms</span><span class="o">+</span><span class="n">kernel_ms</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1"> ms'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>transfer: 6.667 ms
+serial total (without launch): 7.667 ms</code></pre>
+<h3 id="비동기-실행-stream과-동기화">4.3 비동기 실행, stream과
+동기화</h3>
+<p>GPU API가 반환되었다고 계산이 끝난 것은 아닐 수 있다. Python의
+perf_counter로 호출 전후만 측정하면 host 측 enqueue 시간만 측정할 수
+있다. GPU event나 명시적 동기화를 사용해 어떤 구간을 측정하는지
+정의한다. end-to-end 측정에는 필요한 데이터 전송까지 포함한다. pinned
+host memory와 비동기 전송은 특정 시스템과 조건에서 중첩 실행을 가능하게
+하지만 무조건 빨라지지 않으며 시스템 메모리 자원도 소비한다.</p>
+<p>다음은 PyTorch CUDA 환경에서 실행할 수 있도록 작성한 예시이다. 이번
+원고 검증에서는 GPU가 확인되지 않았으므로 독립 실행 예제로 집계하지
+않는다.</p>
+<p><strong>CODE SNIPPET — 개념 설명용 부분 코드 (CUDA 실행
+미검증)</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="c1"># x_cpu는 float32 CPU tensor라고 가정한다.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+<span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>
+<span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">x_cpu</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'cuda'</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">y</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span>  <span class="c1"># end-to-end seconds</span></code></pre>
+<h3 id="dtype과-가속기의-관계">4.4 dtype과 가속기의 관계</h3>
+<p>float32, float16, bfloat16은 저장 비용뿐 아니라 가속기의 지원 연산과
+정확도에 영향을 준다. FP16은 지수 범위가 작고 BF16은 float32와 같은 지수
+비트 수를 사용하지만 유효숫자 정밀도가 낮다. Tensor Core 등 전용
+연산기는 지원하는 dtype과 형상, 하드웨어 세대에 따라 처리 방식이
+달라진다. FP8은 하나의 단일 표현 형식이 아니다. mixed precision은 저장
+및 곱셈 정밀도와 누산 정밀도를 분리할 수 있지만 모델과 하드웨어의 구체적
+정책을 확인해야 한다. 작은 농도 차이를 검출하거나 큰 합계를 계산하는
+과학적 요구와 성능을 함께 평가한다. VI.01의 오차 및 VI.04의 dtype 계약이
+우선한다.</p>
+<h2 id="jit-실행-중에-계산-코드를-준비하기">5. JIT — 실행 중에 계산
+코드를 준비하기</h2>
+<h3 id="interpreter-aot-jit">5.1 Interpreter, AOT, JIT</h3>
+<p>일반 CPython의 Python 소스는 bytecode로 컴파일되어 인터프리터에서
+실행된다. C 확장이나 NumPy의 핵심 루프는 일반적으로 사전에 컴파일된
+코드이다. Just-In-Time compilation은 실행 시점에 이용 가능한 타입이나
+shape 등의 정보를 바탕으로 최적화된 코드 또는 실행 그래프를 준비하는
+접근이다. CPython 3.13에는 실험적인 JIT 빌드 옵션도 있지만 기본 Python
+환경에서 모든 계산이 native JIT로 자동 변환되는 것은 아니다. Numba와
+JAX는 서로 다른 접근으로 계산을 가속한다.</p>
+<figure>
+<img alt="그림 VI05-F09. JIT 준비 비용과 반복 실행" src="../figures/VI05-F09.svg"/>
+<figcaption aria-hidden="true">그림 VI05-F09. JIT 준비 비용과 반복
+실행</figcaption>
+<p class="figure-zoom"><a href="../figures/VI05-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="numba-수치-반복문의-컴파일">5.2 Numba — 수치 반복문의
+컴파일</h3>
+<p>Numba의 njit은 지원되는 Python 및 NumPy 기능을 native code로
+컴파일한다. 배열 원소를 순차적으로 처리하거나 조건 분기가 많은 수치
+루프에서 유용할 수 있다. 모든 Python 객체나 라이브러리를 지원하지
+않는다. 최초 호출은 컴파일 시간까지 포함하고 이후 호출은 동일
+signature의 코드를 재사용할 수 있다. fastmath 옵션은 부동소수점 규칙에
+대한 가정을 완화할 수 있으므로 과학적 정확성 검증 없이 적용하지
+않는다.</p>
+<p><strong>실행 예제 VI05-E07 — Numba JIT의 최초 호출과 반복 호출
+(CPU)</strong> · <a href="../code/VI05-E07.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numba</span><span class="w"> </span><span class="kn">import</span> <span class="n">njit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">perf_counter</span>
+<span class="nd">@njit</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="n">y</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">size</span><span class="p">):</span>
+        <span class="n">v</span><span class="o">=</span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">-</span><span class="mi">30</span>
+        <span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">=</span><span class="n">v</span> <span class="k">if</span> <span class="n">v</span><span class="o">&gt;</span><span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="n">y</span>
+<span class="n">x</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">100000</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'first'</span><span class="p">,</span><span class="s1">'second'</span><span class="p">):</span>
+    <span class="n">t</span><span class="o">=</span><span class="n">perf_counter</span><span class="p">();</span> <span class="n">y</span><span class="o">=</span><span class="n">correct</span><span class="p">(</span><span class="n">x</span><span class="p">);</span> <span class="n">dt</span><span class="o">=</span><span class="n">perf_counter</span><span class="p">()</span><span class="o">-</span><span class="n">t</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">y</span><span class="p">,</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">x</span><span class="o">-</span><span class="mi">30</span><span class="p">,</span><span class="mi">0</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">dt</span><span class="o">*</span><span class="mi">1000</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1"> ms'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'signatures:'</span><span class="p">,</span><span class="n">correct</span><span class="o">.</span><span class="n">signatures</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>first 836.059 ms
+second 0.052 ms
+signatures: [(Array(float32, 1, 'C', False, aligned=True),)]</code></pre>
+<h3 id="jax-tracing과-컴파일-pytorch와의-차이">5.3 JAX — tracing과
+컴파일, PyTorch와의 차이</h3>
+<p>JAX의 jit은 함수의 배열 연산을 tracing하여 컴파일 가능한 표현으로
+만들고 실행한다. 일반적인 shape, dtype 변화나 static argument 변화는
+재컴파일을 유발할 수 있다. 데이터 의존 Python 분기나 부수 효과는 tracing
+과정에서 예상과 다르게 동작할 수 있다. JAX는 자동 미분 grad, 배치 변환
+vmap과 jit을 조합할 수 있다. vmap은 배치 차원으로 함수를 변환하는
+기능으로 SIMD 명령을 직접 지정하는 것은 아니다. PyTorch는 eager tensor
+실행과 autograd를 기본적인 학습 흐름으로 사용하며 torch.compile 등 별도
+컴파일 경로도 제공한다. CuPy는 NumPy와 비슷한 GPU 배열 API를 제공하지만
+완전한 호환성을 보장하지 않는다.</p>
+<p>아래 예는 JAX CPU에서 결과와 동기화 경로를 확인한다. 첫 호출과 반복
+실행을 별도로 기록하고 block_until_ready를 포함한다.</p>
+<p><strong>실행 예제 VI05-E08 — JAX jit과 동기화 (CPU)</strong> · <a href="../code/VI05-E08.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'JAX_PLATFORMS'</span><span class="p">]</span><span class="o">=</span><span class="s1">'cpu'</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">perf_counter</span>
+<span class="nd">@jax</span><span class="o">.</span><span class="n">jit</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">x</span><span class="o">-</span><span class="mi">30</span><span class="p">,</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">x</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10000</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">x</span><span class="o">.</span><span class="n">block_until_ready</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'first'</span><span class="p">,</span><span class="s1">'second'</span><span class="p">):</span>
+    <span class="n">t</span><span class="o">=</span><span class="n">perf_counter</span><span class="p">();</span> <span class="n">y</span><span class="o">=</span><span class="n">correct</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">block_until_ready</span><span class="p">();</span> <span class="n">dt</span><span class="o">=</span><span class="n">perf_counter</span><span class="p">()</span><span class="o">-</span><span class="n">t</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">),</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10000</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">-</span><span class="mi">30</span><span class="p">,</span><span class="mi">0</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">label</span><span class="p">,</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">dt</span><span class="o">*</span><span class="mi">1000</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1"> ms'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">default_backend</span><span class="p">(),</span><span class="n">jax</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>first 49.848 ms
+second 0.219 ms
+cpu 0.9.0.1</code></pre>
+<h3 id="손익분기점과-준비-비용">5.4 손익분기점과 준비 비용</h3>
+<p>컴파일 비용 C, 기존 호출 시간 T0, 컴파일 후 호출 시간 T1이라면 같은
+signature를 N번 실행하는 단순 모델의 손익분기점은 N×(T0−T1)&gt;C이다.
+가령 C=300 ms, T0=2 ms, T1=0.5 ms이면 200번에서 같고 201번부터 유리하다.
+T1이 T0보다 작지 않다면 반복 횟수만 늘려서는 손익분기점에 도달하지
+않는다. 이것은 가상 계산이며 실제 성능은 아래 측정 절에서 평가한다.</p>
+<h2 id="benchmarking-과학-실험처럼-성능을-측정하기">6. Benchmarking —
+과학 실험처럼 성능을 측정하기</h2>
+<h3 id="측정의-범위를-정한다">6.1 측정의 범위를 정한다</h3>
+<p>처음 한 번의 실행 시간(cold), 준비가 끝난 반복 실행(warm), 전체
+workflow 시간은 별개의 지표이다. 입력 생성, 파일 읽기, dtype 변환, GPU
+이동, 컴파일, 결과 저장을 측정에 포함하는지 먼저 명시한다. 비교 구현의
+입력 및 출력 계약을 같게 하고 VI.01에서 정의한 오차 허용 기준으로 결과를
+확인한다. IV.05에서는 timeit, cProfile 및 메모리 프로파일링을 다루었다.
+여기서는 배열 및 가속기 비교에 특화된 측정 설계를 다룬다.</p>
+<figure>
+<img alt="그림 VI05-F10. Benchmark의 실험 설계" src="../figures/VI05-F10.svg"/>
+<figcaption aria-hidden="true">그림 VI05-F10. Benchmark의 실험
+설계</figcaption>
+<p class="figure-zoom"><a href="../figures/VI05-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="작은-배열과-큰-배열의-비교">6.2 작은 배열과 큰 배열의 비교</h3>
+<p>입력은 측정 전에 생성한다. 다음 예제는 list comprehension과 NumPy
+연산의 결과를 같은 float64 배열로 반환한다. 두 함수 모두 결과 배열을
+할당하며 입력 배열 생성은 제외한다. 반복 측정 사이에 시스템 부하가
+달라질 수 있으므로 여러 차례 측정한 중앙값을 보고한다. 이는 이
+환경에서의 작은 실험이며 보편적인 속도비가 아니다.</p>
+<p><strong>실행 예제 VI05-E09 — 크기에 따른 Python loop와 NumPy의
+비교</strong> · <a href="../code/VI05-E09.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">timeit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">median</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="mi">1024</span><span class="p">,</span><span class="mi">100000</span><span class="p">):</span>
+    <span class="n">x</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">scalar</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">*</span><span class="mi">2</span><span class="o">+</span><span class="mi">1</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vector</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">x</span><span class="o">*</span><span class="mi">2</span><span class="o">+</span><span class="mi">1</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">scalar</span><span class="p">(),</span><span class="n">vector</span><span class="p">())</span>
+    <span class="n">number</span><span class="o">=</span><span class="mi">100</span> <span class="k">if</span> <span class="n">n</span><span class="o">&lt;</span><span class="mi">100000</span> <span class="k">else</span> <span class="mi">5</span>
+    <span class="n">times</span><span class="o">=</span><span class="p">[</span><span class="n">median</span><span class="p">(</span><span class="n">timeit</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="n">number</span><span class="o">=</span><span class="n">number</span><span class="p">,</span><span class="n">repeat</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span><span class="o">/</span><span class="n">number</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">scalar</span><span class="p">,</span><span class="n">vector</span><span class="p">)]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="o">*</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">t</span><span class="o">*</span><span class="mf">1e6</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1"> us'</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">times</span><span class="p">),</span><span class="sa">f</span><span class="s1">'ratio=</span><span class="si">{</span><span class="n">times</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">/</span><span class="n">times</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>8 1.91 us 1.61 us ratio=1.19
+1024 117.17 us 2.08 us ratio=56.44
+100000 12230.42 us 59.78 us ratio=204.58</code></pre>
+<h3 id="메모리-접근-패턴을-측정한다">6.3 메모리 접근 패턴을
+측정한다</h3>
+<p>다음 실험은 길이가 동일한 두 view를 읽는다. 하나는 연속적이고 하나는
+stride가 크다. 이 실험은 cache와 메모리 이동의 효과를 관찰하기 위한
+것으로 주소 간격 외에도 배열의 전체 footprint 및 내부 SIMD 구현 차이가
+영향을 준다. 두 view의 값이 같도록 모두 1로 초기화한다. 측정 전 sum으로
+결과를 검증한다.</p>
+<p><strong>실행 예제 VI05-E10 — 연속 view와 strided view의
+reduction</strong> · <a href="../code/VI05-E10.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">timeit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">median</span>
+<span class="n">x</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">512</span><span class="p">,</span><span class="mi">8192</span><span class="p">),</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">a</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">ravel</span><span class="p">()[:</span><span class="mi">131072</span><span class="p">]</span>
+<span class="n">b</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">ravel</span><span class="p">()[::</span><span class="mi">32</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">):</span>
+    <span class="k">assert</span> <span class="n">v</span><span class="o">.</span><span class="n">size</span><span class="o">==</span><span class="mi">131072</span> <span class="ow">and</span> <span class="n">v</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">==</span><span class="mi">131072</span>
+    <span class="n">t</span><span class="o">=</span><span class="n">median</span><span class="p">(</span><span class="n">timeit</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span><span class="n">v</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span><span class="n">number</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span><span class="n">repeat</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span><span class="o">/</span><span class="mi">20</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span><span class="n">v</span><span class="o">.</span><span class="n">strides</span><span class="p">,</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">t</span><span class="o">*</span><span class="mf">1e6</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1"> us'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>(131072,) (4,) 65.93 us
+(131072,) (128,) 672.48 us</code></pre>
+<h3 id="결과를-해석하는-방법">6.4 결과를 해석하는 방법</h3>
+<p>최소값은 방해 요인이 적은 조건의 관측값을 보여줄 수 있고 중앙값은
+전형적인 실행 시간을 나타낸다. 반복별 분포를 보존하며 이상치를 무조건
+제거하지 않는다. CPU 모델, 코어 수, 스레드 수 및 BLAS 설정, Python/NumPy
+버전, GPU 모델 및 드라이버, dtype, shape, stride, 전원 상태를 기록한다.
+스레드 병렬성은 BLAS와 애플리케이션의 병렬 실행이 중첩되어
+oversubscription을 일으킬 수 있다. OPENBLAS_NUM_THREADS, OMP_NUM_THREADS
+등은 실제 사용하는 backend와 설정 시점을 확인해야 한다. tracemalloc은
+Python allocator 추적에 유용하지만 전체 native 및 GPU 메모리 사용량의
+대체 지표가 아니다. 운영체제 RSS, backend의 메모리 통계와 함께
+해석한다.</p>
+<h2 id="종합-실습-현미경-영상-배경-보정의-성능과-정확성">7. 종합 실습 —
+현미경 영상 배경 보정의 성능과 정확성</h2>
+<p>원시 uint16 영상의 입력 계약을 유지하면서 float32로 변환하고 배경을
+빼며 음수를 0으로 제한한다. 원본의 SHA-256, 출력의 dtype 및 shape,
+scalar 참조와의 일치, 두 구현의 warm 실행시간을 기록한다. 작업 공간을
+재사용하는 NumPy 구현과 chunked 구현을 비교한다. 이 실습은 합성 영상이며
+실제 현미경의 배경 추정 또는 생물학적 타당성을 검증하지 않는다. 여기서는
+정확히 표현 가능한 정수 배경값을 사용하므로 exact equality를
+검사한다.</p>
+<figure>
+<img alt="그림 VI05-F11. 종합 실습의 검증 및 성능 측정 파이프라인" src="../figures/VI05-F11.svg"/>
+<figcaption aria-hidden="true">그림 VI05-F11. 종합 실습의 검증 및 성능
+측정 파이프라인</figcaption>
+<p class="figure-zoom"><a href="../figures/VI05-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI05-E11 — 종합 실습: 검증 가능한 CPU 영상
+처리</strong> · <a href="../code/VI05-E11.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">platform</span><span class="o">,</span><span class="w"> </span><span class="nn">timeit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">median</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">rng</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2026</span><span class="p">)</span>
+<span class="n">raw</span><span class="o">=</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">4096</span><span class="p">,</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">512</span><span class="p">,</span><span class="mi">512</span><span class="p">),</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint16</span><span class="p">)</span>
+<span class="n">sha</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">tobytes</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+<span class="n">original</span><span class="o">=</span><span class="n">sha</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="n">x</span><span class="o">=</span><span class="n">raw</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">background</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">(</span><span class="mi">128</span><span class="p">)</span>
+<span class="n">y</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">z</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">scalar</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">-</span><span class="mi">128</span><span class="p">,</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">x</span><span class="o">.</span><span class="n">flat</span><span class="p">],</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">vector</span><span class="p">():</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">subtract</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">background</span><span class="p">,</span><span class="n">out</span><span class="o">=</span><span class="n">y</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">y</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="n">out</span><span class="o">=</span><span class="n">y</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">y</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">chunked</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="mi">64</span><span class="p">):</span>
+        <span class="n">s</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="n">i</span><span class="o">+</span><span class="mi">64</span><span class="p">)</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">subtract</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">s</span><span class="p">],</span><span class="n">background</span><span class="p">,</span><span class="n">out</span><span class="o">=</span><span class="n">z</span><span class="p">[</span><span class="n">s</span><span class="p">])</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="n">s</span><span class="p">],</span><span class="mi">0</span><span class="p">,</span><span class="n">out</span><span class="o">=</span><span class="n">z</span><span class="p">[</span><span class="n">s</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">z</span>
+<span class="n">ref</span><span class="o">=</span><span class="n">scalar</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">vector</span><span class="p">,</span><span class="n">chunked</span><span class="p">):</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">f</span><span class="p">(),</span><span class="n">ref</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">f</span><span class="p">(),</span><span class="n">raw</span><span class="p">)</span>
+<span class="n">record</span><span class="o">=</span><span class="p">{</span><span class="s1">'python'</span><span class="p">:</span><span class="n">platform</span><span class="o">.</span><span class="n">python_version</span><span class="p">(),</span><span class="s1">'numpy'</span><span class="p">:</span><span class="n">np</span><span class="o">.</span><span class="n">__version__</span><span class="p">,</span>
+        <span class="s1">'shape'</span><span class="p">:</span><span class="n">raw</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span><span class="s1">'input_dtype'</span><span class="p">:</span><span class="nb">str</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">dtype</span><span class="p">),</span><span class="s1">'output_dtype'</span><span class="p">:</span><span class="nb">str</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">dtype</span><span class="p">),</span>
+        <span class="s1">'raw_sha256'</span><span class="p">:</span><span class="n">original</span><span class="p">,</span><span class="s1">'seed'</span><span class="p">:</span><span class="mi">2026</span><span class="p">,</span><span class="s1">'background'</span><span class="p">:</span><span class="mi">128</span><span class="p">,</span>
+        <span class="s1">'scope'</span><span class="p">:</span><span class="s1">'warm compute only; output buffers preallocated for array methods'</span><span class="p">}</span>
+<span class="n">record</span><span class="p">[</span><span class="s1">'median_ms'</span><span class="p">]</span><span class="o">=</span><span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="vm">__name__</span><span class="p">:</span><span class="nb">round</span><span class="p">(</span><span class="mi">1000</span><span class="o">*</span><span class="n">median</span><span class="p">(</span><span class="n">timeit</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="n">number</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span><span class="n">repeat</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span><span class="o">/</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">vector</span><span class="p">,</span><span class="n">chunked</span><span class="p">)}</span>
+<span class="k">assert</span> <span class="n">sha</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">==</span><span class="n">original</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">record</span><span class="p">,</span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{
+  "python": "3.13.5",
+  "numpy": "2.3.5",
+  "shape": [
+    512,
+    512
+  ],
+  "input_dtype": "uint16",
+  "output_dtype": "float32",
+  "raw_sha256": "17e180a6cab52c2d76fac8f1d701451271d15bb573e9474ae914e7ccd5533c63",
+  "seed": 2026,
+  "background": 128,
+  "scope": "warm compute only; output buffers preallocated for array methods",
+  "median_ms": {
+    "vector": 0.1155,
+    "chunked": 0.1565
+  }
+}</code></pre>
+<p>이 실험에서는 vector와 chunked 모두 동일한 결과를 생성한다. chunked가
+반드시 더 빠른 것은 아니다. 블록마다 Python 호출이 추가되며 전체 배열이
+이미 cache에 잘 맞는다면 이점이 적다. 반대로 메모리 사용이 제한된 경우
+임시 배열의 크기를 제어하는 것이 중요하다. 이 예제는 출력 전체를 미리
+할당하므로 출력 메모리 자체를 줄이는 것은 아니다. 실제 대규모 영상에서는
+memmap 또는 chunk 저장 형식으로 읽기와 출력을 스트리밍할 수 있다. 물리
+센서의 시간축 필터링, 화학 반응 시뮬레이션의 상태별 연산에도 같은 원리를
+적용할 수 있다.</p>
+<h2 id="빠른-reference">8. 빠른 Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>기능</th>
+<th>API / 개념</th>
+<th>주의점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>원소별 계산</td>
+<td>np.add, np.multiply, np.maximum</td>
+<td>dtype, broadcasting</td>
+</tr>
+<tr class="even">
+<td>작업 버퍼</td>
+<td>out=, np.empty_like</td>
+<td>초기화 여부, aliasing</td>
+</tr>
+<tr class="odd">
+<td>축 축약</td>
+<td>np.sum, np.mean</td>
+<td>axis, accumulator dtype</td>
+</tr>
+<tr class="even">
+<td>배열 변환</td>
+<td>np.ascontiguousarray, np.asfortranarray</td>
+<td>필요시 복사</td>
+</tr>
+<tr class="odd">
+<td>배열 메모리</td>
+<td>strides, flags, nbytes</td>
+<td>view의 소유 저장소 전체 크기와 다름</td>
+</tr>
+<tr class="even">
+<td>공유 여부</td>
+<td>np.shares_memory</td>
+<td>복잡한 stride에서 검사 비용 가능</td>
+</tr>
+<tr class="odd">
+<td>Python 함수 적용</td>
+<td>np.vectorize</td>
+<td>편의 기능, 가속 보장 아님</td>
+</tr>
+<tr class="even">
+<td>native JIT</td>
+<td>numba.njit</td>
+<td>지원 타입, 최초 컴파일</td>
+</tr>
+<tr class="odd">
+<td>tracing JIT</td>
+<td>jax.jit, jax.vmap</td>
+<td>shape, dtype, static args</td>
+</tr>
+<tr class="even">
+<td>GPU tensor</td>
+<td>torch.Tensor.to, torch.cuda.synchronize</td>
+<td>전송 및 동기화</td>
+</tr>
+<tr class="odd">
+<td>시간 측정</td>
+<td>time.perf_counter, timeit.repeat</td>
+<td>측정 경계, 반복</td>
+</tr>
+<tr class="even">
+<td>결과 검증</td>
+<td>np.testing.assert_allclose, assert_array_equal</td>
+<td>과학적 허용 오차</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="문제-해결-학습-과제-및-faq">9. 문제 해결, 학습 과제 및 FAQ</h2>
+<h3 id="문제-해결">9.1 문제 해결</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>증상</th>
+<th>확인할 사항</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>작은 배열에서 NumPy가 느림</td>
+<td>호출 및 할당 overhead</td>
+</tr>
+<tr class="even">
+<td>broadcasting 후 메모리 부족</td>
+<td>출력 shape, 임시 배열, chunking</td>
+</tr>
+<tr class="odd">
+<td>같은 연산의 시간이 불안정</td>
+<td>warm-up, 시스템 부하, 스레드, cache</td>
+</tr>
+<tr class="even">
+<td>GPU가 느림</td>
+<td>H2D/D2H, launch, synchronization</td>
+</tr>
+<tr class="odd">
+<td>JIT 첫 호출만 느림</td>
+<td>컴파일 준비 비용</td>
+</tr>
+<tr class="even">
+<td>최적화 후 값이 달라짐</td>
+<td>dtype, reduction 순서, fastmath, overflow</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="학습-과제">9.2 학습 과제</h3>
+<ol type="1">
+<li>E02의 blank 배열에서 [:,None]을 빼고 shape가 맞지 않는 경우와 우연히
+맞는 경우를 각각 설명한다.</li>
+<li>E05의 chunk 크기를 64, 1024, 8192로 변경하고 정확성 검사를 유지한 채
+시간과 작업 공간을 비교한다.</li>
+<li>E07의 Numba 함수에 float64 입력을 전달하여 signature가 어떻게
+달라지는지 조사한다. 컴파일 비용은 warm 성능과 분리한다.</li>
+<li>E09의 배열 크기를 변경하고 결과 검증, 환경, 반복 측정 결과를 함께
+보고한다.</li>
+<li>종합 실습에서 실제 원본을 저장하지 않고 처리한 경우 어떤 재현성
+정보가 부족한지 설명한다.</li>
+</ol>
+<h3 id="faq">9.3 FAQ</h3>
+<p><strong>Q1. Python for loop는 항상 제거해야 하는가?</strong> 아니다.
+명료한 알고리즘, 작은 입력, 조기 종료, 불규칙한 구조에서는 적합할 수
+있다. 필요한 경우 JIT나 C 확장을 검토한다.</p>
+<p><strong>Q2. NumPy vectorization은 GPU 계산인가?</strong> 아니다.
+일반적인 ndarray 연산은 CPU에서 실행한다. GPU용 배열 또는 tensor
+backend가 필요하다.</p>
+<p><strong>Q3. GPU의 FLOPS 수치로 내 프로그램 속도를 계산할 수
+있는가?</strong> peak만으로는 부족하다. 메모리 대역폭, 전송, 실행 준비,
+dtype, 실제 활용률이 영향을 준다.</p>
+<p><strong>Q4. JIT는 모든 Python 코드를 가속하는가?</strong> 아니다.
+도구별 지원 타입, 제어 흐름, 외부 호출 및 tracing 제약이 있다.</p>
+<p><strong>Q5. 최적화 후 작은 오차는 무시해도 되는가?</strong> 연구
+목적의 허용 기준을 사전에 정해야 한다. 통계적 결론이나 threshold 판정에
+영향을 줄 수 있다.</p>
+<h2 id="knowledge-guide">10. Knowledge Guide</h2>
+<p>아래는 공식 문서 중심의 추가 학습 경로이다. 링크 전수 접속 및 GPU
+실기 검증은 후속 QA 대상이다.</p>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/timeit.html">Python
+3.13 timeit</a> — 작은 코드의 반복 측정.</li>
+<li><a href="https://docs.python.org/3.13/library/time.html">Python 3.13
+time</a> — perf_counter 및 시간 측정.</li>
+<li><a href="https://numpy.org/doc/stable/user/basics.broadcasting.html">NumPy
+broadcasting</a> — shape 호환 규칙.</li>
+<li><a href="https://numpy.org/doc/stable/reference/simd/index.html">NumPy
+CPU/SIMD optimizations</a> — CPU dispatch 및 SIMD.</li>
+<li><a href="https://numba.readthedocs.io/">Numba documentation</a> —
+지원되는 Python/NumPy 기능과 JIT.</li>
+<li><a href="https://docs.jax.dev/en/latest/jit-compilation.html">JAX
+JIT compilation</a> — tracing, compilation 및 cache.</li>
+<li><a href="https://docs.jax.dev/en/latest/async_dispatch.html">JAX
+asynchronous dispatch</a> — 동기화와 측정.</li>
+<li><a href="https://docs.pytorch.org/docs/stable/notes/cuda.html">PyTorch CUDA
+semantics</a> — device, stream, 비동기 실행.</li>
+<li><a href="https://docs.cupy.dev/en/stable/user_guide/performance.html">CuPy
+performance guide</a> — GPU benchmark 및 준비 비용.</li>
+<li><a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/">NVIDIA
+CUDA C++ Best Practices Guide</a> — 전송 및 memory access.</li>
+</ul>
+<p>다음 VI.06 Scientific Python Ecosystem에서는 NumPy/SciPy, pandas,
+Matplotlib, PyTorch/JAX의 책임과 경계를 살펴본다. 본 장의 상세한 가속기
+프로그래밍은 Scientific AI Programming에서 이어진다.</p>
+<h2 id="추가-검토-및-실행-실험-2026-12-09-재구성본">추가 검토 및 실행
+실험 — 2026-12-09 재구성본</h2>
+<h3 id="vi05-e-r01">마스크 연산과 출력 버퍼 초기화</h3>
+<p>out과 where를 함께 사용하면 계산하지 않은 위치의 값은 기존 출력
+버퍼에 남는다. 초기화하지 않은 출력 배열에서 제외 위치의 값은 보장되지
+않는다. 유효 마스크, 초기 출력 상태, 결측 정책, 원본 보존을 명시한다.
+아래는 합성 영상 정규화 사례다.</p>
+<p><strong>재구성 실행 예제 VI05-E-R01</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">signal</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">10.</span><span class="p">,</span><span class="mf">20.</span><span class="p">,</span><span class="mf">30.</span><span class="p">,</span><span class="mf">40.</span><span class="p">]);</span> <span class="n">background</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span><span class="mf">4.</span><span class="p">])</span>
+<span class="n">valid</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">signal</span><span class="p">)</span><span class="o">&amp;</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">background</span><span class="p">)</span><span class="o">&amp;</span><span class="p">(</span><span class="n">background</span><span class="o">!=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">result</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s1">'raise'</span><span class="p">,</span><span class="n">invalid</span><span class="o">=</span><span class="s1">'raise'</span><span class="p">):</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="n">signal</span><span class="p">,</span><span class="n">background</span><span class="p">,</span><span class="n">out</span><span class="o">=</span><span class="n">result</span><span class="p">,</span><span class="n">where</span><span class="o">=</span><span class="n">valid</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="o">~</span><span class="n">valid</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="n">valid</span><span class="p">],[</span><span class="mf">5.</span><span class="p">,</span><span class="mf">10.</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span></code></pre>
+<p><a href="../code/VI05-E-R01.py">프로그램 파일</a></p>
+<p>이번 재구성 환경의 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[ 5. nan nan 10.]</code></pre>
+<p>공식 문서 참고: <a href="https://numpy.org/doc/stable/reference/generated/numpy.divide.html">관련
+기술 문서</a>.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="scientific-data-representation.html">← Previous: VI.04 Scientific Data Representation</a><a href="scientific-python-ecosystem.html">Next →: VI.06 Scientific Python Ecosystem</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

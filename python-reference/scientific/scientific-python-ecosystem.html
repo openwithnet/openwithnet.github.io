@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>VI.06 Scientific Python
+Ecosystem</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Scientific Python › VI.06</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-연구-질문-하나에-왜-여러-라이브러리가-필요한가">1.
+들어가며 — 연구 질문 하나에 왜 여러 라이브러리가 필요한가?</a></li><li class="h2"><a href="#numpyscipy-배열과-수치-알고리즘">2. NumPy/SciPy — 배열과 수치
+알고리즘</a></li><li class="h3"><a href="#numpy-숫자-저장소에서-계산-표현으로">2.1 NumPy: 숫자 저장소에서
+계산 표현으로</a></li><li class="h3"><a href="#scipy-과학-계산에서-반복되는-문제를-알고리즘으로-해결하기">2.2
+SciPy: 과학 계산에서 반복되는 문제를 알고리즘으로 해결하기</a></li><li class="h3"><a href="#scipy의-주요-문제-영역">2.3 SciPy의 주요 문제 영역</a></li><li class="h2"><a href="#pandas-실험-기록과-레이블이-있는-표">3. pandas — 실험 기록과
+레이블이 있는 표</a></li><li class="h3"><a href="#dataframe과-ndarray의-역할-차이">3.1 DataFrame과 ndarray의 역할
+차이</a></li><li class="h3"><a href="#레이블-정렬은-편리하지만-주의해야-한다">3.2 레이블 정렬은
+편리하지만 주의해야 한다</a></li><li class="h3"><a href="#join과-데이터-무결성">3.3 join과 데이터 무결성</a></li><li class="h2"><a href="#matplotlib-계산-결과를-관찰-가능한-증거로">4. Matplotlib — 계산
+결과를 관찰 가능한 증거로</a></li><li class="h3"><a href="#figure-axes-axis-artist">4.1 Figure, Axes, Axis, Artist</a></li><li class="h3"><a href="#그림의-선택과-과학적-해석">4.2 그림의 선택과 과학적 해석</a></li><li class="h2"><a href="#pytorchjax-미분-가능한-계산과-가속기의-연결">5. PyTorch/JAX —
+미분 가능한 계산과 가속기의 연결</a></li><li class="h3"><a href="#tensor와-ndarray의-차이">5.1 Tensor와 ndarray의 차이</a></li><li class="h3"><a href="#pytorch와-jax의-계산-방식">5.2 PyTorch와 JAX의 계산 방식</a></li><li class="h3"><a href="#데이터-교환-변환은-무료가-아니다">5.3 데이터 교환: 변환은 무료가
+아니다</a></li><li class="h2"><a href="#ecosystem-boundaries-어떤-도구를-어디까지-사용할-것인가">6.
+Ecosystem boundaries — 어떤 도구를 어디까지 사용할 것인가?</a></li><li class="h3"><a href="#도메인과-계산-책임에-따른-선택">6.1 도메인과 계산 책임에 따른
+선택</a></li><li class="h3"><a href="#모델링과-엔지니어링-사이의-경계">6.2 모델링과 엔지니어링 사이의
+경계</a></li><li class="h3"><a href="#설치와-재현성">6.3 설치와 재현성</a></li><li class="h2"><a href="#종합-실습-성장-모델의-데이터에서-계산-및-그림까지">7. 종합 실습
+— 성장 모델의 데이터에서 계산 및 그림까지</a></li><li class="h3"><a href="#실습-설계">7.1 실습 설계</a></li><li class="h3"><a href="#후속-확장-과제">7.2 후속 확장 과제</a></li><li class="h2"><a href="#빠른-reference">8. 빠른 Reference</a></li><li class="h2"><a href="#문제-해결-학습-과제-및-faq">9. 문제 해결, 학습 과제 및 FAQ</a></li><li class="h3"><a href="#문제-해결-지도">9.1 문제 해결 지도</a></li><li class="h3"><a href="#학습-과제">9.2 학습 과제</a></li><li class="h3"><a href="#faq">9.3 FAQ</a></li><li class="h2"><a href="#knowledge-guide">10. Knowledge Guide</a></li><li class="h2"><a href="#추가-검토-및-실행-실험-2026-12-09-재구성본">추가 검토 및 실행
+실험 — 2026-12-09 재구성본</a></li><li class="h3"><a href="#vi06-e-r01">라이브러리 간 변환과 식별자 보존</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">VI.06 · Scientific Python · Python 3.13</div><h1 id="vi.06-scientific-python-ecosystem">VI.06 Scientific Python
+Ecosystem</h1>
+<p>Python 3.13 · Scientific Python · 심화 원고 v2.0</p>
+<h2 id="들어가며-연구-질문-하나에-왜-여러-라이브러리가-필요한가">1.
+들어가며 — 연구 질문 하나에 왜 여러 라이브러리가 필요한가?</h2>
+<p>배양기에서 시간별 OD600 측정값을 얻었다고 하자. 파일을 읽고 시료의
+ID를 확인한다. 배지 blank를 빼고 이상 측정 상태를 분리한다. 성장 모델을
+세우고 파라미터를 추정한다. 예측과 관측의 차이를 그림으로 확인한다.
+새로운 배양 조건의 반응을 예측하는 학습 모델도 생각해 볼 수 있다. 하나의
+연구 질문이지만 필요한 계산과 데이터 구조는 서로 다르다.</p>
+<p>Python은 이 작업을 연결하는 언어이다. NumPy는 숫자를 배열로 다루는
+기반, SciPy는 수치 알고리즘의 도구상자, pandas는 레이블이 붙은 표를
+다루는 도구, Matplotlib은 데이터를 그림으로 표현하는 도구이다. PyTorch와
+JAX는 미분 가능한 계산과 가속기 사용을 가능하게 하는 서로 다른 계산
+체계이다. 이들은 하나의 제품이나 엄격한 계층 구조가 아니다. 기능이
+겹치고 서로 데이터를 교환하며, 연구 질문에 따라 일부만 선택한다.</p>
+<blockquote>
+<p><strong>학습 목표</strong> — 라이브러리를 이름이 아니라 데이터 모델,
+계산 책임, 인터페이스와 검증 계약으로 구분한다. 각 라이브러리의 기본
+API를 작은 실행 프로그램으로 확인하고, 선택과 교환 비용을 판단한다.
+VI.01–VI.05의 원리를 종합한다. 전체 API나 모델 학습의 상세 구현은 후속
+학습 자료에서 확장한다.</p>
+</blockquote>
+<figure>
+<img alt="그림 VI06-F01. Scientific Python 생태계의 역할 지도" src="../figures/VI06-F01.svg"/>
+<figcaption aria-hidden="true">그림 VI06-F01. Scientific Python 생태계의
+역할 지도</figcaption>
+<p class="figure-zoom"><a href="../figures/VI06-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="numpyscipy-배열과-수치-알고리즘">2. NumPy/SciPy — 배열과 수치
+알고리즘</h2>
+<h3 id="numpy-숫자-저장소에서-계산-표현으로">2.1 NumPy: 숫자 저장소에서
+계산 표현으로</h3>
+<p>VI.03에서 dtype, shape, strides를 배웠고 VI.05에서 배열 연산과 native
+kernel을 배웠다. NumPy의 ndarray는 이 개념들을 하나의 객체로 연결한다.
+실험 조건이 행, 시간이 열인 배열에서 조건별 blank를 뺀 뒤 시간축 평균을
+계산할 수 있다. 계산의 의미를 이해하려면 축 이름을 코드와 함께 기록해야
+한다. ndarray는 일반적으로 축의 과학적 이름과 단위를 자동으로 관리하지
+않는다.</p>
+<p><strong>실행 예제 VI06-E01 — 조건별 blank correction과 축별
+계산</strong> · <a href="../code/VI06-E01.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">.20</span><span class="p">,</span><span class="mf">.42</span><span class="p">,</span><span class="mf">.81</span><span class="p">],[</span><span class="mf">.18</span><span class="p">,</span><span class="mf">.35</span><span class="p">,</span><span class="mf">.66</span><span class="p">]],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="n">blank</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">.05</span><span class="p">,</span><span class="mf">.03</span><span class="p">])[:,</span><span class="kc">None</span><span class="p">]</span>
+<span class="n">corrected</span> <span class="o">=</span> <span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span>
+<span class="k">assert</span> <span class="n">corrected</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">corrected</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'condition means:'</span><span class="p">,</span> <span class="n">corrected</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'dtype:'</span><span class="p">,</span> <span class="n">corrected</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[[0.15 0.37 0.76]
+ [0.15 0.32 0.63]]
+condition means: [0.42666667 0.36666667]
+dtype: float64</code></pre>
+<figure>
+<img alt="그림 VI06-F02. 배열의 수치 구조와 축의 과학적 의미" src="../figures/VI06-F02.svg"/>
+<figcaption aria-hidden="true">그림 VI06-F02. 배열의 수치 구조와 축의
+과학적 의미</figcaption>
+<p class="figure-zoom"><a href="../figures/VI06-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>NumPy는 선형대수, 난수, FFT 등의 연산도 제공한다. np.linalg.solve는
+연립방정식 Ax=b를 푸는 도구이다. 역행렬을 직접 구해 곱하는 것보다
+solve를 사용하는 편이 일반적으로 적절하다. 하지만 행렬이 특이하거나
+조건수가 크면 수치적으로 어려운 문제일 수 있다. 계산 성공과 과학적
+타당성은 다르다(VI.01).</p>
+<h3 id="scipy-과학-계산에서-반복되는-문제를-알고리즘으로-해결하기">2.2
+SciPy: 과학 계산에서 반복되는 문제를 알고리즘으로 해결하기</h3>
+<p>SciPy는 NumPy 배열을 중심으로 다양한 수치 알고리즘을 제공한다.
+연구자는 알고리즘을 모두 처음부터 구현할 필요 없이 문제의 형태,
+목적함수, 경계조건, 허용 오차를 명시한다. 예를 들어 성장률 r을 추정하는
+문제에서 지수 성장 모델 y(t)=a exp(rt)를 정의하고 잔차의 제곱합을
+최소화할 수 있다. 이 모델은 제한된 초기 성장 구간에 대한 교육용
+가정이다. 실제 OD600은 세포 수와 항상 선형 비례하지 않으며 포화, blank,
+기기 보정의 영향을 받는다.</p>
+<p><strong>실행 예제 VI06-E02 — 비선형 최소제곱으로 성장률 추정</strong>
+· <a href="../code/VI06-E02.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">least_squares</span>
+<span class="n">t</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">2.</span><span class="p">,</span><span class="mf">3.</span><span class="p">])</span>
+<span class="n">y</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">.10</span><span class="p">,</span><span class="mf">.15</span><span class="p">,</span><span class="mf">.225</span><span class="p">,</span><span class="mf">.3375</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">residual</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+    <span class="n">a</span><span class="p">,</span><span class="n">r</span><span class="o">=</span><span class="n">p</span>
+    <span class="k">return</span> <span class="n">a</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">r</span><span class="o">*</span><span class="n">t</span><span class="p">)</span><span class="o">-</span><span class="n">y</span>
+<span class="n">fit</span><span class="o">=</span><span class="n">least_squares</span><span class="p">(</span><span class="n">residual</span><span class="p">,[</span><span class="mf">.08</span><span class="p">,</span><span class="mf">.3</span><span class="p">],</span><span class="n">bounds</span><span class="o">=</span><span class="p">([</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">],[</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span><span class="mf">2.</span><span class="p">]))</span>
+<span class="k">assert</span> <span class="n">fit</span><span class="o">.</span><span class="n">success</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">fun</span><span class="p">)</span><span class="o">&lt;</span><span class="mf">1e-6</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'a, r:'</span><span class="p">,</span><span class="n">fit</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'residual norm:'</span><span class="p">,</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">fun</span><span class="p">)))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>a, r: [0.1      0.405465]
+residual norm: 6.526148072939886e-13</code></pre>
+<figure>
+<img alt="그림 VI06-F03. 수치 최적화의 입력과 반환값" src="../figures/VI06-F03.svg"/>
+<figcaption aria-hidden="true">그림 VI06-F03. 수치 최적화의 입력과
+반환값</figcaption>
+<p class="figure-zoom"><a href="../figures/VI06-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="scipy의-주요-문제-영역">2.3 SciPy의 주요 문제 영역</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>모듈</th>
+<th>계산 문제</th>
+<th>과학적 사례</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>scipy.linalg</td>
+<td>선형대수, 분해</td>
+<td>회귀와 연립방정식</td>
+</tr>
+<tr class="even">
+<td>scipy.optimize</td>
+<td>최적화, 근 찾기</td>
+<td>반응 속도 파라미터 추정</td>
+</tr>
+<tr class="odd">
+<td>scipy.integrate</td>
+<td>수치적분, ODE</td>
+<td>약물 농도 변화, 성장 모델</td>
+</tr>
+<tr class="even">
+<td>scipy.stats</td>
+<td>확률분포, 통계 추론</td>
+<td>실험 조건의 통계 분석</td>
+</tr>
+<tr class="odd">
+<td>scipy.signal</td>
+<td>신호 처리</td>
+<td>센서 파형 필터링</td>
+</tr>
+<tr class="even">
+<td>scipy.ndimage</td>
+<td>다차원 영상 처리</td>
+<td>현미경 영상의 필터링</td>
+</tr>
+<tr class="odd">
+<td>scipy.sparse</td>
+<td>희소 자료구조 및 계산</td>
+<td>대규모 유전자 네트워크</td>
+</tr>
+<tr class="even">
+<td>scipy.fft</td>
+<td>주파수 영역 변환</td>
+<td>진동, 분광 신호</td>
+</tr>
+<tr class="odd">
+<td>scipy.interpolate</td>
+<td>보간</td>
+<td>측정 시각 사이의 값 추정</td>
+</tr>
+</tbody>
+</table></div>
+<p>ODE는 현재 상태에 따른 변화율을 주고 시간에 따라 상태를 계산하는
+문제이다. 예를 들어 단순한 1차 감소 모델 dC/dt=-kC는 해석해
+C(t)=C(0)exp(-kt)가 있다. 이 해를 이용해 수치 solver를 검증할 수 있다.
+실제 모델에서는 해석해를 모를 수 있으므로 tolerance 변화, 보존량, 독립적
+계산과 비교한다.</p>
+<p><strong>실행 예제 VI06-E03 — ODE solver와 해석해의 비교</strong> · <a href="../code/VI06-E03.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.integrate</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_ivp</span>
+<span class="n">t</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">11</span><span class="p">)</span>
+<span class="n">k</span><span class="o">=</span><span class="mf">.4</span>
+<span class="n">sol</span><span class="o">=</span><span class="n">solve_ivp</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">,</span><span class="n">y</span><span class="p">:</span><span class="o">-</span><span class="n">k</span><span class="o">*</span><span class="n">y</span><span class="p">,(</span><span class="mi">0</span><span class="p">,</span><span class="mi">5</span><span class="p">),[</span><span class="mf">1.</span><span class="p">],</span><span class="n">t_eval</span><span class="o">=</span><span class="n">t</span><span class="p">,</span><span class="n">rtol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">,</span><span class="n">atol</span><span class="o">=</span><span class="mf">1e-11</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sol</span><span class="o">.</span><span class="n">success</span>
+<span class="n">expected</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">k</span><span class="o">*</span><span class="n">t</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">expected</span><span class="p">,</span><span class="n">rtol</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">,</span><span class="n">atol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'final:'</span><span class="p">,</span><span class="n">sol</span><span class="o">.</span><span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'max absolute error:'</span><span class="p">,</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">-</span><span class="n">expected</span><span class="p">)))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>final: 0.13533528329641825
+max absolute error: 7.621009379121801e-11</code></pre>
+<blockquote>
+<p><strong>주의 — solver 성공은 모형의 검증이 아니다.</strong> 초기값,
+모델 구조, 단위, 경계조건, 데이터의 품질, 파라미터 식별 가능성을 따로
+평가한다. 동일 데이터에 잘 맞는 서로 다른 모델이 존재할 수 있다.
+최적화의 종료 조건은 실험적 증거를 대신하지 않는다.</p>
+</blockquote>
+<h2 id="pandas-실험-기록과-레이블이-있는-표">3. pandas — 실험 기록과
+레이블이 있는 표</h2>
+<h3 id="dataframe과-ndarray의-역할-차이">3.1 DataFrame과 ndarray의 역할
+차이</h3>
+<p>표에서 열마다 다른 dtype을 사용할 수 있고, 행과 열에 레이블을 부여할
+수 있다. sample_id는 문자열, time_h는 실수, qc_pass는 Boolean일 수 있다.
+pandas는 데이터 정리, 필터, 집계, join에 적합하다. 반면 대부분의 수치
+solver는 동질적인 수치 배열을 기대한다. 변환하기 전에 필드의 순서와
+결측값 처리, 단위, dtype을 결정한다.</p>
+<p><strong>실행 예제 VI06-E04 — 측정 기록 필터링과 실험 단위별
+집계</strong> · <a href="../code/VI06-E04.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">records</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'sample_id'</span><span class="p">:[</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'B'</span><span class="p">,</span><span class="s1">'B'</span><span class="p">],</span><span class="s1">'time_h'</span><span class="p">:[</span><span class="mf">0.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">1.</span><span class="p">],</span>
+                      <span class="s1">'od600'</span><span class="p">:[</span><span class="mf">.10</span><span class="p">,</span><span class="mf">.15</span><span class="p">,</span><span class="mf">.12</span><span class="p">,</span><span class="mf">.19</span><span class="p">],</span><span class="s1">'qc_pass'</span><span class="p">:[</span><span class="kc">True</span><span class="p">,</span><span class="kc">True</span><span class="p">,</span><span class="kc">True</span><span class="p">,</span><span class="kc">False</span><span class="p">]})</span>
+<span class="n">valid</span><span class="o">=</span><span class="n">records</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">records</span><span class="p">[</span><span class="s1">'qc_pass'</span><span class="p">]]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">summary</span><span class="o">=</span><span class="n">valid</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">'time_h'</span><span class="p">)[</span><span class="s1">'od600'</span><span class="p">]</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s1">'count'</span><span class="p">,</span><span class="s1">'mean'</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">records</span><span class="o">.</span><span class="n">dtypes</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span><span class="o">==</span><span class="mi">3</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>sample_id     object
+time_h       float64
+od600        float64
+qc_pass         bool
+dtype: object
+        count  mean
+time_h             
+0.0         2  0.11
+1.0         1  0.15</code></pre>
+<figure>
+<img alt="그림 VI06-F04. 레이블 있는 실험 기록에서 수치 입력으로" src="../figures/VI06-F04.svg"/>
+<figcaption aria-hidden="true">그림 VI06-F04. 레이블 있는 실험 기록에서
+수치 입력으로</figcaption>
+<p class="figure-zoom"><a href="../figures/VI06-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="레이블-정렬은-편리하지만-주의해야-한다">3.2 레이블 정렬은
+편리하지만 주의해야 한다</h3>
+<p>Series 간 산술은 인덱스 레이블을 기준으로 정렬될 수 있다. 동일한
+위치에 있다는 사실만으로 같은 시료라고 볼 수 없기 때문이다. NumPy 배열로
+변환하면 위치 기반 계산이 된다. 실험 ID의 대응을 잃지 않도록 명시적인
+join 또는 reindex를 사용한다. 결측을 포함한 열을 숫자로 바꾸는
+과정에서도 예외나 NaN이 생길 수 있으므로 변환 정책을 문서화한다.</p>
+<p><strong>실행 예제 VI06-E05 — 레이블 정렬과 위치 기반 배열
+연산</strong> · <a href="../code/VI06-E05.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">a</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">10.</span><span class="p">,</span><span class="mf">20.</span><span class="p">],</span><span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s1">'S1'</span><span class="p">,</span><span class="s1">'S2'</span><span class="p">])</span>
+<span class="n">b</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">2.</span><span class="p">,</span><span class="mf">1.</span><span class="p">],</span><span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s1">'S2'</span><span class="p">,</span><span class="s1">'S1'</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'aligned:'</span><span class="p">,(</span><span class="n">a</span><span class="o">-</span><span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'positional:'</span><span class="p">,</span><span class="n">a</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span><span class="o">-</span><span class="n">b</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">((</span><span class="n">a</span><span class="o">-</span><span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),[</span><span class="mf">9.</span><span class="p">,</span><span class="mf">18.</span><span class="p">])</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>aligned: {'S1': 9.0, 'S2': 18.0}
+positional: [ 8. 19.]</code></pre>
+<h3 id="join과-데이터-무결성">3.3 join과 데이터 무결성</h3>
+<p>측정 테이블에 시료의 배양 조건을 연결할 때 sample_id가 키이다.
+메타데이터 테이블에서 같은 ID가 중복되면 측정 행이 의도하지 않게 증가할
+수 있다. merge의 validate 매개변수로 다대일 계약을 검증하고 indicator로
+대응 실패를 탐지한다. pandas는 양쪽의 null 키가 서로 일치할 수 있으므로
+키의 결측도 먼저 거부한다. SQL과 동일한 의미라고 가정하지 않는다.</p>
+<p><strong>실행 예제 VI06-E06 — 다대일 join의 검증</strong> · <a href="../code/VI06-E06.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">obs</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'sample_id'</span><span class="p">:[</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'B'</span><span class="p">],</span><span class="s1">'time_h'</span><span class="p">:[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]})</span>
+<span class="n">meta</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'sample_id'</span><span class="p">:[</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'B'</span><span class="p">],</span><span class="s1">'condition'</span><span class="p">:[</span><span class="s1">'control'</span><span class="p">,</span><span class="s1">'treated'</span><span class="p">]})</span>
+<span class="k">assert</span> <span class="n">obs</span><span class="o">.</span><span class="n">sample_id</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">and</span> <span class="n">meta</span><span class="o">.</span><span class="n">sample_id</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="n">joined</span><span class="o">=</span><span class="n">obs</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">meta</span><span class="p">,</span><span class="n">on</span><span class="o">=</span><span class="s1">'sample_id'</span><span class="p">,</span><span class="n">how</span><span class="o">=</span><span class="s1">'left'</span><span class="p">,</span><span class="n">validate</span><span class="o">=</span><span class="s1">'many_to_one'</span><span class="p">,</span><span class="n">indicator</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">joined</span><span class="p">[</span><span class="s1">'_merge'</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s1">'both'</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">joined</span><span class="p">)</span><span class="o">==</span><span class="nb">len</span><span class="p">(</span><span class="n">obs</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">joined</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">obs</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">meta</span><span class="p">,</span><span class="n">meta</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">1</span><span class="p">]]),</span><span class="n">on</span><span class="o">=</span><span class="s1">'sample_id'</span><span class="p">,</span><span class="n">validate</span><span class="o">=</span><span class="s1">'many_to_one'</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">pd</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">MergeError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'duplicate metadata key rejected'</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'expected MergeError'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>sample_id  time_h condition _merge
+        A       0   control   both
+        A       1   control   both
+        B       0   treated   both
+duplicate metadata key rejected</code></pre>
+<blockquote>
+<p><strong>과학적 데이터 계약</strong> — groupby 평균에서 count는 유효한
+관측 수이지 반드시 독립적 생물학적 반복 수는 아니다. 결측값을 무조건
+삭제하지 않는다. VI.02의 실험 단위 및 VI.04의 상태 코드 계약을 유지한다.
+pandas의 nullable dtype과 NaN, pd.NA, NaT는 서로 다른 문맥에서
+쓰인다.</p>
+</blockquote>
+<h2 id="matplotlib-계산-결과를-관찰-가능한-증거로">4. Matplotlib — 계산
+결과를 관찰 가능한 증거로</h2>
+<h3 id="figure-axes-axis-artist">4.1 Figure, Axes, Axis, Artist</h3>
+<p>Figure는 전체 그림이며 여러 Axes를 담을 수 있다. Axes는 데이터가
+그려지는 좌표 영역이다. Axis는 눈금과 좌표축을 관리한다. 선, 텍스트,
+점과 같은 구성 요소는 Artist 계층에 속한다. pyplot은 상태 기반의 편리한
+인터페이스를 제공한다. 연구 보고서나 자동화에서는 fig,
+ax=plt.subplots()처럼 명시적 객체를 사용하면 여러 그림과 저장 경로의
+관리를 명확히 할 수 있다.</p>
+<figure>
+<img alt="그림 VI06-F05. Matplotlib의 객체 구조" src="../figures/VI06-F05.svg"/>
+<figcaption aria-hidden="true">그림 VI06-F05. Matplotlib의 객체
+구조</figcaption>
+<p class="figure-zoom"><a href="../figures/VI06-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI06-E07 — 관측점과 모델 곡선을 구분한 그림
+저장</strong> · <a href="../code/VI06-E07.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span>
+<span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s1">'Agg'</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="n">t</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">2.</span><span class="p">,</span><span class="mf">3.</span><span class="p">]);</span> <span class="n">y</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">.10</span><span class="p">,</span><span class="mf">.15</span><span class="p">,</span><span class="mf">.225</span><span class="p">,</span><span class="mf">.3375</span><span class="p">])</span>
+<span class="n">grid</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">4</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">t</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">label</span><span class="o">=</span><span class="s1">'Observed'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span><span class="mf">.10</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)</span><span class="o">*</span><span class="n">grid</span><span class="p">),</span><span class="n">label</span><span class="o">=</span><span class="s1">'Model'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s1">'Time (h)'</span><span class="p">,</span><span class="n">ylabel</span><span class="o">=</span><span class="s1">'OD600 (dimensionless)'</span><span class="p">,</span><span class="n">title</span><span class="o">=</span><span class="s1">'Synthetic growth example'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">();</span> <span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">out</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="o">/</span><span class="s1">'growth.svg'</span><span class="p">;</span> <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">out</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="o">&gt;</span><span class="mi">0</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'SVG written:'</span><span class="p">,</span><span class="n">out</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>SVG written: growth.svg</code></pre>
+<h3 id="그림의-선택과-과학적-해석">4.2 그림의 선택과 과학적 해석</h3>
+<p>산점도는 두 변수 사이의 관계, 선 그래프는 의미 있는 순서가 있는 변화,
+histogram은 구간별 관측 분포, boxplot은 요약된 분포, imshow는 공간
+배열의 표현에 적합하다. 선을 연결한다고 해서 측정 사이의 실제 경로를
+확인한 것은 아니다. 모델 곡선과 실제 관측점을 시각적으로 구별한다. 오차
+막대는 SD, SEM, 신뢰구간 중 무엇을 뜻하는지 명시한다. 영상 비교에서는
+동일한 색상 범위와 공간 좌표, 픽셀 크기, origin을 고려한다. 이미지의
+밝기를 자동 정규화하면 서로 다른 영상의 실제 밝기가 같아 보일 수
+있다.</p>
+<blockquote>
+<p><strong>표현의 재현성</strong> — 그림을 만들 때 원본 데이터, 집계
+방법, 축 단위, 표시 범위, 색상 범위, 코드 버전과 출력 형식을 기록한다.
+SVG/PDF 같은 벡터 형식도 이미지 자체가 raster 데이터라면 픽셀 정보까지
+벡터화되는 것은 아니다. 자동 실행에서는 Agg 같은 비대화형 backend를
+선택할 수 있다.</p>
+</blockquote>
+<h2 id="pytorchjax-미분-가능한-계산과-가속기의-연결">5. PyTorch/JAX —
+미분 가능한 계산과 가속기의 연결</h2>
+<h3 id="tensor와-ndarray의-차이">5.1 Tensor와 ndarray의 차이</h3>
+<p>NumPy 배열이 과학 계산의 공통 언어라면 PyTorch Tensor와 JAX Array는
+가속기와 자동 미분을 결합하는 계산의 중요한 표현이다. 자동 미분은
+프로그램에 기록된 연산을 통해 도함수를 계산한다. 일반적인 수치 미분처럼
+작은 차분을 취해 근사하는 방식과 구별한다. 미분 가능하지 않은 연산, 제어
+흐름, dtype, 수치 오차에는 제약이 있다. 자동 미분이 물리적 모델의
+정당성을 보장하지는 않는다.</p>
+<p>예를 들어 y=wx, 손실 L=(wx-y_target)^2라면 dL/dw=2x(wx-y_target)이다.
+x=2, target=6, w=1이면 손실 16, 기울기 -16이다. 작은 예제로 각 도구가
+동일한 수학 문제를 어떻게 표현하는지 비교한다.</p>
+<figure>
+<img alt="그림 VI06-F06. 미분 가능한 계산의 기본 흐름" src="../figures/VI06-F06.svg"/>
+<figcaption aria-hidden="true">그림 VI06-F06. 미분 가능한 계산의 기본
+흐름</figcaption>
+<p class="figure-zoom"><a href="../figures/VI06-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI06-E08 — PyTorch autograd</strong> · <a href="../code/VI06-E08.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="n">w</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">1.</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span><span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">x</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">2.</span><span class="p">);</span> <span class="n">target</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">6.</span><span class="p">)</span>
+<span class="n">loss</span><span class="o">=</span><span class="p">(</span><span class="n">w</span><span class="o">*</span><span class="n">x</span><span class="o">-</span><span class="n">target</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span>
+<span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">w</span><span class="o">.</span><span class="n">grad</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'loss:'</span><span class="p">,</span><span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span><span class="s1">'gradient:'</span><span class="p">,</span><span class="n">w</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>
+<span class="k">assert</span> <span class="n">w</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="o">==-</span><span class="mf">16.</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>loss: 16.0 gradient: -16.0</code></pre>
+<p><strong>실행 예제 VI06-E09 — JAX grad와 jit</strong> · <a href="../code/VI06-E09.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">loss</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">w</span><span class="o">*</span><span class="mf">2.</span><span class="o">-</span><span class="mf">6.</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span>
+<span class="n">g</span><span class="o">=</span><span class="n">jax</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">loss</span><span class="p">))</span>
+<span class="n">w</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="mf">1.</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">v</span><span class="o">=</span><span class="n">g</span><span class="p">(</span><span class="n">w</span><span class="p">)</span><span class="o">.</span><span class="n">block_until_ready</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'loss:'</span><span class="p">,</span><span class="nb">float</span><span class="p">(</span><span class="n">loss</span><span class="p">(</span><span class="n">w</span><span class="p">)),</span><span class="s1">'gradient:'</span><span class="p">,</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+<span class="k">assert</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">==-</span><span class="mf">16.</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>loss: 16.0 gradient: -16.0</code></pre>
+<h3 id="pytorch와-jax의-계산-방식">5.2 PyTorch와 JAX의 계산 방식</h3>
+<p>PyTorch는 일반적으로 eager 방식의 Tensor 연산과 autograd를 사용하고,
+nn.Module로 파라미터와 모델을 구성하며 optimizer를 이용해 학습한다.
+torch.compile을 통한 컴파일 최적화도 선택할 수 있다. JAX는 NumPy와
+유사한 API와 함수 변환 grad, jit, vmap을 결합한다. 배열을 변경하는 대신
+새 배열을 반환하는 함수적 표현을 사용한다. JAX의 jit은 tracing과
+컴파일에 적합한 코드 작성이 필요하고, 모든 Python 부수효과를 기대한 대로
+실행하는 일반 목적 컴파일러는 아니다. JAX에서 신경망의 고수준 모델
+구성은 Flax, Equinox 등의 별도 생태계를 활용할 수 있다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>비교 축</th>
+<th>NumPy</th>
+<th>PyTorch</th>
+<th>JAX</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>중심 표현</td>
+<td>ndarray</td>
+<td>Tensor</td>
+<td>Array</td>
+</tr>
+<tr class="even">
+<td>자동 미분</td>
+<td>기본 제공하지 않음</td>
+<td>autograd</td>
+<td>grad 등 함수 변환</td>
+</tr>
+<tr class="odd">
+<td>실행</td>
+<td>일반 배열 연산</td>
+<td>eager 및 compile</td>
+<td>eager 스타일 및 jit</td>
+</tr>
+<tr class="even">
+<td>장치</td>
+<td>일반적으로 CPU</td>
+<td>CPU 및 지원 가속기</td>
+<td>CPU 및 지원 가속기</td>
+</tr>
+<tr class="odd">
+<td>변경</td>
+<td>가변 배열</td>
+<td>가변 Tensor, autograd 제약</td>
+<td>불변 의미의 배열</td>
+</tr>
+<tr class="even">
+<td>난수</td>
+<td>Generator</td>
+<td>Generator 등</td>
+<td>명시적 PRNG key</td>
+</tr>
+<tr class="odd">
+<td>기본 실수 dtype</td>
+<td>생성 함수에 따라 다름, 흔히 float64</td>
+<td>보통 float32</td>
+<td>기본 설정에서 흔히 float32</td>
+</tr>
+</tbody>
+</table></div>
+<p>JAX의 64비트 설정과 PyTorch의 dtype 정책은 VI.01의 수치 정확성과
+연결된다. PyTorch에서 gradient는 기본적으로 누적되므로 반복 학습에서
+초기화 정책을 정한다. JAX에서는 난수 key를 분할해 명시적으로 사용한다.
+어떤 도구도 모든 장치에서 동일한 성능과 비트 단위 재현성을 보장하지
+않는다.</p>
+<h3 id="데이터-교환-변환은-무료가-아니다">5.3 데이터 교환: 변환은 무료가
+아니다</h3>
+<p>CPU의 지원 dtype NumPy 배열에서 torch.from_numpy를 사용하면
+일반적으로 메모리를 공유한다. 변경이 전파될 수 있으므로 원본 보존이
+필요하다면 복사한다. Tensor를 NumPy로 변환할 때 autograd와 device를
+고려한다. 일반적으로 detach().cpu().numpy()는 gradient 연결을 끊고 CPU
+배열로 변환하며, CPU의 저장소를 공유할 수 있다. 독립 복사본이 필요하면
+copy를 추가한다. JAX Array를 np.asarray로 바꾸면 장치에서 host로
+이동하거나 동기화가 필요할 수 있다. 변환 경계에서 gradient graph가
+자동으로 다른 라이브러리로 이어지는 것은 아니다.</p>
+<p><strong>실행 예제 VI06-E10 — NumPy와 PyTorch의 저장소 공유 및 독립
+복사</strong> · <a href="../code/VI06-E10.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="n">x</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.</span><span class="p">,</span><span class="mf">2.</span><span class="p">],</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">t</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">t</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">=</span><span class="mi">9</span>
+<span class="k">assert</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">==</span><span class="mi">9</span>
+<span class="n">snapshot</span><span class="o">=</span><span class="n">t</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">t</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">=</span><span class="mi">3</span>
+<span class="k">assert</span> <span class="n">snapshot</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">==</span><span class="mi">9</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'shared:'</span><span class="p">,</span><span class="n">x</span><span class="p">,</span><span class="s1">'snapshot:'</span><span class="p">,</span><span class="n">snapshot</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>shared: [3. 2.] snapshot: [9. 2.]</code></pre>
+<figure>
+<img alt="그림 VI06-F07. 라이브러리 교환 경계의 확인 사항" src="../figures/VI06-F07.svg"/>
+<figcaption aria-hidden="true">그림 VI06-F07. 라이브러리 교환 경계의
+확인 사항</figcaption>
+<p class="figure-zoom"><a href="../figures/VI06-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>DLPack은 여러 배열 및 tensor 라이브러리가 저장소와 장치 정보를 교환할
+수 있게 하는 규약이다. 지원되는 장치, dtype, layout 및 stream
+synchronization에 따라 복사 없이 교환할 수 있지만 무조건 zero-copy라는
+뜻은 아니다. 소유권과 수명, 외부 변경, 자동 미분의 경계를 함께 확인한다.
+VI.03의 CPU Buffer Protocol과 동일한 규약이라고 이해하지 않는다. 실제
+GPU 교환은 본 원고의 실행 검증 범위에 포함되지 않는다.</p>
+<h2 id="ecosystem-boundaries-어떤-도구를-어디까지-사용할-것인가">6.
+Ecosystem boundaries — 어떤 도구를 어디까지 사용할 것인가?</h2>
+<h3 id="도메인과-계산-책임에-따른-선택">6.1 도메인과 계산 책임에 따른
+선택</h3>
+<p>Scientific Python은 여섯 개 라이브러리만을 의미하지 않는다. 연구에
+필요한 데이터 모델, 알고리즘, 시스템 조건에 따라 확장된다. 다음 표는
+역할을 설명하기 위한 지식 지도이며 모든 도구의 호환성을 검증한 목록은
+아니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>역할</th>
+<th>대표 도구</th>
+<th>적용 판단</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>범용 수치 계산</td>
+<td>NumPy, SciPy</td>
+<td>배열 및 수치 알고리즘</td>
+</tr>
+<tr class="even">
+<td>테이블 분석</td>
+<td>pandas, Polars</td>
+<td>레이블, 집계, join, 열 기반 처리</td>
+</tr>
+<tr class="odd">
+<td>이름 있는 다차원 배열</td>
+<td>xarray</td>
+<td>축 이름과 좌표가 중요한 자료</td>
+</tr>
+<tr class="even">
+<td>통계 모델</td>
+<td>statsmodels</td>
+<td>통계 모형, 추정 및 추론</td>
+</tr>
+<tr class="odd">
+<td>전통 ML</td>
+<td>scikit-learn</td>
+<td>전처리, 모델, 검증 pipeline</td>
+</tr>
+<tr class="even">
+<td>미분 가능한 계산</td>
+<td>PyTorch, JAX</td>
+<td>신경망, 역문제, 미분 기반 최적화</td>
+</tr>
+<tr class="odd">
+<td>GPU 배열 및 JIT</td>
+<td>CuPy, Numba</td>
+<td>특정 장치 및 연산의 가속</td>
+</tr>
+<tr class="even">
+<td>분산·대용량 계산</td>
+<td>Dask</td>
+<td>메모리보다 큰 자료, 분할 계산</td>
+</tr>
+<tr class="odd">
+<td>영상</td>
+<td>scikit-image, OpenCV</td>
+<td>영상 분석 및 처리</td>
+</tr>
+<tr class="even">
+<td>생물정보</td>
+<td>Biopython, Scanpy</td>
+<td>서열, 단일세포 분석</td>
+</tr>
+<tr class="odd">
+<td>화학</td>
+<td>RDKit</td>
+<td>분자 구조와 특성</td>
+</tr>
+<tr class="even">
+<td>물리·재료</td>
+<td>Astropy, ASE</td>
+<td>천문 데이터, 원자 구조 계산</td>
+</tr>
+<tr class="odd">
+<td>저장·교환</td>
+<td>h5py, Zarr, PyArrow</td>
+<td>배열 및 열 기반 저장</td>
+</tr>
+<tr class="even">
+<td>단위</td>
+<td>Pint</td>
+<td>단위와 차원의 관리</td>
+</tr>
+<tr class="odd">
+<td>시각화</td>
+<td>Matplotlib, seaborn</td>
+<td>결과 표현 및 탐색</td>
+</tr>
+</tbody>
+</table></div>
+<p>도구들의 기능은 겹친다. 예를 들어 pandas와 xarray는 둘 다 레이블을
+사용하지만 데이터 모델이 다르다. scikit-learn은 많은 일반 머신러닝
+문제에 적절한 기본 도구이며 반드시 신경망 프레임워크가 필요한 것은
+아니다. SciPy의 solver가 충분한 문제를 복잡한 딥러닝으로 대체할 필요도
+없다. 반대로 대규모 학습, 역문제, differentiable simulation에서는
+PyTorch나 JAX가 유용할 수 있다.</p>
+<figure>
+<img alt="그림 VI06-F08. 도구 선택의 질문 중심 지도" src="../figures/VI06-F08.svg"/>
+<figcaption aria-hidden="true">그림 VI06-F08. 도구 선택의 질문 중심
+지도</figcaption>
+<p class="figure-zoom"><a href="../figures/VI06-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="모델링과-엔지니어링-사이의-경계">6.2 모델링과 엔지니어링 사이의
+경계</h3>
+<p>연구 코드는 실험 결과를 해석하는 계산에서 시작할 수 있다. 하지만
+반복적으로 사용하는 연구 도구가 되면 입력 스키마, 실패 처리, 버전 관리,
+실행 기록, 테스트가 중요해진다. 모델 함수에 파일 경로와 plot 호출을
+섞기보다 load/validate, compute, report를 분리하면 같은 계산을 notebook,
+CLI, workflow에서 재사용할 수 있다. IV.03 테스트와 IV.06 유지보수 가능한
+Python에서 배운 책임 분리와 연결된다. 더 큰 연구 시스템의 아키텍처는 AI
+Engineering for Scientists의 범위이다.</p>
+<h3 id="설치와-재현성">6.3 설치와 재현성</h3>
+<p>Python 3.13 자체와 제3자 라이브러리의 지원 버전은 구별한다. 플랫폼별
+wheel, Python ABI, BLAS, GPU driver/runtime, 가속기 종류에 따라 설치
+가능한 조합이 달라진다. Windows에서는
+<code>py -3.13 -m venv .venv</code>, Linux에서는
+<code>python3.13 -m venv .venv</code> 등으로 환경을 분리할 수 있다. 기본
+수치 스택 설치 예시는
+<code>python -m pip install numpy scipy pandas matplotlib</code>이다. 이
+명령은 현재 시점의 resolver 결과를 선택하는 예시이지 재현 가능한
+lockfile은 아니다. PyTorch와 JAX는 대상 장치에 맞는 공식 설치 안내를
+따른다. 라이브러리를 모두 한 환경에 설치해야 하는 것도 아니다.</p>
+<blockquote>
+<p><strong>환경 계약</strong> — 실행에 실제 사용된 Python, 라이브러리
+버전, 장치, OS와 입력 해시, 수치 설정을 기록한다. 의존성 버전 기록은
+필요한 조건이지만 모든 시스템 수준의 재현성을 보장하는 충분조건은
+아니다. IV.01, IV.02, IV.07 및 VI.05를 함께 참조한다.</p>
+</blockquote>
+<h2 id="종합-실습-성장-모델의-데이터에서-계산-및-그림까지">7. 종합 실습
+— 성장 모델의 데이터에서 계산 및 그림까지</h2>
+<h3 id="실습-설계">7.1 실습 설계</h3>
+<p>합성 OD600 기록을 이용해 pandas에서 시료와 QC 상태를 다루고 NumPy로
+수치 입력을 구성한 후 SciPy로 파라미터를 추정한다. Matplotlib으로 관측과
+추정 곡선을 저장한다. 마지막으로 원본이 바뀌지 않았는지 확인하고 입력
+해시 및 실행 환경을 기록한다. 동일한 시료의 시간점은 독립적인 생물학적
+반복으로 간주하지 않는다. 합성 데이터로 모델 구현을 확인하는 실습이며
+실제 성장률의 추론 또는 임상적 의미를 주장하지 않는다.</p>
+<figure>
+<img alt="그림 VI06-F09. 종합 실습의 데이터 및 증거 흐름" src="../figures/VI06-F09.svg"/>
+<figcaption aria-hidden="true">그림 VI06-F09. 종합 실습의 데이터 및 증거
+흐름</figcaption>
+<p class="figure-zoom"><a href="../figures/VI06-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI06-E11 — 전체 scientific workflow</strong> · <a href="../code/VI06-E11.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">io</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">platform</span><span class="o">,</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">version</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">least_squares</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span>
+<span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s1">'Agg'</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="n">raw</span><span class="o">=</span><span class="sa">b</span><span class="s1">'sample_id,time_h,od600,status</span><span class="se">\n</span><span class="s1">S1,0,0.10,VALID</span><span class="se">\n</span><span class="s1">S1,1,0.15,VALID</span><span class="se">\n</span><span class="s1">S1,2,0.225,VALID</span><span class="se">\n</span><span class="s1">S1,3,0.3375,VALID</span><span class="se">\n</span><span class="s1">S1,4,1.5,QC_FAILED</span><span class="se">\n</span><span class="s1">'</span>
+<span class="n">source_hash</span><span class="o">=</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+<span class="n">frame</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">raw</span><span class="p">))</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[[</span><span class="s1">'sample_id'</span><span class="p">,</span><span class="s1">'time_h'</span><span class="p">]]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">frame</span><span class="o">.</span><span class="n">duplicated</span><span class="p">([</span><span class="s1">'sample_id'</span><span class="p">,</span><span class="s1">'time_h'</span><span class="p">])</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">frame</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s1">'VALID'</span><span class="p">,</span><span class="s1">'QC_FAILED'</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="n">valid</span><span class="o">=</span><span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s1">'VALID'</span><span class="p">)]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s1">'time_h'</span><span class="p">)</span>
+<span class="n">t</span><span class="o">=</span><span class="n">valid</span><span class="o">.</span><span class="n">time_h</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span><span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">y</span><span class="o">=</span><span class="n">valid</span><span class="o">.</span><span class="n">od600</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span><span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="o">&gt;=</span><span class="mi">3</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">)</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">y</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">fit</span><span class="o">=</span><span class="n">least_squares</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">t</span><span class="p">)</span><span class="o">-</span><span class="n">y</span><span class="p">,[</span><span class="mf">.09</span><span class="p">,</span><span class="mf">.3</span><span class="p">],</span><span class="n">bounds</span><span class="o">=</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span><span class="mi">2</span><span class="p">]))</span>
+<span class="k">assert</span> <span class="n">fit</span><span class="o">.</span><span class="n">success</span>
+<span class="n">rmse</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">fun</span><span class="o">**</span><span class="mi">2</span><span class="p">)))</span>
+<span class="k">assert</span> <span class="n">rmse</span><span class="o">&lt;</span><span class="mf">1e-6</span>
+<span class="k">assert</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span><span class="o">==</span><span class="n">source_hash</span>
+<span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">folder</span><span class="p">:</span>
+    <span class="n">out</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+    <span class="n">grid</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span><span class="n">t</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span><span class="mi">100</span><span class="p">)</span>
+    <span class="n">fig</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">4</span><span class="p">))</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">t</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">label</span><span class="o">=</span><span class="s1">'Valid observations'</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span><span class="n">fit</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="n">grid</span><span class="p">),</span><span class="n">label</span><span class="o">=</span><span class="s1">'Fitted model'</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s1">'Time (h)'</span><span class="p">,</span><span class="n">ylabel</span><span class="o">=</span><span class="s1">'OD600 (dimensionless)'</span><span class="p">);</span> <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+    <span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">out</span><span class="o">/</span><span class="s1">'fit.svg'</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
+    <span class="n">run</span><span class="o">=</span><span class="p">{</span><span class="s1">'source_sha256'</span><span class="p">:</span><span class="n">source_hash</span><span class="p">,</span><span class="s1">'model'</span><span class="p">:</span><span class="s1">'a*exp(r*t_h)'</span><span class="p">,</span>
+         <span class="s1">'python'</span><span class="p">:</span><span class="n">platform</span><span class="o">.</span><span class="n">python_version</span><span class="p">(),</span><span class="s1">'os'</span><span class="p">:</span><span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">(),</span>
+         <span class="s1">'versions'</span><span class="p">:{</span><span class="n">name</span><span class="p">:</span><span class="n">version</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'numpy'</span><span class="p">,</span><span class="s1">'pandas'</span><span class="p">,</span><span class="s1">'scipy'</span><span class="p">,</span><span class="s1">'matplotlib'</span><span class="p">]},</span>
+         <span class="s1">'a'</span><span class="p">:</span><span class="nb">float</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span><span class="s1">'r_per_h'</span><span class="p">:</span><span class="nb">float</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span><span class="s1">'rmse'</span><span class="p">:</span><span class="n">rmse</span><span class="p">,</span>
+         <span class="s1">'n_valid'</span><span class="p">:</span><span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">),</span><span class="s1">'n_excluded'</span><span class="p">:</span><span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">),</span>
+         <span class="s1">'figure_sha256'</span><span class="p">:</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">((</span><span class="n">out</span><span class="o">/</span><span class="s1">'fit.svg'</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()}</span>
+    <span class="p">(</span><span class="n">out</span><span class="o">/</span><span class="s1">'run.json'</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">run</span><span class="p">,</span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span><span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">((</span><span class="n">out</span><span class="o">/</span><span class="s1">'run.json'</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{
+  "source_sha256": "f0bed1a9ee9ed6210af9e980592b3235648f4244f67718e87c0ee6ff11dbe737",
+  "model": "a*exp(r*t_h)",
+  "python": "3.13.5",
+  "os": "Linux",
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "matplotlib": "3.10.8"
+  },
+  "a": 0.10000000000000266,
+  "r_per_h": 0.40546510810811814,
+  "rmse": 2.045520604900302e-14,
+  "n_valid": 4,
+  "n_excluded": 1,
+  "figure_sha256": "3d705b4eb4eda385101a5972d3583b108138a42a2928cb776863d7188ba9d944"
+}</code></pre>
+<p>실습은 임시 디렉터리를 이용한다. 장기 보존이 목적이라면 명시적인 출력
+디렉터리와 원본 파일, run ID, 스키마 버전, 코드 식별자를 추가한다.
+여기서 SHA-256은 같은 바이트를 확인하는 도구이며 데이터의 진실성이나
+과학적 품질을 인증하지 않는다. SVG 내부의 메타데이터가 달라지면 동일한
+그림처럼 보이더라도 해시가 달라질 수 있다.</p>
+<h3 id="후속-확장-과제">7.2 후속 확장 과제</h3>
+<p>동일 목적함수의 파라미터 기울기를 PyTorch와 JAX로 계산하고 유한차분
+결과와 비교한다. SciPy 최적화와 gradient descent의 수렴 조건을 구별한다.
+다른 초기값, 측정 오차, 포화 성장 모델을 추가한다. 훈련에 사용하지 않은
+독립 배양 실험으로 예측을 평가한다. 모델 선택을 위한 데이터 분리에서는
+시료 단위로 분리하여 정보 누출을 피한다. 이 확장은 Scientific AI
+Programming에서 본격적으로 다룰 모델 프로그래밍의 출발점이다.</p>
+<h2 id="빠른-reference">8. 빠른 Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>기능 및 확인할 계약</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>np.array</code>, <code>np.asarray</code></td>
+<td>dtype, copy 정책</td>
+</tr>
+<tr class="even">
+<td><code>np.mean</code>, <code>np.sum</code></td>
+<td>axis, accumulator dtype</td>
+</tr>
+<tr class="odd">
+<td><code>np.linalg.solve</code></td>
+<td>선형계, 조건수</td>
+</tr>
+<tr class="even">
+<td><code>np.random.default_rng</code></td>
+<td>명시적 난수 생성기</td>
+</tr>
+<tr class="odd">
+<td><code>np.testing.assert_allclose</code></td>
+<td>rtol, atol 계약</td>
+</tr>
+<tr class="even">
+<td><code>scipy.optimize.least_squares</code></td>
+<td>잔차 벡터, bounds, 종료 상태</td>
+</tr>
+<tr class="odd">
+<td><code>scipy.integrate.solve_ivp</code></td>
+<td>초기값, t_eval, tolerance</td>
+</tr>
+<tr class="even">
+<td><code>pd.read_csv</code></td>
+<td>열 타입, NA, 파싱 설정</td>
+</tr>
+<tr class="odd">
+<td><code>DataFrame.loc</code></td>
+<td>레이블 선택, Boolean mask</td>
+</tr>
+<tr class="even">
+<td><code>DataFrame.groupby</code></td>
+<td>그룹 키, 결측 그룹 정책</td>
+</tr>
+<tr class="odd">
+<td><code>DataFrame.merge</code></td>
+<td>키, validate, indicator</td>
+</tr>
+<tr class="even">
+<td><code>DataFrame.to_numpy</code></td>
+<td>열 순서, dtype, copy</td>
+</tr>
+<tr class="odd">
+<td><code>plt.subplots</code></td>
+<td>Figure, Axes</td>
+</tr>
+<tr class="even">
+<td><code>Axes.plot</code>, <code>Axes.scatter</code></td>
+<td>선과 관측점의 표현</td>
+</tr>
+<tr class="odd">
+<td><code>Figure.savefig</code></td>
+<td>출력 형식, DPI</td>
+</tr>
+<tr class="even">
+<td><code>torch.tensor</code>, <code>torch.from_numpy</code></td>
+<td>복사 및 저장소 공유</td>
+</tr>
+<tr class="odd">
+<td><code>Tensor.backward</code></td>
+<td>gradient 누적</td>
+</tr>
+<tr class="even">
+<td><code>Tensor.detach</code>, <code>Tensor.cpu</code></td>
+<td>gradient, 장치 경계</td>
+</tr>
+<tr class="odd">
+<td><code>jax.numpy.array</code></td>
+<td>dtype 및 장치</td>
+</tr>
+<tr class="even">
+<td><code>jax.grad</code>, <code>jax.jit</code>,
+<code>jax.vmap</code></td>
+<td>미분, 컴파일, 배치 변환</td>
+</tr>
+<tr class="odd">
+<td><code>jax.random.key</code>, <code>jax.random.split</code></td>
+<td>명시적 난수 key</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="문제-해결-학습-과제-및-faq">9. 문제 해결, 학습 과제 및 FAQ</h2>
+<h3 id="문제-해결-지도">9.1 문제 해결 지도</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>증상</th>
+<th>확인할 항목</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>pandas join 후 행이 증가</td>
+<td>키 중복 및 cardinality</td>
+</tr>
+<tr class="even">
+<td>solver 결과가 비현실적</td>
+<td>단위, 초기값, bounds, 모델 가정</td>
+</tr>
+<tr class="odd">
+<td>배열 변환 뒤 결과 순서가 다름</td>
+<td>레이블 정렬과 열/행 순서</td>
+</tr>
+<tr class="even">
+<td>Tensor 수정 후 원본이 변함</td>
+<td>저장소 공유, view, copy</td>
+</tr>
+<tr class="odd">
+<td>gradient가 None</td>
+<td>requires_grad, detach, leaf 여부</td>
+</tr>
+<tr class="even">
+<td>JAX jit 이후 결과가 예상과 다름</td>
+<td>tracing, 부수효과, dtype</td>
+</tr>
+<tr class="odd">
+<td>GPU가 느리거나 측정 편차가 큼</td>
+<td>전송, 동기화, warm-up (VI.05)</td>
+</tr>
+<tr class="even">
+<td>이전 그림과 다르게 보임</td>
+<td>축 범위, 정규화, backend, 버전</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="학습-과제">9.2 학습 과제</h3>
+<ol type="1">
+<li>NumPy 예제에서 행과 열을 바꾸고 축 평균의 의미를 다시 설명한다.</li>
+<li>SciPy least_squares 예제의 초기값을 여러 개 바꾸어 종료 상태와
+잔차를 비교한다. 동일 모델의 잘못된 적용 구간을 조사한다.</li>
+<li>pandas join 예제에 미등록 시료를 추가하고 검증이 실패하도록
+수정한다.</li>
+<li>Matplotlib 예제에 잔차 그림을 별도 Axes에 추가한다. 관측과 추정의
+색뿐 아니라 marker나 line style도 구분한다.</li>
+<li>PyTorch와 JAX에서 동일한 scalar 손실의 gradient를 분석해 두 결과를
+비교한다. NumPy 차분으로 독립 확인한다.</li>
+<li>종합 실습을 load, fit, report의 함수로 분리하고 잘못된 상태 코드,
+중복 키, 결측값에 대한 실패 테스트를 작성한다.</li>
+</ol>
+<h3 id="faq">9.3 FAQ</h3>
+<p><strong>Q1. NumPy를 배우면 SciPy를 따로 배울 필요가 없는가?</strong>
+아니다. NumPy는 배열 계산의 토대이며 SciPy는 수치 알고리즘의 적용 계약을
+제공한다. 문제에 따라 NumPy만으로 충분할 수 있다.</p>
+<p><strong>Q2. pandas가 NumPy를 대체하는가?</strong> 아니다. 표의 레이블
+및 이질적인 열과 일반 수치 배열은 서로 다른 데이터 모델이다. 변환 시
+의미가 손실되지 않도록 한다.</p>
+<p><strong>Q3. PyTorch와 JAX를 모두 배워야 하는가?</strong> 연구 목표에
+맞춰 하나를 먼저 배울 수 있다. 두 도구의 공통 수학과 장치 및 미분 계약을
+이해하면 전환이 쉬워진다.</p>
+<p><strong>Q4. 자동 미분이 있으면 SciPy solver가 필요 없는가?</strong>
+아니다. 미분은 수치 문제의 일부이다. ODE integration, 최적화 알고리즘,
+희소 선형대수 등은 별도 문제이며 목적에 맞는 solver를 선택한다.</p>
+<p><strong>Q5. 모든 데이터를 하나의 형식으로 저장해야 하는가?</strong>
+아니다. 원시 영상, 표, 메타데이터, tensor의 요구사항이 다르다. 공통 ID
+및 스키마로 연결하고 적절한 형식을 사용한다(VI.04).</p>
+<p><strong>Q6. 어느 라이브러리가 가장 빠른가?</strong> 동일한 과학적
+계약, dtype, 입력 규모, 장치, 전송 및 준비 비용을 정의하지 않고 답할 수
+없다. VI.05의 benchmark 원칙을 적용한다.</p>
+<h2 id="knowledge-guide">10. Knowledge Guide</h2>
+<p>다음 공식 문서는 도구의 역할과 API를 더 자세히 학습하기 위한
+출발점이다. stable 문서는 시간이 지나면 검증 환경보다 새로운 버전을
+가리킬 수 있다. 실행 환경 버전과 해당 버전 문서를 대조한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>학습 자료</th>
+<th>읽을 부분</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://numpy.org/doc/stable/user/">NumPy user
+guide</a></td>
+<td>ndarray, indexing, broadcasting</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.scipy.org/doc/scipy/tutorial/optimize.html">SciPy
+optimization</a></td>
+<td>최소제곱, 목적함수</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.scipy.org/doc/scipy/tutorial/integrate.html">SciPy
+integration</a></td>
+<td>ODE와 적분</td>
+</tr>
+<tr class="even">
+<td><a href="https://pandas.pydata.org/docs/user_guide/">pandas user
+guide</a></td>
+<td>indexing, missing data, merge</td>
+</tr>
+<tr class="odd">
+<td><a href="https://matplotlib.org/stable/users/explain/quick_start.html">Matplotlib
+quick start</a></td>
+<td>Figure와 Axes, 시각화</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.pytorch.org/docs/stable/autograd.html">PyTorch
+autograd</a></td>
+<td>미분과 계산 그래프</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.jax.dev/">JAX documentation</a></td>
+<td>함수 변환, 장치, dtype</td>
+</tr>
+<tr class="even">
+<td><a href="https://data-apis.org/array-api/latest/">Array API
+standard</a></td>
+<td>배열 인터페이스 공통 규약</td>
+</tr>
+<tr class="odd">
+<td><a href="https://dmlc.github.io/dlpack/latest/">DLPack</a></td>
+<td>장치 배열 교환</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>OpenWith 학습 경로</strong> — Foundations of Computers and
+Computation에서 컴퓨터와 계산의 기반을 이해한다. Python Programming
+Guide에서 언어와 프로그래밍의 능력을 확장한다. NumPy Programming
+Guide에서 배열 수학의 구현과 성능을 익힌다. Scientific AI
+Programming에서는 수학적 추론, 중고급 Python 및 모델 프로그래밍을
+결합한다. 이 경로는 엄격한 선수 순서가 아니며 실제 연구 문제와 병행할 수
+있다. Python Reference Part VI의 여섯 장은 이 경로를 지원하는 참조
+자료이다. Mathematics for Scientific AI의 별도 상세 집필은 현재 범위에
+포함하지 않는다.</p>
+<h2 id="추가-검토-및-실행-실험-2026-12-09-재구성본">추가 검토 및 실행
+실험 — 2026-12-09 재구성본</h2>
+<h3 id="vi06-e-r01">라이브러리 간 변환과 식별자 보존</h3>
+<p>DataFrame을 ndarray로 변환하면 행·열 레이블은 포함되지 않는다. sample
+ID, feature order, dtype과 shape, 측정 단위, 결측 정책 및 provenance를
+별도로 보존하여 결과를 원천 데이터와 연결한다.</p>
+<p><strong>재구성 실행 예제 VI06-E-R01</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">frame</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'od_t0'</span><span class="p">:[</span><span class="mf">.2</span><span class="p">,</span><span class="mf">.4</span><span class="p">],</span><span class="s1">'od_t1'</span><span class="p">:[</span><span class="mf">.4</span><span class="p">,</span><span class="mf">.6</span><span class="p">]},</span><span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s1">'S02'</span><span class="p">,</span><span class="s1">'S01'</span><span class="p">])</span>
+<span class="n">ids</span><span class="o">=</span><span class="n">frame</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">copy</span><span class="p">();</span> <span class="n">features</span><span class="o">=</span><span class="n">frame</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">arr</span><span class="o">=</span><span class="n">frame</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span><span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="o">==</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">),</span><span class="nb">len</span><span class="p">(</span><span class="n">features</span><span class="p">))</span>
+<span class="n">result</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">arr</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span><span class="n">index</span><span class="o">=</span><span class="n">ids</span><span class="p">,</span><span class="n">name</span><span class="o">=</span><span class="s1">'mean_OD'</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">==</span><span class="p">[</span><span class="s1">'S02'</span><span class="p">,</span><span class="s1">'S01'</span><span class="p">]</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),[</span><span class="mf">.3</span><span class="p">,</span><span class="mf">.5</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span></code></pre>
+<p><a href="../code/VI06-E-R01.py">프로그램 파일</a></p>
+<p>이번 재구성 환경의 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>S02    0.3
+S01    0.5</code></pre>
+<p>공식 문서 참고: <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_numpy.html">관련
+기술 문서</a>.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="vectorization-accelerated-computing.html">← Previous: VI.05 Vectorization &amp; Accelerated Computing</a><a href="../quick-reference/built-in-functions.html">Next →: Q.01 Built-in Functions</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

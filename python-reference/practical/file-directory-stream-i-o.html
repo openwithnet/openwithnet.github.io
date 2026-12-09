@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>III.02 File, Directory &amp;
+Stream I/O</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Standard Library &amp; Practical Python › III.02</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-측정-데이터는-어디에서-오는가">1. 들어가며 — 측정
+데이터는 어디에서 오는가?</a></li><li class="h2"><a href="#파일을-연다는-것은-무엇인가">2. 파일을 연다는 것은
+무엇인가?</a></li><li class="h3"><a href="#경로-파일-객체-파일-디스크립터">2.1 경로, 파일 객체, 파일
+디스크립터</a></li><li class="h3"><a href="#읽기와-쓰기-모드">2.2 읽기와 쓰기 모드</a></li><li class="h2"><a href="#python의-io-계층-왜-buffer가-필요한가">3. Python의 I/O 계층 — 왜
+Buffer가 필요한가?</a></li><li class="h3"><a href="#raw-buffered-text-io">3.1 Raw, Buffered, Text I/O</a></li><li class="h3"><a href="#텍스트와-바이너리-스트림">3.2 텍스트와 바이너리 스트림</a></li><li class="h2"><a href="#읽는-방법을-선택하기-순차-접근과-임의-접근">4. 읽는 방법을
+선택하기 — 순차 접근과 임의 접근</a></li><li class="h3"><a href="#전체-읽기와-줄-단위-처리">4.1 전체 읽기와 줄 단위 처리</a></li><li class="h3"><a href="#seek와-tell-원하는-위치로-이동하기">4.2 seek와 tell — 원하는
+위치로 이동하기</a></li><li class="h2"><a href="#pathlib-연구-프로젝트의-파일을-조직하기">5. pathlib — 연구
+프로젝트의 파일을 조직하기</a></li><li class="h3"><a href="#경로를-문자열로-조립하지-않기">5.1 경로를 문자열로 조립하지
+않기</a></li><li class="h3"><a href="#디렉터리-생성과-탐색">5.2 디렉터리 생성과 탐색</a></li><li class="h3"><a href="#os와-os.path-운영체제에-가까운-인터페이스">5.3 os와 os.path —
+운영체제에 가까운 인터페이스</a></li><li class="h2"><a href="#파일-이름-패턴과-여러-파일의-연속-처리">6. 파일 이름 패턴과 여러
+파일의 연속 처리</a></li><li class="h3"><a href="#glob과-fnmatch">6.1 glob과 fnmatch</a></li><li class="h3"><a href="#fileinput-여러-파일을-하나의-줄-스트림처럼-읽기">6.2 fileinput —
+여러 파일을 하나의 줄 스트림처럼 읽기</a></li><li class="h2"><a href="#파일-복사-이동-임시-공간-shutil과-tempfile">7. 파일 복사, 이동,
+임시 공간 — shutil과 tempfile</a></li><li class="h2"><a href="#저장의-안전성-write가-끝났다는-것은-무엇인가">8. 저장의 안전성 —
+write가 끝났다는 것은 무엇인가?</a></li><li class="h3"><a href="#flush-fsync-close">8.1 flush, fsync, close</a></li><li class="h3"><a href="#임시-파일에-먼저-기록하고-교체하기">8.2 임시 파일에 먼저
+기록하고 교체하기</a></li><li class="h2"><a href="#mmap-파일을-메모리-주소-공간에-연결하기">9. mmap — 파일을 메모리
+주소 공간에 연결하기</a></li><li class="h2"><a href="#종합-실습-원본-로그를-보존하는-연구-데이터-처리">10. 종합 실습 —
+원본 로그를 보존하는 연구 데이터 처리</a></li><li class="h2"><a href="#빠른-reference">11. 빠른 Reference</a></li><li class="h2"><a href="#학습-과제와-knowledge-guide">12. 학습 과제와 Knowledge
+Guide</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">III.02 · Standard Library &amp; Practical Python · Python 3.13</div><h1 id="iii.02-file-directory-stream-io">III.02 File, Directory &amp;
+Stream I/O</h1>
+<p>Python 3.13 · 심화 원고 v2.0 · OpenWith Python Reference</p>
+<h2 id="들어가며-측정-데이터는-어디에서-오는가">1. 들어가며 — 측정
+데이터는 어디에서 오는가?</h2>
+<p>현미경 영상이나 배양 장비의 측정 기록은 처음부터 Python 배열로
+존재하지 않는다. 장비가 파일을 만들고, 운영체제가 저장 공간을 관리하며,
+Python 프로그램이 그 내용을 읽어 계산에 사용할 객체로 바꾼다.</p>
+<p>파일을 읽는 일과 파일의 내용을 해석하는 일은 다르다. 예를 들어 CSV
+파일을 열면 문자 스트림을 얻지만, 열과 행을 정확히 해석하려면 CSV 파서가
+필요하다. 이번 장은 전자의 공통 기반인 I/O(Input/Output)를 설명한다.
+CSV와 JSON의 형식 계약은 III.04에서 이어서 다룬다.</p>
+<p>작은 파일에서는 한 번에 읽는 방법이 편하다. 그러나 수십 GB의 실험
+기록에서는 전체를 메모리에 넣을 필요가 없을 수도 있다. 읽는 방법을
+데이터의 규모와 접근 목적에 맞추는 것이 중요하다.</p>
+<figure>
+<img alt="그림 1. 저장된 실험 데이터에서 계산 객체까지" src="../figures/III02-F01.svg"/>
+<figcaption aria-hidden="true">그림 1. 저장된 실험 데이터에서 계산
+객체까지</figcaption>
+<p class="figure-zoom"><a href="../figures/III02-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="파일을-연다는-것은-무엇인가">2. 파일을 연다는 것은
+무엇인가?</h2>
+<h3 id="경로-파일-객체-파일-디스크립터">2.1 경로, 파일 객체, 파일
+디스크립터</h3>
+<p>경로(path)는 파일 시스템에서 대상을 찾기 위한 이름이다. 파일 객체는
+열린 자원에 접근하기 위한 Python 인터페이스이다. 파일 디스크립터(file
+descriptor)는 운영체제가 열린 자원을 관리하기 위해 사용하는 정수
+식별자이다. 경로 문자열 자체가 열린 파일은 아니다.</p>
+<p><code>open()</code>은 경로를 해석하여 열린 스트림을 만든다. 일반
+파일의 경우 <code>fileno()</code>로 디스크립터를 조사할 수 있다. 그러나
+<code>StringIO</code>처럼 메모리 안에 존재하는 스트림에는 실제 파일
+디스크립터가 없다.</p>
+<figure>
+<img alt="그림 2. 경로와 열린 자원의 차이" src="../figures/III02-F02.svg"/>
+<figcaption aria-hidden="true">그림 2. 경로와 열린 자원의
+차이</figcaption>
+<p class="figure-zoom"><a href="../figures/III02-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 1 — 파일 객체와 자동 닫기</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"reading.txt"</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"0.42</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span> <span class="n">f</span><span class="o">.</span><span class="n">closed</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">fileno</span><span class="p">(),</span> <span class="nb">int</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">closed</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.42 False
+True
+True</code></pre>
+<p><code>with</code> 블록을 벗어나면 예외가 발생하더라도 파일 객체의
+종료 처리가 수행된다. 자원을 명시적으로 관리하는 이 패턴은 II.05 Context
+Managers와 연결된다. 파일 닫기가 성공했더라도 전원 장애까지 견디는
+저장을 보장하는 것은 아니다. 뒤에서 그 차이를 살펴본다.</p>
+<h3 id="읽기와-쓰기-모드">2.2 읽기와 쓰기 모드</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>모드</th>
+<th>의미</th>
+<th>기존 파일</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>r</code></td>
+<td>읽기</td>
+<td>반드시 존재해야 함</td>
+</tr>
+<tr class="even">
+<td><code>w</code></td>
+<td>쓰기</td>
+<td>열 때 기존 내용 절단</td>
+</tr>
+<tr class="odd">
+<td><code>a</code></td>
+<td>끝에 추가</td>
+<td>없으면 생성</td>
+</tr>
+<tr class="even">
+<td><code>x</code></td>
+<td>새 파일만 생성</td>
+<td>존재하면 FileExistsError</td>
+</tr>
+<tr class="odd">
+<td><code>+</code></td>
+<td>읽기·쓰기 모두</td>
+<td>기본 모드에 추가</td>
+</tr>
+<tr class="even">
+<td><code>b</code></td>
+<td>바이트 스트림</td>
+<td>인코딩 인자 사용 불가</td>
+</tr>
+<tr class="odd">
+<td><code>t</code></td>
+<td>텍스트 스트림 (기본값)</td>
+<td>인코딩 및 줄바꿈 처리</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>w</code>는 첫 번째 <code>write()</code>를 호출하기 전에도 기존
+파일을 비울 수 있다. 따라서 원시 실험 기록을 수정하려는 목적으로 무심코
+열어서는 안 된다. <code>x</code>는 같은 이름의 결과 파일이 이미 있을 때
+덮어쓰지 않도록 하는 데 유용하다.</p>
+<p><strong>실행 예제 2 — 덮어쓰기 방지와 추가 모드</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"run.txt"</span>
+    <span class="k">with</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"run1</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">):</span>
+            <span class="k">pass</span>
+    <span class="k">except</span> <span class="ne">FileExistsError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"already exists"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"run2</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">),</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>already exists
+run1
+run2</code></pre>
+<h2 id="python의-io-계층-왜-buffer가-필요한가">3. Python의 I/O 계층 — 왜
+Buffer가 필요한가?</h2>
+<h3 id="raw-buffered-text-io">3.1 Raw, Buffered, Text I/O</h3>
+<p>일반 파일을 텍스트 모드로 열면 Python은 보통 여러 계층을 구성한다.
+가장 바깥 계층은 문자열을 다룬다. 그 아래 버퍼 계층은 바이트를 모아
+효율적으로 전달하고, Raw 계층은 운영체제의 I/O 기능에 접근한다.</p>
+<p>문자를 한 개 읽는다고 저장장치에서 반드시 한 글자만 읽는 것은 아니다.
+버퍼가 이미 읽어 둔 데이터에서 제공할 수도 있다. 운영체제 역시 페이지
+캐시를 사용할 수 있다. 다음 그림은 일반적인 CPython 파일의 개념적
+계층이며 모든 스트림이 이 구조를 갖는 것은 아니다.</p>
+<figure>
+<img alt="그림 3. 일반 텍스트 파일의 I/O 계층" src="../figures/III02-F03.svg"/>
+<figcaption aria-hidden="true">그림 3. 일반 텍스트 파일의 I/O
+계층</figcaption>
+<p class="figure-zoom"><a href="../figures/III02-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 3 — 실제 스트림 계층 조사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryFile</span>
+<span class="k">with</span> <span class="n">TemporaryFile</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"w+"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">f</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">buffer</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">buffer</span><span class="o">.</span><span class="n">raw</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"세포</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>TextIOWrapper
+BufferedRandom
+FileIO
+세포</code></pre>
+<h3 id="텍스트와-바이너리-스트림">3.2 텍스트와 바이너리 스트림</h3>
+<p>텍스트 스트림의 <code>read(n)</code>은 최대 n개의 문자를 반환한다.
+바이너리 스트림은 최대 n개의 바이트를 반환한다. 한글 한 글자는 UTF-8에서
+여러 바이트가 될 수 있다. 따라서 같은 n을 사용하더라도 반환되는 정보의
+범위가 다르다.</p>
+<p>텍스트 모드에서 <code>encoding</code>을 명시하면 운영체제의 기본
+인코딩 차이로 인한 오류를 줄일 수 있다. <code>errors="strict"</code>는
+해석할 수 없는 입력에서 오류를 발생시킨다. <code>ignore</code>는
+데이터를 버릴 수 있으므로 연구 기록에 무조건 적용하지 않는다.</p>
+<figure>
+<img alt="그림 4. 텍스트와 바이트 읽기의 차이" src="../figures/III02-F04.svg"/>
+<figcaption aria-hidden="true">그림 4. 텍스트와 바이트 읽기의
+차이</figcaption>
+<p class="figure-zoom"><a href="../figures/III02-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 4 — 문자 수와 바이트 수</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"a.txt"</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="s2">"세포"</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span>
+    <span class="k">with</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="k">with</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>세
+ec</code></pre>
+<p><strong>실행 예제 5 — 메모리 스트림으로 파일 없는 테스트</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">io</span><span class="w"> </span><span class="kn">import</span> <span class="n">StringIO</span><span class="p">,</span> <span class="n">BytesIO</span>
+<span class="k">with</span> <span class="n">StringIO</span><span class="p">(</span><span class="s2">"S001</span><span class="se">\n</span><span class="s2">S002</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">([</span><span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">])</span>
+<span class="k">with</span> <span class="n">BytesIO</span><span class="p">(</span><span class="sa">b</span><span class="s2">"ABC"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['S001', 'S002']
+b'AB'</code></pre>
+<p>메모리 스트림은 파일을 생성하지 않고도 파일 읽기 함수의 동작을 시험할
+수 있게 한다. 다만 실제 디스크의 권한, 지연, 용량 부족 등의 문제를
+재현하지는 않는다.</p>
+<h2 id="읽는-방법을-선택하기-순차-접근과-임의-접근">4. 읽는 방법을
+선택하기 — 순차 접근과 임의 접근</h2>
+<h3 id="전체-읽기와-줄-단위-처리">4.1 전체 읽기와 줄 단위 처리</h3>
+<p><code>read()</code>는 남아 있는 전체 내용을 메모리에 올릴 수 있다.
+<code>readline()</code>은 한 줄을 읽고, 파일 객체를 <code>for</code>로
+순회하면 줄 단위 처리가 가능하다. <code>readlines()</code>는 줄들을
+리스트로 만든다. 대용량 파일에서 전체 내용을 저장할 이유가 없다면 순회가
+적절하다.</p>
+<p>단, 한 줄 자체가 매우 길면 줄 단위 읽기에도 큰 메모리가 필요하다.
+바이너리 파일은 고정 크기 청크로 읽는 방법을 고려한다.</p>
+<figure>
+<img alt="그림 5. 전체 읽기와 스트리밍의 메모리 차이" src="../figures/III02-F05.svg"/>
+<figcaption aria-hidden="true">그림 5. 전체 읽기와 스트리밍의 메모리
+차이</figcaption>
+<p class="figure-zoom"><a href="../figures/III02-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 6 — 줄 단위 평균 계산</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">io</span><span class="w"> </span><span class="kn">import</span> <span class="n">StringIO</span>
+<span class="k">with</span> <span class="n">StringIO</span><span class="p">(</span><span class="s2">"0.4</span><span class="se">\n</span><span class="s2">0.6</span><span class="se">\n</span><span class="s2">0.8</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="nb">float</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">total</span> <span class="o">/</span> <span class="n">count</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.6</code></pre>
+<p><strong>실행 예제 7 — 고정 크기 청크와 SHA-256</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">io</span><span class="w"> </span><span class="kn">import</span> <span class="n">BytesIO</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+<span class="n">payload</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"ACGT"</span> <span class="o">*</span> <span class="mi">1000</span>
+<span class="k">with</span> <span class="n">BytesIO</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="n">sha256</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="nb">iter</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">512</span><span class="p">),</span> <span class="sa">b</span><span class="s2">""</span><span class="p">):</span>
+        <span class="n">h</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">==</span> <span class="n">sha256</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>True</code></pre>
+<p>위 코드는 실제 파일에도 동일하게 적용할 수 있다. 단, 청크의 경계가
+레코드의 경계와 일치한다는 보장은 없다. 텍스트를 직접 바이트 단위로
+나누어 디코딩할 때는 I.04의 Incremental Decoder를 사용해야 할 수
+있다.</p>
+<h3 id="seek와-tell-원하는-위치로-이동하기">4.2 seek와 tell — 원하는
+위치로 이동하기</h3>
+<p>고정 길이 바이너리 레코드라면 레코드 번호에 레코드 크기를 곱해 위치를
+계산할 수 있다. <code>seek()</code>는 위치를 변경하고
+<code>tell()</code>은 현재 위치를 알려 준다. 일반적인 바이너리
+파일에서는 바이트 단위 위치를 이용한다.</p>
+<p>텍스트 모드의 <code>tell()</code> 값은 임의의 문자 번호나 바이트
+번호로 해석할 수 없는 불투명한 위치 값일 수 있다. 다시 이동할 때는
+반환된 값을 그대로 <code>seek()</code>에 전달한다. 파이프나 소켓 등은
+임의 접근을 지원하지 않을 수 있다.</p>
+<figure>
+<img alt="그림 6. 고정 길이 레코드의 임의 접근" src="../figures/III02-F06.svg"/>
+<figcaption aria-hidden="true">그림 6. 고정 길이 레코드의 임의
+접근</figcaption>
+<p class="figure-zoom"><a href="../figures/III02-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 8 — 고정 길이 측정 레코드 읽기</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">io</span><span class="w"> </span><span class="kn">import</span> <span class="n">BytesIO</span>
+<span class="k">with</span> <span class="n">BytesIO</span><span class="p">(</span><span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s2">"&lt;4I"</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">400</span><span class="p">))</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="mi">4</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">tell</span><span class="p">(),</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&lt;I"</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">4</span><span class="p">))[</span><span class="mi">0</span><span class="p">])</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>8 300</code></pre>
+<p><strong>실행 예제 9 — 텍스트 위치를 저장하고 되돌리기</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryFile</span>
+<span class="k">with</span> <span class="n">TemporaryFile</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"w+"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"세포</span><span class="se">\n</span><span class="s2">측정</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+    <span class="n">pos</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">tell</span><span class="p">()</span>
+    <span class="n">line</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">pos</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">line</span> <span class="o">==</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>True</code></pre>
+<h2 id="pathlib-연구-프로젝트의-파일을-조직하기">5. pathlib — 연구
+프로젝트의 파일을 조직하기</h2>
+<h3 id="경로를-문자열로-조립하지-않기">5.1 경로를 문자열로 조립하지
+않기</h3>
+<p>Windows의 경로와 Linux의 경로 표기에는 차이가 있다. 경로를 단순히
+문자열 덧셈으로 조립하면 구분자를 잘못 쓰거나 절대 경로가 들어왔을 때
+문제가 생길 수 있다. <code>Path</code>는 현재 운영체제에 맞는 경로
+객체를 만든다.</p>
+<p><code>PureWindowsPath</code>, <code>PurePosixPath</code>는 실제 파일
+시스템에 접근하지 않고 경로 문법을 다룬다. 다른 운영체제의 경로를
+분석하는 경우에 유용하다. 실제 Windows 파일을 Linux에서 자동으로 읽게 해
+주는 것은 아니다.</p>
+<figure>
+<img alt="그림 7. 연구 프로젝트의 경로 구성" src="../figures/III02-F07.svg"/>
+<figcaption aria-hidden="true">그림 7. 연구 프로젝트의 경로
+구성</figcaption>
+<p class="figure-zoom"><a href="../figures/III02-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 10 — 경로 조립과 파일명 구성</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span><span class="p">,</span> <span class="n">PureWindowsPath</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"project"</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"raw"</span> <span class="o">/</span> <span class="s2">"S001.csv"</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">as_posix</span><span class="p">(),</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">stem</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">suffix</span><span class="p">)</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">PureWindowsPath</span><span class="p">(</span><span class="sa">r</span><span class="s2">"C:\lab\raw\S001.csv"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">drive</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">name</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>project/raw/S001.csv S001.csv S001 .csv
+C: S001.csv</code></pre>
+<p>상대 경로는 일반적으로 현재 작업 디렉터리를 기준으로 해석한다. Python
+소스 파일이 있는 폴더와 현재 작업 폴더는 다를 수 있다. Notebook
+환경에서는 <code>__file__</code>가 없는 경우도 있으므로 프로젝트 루트를
+명시적으로 설정하는 편이 좋다.</p>
+<h3 id="디렉터리-생성과-탐색">5.2 디렉터리 생성과 탐색</h3>
+<p><code>mkdir(parents=True, exist_ok=True)</code>는 필요한 부모
+디렉터리도 만들 수 있다. <code>iterdir()</code>는 바로 아래 항목을
+제공한다. <code>glob()</code>과 <code>rglob()</code>은 이름 패턴으로
+탐색한다. 결과 순서는 보장되지 않으므로 결정적인 처리 순서가 필요하면
+정렬한다.</p>
+<p><strong>실행 예제 11 — 연구 디렉터리 만들고 탐색하기</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"raw"</span>
+    <span class="n">raw</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"S002.csv"</span><span class="p">,</span> <span class="s2">"S001.csv"</span><span class="p">]:</span>
+        <span class="p">(</span><span class="n">raw</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"value</span><span class="se">\n</span><span class="s2">0.4</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">([</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.csv"</span><span class="p">))])</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['S001.csv', 'S002.csv']</code></pre>
+<p>Python 3.13의 <code>Path.glob()</code>은 탐색 중 발생한
+<code>OSError</code>를 억제한다. 따라서 발견된 항목만으로 전체 연구
+데이터가 빠짐없이 수집되었다고 판단해서는 안 된다. 엄격한 탐색에서는
+오류를 명시적으로 처리하고 예상 목록과 실제 목록을 비교한다.</p>
+<h3 id="os와-os.path-운영체제에-가까운-인터페이스">5.3 os와 os.path —
+운영체제에 가까운 인터페이스</h3>
+<p><code>os</code>는 디스크립터 수준의 읽기와 쓰기, 파일 정보 조회,
+디렉터리 순회 등 운영체제 기능을 제공한다. <code>os.path</code>는
+문자열이나 바이트 기반 경로 조작에 유용하다. 대부분의 일반적인 파일
+작업에는 <code>Path</code>가 읽기 쉽지만, 저수준 제어가 필요한 경우
+<code>os</code>가 적합하다.</p>
+<p><strong>실행 예제 12 — 파일 크기와 저수준 읽기</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"sensor.bin"</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="sa">b</span><span class="s2">"ABCD"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">st_size</span><span class="p">)</span>
+    <span class="n">fd</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">O_RDONLY</span> <span class="o">|</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s2">"O_BINARY"</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>4
+b'AB'</code></pre>
+<p><strong>실행 예제 13 — os.walk와 오류 처리</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">fail</span><span class="p">(</span><span class="n">error</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="n">error</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"raw"</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span>
+    <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"raw"</span> <span class="o">/</span> <span class="s2">"a.txt"</span><span class="p">)</span><span class="o">.</span><span class="n">touch</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">folder</span><span class="p">,</span> <span class="n">dirs</span><span class="p">,</span> <span class="n">files</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">onerror</span><span class="o">=</span><span class="n">fail</span><span class="p">):</span>
+        <span class="n">dirs</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">as_posix</span><span class="p">(),</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">files</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>. []
+raw ['a.txt']</code></pre>
+<p><code>exists()</code>를 검사한 후 파일을 여는 사이에 다른 프로세스가
+파일을 삭제할 수 있다. 이것을 검사 시점과 사용 시점의 경쟁(TOCTOU)이라고
+한다. 필요한 작업을 직접 시도하고 예외를 처리하는 방식이 더 적절한
+경우가 많다. 신뢰할 수 없는 경로를 처리하는 보안 문제는 이것만으로
+해결되지 않는다.</p>
+<h2 id="파일-이름-패턴과-여러-파일의-연속-처리">6. 파일 이름 패턴과 여러
+파일의 연속 처리</h2>
+<h3 id="glob과-fnmatch">6.1 glob과 fnmatch</h3>
+<p><code>glob</code>은 파일 시스템에서 이름 패턴에 맞는 경로를 찾는다.
+<code>fnmatch</code>는 주어진 이름 문자열이 패턴과 일치하는지 판단한다.
+정규표현식과 와일드카드는 다른 문법이다. 예를 들어 <code>*.csv</code>는
+glob에서 유효하지만 Regex에서는 같은 의미가 아니다.</p>
+<figure>
+<img alt="그림 8. 파일 탐색과 이름 비교의 차이" src="../figures/III02-F08.svg"/>
+<figcaption aria-hidden="true">그림 8. 파일 탐색과 이름 비교의
+차이</figcaption>
+<p class="figure-zoom"><a href="../figures/III02-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 14 — glob과 fnmatch 비교</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fnmatch</span><span class="w"> </span><span class="kn">import</span> <span class="n">fnmatchcase</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"S001.csv"</span><span class="p">,</span> <span class="s2">"S002.txt"</span><span class="p">,</span> <span class="s2">"control.csv"</span><span class="p">]:</span>
+        <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">touch</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"S*.csv"</span><span class="p">))))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">fnmatchcase</span><span class="p">(</span><span class="s2">"S001.CSV"</span><span class="p">,</span> <span class="s2">"S*.csv"</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['S001.csv']
+False</code></pre>
+<p><code>glob</code>과 <code>Path.glob</code>은 숨김 파일, 심볼릭 링크,
+재귀 탐색 등 세부 정책에서 차이가 있다. <code>fnmatch()</code>는
+운영체제의 대소문자 정규화 영향을 받을 수 있고,
+<code>fnmatchcase()</code>는 대소문자를 구분한다. 데이터 발견 규칙을
+명시하는 것이 재현성에 도움이 된다.</p>
+<h3 id="fileinput-여러-파일을-하나의-줄-스트림처럼-읽기">6.2 fileinput —
+여러 파일을 하나의 줄 스트림처럼 읽기</h3>
+<p>여러 날짜의 장비 로그를 순차 처리할 때 모든 파일을 먼저 결합할 필요는
+없다. <code>fileinput.input()</code>은 여러 파일의 줄을 차례대로
+제공한다. 파일 이름과 파일 내부 줄 번호를 함께 기록하면 원본 위치를
+추적할 수 있다.</p>
+<p><strong>실행 예제 15 — 여러 로그와 원본 위치</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">fileinput</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">paths</span> <span class="o">=</span> <span class="p">[</span><span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"a.log"</span><span class="p">,</span> <span class="s2">"b.log"</span><span class="p">]]</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">:</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"0.4</span><span class="se">\n</span><span class="s2">0.6</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">fileinput</span><span class="o">.</span><span class="n">input</span><span class="p">(</span><span class="n">files</span><span class="o">=</span><span class="n">paths</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">lines</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">lines</span><span class="o">.</span><span class="n">filename</span><span class="p">())</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">lines</span><span class="o">.</span><span class="n">filelineno</span><span class="p">(),</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>a.log 1 0.4
+a.log 2 0.6
+b.log 1 0.4
+b.log 2 0.6</code></pre>
+<h2 id="파일-복사-이동-임시-공간-shutil과-tempfile">7. 파일 복사, 이동,
+임시 공간 — shutil과 tempfile</h2>
+<p>원시 데이터를 분석하기 위해 복사본을 만들거나 결과 폴더를 정리하는
+작업이 자주 필요하다. <code>shutil.copyfile()</code>은 내용만 복사하고
+<code>copy()</code>는 권한 모드도 복사하며 <code>copy2()</code>는 추가
+메타데이터를 가능한 범위에서 보존한다. 모든 플랫폼의 메타데이터가 완전히
+복제되는 것은 아니다.</p>
+<p><code>shutil.move()</code>는 같은 파일 시스템에서 이름 변경을 이용할
+수 있지만 다른 파일 시스템에서는 복사 후 삭제할 수 있다. 따라서 항상
+원자적 이동이라고 생각하면 안 된다. <code>rmtree()</code>는 디렉터리
+트리를 삭제하므로 원시 연구 폴더에 적용하지 않도록 대상 확인이
+필요하다.</p>
+<p><strong>실행 예제 16 — 작업 복사본과 원본 분리</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"raw.txt"</span>
+    <span class="n">raw</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"0.4"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="n">work</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"work.txt"</span>
+    <span class="n">shutil</span><span class="o">.</span><span class="n">copy2</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">work</span><span class="p">)</span>
+    <span class="n">work</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"0.8"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">read_text</span><span class="p">(),</span> <span class="n">work</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.4 0.8</code></pre>
+<p><code>TemporaryDirectory()</code>는 중간 산출물을 격리하기에
+유용하다. <code>TemporaryFile()</code>은 이름이 필요한 작업에는 맞지
+않을 수 있다. <code>NamedTemporaryFile()</code>은 이름을 제공하지만
+Windows에서 열린 파일의 재개방·삭제 조건이 다를 수 있다. 보안 문제가
+있는 <code>tempfile.mktemp()</code>는 사용하지 않는다.</p>
+<p><strong>실행 예제 17 — 임시 작업 공간의 수명</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span><span class="p">,</span> <span class="n">SpooledTemporaryFile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"intermediate.txt"</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"temporary"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">exists</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">exists</span><span class="p">())</span>
+<span class="k">with</span> <span class="n">SpooledTemporaryFile</span><span class="p">(</span><span class="n">max_size</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"w+b"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">"A"</span> <span class="o">*</span> <span class="mi">32</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>True
+False
+32</code></pre>
+<h2 id="저장의-안전성-write가-끝났다는-것은-무엇인가">8. 저장의 안전성 —
+write가 끝났다는 것은 무엇인가?</h2>
+<h3 id="flush-fsync-close">8.1 flush, fsync, close</h3>
+<p>Python의 버퍼에 기록된 데이터는 아직 운영체제에 전달되지 않았을 수
+있다. <code>flush()</code>는 Python 버퍼의 데이터를 하위 계층으로
+전달한다. 일반 파일에서 <code>os.fsync()</code>는 열린 파일의 변경을
+저장장치 쪽으로 동기화하도록 운영체제에 요청한다. 호출 성공과 물리적
+장치의 모든 장애에 대한 완전한 보장은 구별해야 한다.</p>
+<p>파일을 닫으면 보통 Python 버퍼가 비워지지만, 저장장치 수준의 내구성을
+보장하는 <code>fsync()</code>와 같지는 않다.</p>
+<figure>
+<img alt="그림 9. 저장 경로와 flush·fsync의 책임" src="../figures/III02-F09.svg"/>
+<figcaption aria-hidden="true">그림 9. 저장 경로와 flush·fsync의
+책임</figcaption>
+<p class="figure-zoom"><a href="../figures/III02-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="임시-파일에-먼저-기록하고-교체하기">8.2 임시 파일에 먼저
+기록하고 교체하기</h3>
+<p>결과 파일을 직접 <code>w</code> 모드로 열면 처리 도중 실패했을 때
+기존 결과까지 잃을 수 있다. 같은 디렉터리에 임시 파일을 만들고, 기록을
+완료한 후 <code>os.replace()</code>로 대상 이름을 교체하는 패턴을 사용할
+수 있다. 성공한 동일 파일 시스템의 교체는 원자적인 이름 변경을 제공하는
+환경에서 중간 파일이 노출되는 것을 줄인다.</p>
+<p>원자성(atomicity)은 관찰자가 중간 상태를 보지 않는 성질이고,
+내구성(durability)은 장애 후에도 결과가 남는 성질이다. 두 가지는 다르다.
+POSIX에서는 더 강한 내구성이 필요할 때 부모 디렉터리의 동기화도
+고려한다. 네트워크 파일 시스템, Windows 파일 공유 모드 및 저장장치에
+따라 조건이 달라진다. 여러 작성자 사이의 충돌도 별도의 잠금 또는 버전
+정책이 필요하다.</p>
+<figure>
+<img alt="그림 10. 기존 결과를 보호하는 파일 교체" src="../figures/III02-F10.svg"/>
+<figcaption aria-hidden="true">그림 10. 기존 결과를 보호하는 파일
+교체</figcaption>
+<p class="figure-zoom"><a href="../figures/III02-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 18 — 임시 파일을 통한 결과 교체</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span><span class="p">,</span> <span class="n">NamedTemporaryFile</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">replace_text</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+    <span class="n">temp</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">NamedTemporaryFile</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="nb">dir</span><span class="o">=</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="n">delete</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">temp</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">fsync</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">fileno</span><span class="p">())</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">temp</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">temp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">temp</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"result.txt"</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"old"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="n">replace_text</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"new"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>new</code></pre>
+<p>이 예제는 단일 작성자와 신뢰할 수 있는 로컬 작업 디렉터리를 가정한다.
+부모 디렉터리 동기화나 잠금은 구현하지 않았다. 따라서 완전한
+트랜잭션이나 데이터베이스의 내구성 보장으로 해석해서는 안 된다.</p>
+<h2 id="mmap-파일을-메모리-주소-공간에-연결하기">9. mmap — 파일을 메모리
+주소 공간에 연결하기</h2>
+<p>대용량 바이너리 파일에서 일부 구간을 반복 조회하는 경우 Memory
+Mapping을 고려할 수 있다. <code>mmap</code>은 파일 영역을 프로세스의
+가상 주소 공간에 매핑한다. 필요한 페이지의 접근은 운영체제가 관리한다.
+파일 전체를 즉시 물리 메모리에 올리는 방식과 다르다.</p>
+<p>메모리 매핑도 I/O 비용이 없어지는 것은 아니다. 페이지 폴트, 랜덤 접근
+패턴, 가상 주소 공간, 파일 크기 변경 등이 성능과 안정성에 영향을 준다.
+특히 다른 프로세스가 파일을 잘라내는 상황은 위험하다. 읽기 전용으로
+안정된 파일을 매핑하는 작은 예제부터 시작한다.</p>
+<figure>
+<img alt="그림 11. 메모리 매핑의 개념" src="../figures/III02-F11.svg"/>
+<figcaption aria-hidden="true">그림 11. 메모리 매핑의 개념</figcaption>
+<p class="figure-zoom"><a href="../figures/III02-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 19 — 파일의 일부를 메모리 매핑으로
+읽기</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">mmap</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"seq.bin"</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="sa">b</span><span class="s2">"ACGTACGT"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">mmap</span><span class="o">.</span><span class="n">mmap</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">fileno</span><span class="p">(),</span> <span class="mi">0</span><span class="p">,</span> <span class="n">access</span><span class="o">=</span><span class="n">mmap</span><span class="o">.</span><span class="n">ACCESS_READ</span><span class="p">)</span> <span class="k">as</span> <span class="n">mm</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">mm</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="mi">6</span><span class="p">],</span> <span class="n">mm</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="sa">b</span><span class="s2">"TAC"</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>b'GTAC' 3</code></pre>
+<p><code>mmap</code>의 슬라이스는 일반적으로 bytes를 반환하므로 그
+부분까지 무복사라고 가정할 수 없다. <code>memoryview</code>를 활용하면
+메모리 공유가 가능하지만 매핑을 닫기 전에 모든 View를 해제해야 한다. 빈
+파일 매핑과 오프셋 정렬 제약 등 플랫폼별 차이도 확인해야 한다.</p>
+<h2 id="종합-실습-원본-로그를-보존하는-연구-데이터-처리">10. 종합 실습 —
+원본 로그를 보존하는 연구 데이터 처리</h2>
+<p>여러 파일의 실험 기록을 읽고, 정상 측정값과 거절 기록을 구분한다.
+파일 경로와 줄 번호를 결과에 보존한다. 전체 데이터를 메모리에 쌓지 않고
+결과를 한 줄씩 임시 파일에 기록한 뒤 교체한다.</p>
+<p>여기서는 단순한 숫자 한 개씩의 기록을 가정한다. 실제 측정 단위와 QC
+정책은 실험에 따라 정의해야 한다. JSON Lines는 결과 기록 형식으로만
+사용하며, 직렬화 규칙은 III.04에서 심화한다.</p>
+<figure>
+<img alt="그림 12. 원본 보존과 추적 가능한 처리 흐름" src="../figures/III02-F12.svg"/>
+<figcaption aria-hidden="true">그림 12. 원본 보존과 추적 가능한 처리
+흐름</figcaption>
+<p class="figure-zoom"><a href="../figures/III02-F12.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 20 — 추적 가능한 로그 처리</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span><span class="p">,</span> <span class="n">NamedTemporaryFile</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">records</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.txt"</span><span class="p">)):</span>
+        <span class="k">with</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+                <span class="n">raw</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\r\n</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">row</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"line"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span> <span class="s2">"raw"</span><span class="p">:</span> <span class="n">raw</span><span class="p">}</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+                    <span class="k">yield</span> <span class="n">row</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="s2">"REJECTED"</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">:</span> <span class="s2">"format"</span><span class="p">}</span>
+                    <span class="k">continue</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">:</span>
+                    <span class="k">yield</span> <span class="n">row</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="s2">"REJECTED"</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">:</span> <span class="s2">"QC"</span><span class="p">}</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="k">yield</span> <span class="n">row</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="s2">"ACCEPTED"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="n">value</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">output</span><span class="p">):</span>
+    <span class="n">temp</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">NamedTemporaryFile</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="nb">dir</span><span class="o">=</span><span class="n">output</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="n">delete</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">temp</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">records</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+                <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">fsync</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">fileno</span><span class="p">())</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">temp</span><span class="p">,</span> <span class="n">output</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">temp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">temp</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"raw"</span>
+    <span class="n">raw</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span>
+    <span class="p">(</span><span class="n">raw</span> <span class="o">/</span> <span class="s2">"S001.txt"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"0.42</span><span class="se">\n</span><span class="s2">bad</span><span class="se">\n</span><span class="s2">nan</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">raw</span> <span class="o">/</span> <span class="s2">"S002.txt"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"3.0</span><span class="se">\n</span><span class="s2">0.51</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"result.jsonl"</span>
+    <span class="n">save</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">out</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">([</span><span class="n">r</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">result</span><span class="p">])</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span>
+    <span class="k">assert</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"ACCEPTED"</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">result</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+    <span class="k">assert</span> <span class="p">(</span><span class="n">raw</span> <span class="o">/</span> <span class="s2">"S001.txt"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"0.42</span><span class="se">\n</span><span class="s2">bad</span><span class="se">\n</span><span class="s2">nan</span><span class="se">\n</span><span class="s2">"</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['ACCEPTED', 'REJECTED', 'REJECTED', 'REJECTED', 'ACCEPTED']</code></pre>
+<p>실습의 입력 파일은 작은 인공 데이터이다. 실제 수집에서는 읽는 도중
+파일이 바뀌지 않는다는 계약, 입력 파일 목록의 완전성, 원본 해시와 실행
+설정, 파일 권한 및 오류 정책도 추가해야 한다. 최종 테스트에서 리스트로
+읽은 것은 작은 결과의 검증 목적이며 처리 함수는 줄 단위로 작성했다.</p>
+<h2 id="빠른-reference">11. 빠른 Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>역할</th>
+<th>주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>open(file, mode, buffering, encoding, errors, newline)</code></td>
+<td>파일 열기</td>
+<td>텍스트와 바이너리 구분</td>
+</tr>
+<tr class="even">
+<td><code>read(size)</code>, <code>readline(size)</code>,
+<code>readlines(hint)</code></td>
+<td>읽기</td>
+<td>EOF와 빈 줄 구분</td>
+</tr>
+<tr class="odd">
+<td><code>write(data)</code>, <code>writelines(lines)</code></td>
+<td>쓰기</td>
+<td>writelines는 구분자 자동 추가 안 함</td>
+</tr>
+<tr class="even">
+<td><code>seek(offset, whence)</code>, <code>tell()</code></td>
+<td>위치 이동·조회</td>
+<td>텍스트의 위치 값은 불투명</td>
+</tr>
+<tr class="odd">
+<td><code>flush()</code>, <code>close()</code></td>
+<td>버퍼 전달·자원 종료</td>
+<td>내구성과 구분</td>
+</tr>
+<tr class="even">
+<td><code>readable()</code>, <code>writable()</code>,
+<code>seekable()</code></td>
+<td>기능 확인</td>
+<td>스트림별 차이</td>
+</tr>
+<tr class="odd">
+<td><code>fileno()</code>, <code>isatty()</code></td>
+<td>OS 자원·터미널 확인</td>
+<td>미지원 가능</td>
+</tr>
+<tr class="even">
+<td><code>io.StringIO</code>, <code>io.BytesIO</code></td>
+<td>메모리 스트림</td>
+<td>디스크 파일 아님</td>
+</tr>
+<tr class="odd">
+<td><code>io.FileIO</code>, <code>io.BufferedReader</code>,
+<code>io.TextIOWrapper</code></td>
+<td>I/O 계층</td>
+<td>직접 조합할 때 자원 소유권 확인</td>
+</tr>
+<tr class="even">
+<td><code>Path</code>, <code>PurePath</code>,
+<code>PureWindowsPath</code>, <code>PurePosixPath</code></td>
+<td>경로 표현</td>
+<td>PurePath는 I/O 없음</td>
+</tr>
+<tr class="odd">
+<td><code>Path.name</code>, <code>Path.stem</code>,
+<code>Path.suffix</code>, <code>Path.parent</code>,
+<code>Path.parts</code></td>
+<td>경로 요소</td>
+<td>복합 확장자에 suffixes</td>
+</tr>
+<tr class="even">
+<td><code>Path.cwd()</code>, <code>Path.home()</code>,
+<code>Path.resolve()</code>, <code>Path.absolute()</code></td>
+<td>위치 결정</td>
+<td>심볼릭 링크 및 존재 조건</td>
+</tr>
+<tr class="odd">
+<td><code>Path.exists()</code>, <code>Path.is_file()</code>,
+<code>Path.is_dir()</code>, <code>Path.is_symlink()</code></td>
+<td>대상 검사</td>
+<td>경쟁 상태 주의</td>
+</tr>
+<tr class="even">
+<td><code>Path.mkdir()</code>, <code>Path.iterdir()</code>,
+<code>Path.walk()</code></td>
+<td>디렉터리 작업</td>
+<td>오류 처리</td>
+</tr>
+<tr class="odd">
+<td><code>Path.glob()</code>, <code>Path.rglob()</code>,
+<code>PurePath.full_match()</code></td>
+<td>패턴 탐색·비교</td>
+<td>Python 3.13 기준</td>
+</tr>
+<tr class="even">
+<td><code>Path.open()</code>, <code>Path.read_text()</code>,
+<code>Path.read_bytes()</code></td>
+<td>읽기</td>
+<td>큰 파일에서 전체 읽기 주의</td>
+</tr>
+<tr class="odd">
+<td><code>Path.write_text()</code>, <code>Path.write_bytes()</code>,
+<code>Path.touch()</code></td>
+<td>쓰기·생성</td>
+<td>기존 내용 변경 가능</td>
+</tr>
+<tr class="even">
+<td><code>Path.rename()</code>, <code>Path.replace()</code>,
+<code>Path.unlink()</code>, <code>Path.rmdir()</code></td>
+<td>이름 변경·삭제</td>
+<td>대상과 플랫폼 확인</td>
+</tr>
+<tr class="odd">
+<td><code>os.open()</code>, <code>os.read()</code>,
+<code>os.write()</code>, <code>os.close()</code></td>
+<td>저수준 I/O</td>
+<td>부분 쓰기 가능</td>
+</tr>
+<tr class="even">
+<td><code>os.stat()</code>, <code>os.fstat()</code>,
+<code>os.scandir()</code>, <code>os.walk()</code></td>
+<td>파일 정보·탐색</td>
+<td>접근 오류 확인</td>
+</tr>
+<tr class="odd">
+<td><code>os.replace()</code>, <code>os.fsync()</code></td>
+<td>교체·동기화</td>
+<td>원자성과 내구성 구분</td>
+</tr>
+<tr class="even">
+<td><code>os.path.join()</code>, <code>os.path.basename()</code>,
+<code>os.path.dirname()</code></td>
+<td>경로 조작</td>
+<td>운영체제 문법</td>
+</tr>
+<tr class="odd">
+<td><code>os.path.abspath()</code>, <code>os.path.realpath()</code>,
+<code>os.path.commonpath()</code></td>
+<td>경로 해석·비교</td>
+<td>보안 경계의 완전한 해결 아님</td>
+</tr>
+<tr class="even">
+<td><code>shutil.copyfile()</code>, <code>shutil.copy()</code>,
+<code>shutil.copy2()</code></td>
+<td>복사</td>
+<td>메타데이터 범위 차이</td>
+</tr>
+<tr class="odd">
+<td><code>shutil.copytree()</code>, <code>shutil.move()</code>,
+<code>shutil.rmtree()</code></td>
+<td>트리 복사·이동·삭제</td>
+<td>삭제 및 링크 정책</td>
+</tr>
+<tr class="even">
+<td><code>shutil.disk_usage()</code></td>
+<td>저장 공간 확인</td>
+<td>이후 사용 가능량 변동</td>
+</tr>
+<tr class="odd">
+<td><code>tempfile.TemporaryFile</code>,
+<code>tempfile.NamedTemporaryFile</code></td>
+<td>임시 파일</td>
+<td>이름·삭제 정책 차이</td>
+</tr>
+<tr class="even">
+<td><code>tempfile.TemporaryDirectory</code>,
+<code>tempfile.SpooledTemporaryFile</code></td>
+<td>임시 폴더·스풀</td>
+<td>컨텍스트로 관리</td>
+</tr>
+<tr class="odd">
+<td><code>tempfile.mkstemp()</code>,
+<code>tempfile.mkdtemp()</code></td>
+<td>저수준 임시 자원</td>
+<td>호출자가 정리</td>
+</tr>
+<tr class="even">
+<td><code>glob.glob()</code>, <code>glob.iglob()</code>,
+<code>glob.escape()</code></td>
+<td>파일 이름 패턴</td>
+<td>순서·숨김 파일 정책</td>
+</tr>
+<tr class="odd">
+<td><code>fnmatch.fnmatch()</code>, <code>fnmatch.fnmatchcase()</code>,
+<code>fnmatch.filter()</code></td>
+<td>이름 비교</td>
+<td>Regex와 다른 문법</td>
+</tr>
+<tr class="even">
+<td><code>fileinput.input()</code>, <code>FileInput.filename()</code>,
+<code>FileInput.filelineno()</code></td>
+<td>여러 파일 순회</td>
+<td>원본 위치 추적</td>
+</tr>
+<tr class="odd">
+<td><code>mmap.mmap()</code>, <code>mmap.ACCESS_READ</code>,
+<code>mmap.ACCESS_WRITE</code>, <code>mmap.ACCESS_COPY</code></td>
+<td>파일 매핑</td>
+<td>플랫폼별 제약</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="학습-과제와-knowledge-guide">12. 학습 과제와 Knowledge
+Guide</h2>
+<ol type="1">
+<li><code>r</code>, <code>w</code>, <code>a</code>, <code>x</code>
+모드를 임시 디렉터리 안에서 실험하고 기존 내용이 어떻게 달라지는지
+설명한다.</li>
+<li>UTF-8 한글 파일의 텍스트 <code>read(1)</code>과 바이너리
+<code>read(1)</code>을 비교한다.</li>
+<li>전체 읽기와 줄 단위 읽기의 메모리 사용량을
+<code>tracemalloc</code>으로 비교한다. 운영체제 캐시의 메모리까지
+측정하는 것은 아님을 설명한다.</li>
+<li>종합 실습에 잘못된 인코딩의 파일을 추가하고 실패 시 이전 결과가
+유지되는지 검사한다.</li>
+<li>고정 길이 바이너리 레코드의 순차 읽기, seek 기반 조회, mmap 조회를
+비교할 실험 계획을 작성한다. 데이터 크기와 캐시 상태를 기록한다.</li>
+</ol>
+<p>관련 주제: I.04 Strings, Bytes &amp; Encoding, I.08 Modules &amp;
+Packages, II.04 Iterators &amp; Generators, II.05 Decorators &amp;
+Context Managers, II.06 Exceptions &amp; Error Handling, III.03 Binary
+Data, Archives &amp; Compression, III.04 Serialization &amp; Data
+Exchange.</p>
+<p>공식 Reference (Python 3.13):</p>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/io.html">io</a>, <a href="https://docs.python.org/3.13/library/functions.html#open">open</a></li>
+<li><a href="https://docs.python.org/3.13/library/pathlib.html">pathlib</a>, <a href="https://docs.python.org/3.13/library/os.html">os</a>, <a href="https://docs.python.org/3.13/library/os.path.html">os.path</a></li>
+<li><a href="https://docs.python.org/3.13/library/shutil.html">shutil</a>, <a href="https://docs.python.org/3.13/library/tempfile.html">tempfile</a></li>
+<li><a href="https://docs.python.org/3.13/library/glob.html">glob</a>,
+<a href="https://docs.python.org/3.13/library/fnmatch.html">fnmatch</a></li>
+<li><a href="https://docs.python.org/3.13/library/fileinput.html">fileinput</a>,
+<a href="https://docs.python.org/3.13/library/mmap.html">mmap</a></li>
+</ul>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="text-processing-regular-expressions.html">← Previous: III.01 Text Processing &amp; Regular Expressions</a><a href="binary-data-archives-compression.html">Next →: III.03 Binary Data, Archives &amp; Compression</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

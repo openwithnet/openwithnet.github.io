@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>IV.07 Compatibility &amp;
+Migration</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Python Software Engineering › IV.07</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-어제의-연구-코드를-내일도-실행할-수-있을까">1. 들어가며
+— 어제의 연구 코드를 내일도 실행할 수 있을까?</a></li><li class="h2"><a href="#iv.07.01-version-changes-버전-변화">2. IV.07.01 Version changes
+— 버전 변화</a></li><li class="h3"><a href="#어떤-버전인가">2.1 어떤 버전인가?</a></li><li class="h3"><a href="#소스와-바이너리의-호환성">2.2 소스와 바이너리의 호환성</a></li><li class="h3"><a href="#문법은-실행-전에-해석된다">2.3 문법은 실행 전에 해석된다</a></li><li class="h2"><a href="#iv.07.02-deprecations-기능-폐기">3. IV.07.02 Deprecations — 기능
+폐기</a></li><li class="h3"><a href="#폐기-예정은-즉시-삭제와-다르다">3.1 폐기 예정은 즉시 삭제와
+다르다</a></li><li class="h3"><a href="#경고와-정적-타입-검사의-연결">3.2 경고와 정적 타입 검사의
+연결</a></li><li class="h2"><a href="#iv.07.03-feature-detection-기능-탐지">4. IV.07.03 Feature
+detection — 기능 탐지</a></li><li class="h3"><a href="#버전-판별과-기능-판별">4.1 버전 판별과 기능 판별</a></li><li class="h3"><a href="#선택적-의존성과-오류-범위">4.2 선택적 의존성과 오류 범위</a></li><li class="h3"><a href="#인터페이스와-동작은-별개이다">4.3 인터페이스와 동작은
+별개이다</a></li><li class="h2"><a href="#iv.07.04-migration-tests-마이그레이션-테스트">5. IV.07.04
+Migration tests — 마이그레이션 테스트</a></li><li class="h3"><a href="#기준-환경과-후보-환경">5.1 기준 환경과 후보 환경</a></li><li class="h3"><a href="#수치-차이와-과학적-차이">5.2 수치 차이와 과학적 차이</a></li><li class="h3"><a href="#데이터-마이그레이션">5.3 데이터 마이그레이션</a></li><li class="h3"><a href="#승인과-복구">5.4 승인과 복구</a></li><li class="h2"><a href="#iv.07.05-python-3.13-changes-주요-변화">6. IV.07.05 Python 3.13
+changes — 주요 변화</a></li><li class="h3"><a href="#python-3.13의-변화-지도">6.1 Python 3.13의 변화 지도</a></li><li class="h3"><a href="#폐기된-모듈-제거와-대체">6.2 폐기된 모듈 제거와 대체</a></li><li class="h3"><a href="#locals와-타입-명세">6.3 locals와 타입 명세</a></li><li class="h3"><a href="#free-threading과-jit는-서로-다른-문제를-해결한다">6.4
+Free-threading과 JIT는 서로 다른 문제를 해결한다</a></li><li class="h2"><a href="#종합-실습-od600-분석의-버전-전환">7. 종합 실습 — OD600 분석의
+버전 전환</a></li><li class="h3"><a href="#실제-환경-마이그레이션으로-확장하기">7.1 실제 환경
+마이그레이션으로 확장하기</a></li><li class="h3"><a href="#다른-과학-분야의-적용">7.2 다른 과학 분야의 적용</a></li><li class="h2"><a href="#quick-reference">8. Quick Reference</a></li><li class="h2"><a href="#학습-과제-및-knowledge-guide">9. 학습 과제 및 Knowledge
+Guide</a></li><li class="h3"><a href="#학습-과제">9.1 학습 과제</a></li><li class="h3"><a href="#knowledge-guide">9.2 Knowledge Guide</a></li><li class="h2"><a href="#faq">10. FAQ</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">IV.07 · Python Software Engineering · Python 3.13</div><h1 id="iv.07-compatibility-migration">IV.07 Compatibility &amp;
+Migration</h1>
+<p>Python 3.13 · Python Software Engineering · 심화 원고 v2.0</p>
+<h2 id="들어가며-어제의-연구-코드를-내일도-실행할-수-있을까">1. 들어가며
+— 어제의 연구 코드를 내일도 실행할 수 있을까?</h2>
+<p>지난해의 배양 실험 결과를 다시 계산해야 한다고 가정하자. 연구실에서는
+Python을 3.13으로 교체했고, 새 컴퓨터에는 이전 라이브러리가 설치되지
+않는다. 어렵게 import 문제를 해결했지만 이번에는 결측치 처리 결과가
+달라졌다. 어느 쪽이 올바른가? 실행 환경을 바꾸는 것과 연구 결과의 의미를
+바꾸는 것은 전혀 다른 일이다.</p>
+<p>호환성(compatibility)은 특정 환경 또는 사용자와 약속한 계약을 계속
+충족하는 성질이다. 마이그레이션(migration)은 이전 환경, 인터페이스 또는
+데이터 표현에서 새로운 것으로 옮기는 작업이다. 새 버전을 설치하는 행위는
+이 작업의 일부일 뿐이다. IV.01의 환경 관리와 IV.02의 배포, IV.03의 검증,
+IV.06의 모듈 경계가 여기서 하나로 연결된다.</p>
+<blockquote>
+<p><strong>학습 목표</strong> — 버전과 기능의 차이를 판별하고, 폐기 예정
+API를 발견하며, 대체 구현을 설계하고, 이전 연구 결과를 근거로
+마이그레이션을 검증한다. Python 3.13에서 실제 달라진 기능과 실험적
+기능도 구별한다.</p>
+</blockquote>
+<figure>
+<img alt="그림 IV07-F01. 호환성은 여러 층의 계약이다" src="../figures/IV07-F01.svg"/>
+<figcaption aria-hidden="true">그림 IV07-F01. 호환성은 여러 층의
+계약이다</figcaption>
+<p class="figure-zoom"><a href="../figures/IV07-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="iv.07.01-version-changes-버전-변화">2. IV.07.01 Version changes
+— 버전 변화</h2>
+<h3 id="어떤-버전인가">2.1 어떤 버전인가?</h3>
+<p>Python 언어 버전, 인터프리터 구현(CPython, PyPy 등), 설치한 배포
+패키지 버전, 데이터 스키마 버전은 별개의 번호 체계이다. Python 3.13.5의
+3은 주 버전, 13은 부 버전, 5는 유지보수 릴리스 번호이다. 이것을 모든
+프로젝트가 따르는 Semantic Versioning 규약으로 해석하면 안 된다.
+Python의 부 버전에서도 폐기된 API가 제거되며, 유지보수 버전의 버그
+수정도 관찰 가능한 동작을 바꿀 수 있다.</p>
+<p>환경을 조사할 때 문자열을 사전식으로 비교하면 3.9가 3.13보다 크다고
+판단하는 오류가 생긴다. Python 자체는 sys.version_info의 정수 튜플을
+이용한다. 라이브러리 버전은 PEP 440 규칙을 구현하는
+packaging.version.Version 등을 사용한다(IV.01 참조). 버전 확인은 지원
+정책을 판단하는 수단이지 모든 기능의 존재를 입증하는 수단은 아니다.</p>
+<p><strong>실행 예제 IV07-E01 — 버전 문자열과 튜플 비교</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">platform</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'implementation:'</span><span class="p">,</span> <span class="n">platform</span><span class="o">.</span><span class="n">python_implementation</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'version:'</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">version_info</span><span class="p">[:</span><span class="mi">3</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'string:'</span><span class="p">,</span> <span class="s1">'3.9'</span> <span class="o">&gt;</span> <span class="s1">'3.13'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'tuple:'</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span> <span class="o">&gt;</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">13</span><span class="p">))</span>
+<span class="k">assert</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span> <span class="o">&lt;</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">13</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>implementation: CPython
+version: (3, 13, 5)
+string: True
+tuple: False</code></pre>
+<h3 id="소스와-바이너리의-호환성">2.2 소스와 바이너리의 호환성</h3>
+<p>소스 호환성은 코드를 다시 해석하거나 컴파일할 수 있고 약속된 동작을
+유지하는지에 관한 문제이다. 바이너리 호환성(ABI)은 이미 컴파일된 확장
+모듈이 대상 인터프리터와 올바르게 연결되는지에 관한 문제이다. 순수
+Python wheel과 C/C++ 확장을 포함한 wheel은 제약이 다르다. 예를 들어
+cp313 태그를 가진 일반 CPython 3.13용 확장과 free-threaded 빌드용 확장을
+동일한 것으로 가정할 수 없다. 제한된 C API와 안정 ABI를 채택한 확장은
+조건에 따라 여러 버전에서 동작할 수 있으나 모든 확장이 이를 사용하지는
+않는다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>종류</th>
+<th>실패 사례</th>
+<th>확인 방법</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>문법</td>
+<td>이전 버전에서 새 문법 파싱 실패</td>
+<td>대상 인터프리터 컴파일</td>
+</tr>
+<tr class="even">
+<td>API</td>
+<td>함수 삭제, 인자 변경</td>
+<td>호출 계약 테스트</td>
+</tr>
+<tr class="odd">
+<td>ABI</td>
+<td>확장 모듈 설치 또는 import 실패</td>
+<td>wheel 태그, 실제 import</td>
+</tr>
+<tr class="even">
+<td>데이터</td>
+<td>열 이름, 단위 변경</td>
+<td>스키마 및 fixture 검증</td>
+</tr>
+<tr class="odd">
+<td>수치</td>
+<td>축소 연산 순서, dtype 변경</td>
+<td>허용 오차와 QC 비교</td>
+</tr>
+<tr class="even">
+<td>환경</td>
+<td>경로, 인코딩, 권한</td>
+<td>실제 대상 OS 실행</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>requires-python</code>은 배포 패키지가 선언하는 Python 지원
+범위이다. 설치 도구의 후보 선택에는 도움이 되지만 선언만으로 테스트가
+수행되지는 않는다. 지원 최소 버전과 최대 범위를 정하는 것은 프로젝트
+정책이다. 예를 들어 연구실이 3.12와 3.13을 지원한다면 두 버전에서
+테스트하고, 지원하지 않는 환경에는 명확한 오류를 제공한다. 아래 명세는
+교육용 선택이며 OpenWith 전체의 지원 정책을 변경하지 않는다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="toml"><code>[project]
+name = "odlab-migration-demo"
+version = "2.0.0"
+requires-python = "&gt;=3.12,&lt;3.14"</code></pre>
+<p>Windows에서는 <code>py -0p</code>로 설치 인터프리터를 조사하고
+<code>py -3.13 -m venv .venv313</code>으로 별도 환경을 만들 수 있다.
+Linux에서는 해당 인터프리터가 설치된 경우
+<code>python3.13 -m venv .venv313</code>을 사용한다. 가상 환경은 Python
+버전을 자동으로 다운로드하지 않는다. 기존 venv를 덮어쓰지 않고 별도
+환경에서 확인하는 것이 복구하기 쉽다.</p>
+<h3 id="문법은-실행-전에-해석된다">2.3 문법은 실행 전에 해석된다</h3>
+<p>새 문법을 if 문 내부에 숨겨도 이전 인터프리터가 파일 전체를
+파싱하면서 실패할 수 있다. 3.12의 type 문을 3.11에서 버전 조건으로
+감싼다고 해결되지 않는다. 공통 문법을 사용하거나 새 문법을 사용하는
+모듈을 조건부로 import하도록 분리한다. ast.parse의 feature_version은
+문법에 대한 근사 검사이며 실제 이전 버전 실행을 대체하지 않는다.</p>
+<p><strong>실행 예제 IV07-E02 — 문법 호환성의 사전 조사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
+<span class="n">source</span> <span class="o">=</span> <span class="s2">"type Reading = float"</span>
+<span class="k">for</span> <span class="n">version</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">11</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">13</span><span class="p">)]:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">feature_version</span><span class="o">=</span><span class="n">version</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">SyntaxError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="s1">'syntax rejected'</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="s1">'syntax accepted'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>(3, 11) syntax rejected
+(3, 12) syntax accepted
+(3, 13) syntax accepted</code></pre>
+<h2 id="iv.07.02-deprecations-기능-폐기">3. IV.07.02 Deprecations — 기능
+폐기</h2>
+<h3 id="폐기-예정은-즉시-삭제와-다르다">3.1 폐기 예정은 즉시 삭제와
+다르다</h3>
+<p>Deprecation은 기존 기능의 사용을 줄이고 대체 기능으로 옮기도록 알리는
+과정이다. 폐기 예정 기능은 당분간 작동할 수 있다. 제거 시점은 해당
+프로젝트 문서와 정책을 확인해야 한다. 경고가 없다고 미래의 호환성이
+보장되지도 않는다. 표준 라이브러리와 외부 패키지는 독립적으로
+변화한다.</p>
+<figure>
+<img alt="그림 IV07-F02. API 변화의 가능한 수명 주기" src="../figures/IV07-F02.svg"/>
+<figcaption aria-hidden="true">그림 IV07-F02. API 변화의 가능한 수명
+주기</figcaption>
+<p class="figure-zoom"><a href="../figures/IV07-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><code>DeprecationWarning</code>은 주로 개발자 대상이며 일반 모듈에서
+기본적으로 숨겨지는 경우가 있다. <code>FutureWarning</code>은 주로 응용
+프로그램 사용자에게 향후 동작 변화를 알리는 경고로 사용된다.
+<code>PendingDeprecationWarning</code>도 기본적으로 숨겨진다. 자세한
+필터는 IV.04를 참고한다. 마이그레이션 검사에서는 경고를 표시하고, 준비가
+된 테스트에서는 특정 폐기 경고를 오류로 취급한다.</p>
+<p>Windows: <code>py -3.13 -Wd -m unittest discover</code> 또는
+<code>py -3.13 -W error::DeprecationWarning -m unittest discover</code>.</p>
+<p>Linux: <code>python3.13 -Wd -m unittest discover</code> 또는
+<code>python3.13 -W error::DeprecationWarning -m unittest discover</code>.</p>
+<p>경고를 일괄 무시하는 것은 원인을 해결하는 것과 다르다. 수정할 수 없는
+외부 패키지의 경고라면 해당 경고만 좁게 예외 처리하고 담당자, 종료
+조건과 이유를 기록한다.</p>
+<p><strong>실행 예제 IV07-E03 — 기존 API에 폐기 경고 추가</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">blank</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">old_correct</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">blank</span><span class="p">):</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s1">'Use correct(raw, blank=...)'</span><span class="p">,</span>
+                  <span class="ne">DeprecationWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">correct</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">blank</span><span class="o">=</span><span class="n">blank</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">(</span><span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">seen</span><span class="p">:</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s1">'always'</span><span class="p">,</span> <span class="ne">DeprecationWarning</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">old_correct</span><span class="p">(</span><span class="mf">0.32</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">seen</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">category</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">seen</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.27
+DeprecationWarning Use correct(raw, blank=...)</code></pre>
+<h3 id="경고와-정적-타입-검사의-연결">3.2 경고와 정적 타입 검사의
+연결</h3>
+<p>Python 3.13의 <code>warnings.deprecated</code>는 함수나 클래스가 폐기
+예정임을 표시하는 데코레이터이다(PEP 702). 이를 이해하는 정적 타입
+검사기는 사용 위치에서 진단을 제공할 수 있다. 기본 설정에서는 런타임
+경고도 발생한다. 실제 검사기 지원 여부는 별도 확인해야 한다.</p>
+<p><strong>실행 예제 IV07-E04 — Python 3.13의 deprecated
+데코레이터</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">warnings</span><span class="w"> </span><span class="kn">import</span> <span class="n">deprecated</span><span class="p">,</span> <span class="n">catch_warnings</span><span class="p">,</span> <span class="n">simplefilter</span>
+
+<span class="nd">@deprecated</span><span class="p">(</span><span class="s1">'Use corrected_od instead'</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">legacy_od</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">blank</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span>
+
+<span class="k">with</span> <span class="n">catch_warnings</span><span class="p">(</span><span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">seen</span><span class="p">:</span>
+    <span class="n">simplefilter</span><span class="p">(</span><span class="s1">'always'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">legacy_od</span><span class="p">(</span><span class="mf">0.32</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="n">seen</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">category</span> <span class="ow">is</span> <span class="ne">DeprecationWarning</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">legacy_od</span><span class="o">.</span><span class="n">__deprecated__</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.27
+Use corrected_od instead</code></pre>
+<h2 id="iv.07.03-feature-detection-기능-탐지">4. IV.07.03 Feature
+detection — 기능 탐지</h2>
+<h3 id="버전-판별과-기능-판별">4.1 버전 판별과 기능 판별</h3>
+<p>버전 번호로 분기하면 구현이나 외부 패키지가 기능을 미리 제공하는
+경우를 놓칠 수 있다. 실제로 필요한 속성 또는 모듈이 존재하는지 확인하는
+편이 적합할 때가 있다. 반대로 특정 릴리스의 알려진 동작 오류를
+우회하거나 지원 정책을 적용할 때는 버전 판별이 필요하다. 둘은 상호 대체
+관계가 아니다.</p>
+<figure>
+<img alt="그림 IV07-F03. 기능 탐지와 대체 경로" src="../figures/IV07-F03.svg"/>
+<figcaption aria-hidden="true">그림 IV07-F03. 기능 탐지와 대체
+경로</figcaption>
+<p class="figure-zoom"><a href="../figures/IV07-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 IV07-E05 — 속성 탐지로 배치 분할 구현
+선택</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">batches</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">size</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'size must be positive'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">itertools</span><span class="p">,</span> <span class="s1">'batched'</span><span class="p">):</span>
+        <span class="k">yield from</span> <span class="n">itertools</span><span class="o">.</span><span class="n">batched</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">it</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+        <span class="k">while</span> <span class="n">chunk</span> <span class="o">:=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">islice</span><span class="p">(</span><span class="n">it</span><span class="p">,</span> <span class="n">size</span><span class="p">)):</span>
+            <span class="k">yield</span> <span class="n">chunk</span>
+
+<span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">batches</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span> <span class="o">==</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">batches</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="mi">2</span><span class="p">)))</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[(0, 1), (2, 3), (4,)]</code></pre>
+<p>여기서 batched는 3.12에 도입되었다. 위 대체 경로는 strict 옵션을
+제공하지 않는 공통 계약이다. 3.13에서 추가된 strict 옵션을 사용하려면
+별도 계약과 테스트가 필요하다. 위 실행에서는 현재 환경의 기본 경로만
+확인했다.</p>
+<h3 id="선택적-의존성과-오류-범위">4.2 선택적 의존성과 오류 범위</h3>
+<p><code>importlib.util.find_spec()</code>은 모듈 탐색 정보를 얻는
+수단이다. 모듈이 발견되어도 초기화 과정에서 오류가 발생할 수 있다. 특히
+점으로 연결된 하위 모듈을 탐색할 때 부모 패키지를 import할 수 있다.
+<code>try: import ... except ImportError:</code>로 모든 오류를 대체
+구현으로 보내면 설치가 손상된 환경을 숨길 수 있다. 직접 요구한 모듈이
+없는 경우만 처리하고 내부 의존성의 실패는 전파하는 것이 한 가지 안전한
+방법이다.</p>
+<p><strong>실행 예제 IV07-E06 — 선택 모듈의 부재만 처리</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_module</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">optional_module</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">import_module</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ModuleNotFoundError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">exc</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="n">name</span><span class="p">:</span>
+            <span class="k">raise</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+<span class="k">assert</span> <span class="n">optional_module</span><span class="p">(</span><span class="s1">'math'</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+<span class="k">assert</span> <span class="n">optional_module</span><span class="p">(</span><span class="s1">'odlab_demo_nonexistent_abc123'</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'optional dependency detection passed'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>optional dependency detection passed</code></pre>
+<h3 id="인터페이스와-동작은-별개이다">4.3 인터페이스와 동작은
+별개이다</h3>
+<p>inspect.signature는 호출 가능한 객체가 어떤 인자를 받는지 조사하는 데
+유용하다. 그러나 일부 C 확장 함수는 시그니처 정보가 없을 수 있고,
+<code>**kwargs</code>가 있는 함수는 인자를 받아도 실제로 처리하지 않을
+수 있다. 기능의 이름, 호출 형태, 결과의 의미를 각각 검증한다. 실제 작업
+중 TypeError가 발생했다고 무조건 인자를 제거하고 재시도하면 함수 내부
+오류를 숨기거나 부작용이 두 번 일어날 수 있다.</p>
+<p><strong>실행 예제 IV07-E07 — 새 키워드 인자 탐지</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
+<span class="n">sig</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">batched</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sig</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'strict available:'</span><span class="p">,</span> <span class="s1">'strict'</span> <span class="ow">in</span> <span class="n">sig</span><span class="o">.</span><span class="n">parameters</span><span class="p">)</span>
+<span class="k">assert</span> <span class="s1">'strict'</span> <span class="ow">in</span> <span class="n">sig</span><span class="o">.</span><span class="n">parameters</span>  <span class="c1"># Python 3.13 기준</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>(iterable, n, *, strict=False)
+strict available: True</code></pre>
+<h2 id="iv.07.04-migration-tests-마이그레이션-테스트">5. IV.07.04
+Migration tests — 마이그레이션 테스트</h2>
+<h3 id="기준-환경과-후보-환경">5.1 기준 환경과 후보 환경</h3>
+<p>마이그레이션의 출발점은 정상적으로 작동한다고 확인된 이전 환경이다.
+기존 코드를 태그로 보존하고 입력 파일, 해시, 의존성 목록, 실행 명령,
+수치 기준과 QC 결과를 기록한다. 같은 입력을 새 환경에 전달하고 결과를
+비교한다. 이전 계산도 잘못되었을 가능성이 있으므로 이전 값과 일치한다는
+사실만으로 과학적 정확성을 결론 내리지 않는다. 별도로 독립 기준값 및
+실험 근거를 확보한다.</p>
+<figure>
+<img alt="그림 IV07-F04. 동일 입력을 이용한 차등 검증" src="../figures/IV07-F04.svg"/>
+<figcaption aria-hidden="true">그림 IV07-F04. 동일 입력을 이용한 차등
+검증</figcaption>
+<p class="figure-zoom"><a href="../figures/IV07-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>테스트 행렬(test matrix)은 지원할 Python 버전, OS, 라이브러리 버전,
+CPU/GPU 환경 등의 조합을 명시한다. 모든 조합을 무작정 검사하기보다 최소
+지원 버전, 주 사용 환경, 새 후보 환경과 위험한 경계를 우선한다. 단위
+테스트는 빠르게 실행하고 설치 smoke test와 대표 데이터 통합 테스트를
+더한다. 실제로 설치하고 실행한 조합만 통과로 기록한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>검사</th>
+<th>예시</th>
+<th>실패 시 의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>설치</td>
+<td>wheel 설치 및 import</td>
+<td>패키지 또는 ABI 문제</td>
+</tr>
+<tr class="even">
+<td>API</td>
+<td>함수 인자와 반환 타입</td>
+<td>공개 계약 변화</td>
+</tr>
+<tr class="odd">
+<td>수치</td>
+<td>기준값, dtype, shape</td>
+<td>계산 의미 또는 정밀도 변화</td>
+</tr>
+<tr class="even">
+<td>데이터</td>
+<td>단위, ID, 스키마</td>
+<td>데이터 계약 불일치</td>
+</tr>
+<tr class="odd">
+<td>QC</td>
+<td>임계값 근처의 판정</td>
+<td>연구 정책 변화 가능성</td>
+</tr>
+<tr class="even">
+<td>성능</td>
+<td>경과 시간, 최대 메모리</td>
+<td>운영 요구 미충족</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="수치-차이와-과학적-차이">5.2 수치 차이와 과학적 차이</h3>
+<p>부동소수점 덧셈 순서만 달라져도 비트 단위 결과는 달라질 수 있다. 허용
+오차는 연구 목적에 따라 사전에 정하며, 결측 여부와 QC 상태처럼 정확히
+일치해야 하는 항목은 별도로 검사한다. IV.03의 numerical tolerances를
+참고한다. 특히 임계값 근처에서는 아주 작은 수치 차이가 분류를 뒤집을 수
+있다. 따라서 수치 근사 일치와 판정 일치를 따로 확인한다.</p>
+<p><strong>실행 예제 IV07-E08 — 수치와 QC 판정을 별도로
+비교</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isclose</span>
+<span class="n">old</span><span class="p">,</span> <span class="n">new</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1e-12</span><span class="p">,</span> <span class="mf">1e-12</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'numerical match:'</span><span class="p">,</span> <span class="n">isclose</span><span class="p">(</span><span class="n">old</span><span class="p">,</span> <span class="n">new</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'QC match:'</span><span class="p">,</span> <span class="p">(</span><span class="n">old</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="n">new</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">isclose</span><span class="p">(</span><span class="n">old</span><span class="p">,</span> <span class="n">new</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">old</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="n">new</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>numerical match: True
+QC match: False</code></pre>
+<h3 id="데이터-마이그레이션">5.3 데이터 마이그레이션</h3>
+<p>코드의 버전과 데이터 스키마의 버전을 독립적으로 관리한다. 이전 열
+이름이 signal이고 새 열 이름이 raw_od라면 이름 변경을 명시적으로
+정의한다. 단위가 바뀌었다면 변환식과 근거가 필요하다. 모르는 단위를
+추정하지 않는다. 원본은 보존하고 변환 결과를 새 파일에 기록하며, 반복
+실행 시 동일한 결과를 얻을 수 있도록 설계한다. 알려지지 않은 미래 버전은
+거부한다.</p>
+<p><strong>실행 예제 IV07-E09 — 명시적 스키마 변환</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">migrate</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
+    <span class="n">version</span> <span class="o">=</span> <span class="n">record</span><span class="p">[</span><span class="s1">'schema_version'</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">version</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s1">'unit'</span><span class="p">]</span> <span class="o">!=</span> <span class="s1">'OD600'</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'unexpected unit'</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">version</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">record</span><span class="p">[</span><span class="s1">'unit'</span><span class="p">]</span> <span class="o">!=</span> <span class="s1">'OD600'</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'unsupported schema or unit'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">schema_version</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">sample_id</span><span class="o">=</span><span class="n">record</span><span class="p">[</span><span class="s1">'sample_id'</span><span class="p">],</span>
+                <span class="n">raw_od</span><span class="o">=</span><span class="n">record</span><span class="p">[</span><span class="s1">'signal'</span><span class="p">],</span> <span class="n">unit</span><span class="o">=</span><span class="s1">'OD600'</span><span class="p">)</span>
+
+<span class="n">old</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">schema_version</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">sample_id</span><span class="o">=</span><span class="s1">'S01'</span><span class="p">,</span> <span class="n">signal</span><span class="o">=</span><span class="mf">0.32</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s1">'OD600'</span><span class="p">)</span>
+<span class="n">new</span> <span class="o">=</span> <span class="n">migrate</span><span class="p">(</span><span class="n">old</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">migrate</span><span class="p">(</span><span class="n">new</span><span class="p">)</span> <span class="o">==</span> <span class="n">new</span>
+<span class="k">assert</span> <span class="n">old</span><span class="p">[</span><span class="s1">'schema_version'</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">new</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{'schema_version': 2, 'sample_id': 'S01', 'raw_od': 0.32, 'unit': 'OD600'}</code></pre>
+<h3 id="승인과-복구">5.4 승인과 복구</h3>
+<p>새 환경의 설치 및 테스트에 성공하면 대표 실제 데이터의 결과를 과학
+담당자가 검토한다. 이전 환경과 데이터는 필요한 보존 기간에 따라
+유지하고, 새 결과를 기존 결과에 덮어쓰지 않는다. 데이터베이스 스키마가
+비가역적으로 바뀌면 단순한 코드 롤백만으로 복구되지 않는다. 복구 절차도
+시험해야 한다. 배포 변경 및 승인 기록은 IV.02, 실행 기록은 IV.04를
+참조한다.</p>
+<figure>
+<img alt="그림 IV07-F05. 마이그레이션 승인 절차" src="../figures/IV07-F05.svg"/>
+<figcaption aria-hidden="true">그림 IV07-F05. 마이그레이션 승인
+절차</figcaption>
+<p class="figure-zoom"><a href="../figures/IV07-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="iv.07.05-python-3.13-changes-주요-변화">6. IV.07.05 Python 3.13
+changes — 주요 변화</h2>
+<h3 id="python-3.13의-변화-지도">6.1 Python 3.13의 변화 지도</h3>
+<p>이 절은 Python 3.13을 기준으로 한다. 후속 Python 버전의 기능을 3.13
+기능으로 간주하지 않는다. 공식 <a href="https://docs.python.org/3.13/whatsnew/3.13.html">What’s New in
+Python 3.13</a>을 마이그레이션의 출발점으로 사용한다. 3.13은 대화형
+인터프리터 개선, 실행 환경 실험, 타입 명세 개선, 표준 라이브러리의
+변경을 함께 포함한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>영역</th>
+<th>3.13의 대표 변화</th>
+<th>확인 사항</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>대화형 환경</td>
+<td>개선된 REPL</td>
+<td>터미널과 IDE 동작 차이</td>
+</tr>
+<tr class="even">
+<td>typing</td>
+<td>TypeIs, ReadOnly, 타입 매개변수 기본값</td>
+<td>검사기 및 구버전 호환</td>
+</tr>
+<tr class="odd">
+<td>warnings</td>
+<td>deprecated 데코레이터</td>
+<td>폐기 API 진단</td>
+</tr>
+<tr class="even">
+<td>locals</td>
+<td>최적화된 함수 스코프의 스냅샷 의미 명확화</td>
+<td>동적 네임스페이스 조작</td>
+</tr>
+<tr class="odd">
+<td>itertools</td>
+<td>batched의 strict 옵션</td>
+<td>불완전 배치 처리</td>
+</tr>
+<tr class="even">
+<td>제거</td>
+<td>cgi, imghdr, telnetlib 등</td>
+<td>대체 라이브러리 검토</td>
+</tr>
+<tr class="odd">
+<td>실행 방식</td>
+<td>free-threading, 실험적 JIT</td>
+<td>별도 빌드와 실제 측정</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="폐기된-모듈-제거와-대체">6.2 폐기된 모듈 제거와 대체</h3>
+<p>PEP 594에 따라 여러 오래된 표준 라이브러리 모듈이 3.13에서
+제거되었다. 예를 들어 imghdr는 파일 헤더 기반 이미지 종류 탐지에 쓰였고,
+telnetlib는 Telnet 프로토콜에 쓰였다. cgi 역시 제거되었다. 대체 패키지의
+보안, 라이선스, 데이터 처리 의미를 검토한다. mimetypes는 파일 이름을
+이용한 유형 추정이므로 imghdr의 내용 기반 판별과 동등하지 않다. 영상
+분석에서는 실제 디코더가 읽을 수 있는지 확인하는 방법이 더 적절할 수
+있다.</p>
+<p><strong>실행 예제 IV07-E10 — 제거된 표준 모듈 조사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">importlib.util</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'cgi'</span><span class="p">,</span> <span class="s1">'imghdr'</span><span class="p">,</span> <span class="s1">'telnetlib'</span><span class="p">,</span> <span class="s1">'pathlib'</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>cgi False
+imghdr False
+telnetlib False
+pathlib True</code></pre>
+<h3 id="locals와-타입-명세">6.3 locals와 타입 명세</h3>
+<p>PEP 667은 함수 등의 최적화된 스코프에서 locals()의 의미를 명확히
+했다. 3.13에서는 호출할 때마다 현재 바인딩의 새 딕셔너리를 반환하며, 그
+딕셔너리를 수정해도 실제 지역 변수의 바인딩이 바뀌지 않는다. 프레임의
+f_locals와는 계약이 다르다. 동적으로 값을 전달하려면 명시적인 dict나
+인자 객체를 사용하는 편이 좋다.</p>
+<p><strong>실행 예제 IV07-E11 — locals 스냅샷 확인</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">demo</span><span class="p">():</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">snapshot</span> <span class="o">=</span> <span class="nb">locals</span><span class="p">()</span>
+    <span class="n">snapshot</span><span class="p">[</span><span class="s1">'x'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">99</span>
+    <span class="k">assert</span> <span class="n">x</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="k">assert</span> <span class="nb">locals</span><span class="p">()[</span><span class="s1">'x'</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">snapshot</span><span class="p">[</span><span class="s1">'x'</span><span class="p">])</span>
+<span class="n">demo</span><span class="p">()</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1 99</code></pre>
+<p>TypeIs는 타입 검사기가 조건의 참과 거짓 경로를 좁힐 수 있도록 타입
+판별 함수를 표현한다(PEP 742). ReadOnly는 TypedDict 항목에 대한 정적
+읽기 전용 명세이며 런타임 불변성을 부여하지 않는다(PEP 705). 타입
+매개변수 기본값(PEP 696)도 추가되었다. 타입 검사 도구의 지원 여부와
+구버전에서 typing_extensions를 사용할 수 있는지 확인한다.</p>
+<p><strong>실행 예제 IV07-E12 — TypeIs와 ReadOnly의 실행
+의미</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeIs</span><span class="p">,</span> <span class="n">TypedDict</span><span class="p">,</span> <span class="n">ReadOnly</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">is_reading</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TypeIs</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Reading</span><span class="p">(</span><span class="n">TypedDict</span><span class="p">):</span>
+    <span class="n">sample_id</span><span class="p">:</span> <span class="n">ReadOnly</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="n">value</span><span class="p">:</span> <span class="nb">float</span>
+
+<span class="n">record</span><span class="p">:</span> <span class="n">Reading</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'sample_id'</span><span class="p">:</span> <span class="s1">'S01'</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">:</span> <span class="mf">0.32</span><span class="p">}</span>
+<span class="k">assert</span> <span class="n">is_reading</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s1">'value'</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+<span class="c1"># 다음 변경은 정적 검사에서 거부 대상이지만 런타임은 막지 않는다.</span>
+<span class="n">record</span><span class="p">[</span><span class="s1">'sample_id'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'S02'</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{'sample_id': 'S01', 'value': 0.32}
+{'sample_id': 'S02', 'value': 0.32}</code></pre>
+<h3 id="free-threading과-jit는-서로-다른-문제를-해결한다">6.4
+Free-threading과 JIT는 서로 다른 문제를 해결한다</h3>
+<p>일반 CPython의 GIL은 Python 객체를 다루는 여러 스레드의 실행을
+제한한다. 3.13에서는 GIL 없이 실행할 수 있는 별도 free-threaded 빌드가
+실험적으로 도입되었다(PEP 703). 기존 일반 빌드가 자동으로
+free-threaded가 되는 것은 아니다. 호환되지 않는 확장 모듈이 GIL을 다시
+활성화할 수도 있다. 병렬 실행이 가능해져도 공유 가변 상태에 대한
+동기화와 테스트가 필요하다. NumPy 등 네이티브 계산이 GIL을 해제하는
+경우도 있으므로 기존 Python의 모든 병렬 계산이 불가능하다는 뜻은
+아니다.</p>
+<p>실험적 JIT(PEP 744)는 특정 빌드에서 실행 중 코드를 기계어로 변환하는
+최적화 기술이다. 스레드 병렬성과는 다른 축이다. GPU를 자동으로 사용하게
+만드는 기능도 아니다. 실제 속도와 메모리 비용은 IV.05의 측정 방법으로
+확인한다.</p>
+<figure>
+<img alt="그림 IV07-F06. CPython 빌드와 계산 최적화의 서로 다른 축" src="../figures/IV07-F06.svg"/>
+<figcaption aria-hidden="true">그림 IV07-F06. CPython 빌드와 계산
+최적화의 서로 다른 축</figcaption>
+<p class="figure-zoom"><a href="../figures/IV07-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 IV07-E13 — 현재 인터프리터 구성 조사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sysconfig</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'free-threaded build:'</span><span class="p">,</span> <span class="nb">bool</span><span class="p">(</span><span class="n">sysconfig</span><span class="o">.</span><span class="n">get_config_var</span><span class="p">(</span><span class="s1">'Py_GIL_DISABLED'</span><span class="p">)))</span>
+<span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">sys</span><span class="p">,</span> <span class="s1">'_is_gil_enabled'</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'GIL enabled now:'</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">_is_gil_enabled</span><span class="p">())</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'runtime GIL probe unavailable'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>free-threaded build: False
+GIL enabled now: True</code></pre>
+<p>위 예제의 구성값은 실행한 인터프리터에 관한 증거일 뿐이다.
+free-threaded 빌드나 JIT 빌드 자체를 실행한 테스트는 아니다.
+<code>_is_gil_enabled</code>는 밑줄로 시작하는 CPython 구현 의존적 진단
+API이므로 범용 공개 계약으로 사용하지 않는다.</p>
+<h2 id="종합-실습-od600-분석의-버전-전환">7. 종합 실습 — OD600 분석의
+버전 전환</h2>
+<p>이전 연구 코드의 입력을 v1 스키마로, 새 코드의 입력을 v2 스키마로
+정의한다. 실제 Python 이전 버전은 이 실습에서 실행하지 않는다. 두 가지
+데이터 계약 및 분석 구현을 동일한 Python 3.13에서 비교하는 교육용 모의
+마이그레이션이다. 이전 구현은 raw와 blank의 차를 계산하고, 새 구현은
+데이터 스키마와 유한값을 검사한 뒤 동일한 계산을 수행한다. 이전 구현에서
+검증하지 않던 입력은 의도적으로 거부한다. 이는 공개 계약 변경이므로 별도
+테스트와 기록이 필요하다.</p>
+<figure>
+<img alt="그림 IV07-F07. OD600 마이그레이션 실습" src="../figures/IV07-F07.svg"/>
+<figcaption aria-hidden="true">그림 IV07-F07. OD600 마이그레이션
+실습</figcaption>
+<p class="figure-zoom"><a href="../figures/IV07-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 IV07-E14 — 합성 OD600 차등 테스트와 마이그레이션
+기록</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">unittest</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">legacy</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s1">'signal'</span><span class="p">]</span> <span class="o">-</span> <span class="n">row</span><span class="p">[</span><span class="s1">'blank'</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">value</span><span class="p">,</span> <span class="s1">'QC_REVIEW'</span> <span class="k">if</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s1">'SUCCEEDED'</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">migrate</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s1">'schema_version'</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">row</span><span class="p">[</span><span class="s1">'unit'</span><span class="p">]</span> <span class="o">!=</span> <span class="s1">'OD600'</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'unsupported input'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">schema_version</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">sample_id</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s1">'sample_id'</span><span class="p">],</span>
+                <span class="n">raw_od</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s1">'signal'</span><span class="p">],</span> <span class="n">blank_od</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s1">'blank'</span><span class="p">],</span> <span class="n">unit</span><span class="o">=</span><span class="s1">'OD600'</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s1">'schema_version'</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">row</span><span class="p">[</span><span class="s1">'unit'</span><span class="p">]</span> <span class="o">!=</span> <span class="s1">'OD600'</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'invalid schema or unit'</span><span class="p">)</span>
+    <span class="n">raw</span><span class="p">,</span> <span class="n">blank</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s1">'raw_od'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'blank_od'</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">blank</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'nonfinite value'</span><span class="p">)</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span>
+    <span class="k">return</span> <span class="n">value</span><span class="p">,</span> <span class="s1">'QC_REVIEW'</span> <span class="k">if</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s1">'SUCCEEDED'</span>
+
+<span class="n">FIXTURE</span> <span class="o">=</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">schema_version</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">sample_id</span><span class="o">=</span><span class="n">s</span><span class="p">,</span> <span class="n">signal</span><span class="o">=</span><span class="n">v</span><span class="p">,</span>
+                <span class="n">blank</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s1">'OD600'</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'S01'</span><span class="p">,</span> <span class="mf">0.32</span><span class="p">),</span> <span class="p">(</span><span class="s1">'S02'</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">),</span> <span class="p">(</span><span class="s1">'S03'</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)]]</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MigrationTests</span><span class="p">(</span><span class="n">unittest</span><span class="o">.</span><span class="n">TestCase</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_results</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">FIXTURE</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.27</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]):</span>
+            <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">subTest</span><span class="p">(</span><span class="n">sample</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s1">'sample_id'</span><span class="p">]):</span>
+                <span class="n">old</span><span class="p">,</span> <span class="n">new</span> <span class="o">=</span> <span class="n">legacy</span><span class="p">(</span><span class="n">row</span><span class="p">),</span> <span class="n">analyze</span><span class="p">(</span><span class="n">migrate</span><span class="p">(</span><span class="n">row</span><span class="p">))</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">assertTrue</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">old</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">new</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">))</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">assertTrue</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">new</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">expected</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">))</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">old</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">new</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_unit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+            <span class="n">migrate</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">FIXTURE</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">unit</span><span class="o">=</span><span class="s1">'mg/L'</span><span class="p">))</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_nonfinite</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+            <span class="n">analyze</span><span class="p">(</span><span class="n">migrate</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">FIXTURE</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">signal</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">))))</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_original</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">FIXTURE</span><span class="p">:</span>
+            <span class="n">before</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+            <span class="n">migrate</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">before</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_future_schema</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+            <span class="n">migrate</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">FIXTURE</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">schema_version</span><span class="o">=</span><span class="mi">99</span><span class="p">))</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">unittest</span><span class="o">.</span><span class="n">TextTestRunner</span><span class="p">(</span><span class="n">verbosity</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="n">unittest</span><span class="o">.</span><span class="n">defaultTestLoader</span><span class="o">.</span><span class="n">loadTestsFromTestCase</span><span class="p">(</span><span class="n">MigrationTests</span><span class="p">))</span>
+    <span class="n">record</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">python</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">version</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span>
+                  <span class="n">input_sha256</span><span class="o">=</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">FIXTURE</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span>
+                  <span class="n">tests</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">testsRun</span><span class="p">,</span>
+                  <span class="n">status</span><span class="o">=</span><span class="s1">'PASS'</span> <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">wasSuccessful</span><span class="p">()</span> <span class="k">else</span> <span class="s1">'FAIL'</span><span class="p">,</span>
+                  <span class="n">mode</span><span class="o">=</span><span class="s1">'simulated schema/API migration on one interpreter'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="ow">not</span> <span class="n">result</span><span class="o">.</span><span class="n">wasSuccessful</span><span class="p">())</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{
+  "python": "3.13.5",
+  "input_sha256": "b7ae772cd55ca1aaab936a63269eed68c7a8c4e6c50a02111cb25a45bf383242",
+  "tests": 5,
+  "status": "PASS",
+  "mode": "simulated schema/API migration on one interpreter"
+}
+test_future_schema (__main__.MigrationTests.test_future_schema) ... ok
+test_nonfinite (__main__.MigrationTests.test_nonfinite) ... ok
+test_original (__main__.MigrationTests.test_original) ... ok
+test_results (__main__.MigrationTests.test_results) ... ok
+test_unit (__main__.MigrationTests.test_unit) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK</code></pre>
+<h3 id="실제-환경-마이그레이션으로-확장하기">7.1 실제 환경
+마이그레이션으로 확장하기</h3>
+<p>실제 연구에서는 이전 인터프리터에서 기준 결과를 JSON 또는 CSV로
+보존하고 후보 인터프리터에서 같은 고정 입력을 실행한다. Python 객체를
+그대로 pickle로 저장한 파일은 클래스 경로와 라이브러리 버전 등에 의존할
+수 있으므로 장기 교환 포맷으로 무조건 적합하지 않다. 신뢰하지 않는
+pickle은 역직렬화하지 않는다. 결과 비교기는 두 환경에서 독립적으로
+생성된 산출물을 읽어야 한다.</p>
+<p>다음은 두 버전을 지원한다고 가정한 CI 설계 예이다. 실제 CI에서 실행한
+설정은 아니다. 프로젝트 루트에 테스트와 의존성 설치 명세가 있을 때
+적용한다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="yaml"><code># CODE SNIPPET — CI 설정 예시 (실행 미검증)
+name: compatibility
+on: [push, pull_request]
+jobs:
+  tests:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.12', '3.13']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install .
+      - run: python -W error::DeprecationWarning -m unittest discover -s tests</code></pre>
+<p>이 설정은 버전 범위의 한 예일 뿐이며 현재 외부 서비스나 액션의 최신
+버전을 검증한 것은 아니다. 운영에서는 액션 버전 및 공급망 보안, 의존성
+잠금, 테스트 데이터 접근 정책을 별도로 검토한다. 3.13 전용 API 실습은
+3.12 공통 테스트와 분리한다.</p>
+<h3 id="다른-과학-분야의-적용">7.2 다른 과학 분야의 적용</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>분야</th>
+<th>마이그레이션 사례</th>
+<th>검증해야 할 계약</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>생명과학</td>
+<td>현미경 이미지 reader 변경</td>
+<td>픽셀 축 순서, dtype, 크기, 물리 단위</td>
+</tr>
+<tr class="even">
+<td>화학</td>
+<td>LC-MS 데이터 라이브러리 변경</td>
+<td>m/z, retention time, peak 면적</td>
+</tr>
+<tr class="odd">
+<td>물리학</td>
+<td>ODE solver 버전 변경</td>
+<td>시간 격자, 오차 허용치, 보존량</td>
+</tr>
+<tr class="even">
+<td>재료과학</td>
+<td>결정 구조 파일 파서 변경</td>
+<td>좌표계, 격자 단위, 원자종과 순서</td>
+</tr>
+</tbody>
+</table></div>
+<p>연구 데이터의 비교 기준을 먼저 정해야 라이브러리 변경으로 인한 결과
+차이를 해석할 수 있다. 새로운 구현의 정확도가 실제로 더 높다면 이전
+결과와의 불일치는 수정의 근거가 될 수도 있다. 변경의 이유를 기록하고
+기존 계약을 의도적으로 개정한다.</p>
+<h2 id="quick-reference">8. Quick Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API / 명령</th>
+<th>역할</th>
+<th>주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sys.version_info</code></td>
+<td>Python 버전 튜플</td>
+<td>라이브러리 버전이 아님</td>
+</tr>
+<tr class="even">
+<td><code>platform.python_implementation()</code></td>
+<td>구현 이름</td>
+<td>기능 보장 아님</td>
+</tr>
+<tr class="odd">
+<td><code>importlib.metadata.version()</code></td>
+<td>배포 패키지 버전</td>
+<td>import 이름과 다를 수 있음</td>
+</tr>
+<tr class="even">
+<td><code>packaging.version.Version</code></td>
+<td>PEP 440 버전 해석</td>
+<td>외부 패키지</td>
+</tr>
+<tr class="odd">
+<td><code>requires-python</code></td>
+<td>설치 지원 버전 명세</td>
+<td>테스트의 대체 아님</td>
+</tr>
+<tr class="even">
+<td><code>ast.parse()</code></td>
+<td>문법 사전 조사</td>
+<td>feature_version은 근사 검사</td>
+</tr>
+<tr class="odd">
+<td><code>warnings.warn()</code></td>
+<td>경고 발행</td>
+<td>stacklevel로 호출 위치 지정</td>
+</tr>
+<tr class="even">
+<td><code>warnings.deprecated</code></td>
+<td>폐기 예정 표시</td>
+<td>3.13 추가</td>
+</tr>
+<tr class="odd">
+<td><code>warnings.catch_warnings()</code></td>
+<td>경고 필터 임시 적용</td>
+<td>테스트에 활용</td>
+</tr>
+<tr class="even">
+<td><code>warnings.simplefilter()</code></td>
+<td>필터 설정</td>
+<td>전역 무시 지양</td>
+</tr>
+<tr class="odd">
+<td><code>hasattr()</code></td>
+<td>속성 존재 조사</td>
+<td>동작 계약까지 검증하지 않음</td>
+</tr>
+<tr class="even">
+<td><code>getattr()</code></td>
+<td>속성 조회</td>
+<td>기본값 제공 가능</td>
+</tr>
+<tr class="odd">
+<td><code>importlib.util.find_spec()</code></td>
+<td>모듈 탐색</td>
+<td>import 성공 보장 아님</td>
+</tr>
+<tr class="even">
+<td><code>inspect.signature()</code></td>
+<td>호출 시그니처 조사</td>
+<td>일부 확장 함수 제한</td>
+</tr>
+<tr class="odd">
+<td><code>math.isclose()</code></td>
+<td>실수 근사 비교</td>
+<td>절대 오차도 결정</td>
+</tr>
+<tr class="even">
+<td><code>unittest</code></td>
+<td>회귀 검증</td>
+<td>대상 환경별 실행</td>
+</tr>
+<tr class="odd">
+<td><code>sysconfig.get_config_var()</code></td>
+<td>빌드 구성 조회</td>
+<td>구현별 차이</td>
+</tr>
+<tr class="even">
+<td><code>itertools.batched()</code></td>
+<td>배치 분할</td>
+<td>strict는 3.13 추가</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="학습-과제-및-knowledge-guide">9. 학습 과제 및 Knowledge
+Guide</h2>
+<h3 id="학습-과제">9.1 학습 과제</h3>
+<ol type="1">
+<li>E05의 대체 배치 구현을 별도 함수로 분리하고 직접 호출하여 기본
+경로와 결과가 동일한지 확인한다. 빈 입력, size=1, 잘못된 크기도
+포함한다.</li>
+<li>E03의 폐기 예정 API를 <code>-W error::DeprecationWarning</code>으로
+실행하는 별도 테스트를 만들고 경고를 예상하는 테스트와 금지하는 테스트를
+구별한다.</li>
+<li>OD600 실습에 결측 시료 ID 및 중복 ID 검증을 추가한다. 기존 API에서
+허용하던 입력에 대한 정책을 문서화한다.</li>
+<li>두 인터프리터가 설치되어 있다면 독립 venv에서 공통 문법의 종합
+실습을 실행한다. 실행 결과와 환경을 각각 보존하고 비교한다.</li>
+<li>새 계산의 dtype 또는 합산 순서를 변경하여 수치 차이와 QC 판정 차이를
+검출한다. 허용 오차를 사전에 정한다.</li>
+</ol>
+<h3 id="knowledge-guide">9.2 Knowledge Guide</h3>
+<ul>
+<li><a href="https://docs.python.org/3.13/whatsnew/3.13.html">What’s New
+In Python 3.13</a>: 변경·폐기·제거 항목의 공식 출발점.</li>
+<li><a href="https://docs.python.org/3.13/library/warnings.html">Python
+3.13 warnings</a>: 경고 필터 및 deprecated.</li>
+<li><a href="https://docs.python.org/3.13/library/ast.html">Python 3.13
+ast</a>: 문법 검사 범위.</li>
+<li><a href="https://docs.python.org/3.13/library/typing.html">Python
+3.13 typing</a>: TypeIs, ReadOnly.</li>
+<li><a href="https://docs.python.org/3.13/howto/free-threading-python.html">Free-threading
+HOWTO</a>: 실험적 빌드와 확장 모듈의 영향.</li>
+<li><a href="https://peps.python.org/pep-0594/">PEP 594</a>: 오래된 표준
+모듈 제거.</li>
+<li><a href="https://peps.python.org/pep-0667/">PEP 667</a>: locals와
+프레임 지역 네임스페이스.</li>
+<li><a href="https://peps.python.org/pep-0702/">PEP 702</a>: 폐기 예정
+API의 타입 검사 표현.</li>
+<li><a href="https://peps.python.org/pep-0703/">PEP 703</a> 및 <a href="https://peps.python.org/pep-0744/">PEP 744</a>: free-threading과
+JIT.</li>
+<li><a href="https://packaging.python.org/">Python Packaging User
+Guide</a>: 버전 명세, 배포 및 플랫폼 태그.</li>
+</ul>
+<h2 id="faq">10. FAQ</h2>
+<p><strong>Q1. Python 버전을 올리면 모든 라이브러리도 자동으로
+호환되는가?</strong> 아니다. 배포 패키지의 지원 범위와 바이너리 태그를
+확인하고 실제로 설치한다.</p>
+<p><strong>Q2. 경고를 숨기면 마이그레이션 문제가 해결되는가?</strong>
+아니다. 폐기된 기능의 대체 경로와 실행 계약을 검토해야 한다.</p>
+<p><strong>Q3. 버전 검사를 하지 않고 hasattr만 쓰면 되는가?</strong>
+아니다. 기능 존재와 동작 의미는 다르며 알려진 버전별 오류에는 버전
+판별이 필요할 수 있다.</p>
+<p><strong>Q4. Python 3.13이면 GIL이 없는가?</strong> 일반 빌드와 실험적
+free-threaded 빌드는 다르다.</p>
+<p><strong>Q5. 이전 연구 결과와 숫자가 일치하면 마이그레이션은
+완료인가?</strong> 수치 일치 외에도 데이터 계약, QC 상태, 성능 및 독립
+과학적 근거가 필요하다.</p>
+<p><strong>Q6. 이전 환경을 영구히 유지해야 하는가?</strong> 연구 보존
+의무와 보안 위험을 함께 고려한다. 지원 종료 환경을 운영에 그대로
+노출하는 대신 보존된 재현 환경과 새 운영 환경을 구분한다.</p>
+<p>Part IV의 마무리 — 환경, 패키징, 테스트, 진단, 성능, 유지보수,
+호환성은 서로 다른 활동이지만 지속적으로 발전하는 연구 소프트웨어라는
+하나의 목표를 공유한다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="maintainable-python.html">← Previous: IV.06 Maintainable Python</a><a href="../specialized/networking-security.html">Next →: V.01 Networking &amp; Security</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

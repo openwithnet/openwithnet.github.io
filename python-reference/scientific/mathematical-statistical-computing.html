@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>VI.02 Mathematical
+&amp; Statistical Computing</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Scientific Python › VI.02</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-평균-하나로-실험을-설명할-수-있을까">1. 들어가며 — 평균
+하나로 실험을 설명할 수 있을까?</a></li><li class="h2"><a href="#math와-cmath-함수의-정의역에서-시작하기">2. math와 cmath —
+함수의 정의역에서 시작하기</a></li><li class="h3"><a href="#지수-로그-성장률">2.1 지수, 로그, 성장률</a></li><li class="h3"><a href="#각도-거리-정수-계산">2.2 각도, 거리, 정수 계산</a></li><li class="h3"><a href="#실수에서-복소수로">2.3 실수에서 복소수로</a></li><li class="h3"><a href="#계산-계약과-특수-함수">2.4 계산 계약과 특수 함수</a></li><li class="h2"><a href="#statistics-데이터의-중심과-변동">3. statistics — 데이터의 중심과
+변동</a></li><li class="h3"><a href="#평균은-질문에-따라-달라진다">3.1 평균은 질문에 따라
+달라진다</a></li><li class="h3"><a href="#모집단과-표본-분산과-표준편차">3.2 모집단과 표본, 분산과
+표준편차</a></li><li class="h3"><a href="#분위수와-결측값">3.3 분위수와 결측값</a></li><li class="h3"><a href="#공분산-상관과-선형-회귀">3.4 공분산, 상관과 선형 회귀</a></li><li class="h2"><a href="#random-난수는-어디에서-오는가">4. random — 난수는 어디에서
+오는가?</a></li><li class="h3"><a href="#의사난수-생성기의-상태와-seed">4.1 의사난수 생성기의 상태와
+seed</a></li><li class="h3"><a href="#표본-추출과-무작위-배정">4.2 표본 추출과 무작위 배정</a></li><li class="h3"><a href="#재현성과-보안의-경계">4.3 재현성과 보안의 경계</a></li><li class="h2"><a href="#distributions-확률-모형과-관측값의-관계">5. Distributions — 확률
+모형과 관측값의 관계</a></li><li class="h3"><a href="#확률질량-밀도-누적확률">5.1 확률질량, 밀도, 누적확률</a></li><li class="h3"><a href="#분포를-고르는-기준">5.2 분포를 고르는 기준</a></li><li class="h3"><a href="#kde-데이터에서-밀도-모양을-추정하기">5.3 KDE — 데이터에서 밀도
+모양을 추정하기</a></li><li class="h3"><a href="#monte-carlo와-bootstrap">5.4 Monte Carlo와 bootstrap</a></li><li class="h2"><a href="#numerical-comparisons-무엇을-같다고-할-것인가">6. Numerical
+Comparisons — 무엇을 같다고 할 것인가?</a></li><li class="h3"><a href="#math.isclose의-계약">6.1 math.isclose의 계약</a></li><li class="h3"><a href="#수치적-동등성과-통계적-판단은-다르다">6.2 수치적 동등성과 통계적
+판단은 다르다</a></li><li class="h2"><a href="#종합-실습-배양-실험의-통계-요약과-모의-측정">7. 종합 실습 — 배양
+실험의 통계 요약과 모의 측정</a></li><li class="h2"><a href="#빠른-reference">8. 빠른 Reference</a></li><li class="h2"><a href="#문제-해결-학습-과제-및-faq">9. 문제 해결, 학습 과제 및 FAQ</a></li><li class="h2"><a href="#knowledge-guide">10. Knowledge Guide</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">VI.02 · Scientific Python · Python 3.13</div><h1 id="vi.02-mathematical-statistical-computing">VI.02 Mathematical
+&amp; Statistical Computing</h1>
+<p>Python 3.13 · Scientific Python · 심화 원고 v2.0</p>
+<h2 id="들어가며-평균-하나로-실험을-설명할-수-있을까">1. 들어가며 — 평균
+하나로 실험을 설명할 수 있을까?</h2>
+<p>두 배양 조건에서 각각 다섯 번 OD600을 측정했다. 평균이 같다면 두
+조건의 효과도 같다고 말할 수 있을까? 평균은 중심을 나타내지만 측정값의
+변동, 독립적인 실험의 수, 측정 오류까지 설명하지는 않는다. 이번 장은
+Python 표준 라이브러리로 수학적 계산을 표현하고, 데이터를 요약하며, 확률
+모형에서 표본을 생성하고, 결과를 검증하는 방법을 다룬다. 수학 이론
+전체를 다시 집필하기보다 함수의 의미와 입력·출력 계약을 중심으로
+공부한다.</p>
+<blockquote>
+<p><strong>학습 목표</strong> — math와 cmath의 계산 영역을 구분하고,
+statistics의 적절한 요약량을 선택하며, random의 상태와 분포를 이해한다.
+계산 결과의 허용 오차와 통계적 불확실성을 구별한다. VI.01의 표현 오차 및
+IV.03의 검증 설계를 함께 참고한다.</p>
+</blockquote>
+<figure>
+<img alt="그림 VI02-F01. 측정값에서 과학적 판단까지" src="../figures/VI02-F01.svg"/>
+<figcaption aria-hidden="true">그림 VI02-F01. 측정값에서 과학적
+판단까지</figcaption>
+<p class="figure-zoom"><a href="../figures/VI02-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI02-E01 — 같은 평균, 다른 변동</strong> · <a href="../code/VI02-E01.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean</span><span class="p">,</span> <span class="n">stdev</span>
+<span class="k">for</span> <span class="n">data</span> <span class="ow">in</span> <span class="p">([</span><span class="mf">0.48</span><span class="p">,</span><span class="mf">0.49</span><span class="p">,</span><span class="mf">0.50</span><span class="p">,</span><span class="mf">0.51</span><span class="p">,</span><span class="mf">0.52</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span><span class="mf">0.3</span><span class="p">,</span><span class="mf">0.5</span><span class="p">,</span><span class="mf">0.7</span><span class="p">,</span><span class="mf">0.8</span><span class="p">]):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'mean=</span><span class="si">{</span><span class="n">mean</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">, sample SD=</span><span class="si">{</span><span class="n">stdev</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>mean=0.500, sample SD=0.016
+mean=0.500, sample SD=0.255</code></pre>
+<h2 id="math와-cmath-함수의-정의역에서-시작하기">2. math와 cmath —
+함수의 정의역에서 시작하기</h2>
+<h3 id="지수-로그-성장률">2.1 지수, 로그, 성장률</h3>
+<p>세포 수가 일정한 비율로 증가한다는 단순한 지수 성장 모형은 N(t)=N₀
+exp(kt)이다. k의 단위가 h⁻¹이면 t는 시간(h)이어야 한다. 지수 함수의
+입력은 무차원이어야 하기 때문이다. 두 측정값이 양수일 때
+k=log(N₂/N₁)/(t₂−t₁)로 추정할 수 있다. 이 모형은 지수 성장 구간에
+한정되며, 포화나 사멸을 설명하지 않는다. log는 자연로그, log10은
+상용로그, log2는 밑이 2인 로그이다. 작은 증가량에는 log1p(x),
+exp(x)−1에는 expm1(x)를 사용하면 VI.01에서 설명한 상쇄 오차를 줄일 수
+있다.</p>
+<p><strong>실행 예제 VI02-E02 — 성장률과 배가 시간</strong> · <a href="../code/VI02-E02.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="n">n0</span><span class="p">,</span> <span class="n">n1</span><span class="p">,</span> <span class="n">dt</span> <span class="o">=</span> <span class="mf">0.12</span><span class="p">,</span> <span class="mf">0.48</span><span class="p">,</span> <span class="mf">6.0</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n1</span><span class="o">/</span><span class="n">n0</span><span class="p">)</span><span class="o">/</span><span class="n">dt</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'growth rate (1/h):'</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'doubling time (h):'</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">/</span><span class="n">k</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'prediction:'</span><span class="p">,</span> <span class="n">n0</span><span class="o">*</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">k</span><span class="o">*</span><span class="n">dt</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">n0</span><span class="o">*</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">k</span><span class="o">*</span><span class="n">dt</span><span class="p">),</span> <span class="n">n1</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>growth rate (1/h): 0.23104906018664842
+doubling time (h): 3.0
+prediction: 0.48</code></pre>
+<h3 id="각도-거리-정수-계산">2.2 각도, 거리, 정수 계산</h3>
+<p>sin, cos, tan의 입력은 라디안이다. 도 단위의 측정값은 radians로
+변환한다. atan2(y,x)는 두 좌표의 부호를 함께 이용하므로 atan(y/x)보다
+사분면을 정확히 반영한다. hypot은 원점으로부터의 유클리드 거리, dist는
+두 점 사이의 거리이다. 현미경 이미지에서 픽셀 크기가 x와 y 방향에서
+다르면 먼저 물리적 단위로 변환해야 한다. factorial, comb, perm, gcd,
+lcm, isqrt는 정수 연산에 유용하다. factorial은 음이 아닌 정수에 대해서만
+정의되며 isqrt는 정수 제곱근의 바닥값을 반환한다.</p>
+<p><strong>실행 예제 VI02-E03 — 현미경 좌표와 조합 수</strong> · <a href="../code/VI02-E03.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="mi">3</span><span class="o">*</span><span class="mf">0.2</span><span class="p">,</span> <span class="mi">4</span><span class="o">*</span><span class="mf">0.2</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'distance (um):'</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'angle (deg):'</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">atan2</span><span class="p">(</span><span class="n">y</span><span class="p">,</span><span class="n">x</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'3 of 8 samples:'</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">comb</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'integer sqrt:'</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">isqrt</span><span class="p">(</span><span class="mi">99</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>distance (um): 1.0
+angle (deg): 53.13010235415598
+3 of 8 samples: 56
+integer sqrt: 9</code></pre>
+<h3 id="실수에서-복소수로">2.3 실수에서 복소수로</h3>
+<p>math.sqrt(-1)은 ValueError를 발생시킨다. 반면 cmath.sqrt(-1)은 1j를
+반환한다. 이는 함수 이름이 같아도 정의역이 다르다는 뜻이다. 복소수는
+실수부와 허수부로 구성되며, 평면의 좌표 또는 크기와 위상으로 표현할 수
+있다. 신호 처리에서는 진폭과 위상을 하나의 복소수로 표현하는 일이
+흔하다. cmath.phase는 위상을 라디안으로 반환하며 polar는 (크기, 위상),
+rect는 그 역변환이다. 복소 로그와 제곱근은 여러 가능한 값 중 주값을
+선택한다. 분기 절단선에서는 부호 있는 0도 결과의 방향에 영향을 줄 수
+있다.</p>
+<figure>
+<img alt="그림 VI02-F02. 복소수의 두 표현" src="../figures/VI02-F02.svg"/>
+<figcaption aria-hidden="true">그림 VI02-F02. 복소수의 두
+표현</figcaption>
+<p class="figure-zoom"><a href="../figures/VI02-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI02-E04 — 복소 신호와 주값</strong> · <a href="../code/VI02-E04.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">cmath</span>
+<span class="n">z</span> <span class="o">=</span> <span class="mi">3</span><span class="o">+</span><span class="mi">4</span><span class="n">j</span>
+<span class="n">r</span><span class="p">,</span> <span class="n">theta</span> <span class="o">=</span> <span class="n">cmath</span><span class="o">.</span><span class="n">polar</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span> <span class="n">cmath</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="n">theta</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cmath</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">cmath</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">complex</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mf">0.0</span><span class="p">)))</span>
+<span class="k">assert</span> <span class="n">cmath</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">cmath</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="n">theta</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>5.0 53.13010235415598 (3.0000000000000004+3.9999999999999996j)
+1j -1j
+ValueError</code></pre>
+<h3 id="계산-계약과-특수-함수">2.4 계산 계약과 특수 함수</h3>
+<p>math는 주로 실수 스칼라를 다루며 대부분 float 결과를 반환한다. 모든
+함수를 리스트에 바로 적용할 수 있는 것은 아니다. 큰 배열에 대한 벡터
+연산은 VI.05와 VI.06에서 다룬다. 실수 정의역 위반에는 ValueError, 표현
+가능한 범위를 넘는 일부 연산에는 OverflowError가 발생한다. 모든 함수가
+같은 방식으로 NaN을 전파하는 것은 아니므로 입력과 출력의 유한성 검사를
+명시한다. erf와 erfc는 정규분포 계산에, gamma와 lgamma는 연속적인 계승의
+확장 및 로그 공간 계산에 활용된다. lgamma는 gamma의 절댓값에 대한
+자연로그를 반환한다.</p>
+<p><strong>실행 예제 VI02-E05 — 특수 함수와 안전한 정의역</strong> · <a href="../code/VI02-E05.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">erf</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">erfc</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">gamma</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">lgamma</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">)):</span>
+    <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">and</span> <span class="n">v</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="s1">'rejected'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.8427007929497149 0.15729920705028513
+24.0 3.178053830347945
+1.0 0.0
+0.0 rejected
+-1.0 rejected
+nan rejected</code></pre>
+<h2 id="statistics-데이터의-중심과-변동">3. statistics — 데이터의 중심과
+변동</h2>
+<h3 id="평균은-질문에-따라-달라진다">3.1 평균은 질문에 따라
+달라진다</h3>
+<p>산술평균은 합을 개수로 나눈 값이다. 중앙값은 정렬한 자료의 가운데
+값이며 극단값의 크기에 상대적으로 덜 민감하다. 기하평균은 양수의 곱셈적
+변화율을 요약할 때, 조화평균은 같은 거리를 서로 다른 속도로 이동하는
+경우처럼 역수의 평균이 자연스러운 상황에 사용한다. 예를 들어 두 번의
+변화가 각각 2배와 0.5배이면 전체적으로 변화가 없다. 산술평균 1.25가
+아니라 기하평균 1이 회당 곱셈 변화에 맞는다. 가중평균의 가중치는 관측의
+중요도 또는 빈도 등으로 정의하며 단순히 측정 횟수가 많다는 이유만으로
+독립적인 생물학적 반복에 더 큰 가중치를 부여해서는 안 된다.</p>
+<p><strong>실행 예제 VI02-E06 — 평균의 선택</strong> · <a href="../code/VI02-E06.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean</span><span class="p">,</span> <span class="n">fmean</span><span class="p">,</span> <span class="n">median</span><span class="p">,</span> <span class="n">geometric_mean</span><span class="p">,</span> <span class="n">harmonic_mean</span><span class="p">,</span> <span class="n">multimode</span>
+<span class="n">x</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">30</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mean</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">median</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">multimode</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">geometric_mean</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span><span class="mf">0.5</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">harmonic_mean</span><span class="p">([</span><span class="mi">20</span><span class="p">,</span><span class="mi">60</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fmean</span><span class="p">([</span><span class="mf">0.2</span><span class="p">,</span><span class="mf">0.8</span><span class="p">],</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">]))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>7.6 2 [2]
+1.0
+30.0
+0.35000000000000003</code></pre>
+<figure>
+<img alt="그림 VI02-F03. 요약량 선택 지도" src="../figures/VI02-F03.svg"/>
+<figcaption aria-hidden="true">그림 VI02-F03. 요약량 선택
+지도</figcaption>
+<p class="figure-zoom"><a href="../figures/VI02-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="모집단과-표본-분산과-표준편차">3.2 모집단과 표본, 분산과
+표준편차</h3>
+<p>자료 전체를 관심 모집단으로 취급하면 분산은 편차 제곱의 평균이다.
+반면 독립·동일분포 표본에서 모집단 분산을 추정할 때 흔히 n−1로 나눈
+표본분산을 사용한다. statistics.pvariance와 variance는 각각 n과 n−1을
+분모로 한다. 표준편차는 분산의 제곱근으로 원래 측정값과 단위가 같다.
+표본 표준편차 자체가 불편추정량이라는 의미는 아니다. 평균의 표준오차
+SD/√n은 독립·동일분포 등의 가정 아래 평균 추정의 변동을 나타낸다. 기술
+반복을 독립 생물학적 반복으로 세면 표준오차가 부당하게 작아진다.</p>
+<p><strong>실행 예제 VI02-E07 — 분산과 표준오차</strong> · <a href="../code/VI02-E07.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">st</span>
+<span class="n">x</span> <span class="o">=</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">6</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">pvariance</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">st</span><span class="o">.</span><span class="n">variance</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">st</span><span class="o">.</span><span class="n">pstdev</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">st</span><span class="o">.</span><span class="n">stdev</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'SEM:'</span><span class="p">,</span> <span class="n">st</span><span class="o">.</span><span class="n">stdev</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">/</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>5 6.666666666666667
+2.23606797749979 2.581988897471611
+SEM: 1.2909944487358056</code></pre>
+<figure>
+<img alt="그림 VI02-F04. 분산, 표준편차와 평균의 표준오차" src="../figures/VI02-F04.svg"/>
+<figcaption aria-hidden="true">그림 VI02-F04. 분산, 표준편차와 평균의
+표준오차</figcaption>
+<p class="figure-zoom"><a href="../figures/VI02-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="분위수와-결측값">3.3 분위수와 결측값</h3>
+<p>분위수는 정렬된 자료의 위치를 기준으로 분포를 요약한다.
+quantiles(data,n=4)는 사분위 경계 세 개를 반환하며 method=’exclusive’가
+기본이다. inclusive는 관측된 최솟값과 최댓값을 모집단의 경계로 취급하는
+방식이다. 작은 표본에서는 두 방법의 결과 차이가 크다. 분석 기록에 방법을
+남긴다. Python 3.13에서는 단일 입력값에 대해서도 quantiles가 동작하지만
+한 관측값에서 분포를 추정할 수 있다는 뜻은 아니다. NaN은 순서 비교에서
+특수하게 동작하므로 median, quantiles 등의 계산 전에 명시적으로
+처리한다. 누락값을 제외하는 것이 과학적으로 정당한지와 제외 개수도
+기록한다.</p>
+<p><strong>실행 예제 VI02-E08 — 분위수와 누락값 정책</strong> · <a href="../code/VI02-E08.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">st</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.</span><span class="p">,</span><span class="mf">2.</span><span class="p">,</span><span class="mf">3.</span><span class="p">,</span><span class="mf">4.</span><span class="p">,</span><span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">)]</span>
+<span class="n">x</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">raw</span> <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'excluded:'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">method</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'inclusive'</span><span class="p">,</span><span class="s1">'exclusive'</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">st</span><span class="o">.</span><span class="n">quantiles</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'single observation:'</span><span class="p">,</span> <span class="n">st</span><span class="o">.</span><span class="n">quantiles</span><span class="p">([</span><span class="mi">3</span><span class="p">],</span> <span class="n">n</span><span class="o">=</span><span class="mi">4</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>excluded: 1
+inclusive [1.75, 2.5, 3.25]
+exclusive [1.25, 2.5, 3.75]
+single observation: [3, 3, 3]</code></pre>
+<h3 id="공분산-상관과-선형-회귀">3.4 공분산, 상관과 선형 회귀</h3>
+<p>공분산은 두 변수의 편차 곱의 평균적 크기를 나타내며 단위의 영향을
+받는다. Pearson 상관계수는 공분산을 표준편차의 곱으로 정규화한 값이다.
+statistics.correlation은 기본적으로 Pearson이며 method=’ranked’로
+Spearman 순위 상관을 계산할 수 있다. linear_regression은
+y=slope*x+intercept의 최소제곱 추정치를 반환한다. proportional=True는
+절편을 0으로 고정하는 별도의 모형이다. 데이터 수, 상수 입력, 쌍의 대응
+관계를 검사해야 한다. 높은 상관은 인과관계를 보장하지 않으며, 비선형
+관계를 놓칠 수도 있다. 회귀 계수만으로 잔차의 구조나 불확실성이 설명되지
+않는다.</p>
+<p><strong>실행 예제 VI02-E09 — 농도와 흡광도 보정선</strong> · <a href="../code/VI02-E09.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">st</span>
+<span class="n">x</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.03</span><span class="p">,</span><span class="mf">0.21</span><span class="p">,</span><span class="mf">0.42</span><span class="p">,</span><span class="mf">0.60</span><span class="p">,</span><span class="mf">0.82</span><span class="p">]</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">linear_regression</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'covariance:'</span><span class="p">,</span> <span class="n">st</span><span class="o">.</span><span class="n">covariance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'correlation:'</span><span class="p">,</span> <span class="n">st</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'ranked:'</span><span class="p">,</span> <span class="n">st</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">method</span><span class="o">=</span><span class="s1">'ranked'</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+<span class="n">residual</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span><span class="o">-</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">slope</span><span class="o">*</span><span class="n">a</span><span class="o">+</span><span class="n">r</span><span class="o">.</span><span class="n">intercept</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span><span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'residuals:'</span><span class="p">,</span> <span class="n">residual</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>covariance: 0.49249999999999994
+correlation: 0.9994464647340813
+ranked: 1.0
+LinearRegression(slope=0.19699999999999998, intercept=0.022000000000000075)
+residuals: [0.007999999999999924, -0.009000000000000064, 0.003999999999999948, -0.013000000000000012, 0.009999999999999898]</code></pre>
+<h2 id="random-난수는-어디에서-오는가">4. random — 난수는 어디에서
+오는가?</h2>
+<h3 id="의사난수-생성기의-상태와-seed">4.1 의사난수 생성기의 상태와
+seed</h3>
+<p>컴퓨터의 일반적인 난수는 알고리즘이 내부 상태를 갱신하며 만들어내는
+의사난수이다. random.Random은 Mersenne Twister를 사용한다. seed는 상태를
+초기화하는 입력이며, 난수열 자체가 아니다. 같은 상태와 같은 호출 순서가
+같은 결과를 재현하는 핵심이다. 모듈 수준 random 함수는 공유 인스턴스를
+사용한다. 서로 다른 실험 작업에는 독립적인 Random 객체를 주입하여 한
+작업의 추가 호출이 다른 작업에 영향을 주지 않도록 설계한다. 동일 seed
+객체를 여러 작업에 복제하면 동일한 난수열이 생성될 수 있으므로
+통계적으로 독립인 실험을 구성했다는 보장은 없다.</p>
+<figure>
+<img alt="그림 VI02-F05. 의사난수 생성기의 상태 변화" src="../figures/VI02-F05.svg"/>
+<figcaption aria-hidden="true">그림 VI02-F05. 의사난수 생성기의 상태
+변화</figcaption>
+<p class="figure-zoom"><a href="../figures/VI02-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI02-E10 — 독립 객체와 상태 복원</strong> · <a href="../code/VI02-E10.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">random</span><span class="w"> </span><span class="kn">import</span> <span class="n">Random</span>
+<span class="n">a</span><span class="p">,</span><span class="n">b</span> <span class="o">=</span> <span class="n">Random</span><span class="p">(</span><span class="mi">42</span><span class="p">),</span><span class="n">Random</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">a</span><span class="o">.</span><span class="n">random</span><span class="p">()</span><span class="o">==</span><span class="n">b</span><span class="o">.</span><span class="n">random</span><span class="p">()</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">getstate</span><span class="p">()</span>
+<span class="n">x</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+<span class="n">a</span><span class="o">.</span><span class="n">setstate</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">x</span> <span class="o">==</span> <span class="p">[</span><span class="n">a</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'state restored'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[0.025010755222666936, 0.27502931836911926, 0.22321073814882275]
+state restored</code></pre>
+<h3 id="표본-추출과-무작위-배정">4.2 표본 추출과 무작위 배정</h3>
+<p>choice는 하나의 원소, choices는 복원추출, sample은 비복원추출,
+shuffle은 리스트를 제자리에서 섞는다. randint(a,b)는 두 끝점을 포함하고
+randrange는 range와 같은 끝점 제외 규칙을 따른다. choices의 weights는
+상대적 가중치이며 음수가 아닌 유한값이어야 하고 전체가 0이면 안 된다.
+choices와 반복 choice는 같은 seed에서도 동일 결과를 보장하지 않는다.
+표본 추출은 관측된 자료에서 대상을 선택하는 과정이고, 무작위 배정은 실험
+조건을 대상에 할당하는 과정이다. 두 개념을 구별한다.</p>
+<p><strong>실행 예제 VI02-E11 — 복원추출과 블록별 배정</strong> · <a href="../code/VI02-E11.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">random</span><span class="w"> </span><span class="kn">import</span> <span class="n">Random</span>
+<span class="n">rng</span><span class="o">=</span><span class="n">Random</span><span class="p">(</span><span class="mi">2026</span><span class="p">)</span>
+<span class="n">ids</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">9</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'with replacement:'</span><span class="p">,</span><span class="n">rng</span><span class="o">.</span><span class="n">choices</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span><span class="n">k</span><span class="o">=</span><span class="mi">8</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'without replacement:'</span><span class="p">,</span><span class="n">rng</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span><span class="n">k</span><span class="o">=</span><span class="mi">4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">plate</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'P1'</span><span class="p">,</span><span class="s1">'P2'</span><span class="p">):</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s1">'control'</span><span class="p">]</span><span class="o">*</span><span class="mi">4</span><span class="o">+</span><span class="p">[</span><span class="s1">'treated'</span><span class="p">]</span><span class="o">*</span><span class="mi">4</span>
+    <span class="n">rng</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">plate</span><span class="p">,</span><span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span><span class="n">labels</span><span class="p">)))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>with replacement: [1, 5, 5, 7, 1, 2, 5, 5]
+without replacement: [8, 7, 5, 4]
+P1 [(1, 'control'), (2, 'treated'), (3, 'control'), (4, 'treated'), (5, 'treated'), (6, 'treated'), (7, 'control'), (8, 'control')]
+P2 [(1, 'treated'), (2, 'control'), (3, 'treated'), (4, 'control'), (5, 'control'), (6, 'treated'), (7, 'control'), (8, 'treated')]</code></pre>
+<h3 id="재현성과-보안의-경계">4.3 재현성과 보안의 경계</h3>
+<p>seed를 기록해도 Python 버전, 호출 순서, 실행 스레드, 외부
+라이브러리의 난수 상태가 달라지면 전체 실험 결과를 동일하게 만들 수
+없다. Python은 호환되는 seeder를 사용한 Random.random()의 수열에 대해
+재현성 보장을 설명하지만 모든 분포 함수의 구현이 영구히 같다는 뜻은
+아니다. getstate 결과는 신뢰할 수 있는 내부 상태로만 보관하고, 외부에서
+받은 pickle을 읽어 복원하지 않는다(III.04 참조). free-threaded
+환경에서는 공유 생성기 사용 시 경합도 고려한다. 비밀번호, 보안 토큰은
+random이 아니라 secrets를 사용한다(III.10 참조).</p>
+<h2 id="distributions-확률-모형과-관측값의-관계">5. Distributions — 확률
+모형과 관측값의 관계</h2>
+<h3 id="확률질량-밀도-누적확률">5.1 확률질량, 밀도, 누적확률</h3>
+<p>이산 분포에서 PMF는 특정 값의 확률이다. 연속 분포에서 PDF는
+확률밀도이며 한 점에서의 밀도값은 그 점의 확률이 아니다. 구간의 확률은
+밀도를 적분하여 구한다. CDF F(x)=P(X≤x)는 두 경우 모두 누적확률을
+나타낸다. 역 CDF는 확률 수준에서 분위수를 찾는다. 표본을 생성하는 함수와
+확률을 평가하는 함수는 다르다. random은 주로 표본 생성,
+statistics.NormalDist는 정규분포의 밀도·누적확률·분위수 계산에
+사용한다.</p>
+<figure>
+<img alt="그림 VI02-F06. 분포 객체에서 얻는 정보" src="../figures/VI02-F06.svg"/>
+<figcaption aria-hidden="true">그림 VI02-F06. 분포 객체에서 얻는
+정보</figcaption>
+<p class="figure-zoom"><a href="../figures/VI02-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI02-E12 — 정규분포의 확률과 분위수</strong> · <a href="../code/VI02-E12.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">NormalDist</span>
+<span class="n">n</span><span class="o">=</span><span class="n">NormalDist</span><span class="p">(</span><span class="n">mu</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span><span class="n">sigma</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'density at mean:'</span><span class="p">,</span><span class="n">n</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="mi">100</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'P(85&lt;X&lt;=115):'</span><span class="p">,</span><span class="n">n</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">115</span><span class="p">)</span><span class="o">-</span><span class="n">n</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">85</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'central 95%:'</span><span class="p">,</span><span class="n">n</span><span class="o">.</span><span class="n">inv_cdf</span><span class="p">(</span><span class="mf">.025</span><span class="p">),</span><span class="n">n</span><span class="o">.</span><span class="n">inv_cdf</span><span class="p">(</span><span class="mf">.975</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'samples:'</span><span class="p">,</span><span class="n">n</span><span class="o">.</span><span class="n">samples</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>density at mean: 0.02659615202676218
+P(85&lt;X&lt;=115): 0.6826894921370859
+central 95%: 70.60054023189919 129.3994597681008
+samples: [105.3539060630263, 70.60330007553796, 91.03491606270101, 88.57908261904845]</code></pre>
+<h3 id="분포를-고르는-기준">5.2 분포를 고르는 기준</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>분포</th>
+<th>대표 상황</th>
+<th>Python 표본 생성</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Uniform</td>
+<td>제한 구간에서 균일한 입력 모형</td>
+<td><code>uniform(a,b)</code></td>
+</tr>
+<tr class="even">
+<td>Bernoulli</td>
+<td>성공/실패 1회</td>
+<td><code>random() &lt; p</code></td>
+</tr>
+<tr class="odd">
+<td>Binomial</td>
+<td>독립적 성공/실패 n회의 성공 수</td>
+<td><code>binomialvariate(n,p)</code></td>
+</tr>
+<tr class="even">
+<td>Normal</td>
+<td>대칭적인 연속 변동 모형</td>
+<td><code>normalvariate(mu,sigma)</code>,
+<code>gauss(mu,sigma)</code></td>
+</tr>
+<tr class="odd">
+<td>Exponential</td>
+<td>일정한 사건 발생률 모형의 대기시간</td>
+<td><code>expovariate(lambd)</code></td>
+</tr>
+<tr class="even">
+<td>Gamma</td>
+<td>양의 연속 변수, 대기시간 합의 모형</td>
+<td><code>gammavariate(alpha,beta)</code></td>
+</tr>
+<tr class="odd">
+<td>Beta</td>
+<td>0~1 구간의 연속 비율 모형</td>
+<td><code>betavariate(alpha,beta)</code></td>
+</tr>
+<tr class="even">
+<td>Lognormal</td>
+<td>로그가 정규분포인 양의 변수</td>
+<td><code>lognormvariate(mu,sigma)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>binomialvariate는 Python 3.12부터 지원한다. expovariate의 양의
+lambd는 rate이며 평균 대기시간은 1/lambd이다. gammavariate의 beta는
+scale이며 rate가 아니다. lognormvariate의 mu와 sigma는 원래 값이 아니라
+로그 변수의 모수이다. 정규분포는 음수도 생성하므로 양의 농도나 개수에
+기계적으로 적용하지 않는다. Poisson 표본 생성과 일반적인 분포의 CDF 등은
+NumPy/SciPy로 확장하는 것이 적절하다. 분포를 선택할 때 데이터의 범위,
+생성 기전과 독립성, 꼬리의 특성을 고려한다.</p>
+<p><strong>실행 예제 VI02-E13 — 모수와 표본 평균 비교</strong> · <a href="../code/VI02-E13.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">random</span><span class="w"> </span><span class="kn">import</span> <span class="n">Random</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">fmean</span>
+<span class="n">rng</span><span class="o">=</span><span class="n">Random</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">sampler</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s1">'binomial'</span><span class="p">,</span><span class="k">lambda</span><span class="p">:</span><span class="n">rng</span><span class="o">.</span><span class="n">binomialvariate</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="mf">.3</span><span class="p">),</span><span class="mi">6</span><span class="p">),</span>
+    <span class="p">(</span><span class="s1">'exponential'</span><span class="p">,</span><span class="k">lambda</span><span class="p">:</span><span class="n">rng</span><span class="o">.</span><span class="n">expovariate</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="mf">.5</span><span class="p">),</span>
+    <span class="p">(</span><span class="s1">'gamma'</span><span class="p">,</span><span class="k">lambda</span><span class="p">:</span><span class="n">rng</span><span class="o">.</span><span class="n">gammavariate</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">),</span><span class="mi">6</span><span class="p">),</span>
+    <span class="p">(</span><span class="s1">'beta'</span><span class="p">,</span><span class="k">lambda</span><span class="p">:</span><span class="n">rng</span><span class="o">.</span><span class="n">betavariate</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">),</span><span class="mi">2</span><span class="o">/</span><span class="mi">7</span><span class="p">),</span>
+<span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">fmean</span><span class="p">(</span><span class="n">sampler</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10000</span><span class="p">)),</span><span class="mi">4</span><span class="p">),</span><span class="n">expected</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>binomial 5.9911 6
+exponential 0.5072 0.5
+gamma 6.01 6
+beta 0.2855 0.2857142857142857</code></pre>
+<h3 id="kde-데이터에서-밀도-모양을-추정하기">5.3 KDE — 데이터에서 밀도
+모양을 추정하기</h3>
+<p>Python 3.13은 statistics.kde와 kde_random을 추가했다. KDE(kernel
+density estimation)는 각 관측점에 작은 커널을 놓고 그 합을 정규화하여
+연속 밀도 함수를 만든다. bandwidth h가 작으면 개별 점의 영향이 크게
+나타나고, 너무 크면 봉우리나 구조가 사라진다.
+kde(data,h,kernel=‘normal’)는 호출 가능한 밀도 함수, cumulative=True는
+누적분포 함수를 생성한다. kde_random은 추정한 분포에서 난수를 생성하는
+함수를 반환한다. 이는 원래 관측값을 그대로 복원추출하는 bootstrap과
+다르다. 양수 또는 0~1로 제한된 변수에 일반 정규 커널을 적용하면 경계
+밖에도 밀도가 생길 수 있다.</p>
+<p><strong>실행 예제 VI02-E14 — bandwidth에 따른 밀도 변화</strong> · <a href="../code/VI02-E14.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">kde</span><span class="p">,</span><span class="n">kde_random</span>
+<span class="n">x</span><span class="o">=</span><span class="p">[</span><span class="mf">0.9</span><span class="p">,</span><span class="mf">1.0</span><span class="p">,</span><span class="mf">1.1</span><span class="p">,</span><span class="mf">2.9</span><span class="p">,</span><span class="mf">3.0</span><span class="p">,</span><span class="mf">3.1</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">.15</span><span class="p">,</span><span class="mf">1.0</span><span class="p">):</span>
+    <span class="n">f</span><span class="o">=</span><span class="n">kde</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">h</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">h</span><span class="p">,[</span><span class="nb">round</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="n">t</span><span class="p">),</span><span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">)])</span>
+    <span class="n">c</span><span class="o">=</span><span class="n">kde</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">h</span><span class="p">,</span><span class="n">cumulative</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'CDF(2):'</span><span class="p">,</span><span class="nb">round</span><span class="p">(</span><span class="n">c</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">sample</span><span class="o">=</span><span class="n">kde_random</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="mf">.15</span><span class="p">,</span><span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">([</span><span class="nb">round</span><span class="p">(</span><span class="n">sample</span><span class="p">(),</span><span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)])</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.15 [1.153, 0.0, 1.153]
+CDF(2): 0.5
+1.0 [0.226, 0.242, 0.226]
+CDF(2): 0.5
+[2.917, 3.01, 0.838, 0.969]</code></pre>
+<figure>
+<img alt="그림 VI02-F07. 작은 bandwidth와 큰 bandwidth의 밀도 추정 비교" src="../figures/VI02-F07.svg"/>
+<figcaption aria-hidden="true">그림 VI02-F07. 작은 bandwidth와 큰
+bandwidth의 밀도 추정 비교</figcaption>
+<p class="figure-zoom"><a href="../figures/VI02-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="monte-carlo와-bootstrap">5.4 Monte Carlo와 bootstrap</h3>
+<p>Monte Carlo는 모형에서 반복 표본을 생성하여 계산이 어려운 확률이나
+기대값을 근사하는 방법이다. Bootstrap은 관측된 표본을 복원추출하여
+통계량의 표본 변동을 근사하는 방법이다. 둘 다 난수를 사용하지만 출발점이
+다르다. 독립 관측값을 전제로 하는 단순 bootstrap은 시간 연속 자료, 동일
+개체의 반복 측정 또는 plate별 군집 구조에 그대로 적용하면 안 된다. 실험
+단위에 맞춘 재표본화가 필요하다. 아래 실습은 독립 표본이라는 가상
+조건에서 평균의 percentile bootstrap 구간을 계산한다. 표본이 작거나
+편향된 경우 구간의 실제 포함률은 명목 95%와 다를 수 있다.</p>
+<figure>
+<img alt="그림 VI02-F08. Monte Carlo와 bootstrap의 출발점" src="../figures/VI02-F08.svg"/>
+<figcaption aria-hidden="true">그림 VI02-F08. Monte Carlo와 bootstrap의
+출발점</figcaption>
+<p class="figure-zoom"><a href="../figures/VI02-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI02-E15 — 독립 표본의 bootstrap 평균</strong> · <a href="../code/VI02-E15.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">random</span><span class="w"> </span><span class="kn">import</span> <span class="n">Random</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">fmean</span><span class="p">,</span><span class="n">quantiles</span>
+<span class="n">x</span><span class="o">=</span><span class="p">[</span><span class="mf">0.48</span><span class="p">,</span><span class="mf">0.51</span><span class="p">,</span><span class="mf">0.52</span><span class="p">,</span><span class="mf">0.49</span><span class="p">,</span><span class="mf">0.55</span><span class="p">,</span><span class="mf">0.50</span><span class="p">]</span>
+<span class="n">rng</span><span class="o">=</span><span class="n">Random</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">means</span><span class="o">=</span><span class="p">[</span><span class="n">fmean</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choices</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">k</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5000</span><span class="p">)]</span>
+<span class="n">q</span><span class="o">=</span><span class="n">quantiles</span><span class="p">(</span><span class="n">means</span><span class="p">,</span><span class="n">n</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span><span class="n">method</span><span class="o">=</span><span class="s1">'inclusive'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'mean:'</span><span class="p">,</span><span class="n">fmean</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'percentile interval:'</span><span class="p">,</span><span class="n">q</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="n">q</span><span class="p">[</span><span class="mi">97</span><span class="p">])</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>mean: 0.5083333333333333
+percentile interval: 0.4916666666666667 0.5283333333333333</code></pre>
+<h2 id="numerical-comparisons-무엇을-같다고-할-것인가">6. Numerical
+Comparisons — 무엇을 같다고 할 것인가?</h2>
+<h3 id="math.isclose의-계약">6.1 math.isclose의 계약</h3>
+<p>두 유한한 실수 a,b에 대해 math.isclose는 |a−b| ≤ max(rel_tol ×
+max(|a|,|b|), abs_tol)인지 검사한다. 기본 상대 허용 오차는 1e-9이고 절대
+허용 오차는 0이다. 따라서 0 근처에서 비교할 때는 적절한 abs_tol을 별도로
+지정해야 한다. 같은 부호의 무한대는 서로 가깝다고 판정하지만 NaN은 자기
+자신과도 가깝지 않다. 과학 데이터의 QC에서는 비유한 값을 먼저 검사하는
+편이 안전하다. 허용 오차는 장비의 분해능, 알고리즘 오차, 단위, 검증
+목적을 고려하여 정한다. isclose는 추이적 관계가 아니므로 동치관계나
+그룹화의 키로 사용해서는 안 된다.</p>
+<p><strong>실행 예제 VI02-E16 — 0 근처와 특수값의 비교</strong> · <a href="../code/VI02-E16.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="k">for</span> <span class="n">a</span><span class="p">,</span><span class="n">b</span> <span class="ow">in</span> <span class="p">[(</span><span class="mf">0.1</span><span class="o">+</span><span class="mf">0.2</span><span class="p">,</span><span class="mf">0.3</span><span class="p">),(</span><span class="mf">1e-12</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">),</span><span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)),(</span><span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">),</span><span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">))]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">),</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">rel_tol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">,</span><span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">rel_tol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="n">abs_tol</span><span class="o">=</span><span class="mf">.1</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span><span class="n">b</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span><span class="mf">.09</span><span class="p">),(</span><span class="mf">.09</span><span class="p">,</span><span class="mf">.18</span><span class="p">),(</span><span class="mi">0</span><span class="p">,</span><span class="mf">.18</span><span class="p">)]])</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.30000000000000004 0.3 True True
+1e-12 0 False True
+inf inf True True
+nan nan False False
+[True, True, False]</code></pre>
+<figure>
+<img alt="그림 VI02-F09. 수치 검증의 세 가지 층" src="../figures/VI02-F09.svg"/>
+<figcaption aria-hidden="true">그림 VI02-F09. 수치 검증의 세 가지
+층</figcaption>
+<p class="figure-zoom"><a href="../figures/VI02-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="수치적-동등성과-통계적-판단은-다르다">6.2 수치적 동등성과 통계적
+판단은 다르다</h3>
+<p>두 계산 결과가 허용 오차 내에서 일치한다는 것은 수치 구현의 검증
+결과이다. 두 처리 조건의 효과가 같은지 판단하는 것은 별도의 통계적
+문제이다. 표본 수, 변동, 효과 크기, 실험 설계와 가정을 함께 고려해야
+한다. p-value가 크다고 동등성이 증명되는 것도 아니다. 배열 비교에는
+NumPy의 isclose와 allclose가 있지만 기준값 b에 대한 비대칭 식과 기본
+허용 오차가 math.isclose와 다르므로 동일한 의미로 치환하지 않는다.
+복소수에는 cmath.isclose를 사용한다.</p>
+<h2 id="종합-실습-배양-실험의-통계-요약과-모의-측정">7. 종합 실습 — 배양
+실험의 통계 요약과 모의 측정</h2>
+<p>가상의 독립 배양 6개씩에서 얻은 OD600을 비교한다. 실제 연구 결과가
+아니라 실행 계약을 보여주는 교육 자료이다. 두 군의 평균과 SD, 평균 차이,
+bootstrap 구간을 계산하고 정규분포 모형의 모의 관측값을 생성한다. 실험
+단위와 seed, 누락 처리 규칙을 기록한다. 모의 자료의 정규성은 가정이지
+검증 결과가 아니며 이 예제로 유의성 또는 치료 효과를 주장하지
+않는다.</p>
+<p><strong>실행 예제 VI02-E17 — 재현 가능한 통계 요약</strong> · <a href="../code/VI02-E17.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="nn">json</span><span class="o">,</span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">fmean</span><span class="p">,</span><span class="n">stdev</span><span class="p">,</span><span class="n">quantiles</span><span class="p">,</span><span class="n">NormalDist</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">random</span><span class="w"> </span><span class="kn">import</span> <span class="n">Random</span>
+<span class="n">control</span><span class="o">=</span><span class="p">[</span><span class="mf">.42</span><span class="p">,</span><span class="mf">.46</span><span class="p">,</span><span class="mf">.43</span><span class="p">,</span><span class="mf">.45</span><span class="p">,</span><span class="mf">.48</span><span class="p">,</span><span class="mf">.44</span><span class="p">]</span>
+<span class="n">treated</span><span class="o">=</span><span class="p">[</span><span class="mf">.51</span><span class="p">,</span><span class="mf">.55</span><span class="p">,</span><span class="mf">.53</span><span class="p">,</span><span class="mf">.58</span><span class="p">,</span><span class="mf">.54</span><span class="p">,</span><span class="mf">.56</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="p">(</span><span class="n">control</span><span class="p">,</span><span class="n">treated</span><span class="p">):</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="p">)</span><span class="o">&gt;=</span><span class="mi">2</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">and</span> <span class="n">v</span><span class="o">&gt;=</span><span class="mi">0</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">group</span><span class="p">)</span>
+<span class="n">rng</span><span class="o">=</span><span class="n">Random</span><span class="p">(</span><span class="mi">2026</span><span class="p">)</span>
+<span class="n">diffs</span><span class="o">=</span><span class="p">[</span><span class="n">fmean</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choices</span><span class="p">(</span><span class="n">treated</span><span class="p">,</span><span class="n">k</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">treated</span><span class="p">)))</span><span class="o">-</span><span class="n">fmean</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choices</span><span class="p">(</span><span class="n">control</span><span class="p">,</span><span class="n">k</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">control</span><span class="p">)))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5000</span><span class="p">)]</span>
+<span class="n">q</span><span class="o">=</span><span class="n">quantiles</span><span class="p">(</span><span class="n">diffs</span><span class="p">,</span><span class="n">n</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span><span class="n">method</span><span class="o">=</span><span class="s1">'inclusive'</span><span class="p">)</span>
+<span class="n">result</span><span class="o">=</span><span class="p">{</span><span class="s1">'python'</span><span class="p">:</span><span class="n">sys</span><span class="o">.</span><span class="n">version</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span><span class="s1">'seed'</span><span class="p">:</span><span class="mi">2026</span><span class="p">,</span><span class="s1">'unit'</span><span class="p">:</span><span class="s1">'OD600 (dimensionless)'</span><span class="p">,</span>
+        <span class="s1">'experimental_unit'</span><span class="p">:</span><span class="s1">'independent culture (synthetic)'</span><span class="p">,</span>
+        <span class="s1">'missing_policy'</span><span class="p">:</span><span class="s1">'reject'</span><span class="p">,</span><span class="s1">'bootstrap_replicates'</span><span class="p">:</span><span class="mi">5000</span><span class="p">,</span>
+        <span class="s1">'groups'</span><span class="p">:{</span><span class="n">name</span><span class="p">:{</span><span class="s1">'n'</span><span class="p">:</span><span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">),</span><span class="s1">'mean'</span><span class="p">:</span><span class="n">fmean</span><span class="p">(</span><span class="n">v</span><span class="p">),</span><span class="s1">'sd'</span><span class="p">:</span><span class="n">stdev</span><span class="p">(</span><span class="n">v</span><span class="p">)}</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span><span class="n">v</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'control'</span><span class="p">,</span><span class="n">control</span><span class="p">),(</span><span class="s1">'treated'</span><span class="p">,</span><span class="n">treated</span><span class="p">)]},</span>
+        <span class="s1">'mean_difference'</span><span class="p">:</span><span class="n">fmean</span><span class="p">(</span><span class="n">treated</span><span class="p">)</span><span class="o">-</span><span class="n">fmean</span><span class="p">(</span><span class="n">control</span><span class="p">),</span>
+        <span class="s1">'bootstrap_percentile_interval'</span><span class="p">:[</span><span class="n">q</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="n">q</span><span class="p">[</span><span class="mi">97</span><span class="p">]],</span>
+        <span class="s1">'simulated_control'</span><span class="p">:</span><span class="n">NormalDist</span><span class="p">(</span><span class="n">fmean</span><span class="p">(</span><span class="n">control</span><span class="p">),</span><span class="n">stdev</span><span class="p">(</span><span class="n">control</span><span class="p">))</span><span class="o">.</span><span class="n">samples</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="n">seed</span><span class="o">=</span><span class="mi">17</span><span class="p">),</span>
+        <span class="s1">'simulation_seed'</span><span class="p">:</span><span class="mi">17</span><span class="p">}</span>
+<span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'mean_difference'</span><span class="p">],</span><span class="mf">.09833333333333333</span><span class="p">,</span><span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">result</span><span class="p">,</span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{
+  "python": "3.13.5",
+  "seed": 2026,
+  "unit": "OD600 (dimensionless)",
+  "experimental_unit": "independent culture (synthetic)",
+  "missing_policy": "reject",
+  "bootstrap_replicates": 5000,
+  "groups": {
+    "control": {
+      "n": 6,
+      "mean": 0.4466666666666667,
+      "sd": 0.02160246899469287
+    },
+    "treated": {
+      "n": 6,
+      "mean": 0.545,
+      "sd": 0.02428991560298223
+    }
+  },
+  "mean_difference": 0.09833333333333333,
+  "bootstrap_percentile_interval": [
+    0.07333333333333336,
+    0.12166666666666671
+  ],
+  "simulated_control": [
+    0.4478576844117264,
+    0.4653693518936697,
+    0.48461046899380605
+  ],
+  "simulation_seed": 17
+}</code></pre>
+<h2 id="빠른-reference">8. 빠른 Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>의미 및 주의점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>math.exp</code>, <code>expm1</code>, <code>log</code>,
+<code>log1p</code>, <code>log2</code>, <code>log10</code></td>
+<td>지수·로그, 정의역 및 작은 입력 주의</td>
+</tr>
+<tr class="even">
+<td><code>math.sqrt</code>, <code>cbrt</code>, <code>pow</code></td>
+<td>실수 연산; pow는 float 변환</td>
+</tr>
+<tr class="odd">
+<td><code>math.sin</code>, <code>cos</code>, <code>tan</code>,
+<code>asin</code>, <code>acos</code>, <code>atan</code>,
+<code>atan2</code></td>
+<td>라디안, atan2(y,x)</td>
+</tr>
+<tr class="even">
+<td><code>math.sinh</code>, <code>cosh</code>, <code>tanh</code>,
+<code>asinh</code>, <code>acosh</code>, <code>atanh</code></td>
+<td>쌍곡 함수</td>
+</tr>
+<tr class="odd">
+<td><code>math.degrees</code>, <code>radians</code>, <code>hypot</code>,
+<code>dist</code></td>
+<td>각도 및 거리</td>
+</tr>
+<tr class="even">
+<td><code>math.ceil</code>, <code>floor</code>, <code>trunc</code>,
+<code>modf</code>, <code>frexp</code>, <code>ldexp</code></td>
+<td>정수 방향 반올림 및 수 분해</td>
+</tr>
+<tr class="odd">
+<td><code>math.factorial</code>, <code>comb</code>, <code>perm</code>,
+<code>gcd</code>, <code>lcm</code>, <code>isqrt</code></td>
+<td>정수 계산</td>
+</tr>
+<tr class="even">
+<td><code>math.fsum</code>, <code>prod</code>, <code>sumprod</code>,
+<code>fma</code></td>
+<td>합·곱·내적·융합 연산; VI.01 참조</td>
+</tr>
+<tr class="odd">
+<td><code>math.fmod</code>, <code>remainder</code>,
+<code>copysign</code>, <code>nextafter</code>, <code>ulp</code></td>
+<td>부동소수점 조작; VI.01 참조</td>
+</tr>
+<tr class="even">
+<td><code>math.erf</code>, <code>erfc</code>, <code>gamma</code>,
+<code>lgamma</code></td>
+<td>특수 함수</td>
+</tr>
+<tr class="odd">
+<td><code>math.isfinite</code>, <code>isinf</code>, <code>isnan</code>,
+<code>isclose</code></td>
+<td>유효성 및 근접 비교</td>
+</tr>
+<tr class="even">
+<td><code>math.pi</code>, <code>e</code>, <code>tau</code>,
+<code>inf</code>, <code>nan</code></td>
+<td>상수</td>
+</tr>
+<tr class="odd">
+<td><code>cmath.phase</code>, <code>polar</code>, <code>rect</code>,
+<code>sqrt</code>, <code>log</code>, <code>exp</code></td>
+<td>복소수 좌표와 함수</td>
+</tr>
+<tr class="even">
+<td><code>cmath.isfinite</code>, <code>isinf</code>, <code>isnan</code>,
+<code>isclose</code></td>
+<td>복소수 검사</td>
+</tr>
+<tr class="odd">
+<td><code>statistics.mean</code>, <code>fmean</code>,
+<code>geometric_mean</code>, <code>harmonic_mean</code></td>
+<td>중심값 선택</td>
+</tr>
+<tr class="even">
+<td><code>statistics.median</code>, <code>median_low</code>,
+<code>median_high</code>, <code>median_grouped</code></td>
+<td>순서 중심; grouped는 구간 자료 가정</td>
+</tr>
+<tr class="odd">
+<td><code>statistics.mode</code>, <code>multimode</code>,
+<code>quantiles</code></td>
+<td>빈도 및 분위수</td>
+</tr>
+<tr class="even">
+<td><code>statistics.variance</code>, <code>pvariance</code>,
+<code>stdev</code>, <code>pstdev</code></td>
+<td>표본/모집단 구분</td>
+</tr>
+<tr class="odd">
+<td><code>statistics.covariance</code>, <code>correlation</code>,
+<code>linear_regression</code></td>
+<td>쌍 자료 분석</td>
+</tr>
+<tr class="even">
+<td><code>statistics.NormalDist</code>, <code>kde</code>,
+<code>kde_random</code></td>
+<td>분포 및 밀도 추정</td>
+</tr>
+<tr class="odd">
+<td><code>random.Random</code>, <code>seed</code>,
+<code>getstate</code>, <code>setstate</code></td>
+<td>생성기와 상태</td>
+</tr>
+<tr class="even">
+<td><code>random.random</code>, <code>randrange</code>,
+<code>randint</code>, <code>getrandbits</code></td>
+<td>기본 난수</td>
+</tr>
+<tr class="odd">
+<td><code>random.choice</code>, <code>choices</code>,
+<code>sample</code>, <code>shuffle</code></td>
+<td>선택과 배정</td>
+</tr>
+<tr class="even">
+<td><code>random.uniform</code>, <code>triangular</code>,
+<code>gauss</code>, <code>normalvariate</code></td>
+<td>연속 분포 표본</td>
+</tr>
+<tr class="odd">
+<td><code>random.binomialvariate</code>, <code>expovariate</code>,
+<code>gammavariate</code>, <code>betavariate</code></td>
+<td>분포 표본</td>
+</tr>
+<tr class="even">
+<td><code>random.lognormvariate</code>, <code>vonmisesvariate</code>,
+<code>paretovariate</code>, <code>weibullvariate</code></td>
+<td>추가 분포</td>
+</tr>
+<tr class="odd">
+<td><code>random.SystemRandom</code>, <code>randbytes</code></td>
+<td>OS 난수 또는 일반 바이트; 보안 토큰은 secrets</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="문제-해결-학습-과제-및-faq">9. 문제 해결, 학습 과제 및 FAQ</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>증상</th>
+<th>확인할 사항</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>sqrt에서 ValueError</td>
+<td>실수 정의역인지 복소수가 필요한지</td>
+</tr>
+<tr class="even">
+<td>평균이 NaN</td>
+<td>결측값과 비유한 값 처리 정책</td>
+</tr>
+<tr class="odd">
+<td>stdev에서 StatisticsError</td>
+<td>최소 두 관측값 필요</td>
+</tr>
+<tr class="even">
+<td>상관 계산 실패</td>
+<td>상수 변수, 길이 불일치, 관측 수</td>
+</tr>
+<tr class="odd">
+<td>동일 seed인데 결과 차이</td>
+<td>버전, 호출 순서, 공유 상태, 다른 라이브러리</td>
+</tr>
+<tr class="even">
+<td>KDE가 음의 농도를 생성</td>
+<td>경계 효과와 커널 선택</td>
+</tr>
+<tr class="odd">
+<td>0과 isclose 비교 실패</td>
+<td>abs_tol의 설정</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>학습 과제 1</strong> — 양의 지수 성장 데이터와 포화 구간을
+구분하고 서로 다른 구간에서 성장률을 추정한다. 단위와 모형 가정을
+명시한다.</p>
+<p><strong>학습 과제 2</strong> — 동일 평균의 두 자료에서 SD, 중앙값,
+IQR을 구하고 극단값을 추가했을 때의 변화량을 비교한다.</p>
+<p><strong>학습 과제 3</strong> — 100, 1000, 10000회 Monte Carlo에서
+이항분포 평균의 근사 오차를 비교한다. 반복마다 seed를 바꾸어 변동을
+관찰한다.</p>
+<p><strong>학습 과제 4</strong> — KDE의 h를 바꾸고 관측 자료와 밀도
+곡선을 함께 그린다. 양수 변수의 경계 밖 밀도를 조사한다.</p>
+<p><strong>학습 과제 5</strong> — 종합 실습의 기술 반복을 plate별
+평균으로 바꾸어 실험 단위를 명시한다. 단순 bootstrap의 가정이 어떻게
+달라지는지 설명한다.</p>
+<p><strong>FAQ — statistics만으로 과학 통계 분석이 충분한가?</strong>
+소규모 기술 통계와 기본 분포 계산에는 유용하지만 가설검정, 복잡한 회귀,
+수치 최적화, 시계열 및 대규모 배열은 SciPy, statsmodels, NumPy 등의
+적절한 도구가 필요하다.</p>
+<p><strong>FAQ — seed는 임의로 골라도 되는가?</strong> 재현 실습에서는
+사전에 정한 값을 기록하면 된다. 원하는 결과를 얻기 위해 seed를 반복
+선택하는 것은 분석 편향을 일으킬 수 있다.</p>
+<p><strong>FAQ — 표준편차와 표준오차 중 무엇을 표시하는가?</strong>
+관측값의 변동을 나타낼지 평균 추정의 불확실성을 나타낼지 먼저 결정하고
+그래프에 무엇을 표시했는지 명시한다.</p>
+<h2 id="knowledge-guide">10. Knowledge Guide</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>자료</th>
+<th>읽을 부분</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/math.html">Python 3.13
+math</a></td>
+<td>정의역, 함수별 입력 및 반환 계약</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/cmath.html">Python
+3.13 cmath</a></td>
+<td>복소수 함수와 branch cuts</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/library/statistics.html">Python 3.13
+statistics</a></td>
+<td>요약 통계, NormalDist, KDE</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3.13/library/random.html">Python
+3.13 random</a></td>
+<td>상태, 분포, 재현성 보장</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.python.org/3.13/whatsnew/3.13.html">Python
+3.13 What’s New</a></td>
+<td>KDE 등 버전별 추가 기능</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.itl.nist.gov/div898/handbook/">NIST Engineering
+Statistics Handbook</a></td>
+<td>통계적 가정과 측정 자료의 해석</td>
+</tr>
+</tbody>
+</table></div>
+<p>다음 장 VI.03에서는 이러한 계산을 개별 스칼라와 리스트에서 배열 및
+연속 메모리로 확장한다. NumPy의 상세한 사용법과 수학 자체의 체계적
+학습은 별도 학습 자료에서 다룬다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="numerical-representation-accuracy.html">← Previous: VI.01 Numerical Representation &amp; Accuracy</a><a href="arrays-memory-buffer-protocol.html">Next →: VI.03 Arrays, Memory &amp; Buffer Protocol</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

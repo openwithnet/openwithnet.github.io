@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>V.04 Structured Documents</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Specialized Python › V.04</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-문서를-읽는다는-것은-무엇인가">1. 들어가며 — 문서를
+읽는다는 것은 무엇인가?</a></li><li class="h2"><a href="#v.04.01-html-escaping-and-parsing">2. V.04.01 HTML escaping and
+parsing</a></li><li class="h3"><a href="#마크업과-실제-내용">2.1 마크업과 실제 내용</a></li><li class="h3"><a href="#출력-문맥의-중요성">2.2 출력 문맥의 중요성</a></li><li class="h3"><a href="#htmlparser-문서가-이벤트가-되는-과정">2.3 HTMLParser — 문서가
+이벤트가 되는 과정</a></li><li class="h2"><a href="#v.04.02-xml-elementtree">3. V.04.02 XML ElementTree</a></li><li class="h3"><a href="#요소-속성-텍스트-그리고-트리">3.1 요소, 속성, 텍스트 그리고
+트리</a></li><li class="h3"><a href="#탐색과-변경의-계약">3.2 탐색과 변경의 계약</a></li><li class="h3"><a href="#text와-tail-혼합-내용">3.3 text와 tail — 혼합 내용</a></li><li class="h3"><a href="#문서-생성과-직렬화">3.4 문서 생성과 직렬화</a></li><li class="h3"><a href="#대형-문서의-점진적-파싱">3.5 대형 문서의 점진적 파싱</a></li><li class="h2"><a href="#v.04.03-parser-security">4. V.04.03 parser security</a></li><li class="h3"><a href="#문법이-맞다는-것과-안전하다는-것">4.1 문법이 맞다는 것과
+안전하다는 것</a></li><li class="h3"><a href="#외부-입력의-파싱-정책">4.2 외부 입력의 파싱 정책</a></li><li class="h3"><a href="#문서의-구문-스키마-과학적-의미">4.3 문서의 구문, 스키마, 과학적
+의미</a></li><li class="h2"><a href="#v.04.04-document-namespaces">5. V.04.04 document namespaces</a></li><li class="h3"><a href="#같은-이름-다른-의미">5.1 같은 이름, 다른 의미</a></li><li class="h3"><a href="#기본-네임스페이스와-속성">5.2 기본 네임스페이스와 속성</a></li><li class="h3"><a href="#출력-접두사-버전과-정규화">5.3 출력 접두사, 버전과 정규화</a></li><li class="h2"><a href="#종합-실습-od600-xml-교환과-html-보고서">6. 종합 실습 — OD600 XML
+교환과 HTML 보고서</a></li><li class="h3"><a href="#데이터-계약-설계">6.1 데이터 계약 설계</a></li><li class="h3"><a href="#실습의-범위와-과학-분야-확장">6.2 실습의 범위와 과학 분야
+확장</a></li><li class="h2"><a href="#quick-reference">7. Quick Reference</a></li><li class="h2"><a href="#학습-과제-및-knowledge-guide">8. 학습 과제 및 Knowledge
+Guide</a></li><li class="h3"><a href="#직접-해-보는-실험">8.1 직접 해 보는 실험</a></li><li class="h3"><a href="#공식-문서와-후속-학습">8.2 공식 문서와 후속 학습</a></li><li class="h2"><a href="#faq">9. FAQ</a></li><li class="h3"><a href="#q1.-xml과-html은-같은-파서로-처리해도-되는가">Q1. XML과 HTML은
+같은 파서로 처리해도 되는가?</a></li><li class="h3"><a href="#q2.-xml-태그를-정규표현식으로-추출하면-되지-않는가">Q2. XML
+태그를 정규표현식으로 추출하면 되지 않는가?</a></li><li class="h3"><a href="#q3.-xml이-정상-파싱되면-과학-데이터도-정상인가">Q3. XML이 정상
+파싱되면 과학 데이터도 정상인가?</a></li><li class="h3"><a href="#q4.-네임스페이스-uri는-반드시-인터넷에서-접근할-수-있어야-하는가">Q4.
+네임스페이스 URI는 반드시 인터넷에서 접근할 수 있어야 하는가?</a></li><li class="h3"><a href="#q5.-elementtree의-clear만-사용하면-메모리가-일정한가">Q5.
+ElementTree의 clear()만 사용하면 메모리가 일정한가?</a></li><li class="h3"><a href="#q6.-defusedxml을-사용하면-외부-xml이-모두-안전한가">Q6.
+defusedxml을 사용하면 외부 XML이 모두 안전한가?</a></li><li class="h3"><a href="#q7.-xml을-재직렬화하면-원본-바이트와-동일한가">Q7. XML을
+재직렬화하면 원본 바이트와 동일한가?</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">V.04 · Specialized Python · Python 3.13</div><h1 id="v.04-structured-documents">V.04 Structured Documents</h1>
+<p>Python 3.13 · Specialized Python · 심화 원고 v2.0</p>
+<h2 id="들어가며-문서를-읽는다는-것은-무엇인가">1. 들어가며 — 문서를
+읽는다는 것은 무엇인가?</h2>
+<p>현미경으로 촬영한 영상과 함께 장비가 XML 메타데이터를 내보낸다고
+하자. 영상의 크기, 픽셀 간격, 시료 식별자, 촬영 조건이 모두 들어 있다.
+사람이 보면 글자들의 모음이지만 프로그램은 어느 값이 어느 시료에
+속하는지 알아야 한다. 연구 결과를 HTML 보고서로 만들 때도 같은 문제가
+나타난다. 문자열을 그대로 연결하면 제목 속의 기호가 태그로 해석될 수
+있다. 문서의 구조와 내용이 구별되어야 한다.</p>
+<p>V.03에서 문자를 바이트로 변환하고 MIME으로 전달하는 방법을 배웠다.
+이제 수신한 바이트가 어떤 문서 구조를 나타내는지 해석한다. HTML은 주로
+웹 문서를 표현하는 언어이며 XML은 응용 분야가 정의한 구조화된 데이터를
+교환하는 데 사용된다. 둘 다 마크업을 쓰지만 문법과 파싱 규칙은 동일하지
+않다.</p>
+<blockquote>
+<p><strong>학습 목표</strong> — HTML 이스케이핑과 이벤트 기반 파싱, XML
+트리 생성과 탐색, 외부 문서의 안전한 처리, 네임스페이스 및 연구 데이터
+검증을 구분하여 구현한다. 모든 예제는 합성 데이터와 로컬 실행을
+사용한다.</p>
+</blockquote>
+<figure>
+<img alt="그림 V04-F01. 바이트에서 문서 구조와 연구 객체까지" src="../figures/V04-F01.svg"/>
+<figcaption aria-hidden="true">그림 V04-F01. 바이트에서 문서 구조와 연구
+객체까지</figcaption>
+<p class="figure-zoom"><a href="../figures/V04-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="v.04.01-html-escaping-and-parsing">2. V.04.01 HTML escaping and
+parsing</h2>
+<h3 id="마크업과-실제-내용">2.1 마크업과 실제 내용</h3>
+<p>HTML의 꺾쇠는 태그를 표현한다. 연구 제목이
+<code>A &lt; B &amp; C</code>라면 이를 그대로 HTML에 삽입하면 문서의
+구문과 혼동된다. <code>html.escape()</code>는 앰퍼샌드와 꺾쇠를 문자
+참조로 치환하고 기본적으로 따옴표도 처리한다. 브라우저는 문자 참조를
+화면에 문자로 표시한다. 이스케이핑은 UTF-8 인코딩과 달리 특정 문법에서
+특별한 의미를 갖는 문자에 관한 변환이다. 같은 문자열을 두 번
+이스케이핑하면 원래 의도와 달라진다. 내부 데이터는 원래 문자열로
+유지하고 HTML 출력 경계에서 한 번 처리하는 것이 좋다.</p>
+<p><code>html.unescape()</code>는 HTML 문자 참조를 해석한다. 이것은 HTML
+태그 제거 기능도 보안 정화 기능도 아니다. XML은 HTML에서 정의한 모든
+이름 기반 문자 참조를 지원하지 않는다. XML의 기본 문자 참조와 HTML의
+문자 참조를 혼동하지 않는다.</p>
+<p><strong>실행 예제 V04-E01 — HTML 문자 참조 왕복</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">html</span><span class="w"> </span><span class="kn">import</span> <span class="n">escape</span><span class="p">,</span> <span class="n">unescape</span>
+<span class="n">s</span> <span class="o">=</span> <span class="s1">'시료 A &lt; B &amp; "control"'</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">escape</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">unescape</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">==</span> <span class="n">s</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">escape</span><span class="p">(</span><span class="n">t</span><span class="p">))</span>  <span class="c1"># 이중 변환 관찰</span></code></pre>
+<p>실제 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>시료 A &amp;lt; B &amp;amp; &amp;quot;control&amp;quot;
+시료 A &amp;amp;lt; B &amp;amp;amp; &amp;amp;quot;control&amp;amp;quot;</code></pre>
+<figure>
+<img alt="그림 V04-F02. 출력 문맥에 따른 이스케이핑" src="../figures/V04-F02.svg"/>
+<figcaption aria-hidden="true">그림 V04-F02. 출력 문맥에 따른
+이스케이핑</figcaption>
+<p class="figure-zoom"><a href="../figures/V04-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="출력-문맥의-중요성">2.2 출력 문맥의 중요성</h3>
+<p>HTML 텍스트 및 따옴표로 감싼 일반 속성의 문자 이스케이핑은 구문
+경계를 지키기 위한 것이다. URL 속성에는 추가로 허용할 스킴과 목적지
+정책이 필요하다. 이벤트 핸들러 속성, JavaScript, CSS에서는 HTML
+이스케이핑만으로 안전성을 보장할 수 없다. 외부 데이터를 스크립트 코드에
+끼워 넣지 않는 구조를 우선한다. 사용자가 작성한 HTML 자체를 허용하려면
+별도의 검증된 정화 도구와 정책이 필요하다. <code>HTMLParser</code>는
+정화 도구가 아니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>처리 대상</th>
+<th>도구</th>
+<th>추가 고려 사항</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HTML 텍스트</td>
+<td><code>html.escape()</code></td>
+<td>출력 시 한 번 적용</td>
+</tr>
+<tr class="even">
+<td>일반 속성</td>
+<td><code>html.escape(quote=True)</code></td>
+<td>반드시 따옴표 사용</td>
+</tr>
+<tr class="odd">
+<td>URL 속성</td>
+<td><code>urllib.parse</code> + escape</td>
+<td>스킴과 목적지 검사</td>
+</tr>
+<tr class="even">
+<td>XML 요소</td>
+<td><code>ElementTree</code></td>
+<td>serializer에 위임</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="htmlparser-문서가-이벤트가-되는-과정">2.3 HTMLParser — 문서가
+이벤트가 되는 과정</h3>
+<p>파서는 태그 시작, 종료, 텍스트 등의 사건을 찾아 콜백으로 전달한다.
+<code>HTMLParser</code>를 상속하여 <code>handle_starttag</code>,
+<code>handle_endtag</code>, <code>handle_data</code>를 구현하면 관심
+있는 정보만 수집할 수 있다. HTML은 생략 가능한 종료 태그와 void element
+등 XML과 다른 구문을 사용한다. 이 파서는 브라우저와 동일한 DOM 트리를
+구성하거나 태그 중첩의 타당성을 보장하지 않는다. 브라우저와 같은 HTML5
+트리가 필요하면 목적에 맞는 별도 라이브러리를 검토한다.</p>
+<p><strong>실행 예제 V04-E02 — HTML 이벤트 관찰</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">html.parser</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTMLParser</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Observer</span><span class="p">(</span><span class="n">HTMLParser</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_starttag</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">attrs</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"start"</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">attrs</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"text"</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_endtag</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"end"</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">Observer</span><span class="p">()</span>
+<span class="n">p</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">'&lt;p class="sample"&gt;A &amp;amp; B&lt;br&gt;OD600&lt;/p&gt;'</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></code></pre>
+<p>실제 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>start p [('class', 'sample')]
+text A &amp; B
+start br []
+text OD600
+end p</code></pre>
+<p><strong>실행 예제 V04-E03 — HTML 링크에서 허용 스킴 선택</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">html.parser</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTMLParser</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlsplit</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Links</span><span class="p">(</span><span class="n">HTMLParser</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">links</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_starttag</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">attrs</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">tag</span> <span class="o">==</span> <span class="s2">"a"</span><span class="p">:</span>
+            <span class="n">href</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">attrs</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"href"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
+            <span class="n">u</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">href</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">u</span><span class="o">.</span><span class="n">scheme</span> <span class="o">==</span> <span class="s2">"https"</span> <span class="ow">and</span> <span class="n">u</span><span class="o">.</span><span class="n">hostname</span> <span class="o">==</span> <span class="s2">"example.org"</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">links</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">href</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">Links</span><span class="p">()</span>
+<span class="n">p</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="s1">'&lt;a href="https://example.org/data"&gt;data&lt;/a&gt;'</span>
+       <span class="s1">'&lt;a href="mailto:lab@example.org"&gt;mail&lt;/a&gt;'</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">p</span><span class="o">.</span><span class="n">links</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"https://example.org/data"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">links</span><span class="p">)</span>  <span class="c1"># 추출만 수행, 접속하지 않음</span></code></pre>
+<p>실제 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['https://example.org/data']</code></pre>
+<p>이 예제는 사전에 정한 호스트의 링크만 수집하는 예제이지 완전한 외부
+요청 보안 정책은 아니다. 실제 URL을 가져오는 서비스는 DNS, 리다이렉트,
+주소 범위, 포트와 사용자 정보 등도 고려해야 한다. V.02의 URL 검증과
+연결된다.</p>
+<h2 id="v.04.02-xml-elementtree">3. V.04.02 XML ElementTree</h2>
+<h3 id="요소-속성-텍스트-그리고-트리">3.1 요소, 속성, 텍스트 그리고
+트리</h3>
+<p>XML의 요소는 이름, 속성, 자식 요소, 텍스트로 구성된다. 문서에는
+하나의 루트 요소가 있어야 하며 태그는 올바르게 중첩되어야 한다.
+대소문자도 구분한다. 속성값과 요소의 텍스트는 기본적으로 문자열이다.
+<code>0.32</code>라는 텍스트가 자동으로 float가 되지 않는다. 실험
+데이터의 의미는 스키마 또는 응용 코드가 결정한다. ElementTree에서
+Element는 한 요소를 나타내고 ElementTree는 문서 트리 전체를 관리하는
+객체이다.</p>
+<figure>
+<img alt="그림 V04-F03. XML 문서 트리" src="../figures/V04-F03.svg"/>
+<figcaption aria-hidden="true">그림 V04-F03. XML 문서 트리</figcaption>
+<p class="figure-zoom"><a href="../figures/V04-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 V04-E04 — XML 트리 탐색</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ET</span>
+<span class="n">root</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="s1">'&lt;measurements&gt;&lt;sample id="S01"&gt;'</span>
+                     <span class="s1">'&lt;raw_od&gt;0.32&lt;/raw_od&gt;&lt;blank_od&gt;0.05&lt;/blank_od&gt;'</span>
+                     <span class="s1">'&lt;/sample&gt;&lt;/measurements&gt;'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">sample</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s2">"sample"</span><span class="p">):</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">sample</span><span class="o">.</span><span class="n">findtext</span><span class="p">(</span><span class="s2">"raw_od"</span><span class="p">))</span>
+    <span class="n">blank</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">sample</span><span class="o">.</span><span class="n">findtext</span><span class="p">(</span><span class="s2">"blank_od"</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">sample</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">root</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"missing"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span></code></pre>
+<p>실제 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>S01 0.27</code></pre>
+<h3 id="탐색과-변경의-계약">3.2 탐색과 변경의 계약</h3>
+<p><code>find()</code>는 처음 일치하는 요소 또는 None을 반환하며
+<code>findall()</code>은 일치한 요소 목록을 반환한다.
+<code>iter()</code>는 하위 트리를 순회하고 <code>iterfind()</code>는
+경로와 일치하는 요소를 반복하여 반환한다. <code>findtext()</code>는
+일치한 요소의 텍스트를 반환하며 요소 부재와 빈 텍스트의 의미가 다르다.
+ElementTree의 경로 표현은 제한된 XPath 부분집합이다. 복잡한 XPath 질의나
+XSD 검증이 필요하면 별도 도구를 선정한다.</p>
+<p>Python 3.13에서 자식이 없는 Element는 거짓으로 평가될 수 있으며 이
+방식의 사용은 폐기 경고 대상이다. 존재 여부는 <code>is None</code>으로,
+자식의 개수는 <code>len(element)</code>로 검사한다. 순회 중 자식을
+제거하면 방문 순서에 문제가 생길 수 있으므로 먼저 대상 목록을
+확보한다.</p>
+<h3 id="text와-tail-혼합-내용">3.3 text와 tail — 혼합 내용</h3>
+<p><code>&lt;p&gt;Before &lt;b&gt;OD&lt;/b&gt; after&lt;/p&gt;</code>에서
+p의 text는 Before 부분, b의 text는 OD, b의 tail은 after 부분이다. 문서의
+텍스트가 모두 한 요소의 text에 들어 있지 않다는 점을 알아야 한다. 논문
+XML이나 설명 문서에서 강조 표시와 문장을 함께 처리할 때 특히
+중요하다.</p>
+<p><strong>실행 예제 V04-E05 — 혼합 내용 관찰</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ET</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="s2">"&lt;p&gt;Before &lt;b&gt;OD&lt;/b&gt; after&lt;/p&gt;"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">text</span><span class="p">),</span> <span class="nb">repr</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="p">),</span> <span class="nb">repr</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tail</span><span class="p">))</span>
+<span class="k">assert</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">itertext</span><span class="p">())</span> <span class="o">==</span> <span class="s2">"Before OD after"</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">itertext</span><span class="p">()))</span></code></pre>
+<p>실제 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>'Before ' 'OD' ' after'
+Before OD after</code></pre>
+<figure>
+<img alt="그림 V04-F04. 혼합 내용의 저장 위치" src="../figures/V04-F04.svg"/>
+<figcaption aria-hidden="true">그림 V04-F04. 혼합 내용의 저장
+위치</figcaption>
+<p class="figure-zoom"><a href="../figures/V04-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="문서-생성과-직렬화">3.4 문서 생성과 직렬화</h3>
+<p>XML을 직접 문자열 연결로 생성하는 대신 Element와 SubElement를 이용해
+구조를 조립한다. serializer가 텍스트와 속성에 필요한 이스케이핑을
+처리한다. 이미 escape한 텍스트를 넣으면 이중 변환이 발생할 수 있다.
+<code>tostring(encoding="utf-8")</code>는 bytes를,
+<code>encoding="unicode"</code>는 str을 반환한다.
+<code>ElementTree.write()</code>는 파일에 기록할 때 사용할 인코딩과 XML
+선언을 설정할 수 있다. 읽기 쉬운 들여쓰기는 <code>indent()</code>로 만들
+수 있지만 혼합 내용이나 공백이 의미 있는 문서에는 함부로 적용하지
+않는다.</p>
+<p><strong>실행 예제 V04-E06 — XML 생성 및 재해석</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ET</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="n">root</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">Element</span><span class="p">(</span><span class="s2">"sample"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"S01"</span><span class="p">})</span>
+<span class="n">ET</span><span class="o">.</span><span class="n">SubElement</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">)</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="s2">"A &lt; B &amp; C"</span>
+<span class="n">ET</span><span class="o">.</span><span class="n">SubElement</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">"raw_od"</span><span class="p">)</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="s2">"0.32"</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"sample.xml"</span>
+    <span class="n">ET</span><span class="o">.</span><span class="n">ElementTree</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">xml_declaration</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="n">ET</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">getroot</span><span class="p">()</span><span class="o">.</span><span class="n">findtext</span><span class="p">(</span><span class="s2">"label"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"A &lt; B &amp; C"</span></code></pre>
+<p>실제 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>&lt;?xml version='1.0' encoding='utf-8'?&gt;
+&lt;sample id="S01"&gt;&lt;label&gt;A &amp;lt; B &amp;amp; C&lt;/label&gt;&lt;raw_od&gt;0.32&lt;/raw_od&gt;&lt;/sample&gt;</code></pre>
+<h3 id="대형-문서의-점진적-파싱">3.5 대형 문서의 점진적 파싱</h3>
+<p>작은 문서는 전체 트리를 메모리에 올리는 방식이 이해하기 쉽다. 그러나
+수많은 측정 기록을 포함한 XML은 전체 트리의 메모리 비용이 커진다.
+<code>iterparse()</code>는 파싱 과정에서 이벤트를 전달하지만 파일 읽기는
+blocking 방식이다. end 이벤트에서 완성된 요소를 처리하고 필요한 값만
+보존할 수 있다. <code>clear()</code>는 요소의 내용과 자식을 비우지만
+부모의 자식 목록에서 해당 요소를 제거하지 않는다. 아래처럼 레코드가 루트
+바로 아래에 있는 구조에서는 처리 후 루트에서 제거할 수 있다. 임의의 중첩
+문서에는 부모 추적과 의미 보존이 추가로 필요하다.</p>
+<p><strong>실행 예제 V04-E07 — 점진적 레코드 처리</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ET</span>
+<span class="n">wire</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">'&lt;batch&gt;&lt;sample id="S01"&gt;0.32&lt;/sample&gt;&lt;sample id="S02"&gt;0.02&lt;/sample&gt;&lt;/batch&gt;'</span>
+<span class="n">events</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">iterparse</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">wire</span><span class="p">),</span> <span class="n">events</span><span class="o">=</span><span class="p">(</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">))</span>
+<span class="n">_</span><span class="p">,</span> <span class="n">root</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">events</span><span class="p">)</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">event</span><span class="p">,</span> <span class="n">elem</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">event</span> <span class="o">==</span> <span class="s2">"end"</span> <span class="ow">and</span> <span class="n">elem</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="s2">"sample"</span><span class="p">:</span>
+        <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">elem</span><span class="o">.</span><span class="n">text</span><span class="p">))</span>
+        <span class="n">root</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">elem</span><span class="p">)</span>
+        <span class="n">elem</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">root</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">values</span><span class="p">)</span></code></pre>
+<p>실제 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[0.32, 0.02]</code></pre>
+<figure>
+<img alt="그림 V04-F05. 전체 트리 방식과 점진적 처리 방식" src="../figures/V04-F05.svg"/>
+<figcaption aria-hidden="true">그림 V04-F05. 전체 트리 방식과 점진적
+처리 방식</figcaption>
+<p class="figure-zoom"><a href="../figures/V04-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><code>XMLPullParser</code>는 외부에서 데이터 조각을
+<code>feed()</code>하고 이벤트를 <code>read_events()</code>로 읽는
+방법이다. 네트워크 스트림을 다루는 프로그램과 연결할 수 있지만
+XMLPullParser가 직접 소켓을 관리하는 것은 아니다. 입력량 제한과
+타임아웃은 별도로 적용한다. Python 3.13의 iterparse에는 close()가
+추가되었다. 파일을 직접 열어 전달하면 with 블록으로 소유권을 명확히 할
+수 있다.</p>
+<p><strong>실행 예제 V04-E08 — 조각 단위 XML 입력</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ET</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">XMLPullParser</span><span class="p">(</span><span class="n">events</span><span class="o">=</span><span class="p">(</span><span class="s2">"end"</span><span class="p">,))</span>
+<span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="p">[</span><span class="sa">b</span><span class="s2">"&lt;batch&gt;&lt;sample&gt;"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"0.32&lt;/sample&gt;"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"&lt;/batch&gt;"</span><span class="p">]:</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">feed</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">event</span><span class="p">,</span> <span class="n">elem</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">read_events</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">elem</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="s2">"sample"</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">elem</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+<span class="n">p</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></code></pre>
+<p>실제 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.32</code></pre>
+<h2 id="v.04.03-parser-security">4. V.04.03 parser security</h2>
+<h3 id="문법이-맞다는-것과-안전하다는-것">4.1 문법이 맞다는 것과
+안전하다는 것</h3>
+<p>외부에서 온 문서는 신뢰할 수 없는 입력이다. XML에는 엔티티와 DTD 등
+문서의 표현을 확장하는 기능이 있다. 이를 악용하면 파싱 과정에서 과도한
+CPU 또는 메모리를 소비할 수 있다. 파서의 기능에 따라 외부 자원 접근이
+발생할 수도 있다. 표준 ElementTree는 외부 엔티티를 일반적으로 확장하지
+않지만, 이것만으로 모든 XML 위험을 제거했다고 볼 수 없다. 압축 해제
+크기, 지나치게 깊은 중첩, 거대한 토큰, 파싱 시간 등도 고려해야 한다.</p>
+<p>Python 공식 XML 보안 문서는 Expat 2.7.2 미만 버전에 대한 보안 주의
+사항을 안내한다. 현재 제작 환경의 Expat 버전은 아래 실험에 기록한다.
+Python의 버전 번호만으로 실제 연결된 Expat 버전을 알 수 없다. 운영
+환경에서는 보안 패치가 적용된 런타임을 사용하고 실제 버전을
+확인한다.</p>
+<p><strong>실행 예제 V04-E09 — 실행 환경과 XML 구문 오류</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">pyexpat</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ET</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pyexpat</span><span class="o">.</span><span class="n">EXPAT_VERSION</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">ET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="s2">"&lt;sample&gt;&lt;raw_od&gt;0.32&lt;/sample&gt;"</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">ET</span><span class="o">.</span><span class="n">ParseError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">exc</span><span class="o">.</span><span class="n">position</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">"malformed XML accepted"</span><span class="p">)</span></code></pre>
+<p>실제 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>expat_2.7.1
+ParseError (1, 22)</code></pre>
+<figure>
+<img alt="그림 V04-F06. 외부 문서 처리의 다층 방어" src="../figures/V04-F06.svg"/>
+<figcaption aria-hidden="true">그림 V04-F06. 외부 문서 처리의 다층
+방어</figcaption>
+<p class="figure-zoom"><a href="../figures/V04-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="외부-입력의-파싱-정책">4.2 외부 입력의 파싱 정책</h3>
+<p>과학 데이터 교환 형식이 DTD와 사용자 정의 엔티티를 필요로 하지
+않는다면 금지하는 정책을 선택할 수 있다. <code>defusedxml</code>은 표준
+라이브러리 외부 패키지로, 일부 XML 파서의 위험 기능을 제한하는 API를
+제공한다. 다음 예제는 외부 패키지가 필요하다. 운영 환경에서는 IV.01의
+의존성 관리 원칙에 따라 검토된 버전을 설치한다. 이 패키지만으로 모든
+자원 고갈 위험이 해결되는 것은 아니다. 바이트 상한, 처리 시간, 프로세스
+격리, 압축 해제 한도, 최신 보안 패치 등과 함께 사용한다. 문자열에서
+DOCTYPE이라는 단어만 찾아 제거하는 방식은 일반적인 보안 대책으로
+적합하지 않다.</p>
+<p>Windows: <code>py -3.13 -m pip install defusedxml</code> / Linux:
+<code>python3.13 -m pip install defusedxml</code> (가상 환경 권장).</p>
+<p><strong>실행 예제 V04-E10 — DTD 금지 정책의 정상·거부
+경로</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">defusedxml</span><span class="w"> </span><span class="kn">import</span> <span class="n">ElementTree</span> <span class="k">as</span> <span class="n">SafeET</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">defusedxml.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">DTDForbidden</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_document</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">4096</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"document too large"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">SafeET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">forbid_dtd</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                             <span class="n">forbid_entities</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">forbid_external</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">read_document</span><span class="p">(</span><span class="sa">b</span><span class="s2">"&lt;sample/&gt;"</span><span class="p">)</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="s2">"sample"</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">read_document</span><span class="p">(</span><span class="sa">b</span><span class="s2">"&lt;!DOCTYPE sample&gt;&lt;sample/&gt;"</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">DTDForbidden</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"DTD rejected"</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">"DTD accepted"</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">read_document</span><span class="p">(</span><span class="sa">b</span><span class="s2">" "</span> <span class="o">*</span> <span class="mi">4097</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"size limit enforced"</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">"oversize accepted"</span><span class="p">)</span></code></pre>
+<p>실제 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>DTD rejected
+size limit enforced</code></pre>
+<h3 id="문서의-구문-스키마-과학적-의미">4.3 문서의 구문, 스키마, 과학적
+의미</h3>
+<p>Well-formed XML은 XML 문법에 맞는 문서이다. Valid XML은 지정된 검증
+규칙을 충족하는 문서라는 의미로 사용된다(예: DTD 또는 XSD).
+ElementTree는 일반적인 XSD 검증기를 제공하지 않는다. 스키마에 맞더라도
+측정 단위가 연구 계약과 맞지 않거나 측정값이 유효하지 않을 수 있다. 문서
+파싱과 도메인 검증을 분리하는 것이 좋다. XML Schema 또는 Relax NG를
+사용하려면 검증기의 외부 참조 정책도 함께 검토한다. 신뢰되지 않은
+XInclude, XSLT, schema import 등의 처리도 자동으로 활성화하지
+않는다.</p>
+<h2 id="v.04.04-document-namespaces">5. V.04.04 document namespaces</h2>
+<h3 id="같은-이름-다른-의미">5.1 같은 이름, 다른 의미</h3>
+<p>한 문서에 장비 정보와 연구 시료 정보가 함께 들어 있다고 하자. 두 영역
+모두 <code>id</code>나 <code>name</code>을 사용할 수 있다. 이름만으로
+의미를 식별하기 어렵다. XML Namespace는 이름을 URI와 로컬 이름의
+조합으로 구분하는 체계이다. 접두사(prefix)는 URI에 대한 문서 내의
+약칭이며 동일한 URI를 가리키는 다른 접두사도 같은 확장 이름을 나타낸다.
+URI는 이름을 식별하기 위한 값이며 파서가 반드시 해당 URL에 접속한다는
+뜻은 아니다.</p>
+<figure>
+<img alt="그림 V04-F07. 접두사와 확장 이름" src="../figures/V04-F07.svg"/>
+<figcaption aria-hidden="true">그림 V04-F07. 접두사와 확장
+이름</figcaption>
+<p class="figure-zoom"><a href="../figures/V04-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 V04-E11 — 네임스페이스 탐색</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ET</span>
+<span class="n">root</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="s1">'''&lt;batch xmlns="urn:openwith:lab:v1"</span>
+<span class="s1">                         xmlns:i="urn:openwith:instrument:v1"&gt;</span>
+<span class="s1">    &lt;sample id="S01"&gt;&lt;i:name&gt;Reader A&lt;/i:name&gt;&lt;/sample&gt;</span>
+<span class="s1">&lt;/batch&gt;'''</span><span class="p">)</span>
+<span class="n">ns</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"lab"</span><span class="p">:</span> <span class="s2">"urn:openwith:lab:v1"</span><span class="p">,</span> <span class="s2">"inst"</span><span class="p">:</span> <span class="s2">"urn:openwith:instrument:v1"</span><span class="p">}</span>
+<span class="n">sample</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"lab:sample"</span><span class="p">,</span> <span class="n">ns</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sample</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sample</span><span class="o">.</span><span class="n">tag</span><span class="p">,</span> <span class="n">sample</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sample</span><span class="o">.</span><span class="n">findtext</span><span class="p">(</span><span class="s2">"inst:name"</span><span class="p">,</span> <span class="n">namespaces</span><span class="o">=</span><span class="n">ns</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">root</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"sample"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span></code></pre>
+<p>실제 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{urn:openwith:lab:v1}sample S01
+Reader A</code></pre>
+<h3 id="기본-네임스페이스와-속성">5.2 기본 네임스페이스와 속성</h3>
+<p>기본 네임스페이스는 접두사가 없는 요소 이름에 적용된다. 접두사가 없는
+일반 속성에는 적용되지 않는다. 앞 예제의 <code>sample</code>은 확장
+이름으로 저장되지만 <code>id</code>는 그대로 접근한다.
+<code>xmlns</code> 선언 자체는 일반 속성으로 다루지 않는다.
+ElementTree에서 확장 이름은 <code>{URI}localname</code> 형식으로
+표현한다. 검색할 때 이 문자열을 직접 사용하거나 namespace 매핑을
+전달한다. 접두사 이름을 원본 문서와 동일하게 사용할 필요는 없다.</p>
+<h3 id="출력-접두사-버전과-정규화">5.3 출력 접두사, 버전과 정규화</h3>
+<p><code>register_namespace()</code>는 직렬화에 사용할 접두사를
+등록한다. 이 등록은 프로세스 전체의 전역 레지스트리에 영향을 주므로 공유
+라이브러리에서 무심코 변경하지 않는다. 문서에 접두사가 달라져도 확장
+이름이 동일하면 의미가 같을 수 있다. 그러나 XML 바이트 전체에 대한
+해시는 달라질 수 있다. <code>canonicalize()</code>는 C14N 2.0 정규화
+기능을 제공한다. 디지털 서명이나 데이터 교환에서는 상대방과 합의한
+정규화 규격을 정확히 사용해야 하며, 단순히 canonicalize를 호출한다고
+모든 의미상 동등 문서가 같은 결과가 되는 것은 아니다.</p>
+<p><strong>실행 예제 V04-E12 — 접두사 및 정규화 비교</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ET</span>
+<span class="n">x</span> <span class="o">=</span> <span class="s1">'&lt;a:sample xmlns:a="urn:lab" b="2" a="1"/&gt;'</span>
+<span class="n">y</span> <span class="o">=</span> <span class="s1">'&lt;m:sample xmlns:m="urn:lab" a="1" b="2"/&gt;'</span>
+<span class="k">assert</span> <span class="n">ET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="n">ET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">tag</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">tag</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">ET</span><span class="o">.</span><span class="n">canonicalize</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">rewrite_prefixes</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">==</span> <span class="n">ET</span><span class="o">.</span><span class="n">canonicalize</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">rewrite_prefixes</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"canonical text matched under selected options"</span><span class="p">)</span></code></pre>
+<p>실제 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{urn:lab}sample
+canonical text matched under selected options</code></pre>
+<h2 id="종합-실습-od600-xml-교환과-html-보고서">6. 종합 실습 — OD600 XML
+교환과 HTML 보고서</h2>
+<h3 id="데이터-계약-설계">6.1 데이터 계약 설계</h3>
+<p>V.02의 JSON 측정 서비스와 V.03의 CSV 첨부 사례를 XML로 확장한다.
+교육용 네임스페이스는 <code>urn:openwith:od600:v1</code>이며 실제 국제
+표준은 아니다. 하나의 batch 아래 sample 요소가 존재하고, 각 sample에는
+유일한 id와 OD600 단위, raw_od 및 blank_od 요소가 정확히 한 번씩
+존재한다. 값은 유한한 실수이며 원시값은 음수가 아니어야 한다. 보정값이
+음수이면 QC_REVIEW 상태로 분류한다. 이 정책은 합성 실습용으로 실제
+장비의 과학적 QC 기준이 아니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>계약</th>
+<th>검사 방법</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>바이트 수</td>
+<td>16 KiB 제한</td>
+</tr>
+<tr class="even">
+<td>DTD 및 엔티티</td>
+<td>defusedxml 금지</td>
+</tr>
+<tr class="odd">
+<td>루트/자식 구조</td>
+<td>확장 이름 및 속성 검사</td>
+</tr>
+<tr class="even">
+<td>시료 ID</td>
+<td>비어 있지 않고 중복 없음</td>
+</tr>
+<tr class="odd">
+<td>수치</td>
+<td>float 변환, 유한값 및 음수 원시값 검사</td>
+</tr>
+<tr class="even">
+<td>보고서</td>
+<td>HTML escape 적용</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img alt="그림 V04-F08. XML 입력에서 HTML 연구 보고서까지" src="../figures/V04-F08.svg"/>
+<figcaption aria-hidden="true">그림 V04-F08. XML 입력에서 HTML 연구
+보고서까지</figcaption>
+<p class="figure-zoom"><a href="../figures/V04-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 V04-E13 — 합성 XML 검증 및 HTML 출력</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">defusedxml</span><span class="w"> </span><span class="kn">import</span> <span class="n">ElementTree</span> <span class="k">as</span> <span class="n">SafeET</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">defusedxml.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefusedXmlException</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">html</span><span class="w"> </span><span class="kn">import</span> <span class="n">escape</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParseError</span>
+<span class="n">NS</span> <span class="o">=</span> <span class="s2">"{urn:openwith:od600:v1}"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">16384</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"size limit"</span><span class="p">)</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">SafeET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">forbid_dtd</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                             <span class="n">forbid_entities</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">forbid_external</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">root</span><span class="o">.</span><span class="n">tag</span> <span class="o">!=</span> <span class="n">NS</span> <span class="o">+</span> <span class="s2">"batch"</span> <span class="ow">or</span> <span class="n">root</span><span class="o">.</span><span class="n">attrib</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">root</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">100</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"batch contract"</span><span class="p">)</span>
+    <span class="n">results</span><span class="p">,</span> <span class="n">seen</span> <span class="o">=</span> <span class="p">[],</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">root</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">tag</span> <span class="o">!=</span> <span class="n">NS</span> <span class="o">+</span> <span class="s2">"sample"</span> <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">attrib</span><span class="p">)</span> <span class="o">!=</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"unit"</span><span class="p">}:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"sample contract"</span><span class="p">)</span>
+        <span class="n">sid</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">sid</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">or</span> <span class="n">sid</span> <span class="ow">in</span> <span class="n">seen</span> <span class="ow">or</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unit"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"OD600"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"id or unit"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="p">{</span><span class="n">c</span><span class="o">.</span><span class="n">tag</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">s</span><span class="p">}</span> <span class="o">!=</span> <span class="p">{</span><span class="n">NS</span><span class="o">+</span><span class="s2">"raw_od"</span><span class="p">,</span> <span class="n">NS</span><span class="o">+</span><span class="s2">"blank_od"</span><span class="p">}:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"measurement structure"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="ow">or</span> <span class="n">c</span><span class="o">.</span><span class="n">attrib</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">s</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"measurement leaf"</span><span class="p">)</span>
+        <span class="n">raw</span><span class="p">,</span> <span class="n">blank</span> <span class="o">=</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">findtext</span><span class="p">(</span><span class="n">NS</span><span class="o">+</span><span class="n">k</span><span class="p">))</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"raw_od"</span><span class="p">,</span> <span class="s2">"blank_od"</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">and</span> <span class="n">v</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">blank</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid numeric input"</span><span class="p">)</span>
+        <span class="n">net</span> <span class="o">=</span> <span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span>
+        <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">sid</span><span class="p">)</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">sid</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="s2">"QC_REVIEW"</span> <span class="k">if</span> <span class="n">net</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"SUCCEEDED"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">results</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">report</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+    <span class="k">return</span> <span class="s2">"&lt;table&gt;"</span> <span class="o">+</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"&lt;tr&gt;&lt;td&gt;</span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">sid</span><span class="p">)</span><span class="si">}</span><span class="s2">&lt;/td&gt;&lt;td&gt;</span><span class="si">{</span><span class="n">net</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&lt;/td&gt;&lt;td&gt;</span><span class="si">{</span><span class="n">qc</span><span class="si">}</span><span class="s2">&lt;/td&gt;&lt;/tr&gt;"</span>
+        <span class="k">for</span> <span class="n">sid</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">qc</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"&lt;/table&gt;"</span>
+
+<span class="n">wire</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"""&lt;batch xmlns="urn:openwith:od600:v1"&gt;</span>
+<span class="s2">&lt;sample id="S01" unit="OD600"&gt;&lt;raw_od&gt;0.32&lt;/raw_od&gt;&lt;blank_od&gt;0.05&lt;/blank_od&gt;&lt;/sample&gt;</span>
+<span class="s2">&lt;sample id="S02" unit="OD600"&gt;&lt;raw_od&gt;0.02&lt;/raw_od&gt;&lt;blank_od&gt;0.05&lt;/blank_od&gt;&lt;/sample&gt;</span>
+<span class="s2">&lt;/batch&gt;"""</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="n">analyze</span><span class="p">(</span><span class="n">wire</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mf">0.27</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-12</span> <span class="ow">and</span> <span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"SUCCEEDED"</span>
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.03</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-12</span> <span class="ow">and</span> <span class="n">rows</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"QC_REVIEW"</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">invalid</span> <span class="ow">in</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"unit"</span><span class="p">,</span> <span class="n">wire</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="sa">b</span><span class="s1">'OD600'</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'mg/L'</span><span class="p">)),</span>
+    <span class="p">(</span><span class="s2">"NaN"</span><span class="p">,</span> <span class="n">wire</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="sa">b</span><span class="s1">'0.32'</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'NaN'</span><span class="p">)),</span>
+    <span class="p">(</span><span class="s2">"duplicate ID"</span><span class="p">,</span> <span class="n">wire</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="sa">b</span><span class="s1">'S02'</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'S01'</span><span class="p">)),</span>
+    <span class="p">(</span><span class="s2">"namespace"</span><span class="p">,</span> <span class="n">wire</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="sa">b</span><span class="s1">'od600:v1'</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'od600:v2'</span><span class="p">)),</span>
+    <span class="p">(</span><span class="s2">"DTD"</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'&lt;!DOCTYPE batch&gt;'</span> <span class="o">+</span> <span class="n">wire</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"missing field"</span><span class="p">,</span> <span class="n">wire</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="sa">b</span><span class="s1">'&lt;raw_od&gt;0.32&lt;/raw_od&gt;'</span><span class="p">,</span> <span class="sa">b</span><span class="s1">''</span><span class="p">)),</span>
+<span class="p">]:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">analyze</span><span class="p">(</span><span class="n">invalid</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="n">ParseError</span><span class="p">,</span> <span class="n">DefusedXmlException</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="s2">"rejected"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+<span class="k">assert</span> <span class="s2">"&amp;lt;"</span> <span class="ow">in</span> <span class="n">report</span><span class="p">([(</span><span class="s2">"A&lt;B"</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="s2">"SUCCEEDED"</span><span class="p">)])</span></code></pre>
+<p>실제 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>&lt;table&gt;&lt;tr&gt;&lt;td&gt;S01&lt;/td&gt;&lt;td&gt;0.27&lt;/td&gt;&lt;td&gt;SUCCEEDED&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;S02&lt;/td&gt;&lt;td&gt;-0.03&lt;/td&gt;&lt;td&gt;QC_REVIEW&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+unit rejected
+NaN rejected
+duplicate ID rejected
+namespace rejected
+DTD rejected
+missing field rejected</code></pre>
+<h3 id="실습의-범위와-과학-분야-확장">6.2 실습의 범위와 과학 분야
+확장</h3>
+<p>이 코드는 정해진 요소와 속성, 값의 형식을 검사하는 교육용 도메인
+검증기이다. 전체 XSD 검증기나 운영 환경의 완전한 보안 경계가 아니다.
+혼합 내용의 공백 정책, 인증, 데이터 서명, 이력 저장, 프로세스 자원 한도
+등은 구현 범위 밖이다. 실제 연구 시스템에서는 원본 바이트와 스키마 버전,
+파서 버전, 계산 정책 및 검증 결과를 함께 기록한다. HTML 보고서는 표현
+결과이며 원본 연구 데이터의 대체물이 아니다.</p>
+<p>생명과학에서는 OME-XML 영상 메타데이터, mzML 질량분석 데이터, SBML
+생물학 모델, JATS 논문 XML과 같은 형식을 만날 수 있다. 각 형식에는
+고유한 규격과 검증 도구가 있으므로 위 교육용 XML을 그대로 적용할 수
+없다. 화학에서는 CML, 물리학 및 재료과학에서는 장비 설정과 측정
+메타데이터 형식에 동일한 파싱·검증 원칙을 적용할 수 있다. 큰 바이너리
+배열이 XML에 인라인으로 포함되거나 외부 파일을 참조할 수 있으므로
+V.03에서 배운 Base64와 바이트 크기, 외부 자원 접근 정책도 중요하다.</p>
+<h2 id="quick-reference">7. Quick Reference</h2>
+<div class="table-scroll" tabindex="0"><table style="width:100%;">
+<colgroup>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드</th>
+<th>호출 인자</th>
+<th>타입</th>
+<th>반환</th>
+<th>동작/주의</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>html.escape</code></td>
+<td>s, quote=True</td>
+<td>function</td>
+<td>str</td>
+<td>HTML 문자 참조 변환</td>
+<td><code>escape(s)</code></td>
+</tr>
+<tr class="even">
+<td><code>html.unescape</code></td>
+<td>s</td>
+<td>function</td>
+<td>str</td>
+<td>문자 참조 해석</td>
+<td><code>unescape(s)</code></td>
+</tr>
+<tr class="odd">
+<td><code>HTMLParser</code></td>
+<td>convert_charrefs=True</td>
+<td>class</td>
+<td>parser</td>
+<td>이벤트 기반 HTML 파서</td>
+<td><code>HTMLParser()</code></td>
+</tr>
+<tr class="even">
+<td><code>feed</code></td>
+<td>data</td>
+<td>method</td>
+<td>None</td>
+<td>문자열 조각 공급</td>
+<td><code>p.feed(s)</code></td>
+</tr>
+<tr class="odd">
+<td><code>close</code></td>
+<td>없음</td>
+<td>method</td>
+<td>None</td>
+<td>HTMLParser 입력 종료</td>
+<td><code>p.close()</code></td>
+</tr>
+<tr class="even">
+<td><code>handle_starttag</code></td>
+<td>tag, attrs</td>
+<td>callback</td>
+<td>None</td>
+<td>시작 태그 사건</td>
+<td><code>def handle_starttag(self, tag, attrs): ...</code></td>
+</tr>
+<tr class="odd">
+<td><code>handle_data</code></td>
+<td>data</td>
+<td>callback</td>
+<td>None</td>
+<td>텍스트 사건</td>
+<td><code>def handle_data(self, data): ...</code></td>
+</tr>
+<tr class="even">
+<td><code>ET.fromstring</code></td>
+<td>text, parser=None</td>
+<td>function</td>
+<td>Element</td>
+<td>XML 문자열/바이트 해석</td>
+<td><code>ET.fromstring(b)</code></td>
+</tr>
+<tr class="odd">
+<td><code>ET.parse</code></td>
+<td>source, parser=None</td>
+<td>function</td>
+<td>ElementTree</td>
+<td>파일 해석</td>
+<td><code>ET.parse(path)</code></td>
+</tr>
+<tr class="even">
+<td><code>getroot</code></td>
+<td>없음</td>
+<td>method</td>
+<td>Element</td>
+<td>루트 요소</td>
+<td><code>tree.getroot()</code></td>
+</tr>
+<tr class="odd">
+<td><code>ET.Element</code></td>
+<td>tag, attrib</td>
+<td>class</td>
+<td>Element</td>
+<td>요소 생성</td>
+<td><code>ET.Element("sample")</code></td>
+</tr>
+<tr class="even">
+<td><code>ET.SubElement</code></td>
+<td>parent, tag, attrib</td>
+<td>function</td>
+<td>Element</td>
+<td>자식 생성</td>
+<td><code>ET.SubElement(root,"raw")</code></td>
+</tr>
+<tr class="odd">
+<td><code>get</code></td>
+<td>key, default</td>
+<td>method</td>
+<td>str 또는 default</td>
+<td>속성 조회</td>
+<td><code>e.get("id")</code></td>
+</tr>
+<tr class="even">
+<td><code>find</code></td>
+<td>match, namespaces</td>
+<td>method</td>
+<td>Element / None</td>
+<td>첫 일치 요소</td>
+<td><code>e.find("sample")</code></td>
+</tr>
+<tr class="odd">
+<td><code>findall</code></td>
+<td>match, namespaces</td>
+<td>method</td>
+<td>list</td>
+<td>일치 요소 목록</td>
+<td><code>e.findall("sample")</code></td>
+</tr>
+<tr class="even">
+<td><code>findtext</code></td>
+<td>match, default, namespaces</td>
+<td>method</td>
+<td>str 또는 default</td>
+<td>첫 일치 요소의 텍스트</td>
+<td><code>e.findtext("raw")</code></td>
+</tr>
+<tr class="odd">
+<td><code>iter</code></td>
+<td>tag=None</td>
+<td>method</td>
+<td>iterator</td>
+<td>트리 순회</td>
+<td><code>e.iter("sample")</code></td>
+</tr>
+<tr class="even">
+<td><code>itertext</code></td>
+<td>없음</td>
+<td>method</td>
+<td>iterator</td>
+<td>내부 텍스트 순회</td>
+<td><code>list(e.itertext())</code></td>
+</tr>
+<tr class="odd">
+<td><code>remove</code></td>
+<td>subelement</td>
+<td>method</td>
+<td>None</td>
+<td>자식 제거</td>
+<td><code>root.remove(e)</code></td>
+</tr>
+<tr class="even">
+<td><code>clear</code></td>
+<td>없음</td>
+<td>method</td>
+<td>None</td>
+<td>속성/텍스트/자식 정리</td>
+<td><code>e.clear()</code></td>
+</tr>
+<tr class="odd">
+<td><code>ET.tostring</code></td>
+<td>element, encoding</td>
+<td>function</td>
+<td>bytes / str</td>
+<td>직렬화</td>
+<td><code>ET.tostring(e,encoding="utf-8")</code></td>
+</tr>
+<tr class="even">
+<td><code>write</code></td>
+<td>file, encoding, xml_declaration</td>
+<td>method</td>
+<td>None</td>
+<td>파일 출력</td>
+<td><code>tree.write(path,encoding="utf-8")</code></td>
+</tr>
+<tr class="odd">
+<td><code>ET.indent</code></td>
+<td>tree, space, level</td>
+<td>function</td>
+<td>None</td>
+<td>공백 삽입</td>
+<td><code>ET.indent(tree)</code></td>
+</tr>
+<tr class="even">
+<td><code>ET.iterparse</code></td>
+<td>source, events</td>
+<td>function</td>
+<td>iterator</td>
+<td>점진적 파싱</td>
+<td><code>ET.iterparse(path,events=("end",))</code></td>
+</tr>
+<tr class="odd">
+<td><code>ET.XMLPullParser</code></td>
+<td>events</td>
+<td>class</td>
+<td>parser</td>
+<td>조각 공급 방식</td>
+<td><code>ET.XMLPullParser(events=("end",))</code></td>
+</tr>
+<tr class="even">
+<td><code>read_events</code></td>
+<td>없음</td>
+<td>method</td>
+<td>iterator</td>
+<td>pull 이벤트 읽기</td>
+<td><code>p.read_events()</code></td>
+</tr>
+<tr class="odd">
+<td><code>ET.register_namespace</code></td>
+<td>prefix, uri</td>
+<td>function</td>
+<td>None</td>
+<td>전역 출력 접두사 등록</td>
+<td><code>ET.register_namespace("lab",uri)</code></td>
+</tr>
+<tr class="even">
+<td><code>ET.canonicalize</code></td>
+<td>xml_data, **options</td>
+<td>function</td>
+<td>str 또는 None</td>
+<td>C14N 2.0 텍스트 출력</td>
+<td><code>ET.canonicalize(x)</code></td>
+</tr>
+<tr class="odd">
+<td><code>SafeET.fromstring</code></td>
+<td>text, forbid_dtd 등</td>
+<td>function</td>
+<td>Element</td>
+<td>외부 패키지의 정책 파서</td>
+<td><code>SafeET.fromstring(b,forbid_dtd=True)</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="학습-과제-및-knowledge-guide">8. 학습 과제 및 Knowledge
+Guide</h2>
+<h3 id="직접-해-보는-실험">8.1 직접 해 보는 실험</h3>
+<ol type="1">
+<li>HTML 이스케이핑을 두 번 적용한 결과와 한 번 적용한 결과를 비교한다.
+문서의 내부 데이터와 출력 표현을 분리하는 이유를 설명한다.</li>
+<li>혼합 내용 예제에 강조 요소를 추가하고 text와 tail의 값을
+조사한다.</li>
+<li>네임스페이스 예제에서 원본 접두사를 변경하고 같은 검색 매핑으로
+조회한다. URI를 바꾸면 어떻게 되는가?</li>
+<li>점진적 처리 예제에서 10,000개의 합성 레코드를 만들고 IV.05의
+tracemalloc으로 전체 트리와 점진적 처리의 추적 메모리를 비교한다. 결과
+목록을 보존하는 비용도 포함해 해석한다.</li>
+<li>종합 실습에 추가적인 중복 필드와 잘못된 숫자를 넣어 검증 정책을
+확인한다. 실제 보안 공격 문서를 만들거나 외부 서버에 시험하지
+않는다.</li>
+</ol>
+<h3 id="공식-문서와-후속-학습">8.2 공식 문서와 후속 학습</h3>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/html.html">Python 3.13
+html</a>, <a href="https://docs.python.org/3.13/library/html.parser.html">html.parser</a>:
+문자 참조와 이벤트 API.</li>
+<li><a href="https://docs.python.org/3.13/library/xml.etree.elementtree.html">Python
+3.13 ElementTree</a>: 요소, XPath 부분집합, 이벤트 파싱, 정규화.</li>
+<li><a href="https://docs.python.org/3.13/library/xml.html#xml-security">Python
+3.13 XML security</a>: 런타임 및 보안 위험 확인.</li>
+<li><a href="https://pypi.org/project/defusedxml/">defusedxml</a>: 외부
+패키지의 정책 및 한계 확인.</li>
+<li><a href="https://www.w3.org/TR/xml-names/">W3C XML Namespaces</a>:
+확장 이름과 기본 네임스페이스.</li>
+<li><a href="https://docs.openmicroscopy.org/ome-model/">OME data
+model</a>, <a href="https://sbml.org/">SBML</a>: 과학 분야별 규격 및
+검증 도구.</li>
+</ul>
+<p>공식 XML 보안 문서와 ElementTree 관련 항목을 선별 확인하였다. 위 모든
+자료의 원문 전수 검증은 별도 편집 단계에서 진행한다. 관련 장: I.04
+Strings, Bytes &amp; Encoding; III.04 Serialization &amp; Data Exchange;
+IV.03 Testing &amp; Validation; IV.05 Performance &amp; Profiling; V.02
+HTTP Clients &amp; Servers; V.03 Email &amp; Network Encodings.</p>
+<h2 id="faq">9. FAQ</h2>
+<h3 id="q1.-xml과-html은-같은-파서로-처리해도-되는가">Q1. XML과 HTML은
+같은 파서로 처리해도 되는가?</h3>
+<p>아니다. HTML의 구문 및 오류 복구 규칙은 XML과 다르다. XML 문서로
+작성된 XHTML이라면 해당 문서 계약에 따라 XML 파서를 사용할 수 있다.</p>
+<h3 id="q2.-xml-태그를-정규표현식으로-추출하면-되지-않는가">Q2. XML
+태그를 정규표현식으로 추출하면 되지 않는가?</h3>
+<p>특정 제한된 문자열 검색에는 가능하지만 중첩, 문자 참조,
+네임스페이스를 일반적으로 처리하는 문서 파서를 대체하지 못한다.</p>
+<h3 id="q3.-xml이-정상-파싱되면-과학-데이터도-정상인가">Q3. XML이 정상
+파싱되면 과학 데이터도 정상인가?</h3>
+<p>아니다. 구조 계약, 단위, 자료형, 수치 및 과학적 품질은 별도로
+검증해야 한다.</p>
+<h3 id="q4.-네임스페이스-uri는-반드시-인터넷에서-접근할-수-있어야-하는가">Q4.
+네임스페이스 URI는 반드시 인터넷에서 접근할 수 있어야 하는가?</h3>
+<p>아니다. 식별자 역할을 하며 URI를 자동으로 접속할 필요가 없다.</p>
+<h3 id="q5.-elementtree의-clear만-사용하면-메모리가-일정한가">Q5.
+ElementTree의 clear()만 사용하면 메모리가 일정한가?</h3>
+<p>보장되지 않는다. 부모가 빈 요소를 계속 참조할 수 있고 결과 목록 등
+다른 객체도 메모리를 사용한다. 실제 구조에 맞춰 측정해야 한다.</p>
+<h3 id="q6.-defusedxml을-사용하면-외부-xml이-모두-안전한가">Q6.
+defusedxml을 사용하면 외부 XML이 모두 안전한가?</h3>
+<p>아니다. 위험 기능을 제한하는 한 계층이다. 업데이트된 파서,
+크기·시간·메모리 제한과 데이터 검증이 추가로 필요하다.</p>
+<h3 id="q7.-xml을-재직렬화하면-원본-바이트와-동일한가">Q7. XML을
+재직렬화하면 원본 바이트와 동일한가?</h3>
+<p>보장되지 않는다. 접두사, 공백, 속성 표현, 인코딩이 달라질 수 있다.
+원본 바이트를 보존하고 필요한 정규화 규격을 명확히 정한다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="email-network-encodings.html">← Previous: V.03 Email &amp; Network Encodings</a><a href="system-integration-extension.html">Next →: V.05 System Integration &amp; Extension</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

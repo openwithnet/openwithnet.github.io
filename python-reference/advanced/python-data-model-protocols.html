@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Python Data Model &amp;
+Protocols</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Intermediate &amp; Advanced Python › II.02</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#ii02-s01">1. 들어가며 — AI 프로그램의 짧은 표현 뒤에는 무엇이
+있는가?</a></li><li class="h3"><a href="#data-model과-protocol">1.1 Data Model과 Protocol</a></li><li class="h3"><a href="#문법을-지원하는-작은-측정-데이터-객체">1.2 문법을 지원하는 작은
+측정 데이터 객체</a></li><li class="h2"><a href="#ii02-s02">2. 특수 메서드 탐색과 연산의 실행</a></li><li class="h3"><a href="#일반-속성-호출과-암시적-특수-메서드-호출">2.1 일반 속성 호출과
+암시적 특수 메서드 호출</a></li><li class="h3"><a href="#이항-연산과-반대쪽-연산">2.2 이항 연산과 반대쪽 연산</a></li><li class="h3"><a href="#연산자별-api-reference">2.3 연산자별 API Reference</a></li><li class="h3"><a href="#증강-대입은-항상-제자리-변경인가">2.4 증강 대입은 항상 제자리
+변경인가?</a></li><li class="h2"><a href="#ii02-s03">3. 객체의 표현, 진릿값과 수치 변환</a></li><li class="h3"><a href="#표현은-실험-디버깅의-인터페이스다">3.1 표현은 실험 디버깅의
+인터페이스다</a></li><li class="h3"><a href="#참거짓은-데이터-존재-여부와-다르다">3.2 참·거짓은 데이터 존재
+여부와 다르다</a></li><li class="h3"><a href="#수치-변환과-인덱스-계약">3.3 수치 변환과 인덱스 계약</a></li><li class="h2"><a href="#ii02-s04">4. 동등성, 순서와 해시</a></li><li class="h3"><a href="#identity와-equality의-차이">4.1 Identity와 Equality의 차이</a></li><li class="h3"><a href="#해시-계약과-불변-키">4.2 해시 계약과 불변 키</a></li><li class="h3"><a href="#근사-동등성은-왜-키-계약에-부적절한가">4.3 근사 동등성은 왜 키
+계약에 부적절한가?</a></li><li class="h2"><a href="#ii02-s05">5. 속성 접근과 Descriptor</a></li><li class="h3"><a href="#속성은-단순히-딕셔너리의-값인가">5.1 속성은 단순히 딕셔너리의
+값인가?</a></li><li class="h3"><a href="#descriptor의-정확한-접점">5.2 Descriptor의 정확한 접점</a></li><li class="h3"><a href="#측정값-검증을-재사용하기">5.3 측정값 검증을 재사용하기</a></li><li class="h3"><a href="#non-data-descriptor와-메서드-바인딩">5.4 Non-data descriptor와
+메서드 바인딩</a></li><li class="h3"><a href="#동적-속성-접근과-재귀-방지">5.5 동적 속성 접근과 재귀 방지</a></li><li class="h2"><a href="#ii02-s06">6. 컨테이너와 반복 프로토콜</a></li><li class="h3"><a href="#sequence-mapping-iterable-iterator">6.1 Sequence, Mapping,
+Iterable, Iterator</a></li><li class="h3"><a href="#재사용-가능한-측정-시리즈와-일회성-스트림">6.2 재사용 가능한
+측정 시리즈와 일회성 스트림</a></li><li class="h2"><a href="#ii02-s07">7. Callable과 Context Manager</a></li><li class="h3"><a href="#호출-가능한-모델">7.1 호출 가능한 모델</a></li><li class="h3"><a href="#자원-수명과-with">7.2 자원 수명과 with</a></li><li class="h2"><a href="#ii02-s08">8. 상속 탐색 순서와 클래스 생성</a></li><li class="h3"><a href="#mro와-협력적-super">8.1 MRO와 협력적 super</a></li><li class="h3"><a href="#클래스도-객체이다">8.2 클래스도 객체이다</a></li><li class="h3"><a href="#클래스-등록-메타클래스-이전에-간단한-훅을-고려한다">8.3 클래스
+등록: 메타클래스 이전에 간단한 훅을 고려한다</a></li><li class="h3"><a href="#메타클래스를-직접-구현하는-경우">8.4 메타클래스를 직접 구현하는
+경우</a></li><li class="h2"><a href="#ii02-s09">9. Duck typing, ABC와 정적 Protocol</a></li><li class="h3"><a href="#인터페이스를-상속과-분리하기">9.1 인터페이스를 상속과
+분리하기</a></li><li class="h2"><a href="#ii02-s10">10. 배열과 Tensor: Python 계약에서 프레임워크
+계약으로</a></li><li class="h3"><a href="#하나의-배열-표현-여러-실행-층">10.1 하나의 배열 표현, 여러 실행
+층</a></li><li class="h3"><a href="#numpy의-배열-변환과-디스패치">10.2 NumPy의 배열 변환과
+디스패치</a></li><li class="h3"><a href="#pytorch의-tensor-module과-dataset">10.3 PyTorch의 Tensor,
+Module과 Dataset</a></li><li class="h3"><a href="#jax-함수-변환과-pytree">10.4 JAX: 함수 변환과 PyTree</a></li><li class="h2"><a href="#ii02-s11">11. 객체 수명, 복사 및 영속성</a></li><li class="h3"><a href="#생성과-정리의-계약">11.1 생성과 정리의 계약</a></li><li class="h2"><a href="#ii02-s12">12. 종합 설계 판단 및 학습 과제</a></li><li class="h3"><a href="#어떤-계약을-선택해야-하는가">12.1 어떤 계약을 선택해야
+하는가?</a></li><li class="h3"><a href="#학습-과제">12.2 학습 과제</a></li><li class="h2"><a href="#ii02-s13">13. Knowledge Guide</a></li><li class="h2"><a href="#추가-검토-및-실행-실험-2026-12-09-재구성본">추가 검토 및 실행
+실험 — 2026-12-09 재구성본</a></li><li class="h3"><a href="#ii02-e-r01">클래스 생성 계약과 메타클래스</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">II.02 · Intermediate &amp; Advanced Python · Python 3.13</div><h1 id="python-data-model-protocols">Python Data Model &amp;
+Protocols</h1>
+<p><strong>ID:</strong> II.02 · <strong>Python:</strong> 3.13 ·
+<strong>버전:</strong> v2.0 심화 원고 · <strong>2026-12-05</strong></p>
+<p><strong>선수 지식:</strong> I.02 Objects, Types &amp; Values, I.05
+Collections, I.07 Functions, II.01 Object-Oriented Programming.</p>
+<blockquote>
+<p><strong>연계 학습 — Part II</strong></p>
+<ul>
+<li><a href="object-oriented-programming.html#ii01-s03">II.01 §3 — 클래스와 메서드의 기초</a></li>
+<li><a href="iterators-generators.html#ii04-s02">II.04 §2 — 반복 상태와 데이터 스트림</a></li>
+<li><a href="decorators-context-managers.html#ii05-s06">II.05 §6 — Context Manager의 자원 수명</a></li>
+<li><a href="typing-data-classes.html#ii07-s05">II.07 §5 — 정적 Protocol</a></li>
+<li><a href="introspection-runtime.html#ii08-s06">II.08 §6 — 객체 수명과 메모리</a></li>
+</ul>
+</blockquote>
+<h2 id="ii02-s01">1. 들어가며 — AI 프로그램의 짧은 표현 뒤에는 무엇이
+있는가?</h2>
+<p>과학자가 두 행렬을 곱할 때 <code>A @ B</code>라고 쓰고, 데이터셋에서
+열 번째 인덱스의 시료를 꺼낼 때 <code>dataset[10]</code>이라고 쓴다.
+신경망은 <code>model(x)</code>로 호출한다. 이 세 표현은 서로 다른 종류의
+객체를 다루는데도 Python 언어의 익숙한 문법을 그대로 사용한다. 각각의
+객체가 동일한 내부 구조를 가지고 있기 때문은 아니다. Python이 정해 놓은
+동작의 접점을 각 자료형이 구현하기 때문이다.</p>
+<figure>
+<img alt="그림 2-1. 과학·AI 코드와 Python 동작 계약의 대응 (II02-F01)" src="../figures/II02-F01.svg"/>
+<figcaption aria-hidden="true">그림 2-1. 과학·AI 코드와 Python 동작
+계약의 대응 (II02-F01)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="data-model과-protocol">1.1 Data Model과 Protocol</h3>
+<p>Data Model은 객체의 정체성, 자료형, 값, 속성 및 언어 연산에 참여하는
+방법을 규정하는 언어 수준의 체계이다. Protocol은 어떤 동작을 제공하는
+객체가 지켜야 할 계약이다. 예컨대 반복 가능한 객체는 반복자를 제공해야
+하며, 반복자는 값을 순차적으로 제공하다가 소진되면
+<code>StopIteration</code>을 발생시켜야 한다. 이름이 같은 메서드가
+존재하는 것만으로 의미상 올바른 계약이 되는 것은 아니다.</p>
+<p>일반 메서드는 개발자가 명시적으로 호출한다. 특수 메서드(special
+method)는 언어와 내장 함수가 정해진 상황에 호출하는 접점이다. 양쪽에
+밑줄 두 개가 있는 이름을 흔히 dunder method라고 한다. 임의의 dunder
+이름을 만들어도 Python이 새로운 문법을 제공하지는 않는다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>표현</th>
+<th>관련 접점</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>len(x)</code></td>
+<td><code>__len__</code></td>
+<td>길이</td>
+</tr>
+<tr class="even">
+<td><code>x[i]</code></td>
+<td><code>__getitem__</code></td>
+<td>항목 조회</td>
+</tr>
+<tr class="odd">
+<td><code>x + y</code></td>
+<td><code>__add__</code>, <code>__radd__</code></td>
+<td>이항 연산</td>
+</tr>
+<tr class="even">
+<td><code>x @ y</code></td>
+<td><code>__matmul__</code>, <code>__rmatmul__</code></td>
+<td>행렬 곱 의미의 연산</td>
+</tr>
+<tr class="odd">
+<td><code>model(x)</code></td>
+<td><code>__call__</code></td>
+<td>호출</td>
+</tr>
+<tr class="even">
+<td><code>iter(x)</code></td>
+<td><code>__iter__</code>, 경우에 따라 <code>__getitem__</code></td>
+<td>반복자 획득</td>
+</tr>
+<tr class="odd">
+<td><code>with x:</code></td>
+<td><code>__enter__</code>, <code>__exit__</code></td>
+<td>문맥 진입·종료</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="문법을-지원하는-작은-측정-데이터-객체">1.2 문법을 지원하는 작은
+측정 데이터 객체</h3>
+<p>먼저 외부 라이브러리 없이 시계열 측정값을 하나의 객체로 표현한다.
+리스트를 외부에 노출하는 대신 길이와 인덱스 접근을 제공한다. 이렇게 하면
+호출자는 데이터가 튜플에 저장되어 있는지 알 필요가 없다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">Signal</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_values</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_values</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_values</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+
+<span class="n">s</span> <span class="o">=</span> <span class="n">Signal</span><span class="p">([</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">])</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span>
+<span class="k">assert</span> <span class="n">s</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mf">0.8</span>
+<span class="k">assert</span> <span class="n">s</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">]</span></code></pre>
+<p>여기서 <code>list(s)</code>가 작동하는 것은 시퀀스 호환 반복 방식
+때문이다. 명시적 <code>__iter__</code>가 없으면 <code>iter()</code>는
+정수 인덱스 0부터 조회하고 <code>IndexError</code>에서 종료하는 방식에
+의존할 수 있다. 이것이 모든 매핑 객체에 적합한 것은 아니다. 또한 위
+예제에서 슬라이스 반환값은 Signal이 아니라 tuple이다. 이 반환 정책도
+설계 계약의 일부다. 실제 데이터 객체라면 시간축과 단위가 슬라이스에 함께
+유지되어야 하는지 먼저 결정한다.</p>
+<h2 id="ii02-s02">2. 특수 메서드 탐색과 연산의 실행</h2>
+<h3 id="일반-속성-호출과-암시적-특수-메서드-호출">2.1 일반 속성 호출과
+암시적 특수 메서드 호출</h3>
+<p><code>obj.method()</code>는 일반적으로 속성을 조회한 후 반환된 호출
+가능 객체를 실행한다. 반면 <code>len(obj)</code>와 같은 암시적 특수
+메서드 호출은 인스턴스 딕셔너리에서 이름을 찾는 방식과 다르다. 보통
+객체의 자료형에 정의된 특수 메서드가 사용된다. 따라서 특정 인스턴스에
+<code>__len__</code>을 대입해도 <code>len(obj)</code>의 의미를 바꾸지
+못한다.</p>
+<figure>
+<img alt="그림 2-2. 일반 메서드 접근과 암시적 특수 메서드 탐색 (II02-F02)" src="../figures/II02-F02.svg"/>
+<figcaption aria-hidden="true">그림 2-2. 일반 메서드 접근과 암시적 특수
+메서드 탐색 (II02-F02)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">Batch</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">4</span>
+
+<span class="n">b</span> <span class="o">=</span> <span class="n">Batch</span><span class="p">()</span>
+<span class="n">b</span><span class="o">.</span><span class="fm">__len__</span> <span class="o">=</span> <span class="k">lambda</span><span class="p">:</span> <span class="mi">99</span>
+<span class="k">assert</span> <span class="n">b</span><span class="o">.</span><span class="fm">__len__</span><span class="p">()</span> <span class="o">==</span> <span class="mi">99</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">==</span> <span class="mi">4</span></code></pre>
+<p>이는 문법 자체가 일관된 자료형의 계약으로 작동하도록 하는 장치다.
+<code>type(obj).__len__(obj)</code>는 일반 사용자 클래스에 대한 유용한
+개념적 설명이지만 인터프리터의 모든 특수 메서드 탐색을 완전히 재현하는
+공식은 아니다. CPython에서는 타입의 저수준 슬롯과 최적화가 관여한다.
+언어 규칙과 구현체의 세부를 구분한다.</p>
+<h3 id="이항-연산과-반대쪽-연산">2.2 이항 연산과 반대쪽 연산</h3>
+<p><code>a + b</code>의 의미는 a의 자료형만으로 항상 결정되지 않는다. 두
+피연산자가 서로 다른 자료형일 때 반대쪽 구현도 참여할 수 있다.
+일반적으로 왼쪽 구현이 연산을 지원하지 않는다는 의미로
+<code>NotImplemented</code>를 반환하면 오른쪽의 반사 연산을 시도할 수
+있다. 오른쪽 타입이 왼쪽 타입의 엄격한 하위 클래스이고 별도의 반사
+구현을 제공하는 경우에는 반사 구현이 먼저 고려된다. 같은 타입에서는 반사
+연산을 별도로 재시도하는 규칙이 적용되지 않는다. 끝까지 적절한 구현이
+없으면 산술 연산은 <code>TypeError</code>가 된다.</p>
+<figure>
+<img alt="그림 2-3. 이항 연산 디스패치의 개념적 흐름 (II02-F03)" src="../figures/II02-F03.svg"/>
+<figcaption aria-hidden="true">그림 2-3. 이항 연산 디스패치의 개념적
+흐름 (II02-F03)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">Gain</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">factor</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">factor</span> <span class="o">=</span> <span class="n">factor</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__mul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">factor</span> <span class="o">*</span> <span class="n">other</span>
+        <span class="k">return</span> <span class="bp">NotImplemented</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__rmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__mul__</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
+
+<span class="n">g</span> <span class="o">=</span> <span class="n">Gain</span><span class="p">(</span><span class="mf">2.5</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">g</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">==</span> <span class="mi">10</span>
+<span class="k">assert</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">g</span> <span class="o">==</span> <span class="mi">10</span>
+<span class="k">assert</span> <span class="n">g</span><span class="o">.</span><span class="fm">__mul__</span><span class="p">(</span><span class="s1">'sample'</span><span class="p">)</span> <span class="ow">is</span> <span class="bp">NotImplemented</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">g</span> <span class="o">*</span> <span class="s1">'sample'</span>
+<span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+    <span class="k">pass</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'unsupported operation accepted'</span><span class="p">)</span></code></pre>
+<blockquote>
+<p>주의: <code>NotImplemented</code>는 반환하는 특별한 객체이고
+<code>NotImplementedError</code>는 발생시키는 예외이다. 둘은 대체할 수
+없다. 지원하지 않는 상대 자료형에는 전자를 반환해야 상대쪽 구현에 기회가
+생긴다. 지원하기로 한 자료형이지만 단위가 불일치하는 등 도메인 계약을
+위반했다면 명시적 예외가 더 적합할 수 있다.</p>
+</blockquote>
+<h3 id="연산자별-api-reference">2.3 연산자별 API Reference</h3>
+<p>아래 이름은 사용자 클래스에 구현하는 대표 메서드이다. 모든 연산을
+구현할 필요는 없다. 수학적으로 의미 있는 연산만 정의한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>연산</th>
+<th>정방향 / 반사 / 제자리</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>+</code></td>
+<td><code>__add__</code>, <code>__radd__</code>,
+<code>__iadd__</code></td>
+</tr>
+<tr class="even">
+<td><code>-</code></td>
+<td><code>__sub__</code>, <code>__rsub__</code>,
+<code>__isub__</code></td>
+</tr>
+<tr class="odd">
+<td><code>*</code></td>
+<td><code>__mul__</code>, <code>__rmul__</code>,
+<code>__imul__</code></td>
+</tr>
+<tr class="even">
+<td><code>@</code></td>
+<td><code>__matmul__</code>, <code>__rmatmul__</code>,
+<code>__imatmul__</code></td>
+</tr>
+<tr class="odd">
+<td><code>/</code></td>
+<td><code>__truediv__</code>, <code>__rtruediv__</code>,
+<code>__itruediv__</code></td>
+</tr>
+<tr class="even">
+<td><code>//</code></td>
+<td><code>__floordiv__</code>, <code>__rfloordiv__</code>,
+<code>__ifloordiv__</code></td>
+</tr>
+<tr class="odd">
+<td><code>%</code></td>
+<td><code>__mod__</code>, <code>__rmod__</code>,
+<code>__imod__</code></td>
+</tr>
+<tr class="even">
+<td><code>**</code></td>
+<td><code>__pow__</code>, <code>__rpow__</code>,
+<code>__ipow__</code></td>
+</tr>
+<tr class="odd">
+<td><code>&lt;&lt;</code>, <code>&gt;&gt;</code></td>
+<td><code>__lshift__</code>, <code>__rshift__</code> 및 반사·제자리
+변형</td>
+</tr>
+<tr class="even">
+<td><code>&amp;</code>, <code>^</code>, <code>\|</code></td>
+<td><code>__and__</code>, <code>__xor__</code>, <code>__or__</code> 및
+반사·제자리 변형</td>
+</tr>
+<tr class="odd">
+<td><code>divmod(x, y)</code></td>
+<td><code>__divmod__</code>, <code>__rdivmod__</code></td>
+</tr>
+<tr class="even">
+<td><code>-x</code>, <code>+x</code>, <code>abs(x)</code>,
+<code>~x</code></td>
+<td><code>__neg__</code>, <code>__pos__</code>, <code>__abs__</code>,
+<code>__invert__</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>대부분의 이항 메서드는 <code>(self, other)</code> 형태다.
+<code>__pow__</code>는 선택적 modulo 인자를 받을 수 있다. Python 3.13의
+세 인자 <code>pow()</code>는 두 인자 연산과 동일한 반사 호출을 보장하지
+않는다. 연산의 의미뿐 아니라 자료형, 반환값, shape, 단위와 오류 정책을
+문서화해야 한다.</p>
+<h3 id="증강-대입은-항상-제자리-변경인가">2.4 증강 대입은 항상 제자리
+변경인가?</h3>
+<p><code>a += b</code>는 <code>__iadd__</code>를 우선 시도한다. 지원하지
+않으면 일반 덧셈 경로로 진행한다. 반환값이 다시 왼쪽 대상에 대입된다.
+따라서 제자리 변경 여부는 자료형의 구현에 달려 있다. 공유 중인 데이터를
+예기치 않게 변경하면 연구 결과가 달라질 수 있다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">a</span>
+<span class="n">a</span> <span class="o">+=</span> <span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">b</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="ow">and</span> <span class="n">a</span> <span class="ow">is</span> <span class="n">b</span>
+<span class="n">x</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span>
+<span class="n">x</span> <span class="o">+=</span> <span class="p">(</span><span class="mi">3</span><span class="p">,)</span>
+<span class="k">assert</span> <span class="n">y</span> <span class="o">==</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="ow">and</span> <span class="n">x</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">y</span></code></pre>
+<h2 id="ii02-s03">3. 객체의 표현, 진릿값과 수치 변환</h2>
+<h3 id="표현은-실험-디버깅의-인터페이스다">3.1 표현은 실험 디버깅의
+인터페이스다</h3>
+<p>연구 데이터 객체를 출력했을 때 메모리 주소만 보인다면 여러 실험
+시료를 구분하기 어렵다. 개발자용 표현에는 식별자와 주요 설정을 담고,
+사람에게 보여주는 표현에는 단위와 읽기 좋은 형식을 담을 수 있다. 거대한
+배열의 모든 원소나 개인정보를 표현에 포함하는 것은 피한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>계약</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>__repr__(self)</code></td>
+<td>개발자용 str, 가능하면 명확한 재구성 형태</td>
+</tr>
+<tr class="even">
+<td><code>__str__(self)</code></td>
+<td>사람이 읽기 좋은 str</td>
+</tr>
+<tr class="odd">
+<td><code>__format__(self, spec)</code></td>
+<td>format spec에 따른 str</td>
+</tr>
+<tr class="even">
+<td><code>__bytes__(self)</code></td>
+<td>bytes 표현</td>
+</tr>
+<tr class="odd">
+<td><code>__bool__(self)</code></td>
+<td>bool 반환</td>
+</tr>
+<tr class="even">
+<td><code>__len__(self)</code></td>
+<td>음이 아닌 정수 길이; bool의 대체 경로 가능</td>
+</tr>
+</tbody>
+</table></div>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">Reading</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">unit</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">unit</span> <span class="o">=</span> <span class="n">value</span><span class="p">,</span> <span class="n">unit</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s1">'Reading(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="si">!r}</span><span class="s1">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="si">!r}</span><span class="s1">)'</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="si">}</span><span class="s1">'</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__format__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="nb">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="n">spec</span><span class="p">)</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">unit</span><span class="si">}</span><span class="s1">'</span>
+
+<span class="n">r</span> <span class="o">=</span> <span class="n">Reading</span><span class="p">(</span><span class="mf">0.3482</span><span class="p">,</span> <span class="s1">'AU'</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">repr</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"Reading(0.3482, 'AU')"</span>
+<span class="k">assert</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">r</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">'</span> <span class="o">==</span> <span class="s1">'0.35 AU'</span></code></pre>
+<h3 id="참거짓은-데이터-존재-여부와-다르다">3.2 참·거짓은 데이터 존재
+여부와 다르다</h3>
+<p><code>bool(x)</code>는 <code>__bool__</code>을 우선 사용하고 없으면
+<code>__len__</code>을 사용한다. 둘 다 없으면 기본적으로 참이다. 과학
+계산에서 0은 유효한 측정값일 수 있고 빈 데이터는 별도의 의미를 가진다.
+다원소 NumPy 배열이나 Tensor의 진릿값을 하나의 bool로 해석하면
+모호하므로 명시적 집계 조건을 사용해야 한다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">Quality</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">accepted</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">accepted</span> <span class="o">=</span> <span class="n">accepted</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__bool__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">accepted</span>
+<span class="k">assert</span> <span class="nb">bool</span><span class="p">(</span><span class="n">Quality</span><span class="p">(</span><span class="kc">True</span><span class="p">))</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="nb">bool</span><span class="p">(</span><span class="n">Quality</span><span class="p">(</span><span class="kc">False</span><span class="p">))</span>
+<span class="n">value</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">assert</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span></code></pre>
+<h3 id="수치-변환과-인덱스-계약">3.3 수치 변환과 인덱스 계약</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>대표 사용 및 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>__int__(self)</code></td>
+<td><code>int(x)</code>; 정수 변환</td>
+</tr>
+<tr class="even">
+<td><code>__float__(self)</code></td>
+<td><code>float(x)</code>; 부동소수 변환</td>
+</tr>
+<tr class="odd">
+<td><code>__complex__(self)</code></td>
+<td><code>complex(x)</code></td>
+</tr>
+<tr class="even">
+<td><code>__index__(self)</code></td>
+<td>손실 없는 정수 의미, slice·range 등에 사용</td>
+</tr>
+<tr class="odd">
+<td><code>__round__(self, ndigits=None)</code></td>
+<td><code>round(x, ndigits)</code></td>
+</tr>
+<tr class="even">
+<td><code>__trunc__(self)</code></td>
+<td><code>math.trunc(x)</code></td>
+</tr>
+<tr class="odd">
+<td><code>__floor__(self)</code></td>
+<td><code>math.floor(x)</code></td>
+</tr>
+<tr class="even">
+<td><code>__ceil__(self)</code></td>
+<td><code>math.ceil(x)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>__int__</code>만 구현한 객체를 인덱스로 사용할 수 있는 것은
+아니다. 시료 번호처럼 본질적으로 정수인 객체에 <code>__index__</code>를
+부여한다. Python 3.13에서는 <code>int()</code>의 <code>__trunc__</code>
+위임이 폐기 예정 동작이므로 새 코드에서 의존하지 않는다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">operator</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Channel</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">=</span> <span class="n">operator</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__index__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">Channel</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">[</span><span class="s1">'red'</span><span class="p">,</span> <span class="s1">'green'</span><span class="p">,</span> <span class="s1">'blue'</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'green'</span>
+<span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">c</span><span class="p">))</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span></code></pre>
+<h2 id="ii02-s04">4. 동등성, 순서와 해시</h2>
+<h3 id="identity와-equality의-차이">4.1 Identity와 Equality의 차이</h3>
+<p>두 시료 레코드가 서로 다른 메모리 객체여도 동일한 실험과 시료 ID를
+나타낼 수 있다. <code>is</code>는 동일 객체인지 묻는다.
+<code>==</code>는 자료형이 정의한 동등성 계약에 참여한다. 연구
+시스템에서 어떤 값이 같다고 간주되어야 하는지는 기술적 문제인 동시에
+데이터 모델링 문제이다. 시료 ID가 같더라도 측정 시각이나 데이터 버전이
+다르면 같은 레코드가 아닐 수 있다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>연산</th>
+<th>특수 메서드</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&lt;</code>, <code>&lt;=</code></td>
+<td><code>__lt__</code>, <code>__le__</code></td>
+</tr>
+<tr class="even">
+<td><code>==</code>, <code>!=</code></td>
+<td><code>__eq__</code>, <code>__ne__</code></td>
+</tr>
+<tr class="odd">
+<td><code>&gt;</code>, <code>&gt;=</code></td>
+<td><code>__gt__</code>, <code>__ge__</code></td>
+</tr>
+<tr class="even">
+<td><code>hash(x)</code></td>
+<td><code>__hash__</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>비교 메서드끼리 자동으로 모든 순서 관계를 추론하지 않는다.
+<code>functools.total_ordering</code>은 일부 메서드를 보완하지만 일관된
+비교 의미는 설계자가 제공해야 한다. 비교가 배열을 반환하는 경우도
+있으므로 모든 <code>==</code> 결과가 bool이라는 가정은 잘못이다.</p>
+<h3 id="해시-계약과-불변-키">4.2 해시 계약과 불변 키</h3>
+<p>딕셔너리와 집합은 해시를 이용해 탐색 후보를 좁히고 필요하면 동등성
+비교를 수행한다. 동등한 객체는 동일한 해시를 가져야 한다. 역은 성립하지
+않는다. 충돌이 가능하기 때문이다. 객체가 키로 저장된 후 해시의 근거가
+되는 값이 바뀌면 탐색의 일관성이 깨진다. 따라서 변경 가능한 측정 배열을
+해시 키로 만들기보다 불변 식별자와 데이터 버전을 사용한다.</p>
+<figure>
+<img alt="그림 2-4. 해시와 동등성의 관계 (II02-F04)" src="../figures/II02-F04.svg"/>
+<figcaption aria-hidden="true">그림 2-4. 해시와 동등성의 관계
+(II02-F04)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SampleKey</span><span class="p">:</span>
+    <span class="n">experiment</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">sample</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">version</span><span class="p">:</span> <span class="nb">int</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">SampleKey</span><span class="p">(</span><span class="s1">'E1'</span><span class="p">,</span> <span class="s1">'S1'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">SampleKey</span><span class="p">(</span><span class="s1">'E1'</span><span class="p">,</span> <span class="s1">'S1'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">a</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">b</span> <span class="ow">and</span> <span class="n">a</span> <span class="o">==</span> <span class="n">b</span> <span class="ow">and</span> <span class="nb">hash</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="nb">hash</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+<span class="n">cache</span> <span class="o">=</span> <span class="p">{</span><span class="n">a</span><span class="p">:</span> <span class="mf">0.35</span><span class="p">}</span>
+<span class="k">assert</span> <span class="n">cache</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="o">==</span> <span class="mf">0.35</span></code></pre>
+<p><code>frozen=True</code>는 깊은 불변성을 자동 보장하지 않는다. 필드가
+list이면 여전히 내부 변경이 가능하고 생성된 해시도 실패할 수 있다.
+사용자 클래스에서 <code>__eq__</code>를 재정의하고 해시를 명시하지
+않으면 보통 <code>__hash__ = None</code>으로 설정된다. Python 해시는
+프로세스 간 안정적인 콘텐츠 체크섬이 아니다. 데이터 provenance에는
+명시적인 직렬화 규칙 및 SHA-256 같은 별도 해시를 사용한다.</p>
+<h3 id="근사-동등성은-왜-키-계약에-부적절한가">4.3 근사 동등성은 왜 키
+계약에 부적절한가?</h3>
+<p>측정 오차를 고려한 비교와 객체 동일성은 구별해야 한다. 절대 허용오차
+0.1에서 0.00과 0.09, 0.09와 0.18은 각각 가깝지만 0.00과 0.18은 가깝지
+않다. 이런 비추이적 관계는 집합의 동등성 계약으로 사용하기 어렵다. 수치
+비교는 <code>math.isclose()</code> 또는 배열용 비교 함수로 별도로
+제공하고 정확한 키 비교와 분리한다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="mf">0.00</span><span class="p">,</span> <span class="mf">0.09</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="mf">0.09</span><span class="p">,</span> <span class="mf">0.18</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="mf">0.00</span><span class="p">,</span> <span class="mf">0.18</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span></code></pre>
+<h2 id="ii02-s05">5. 속성 접근과 Descriptor</h2>
+<h3 id="속성은-단순히-딕셔너리의-값인가">5.1 속성은 단순히 딕셔너리의
+값인가?</h3>
+<p><code>sample.volume</code>은 저장된 값을 읽는 것처럼 보이지만 계산된
+값, 검증된 값 또는 외부 자원에 대한 접근일 수 있다. 클래스 속성이 속성
+접근 프로토콜을 구현하는 객체라면 Python은 그 객체를 통해 조회와 대입을
+관리할 수 있다. 이 객체를 Descriptor라 한다. 일반 함수가 바인딩된
+메서드로 변환되는 것도 이 메커니즘과 관련된다.</p>
+<p>일반적인 인스턴스 읽기에서 먼저 클래스 MRO를 따라 이름에 해당하는 첫
+클래스 속성을 찾는다. 그 속성이 읽기를 지원하는 data descriptor이면
+인스턴스 딕셔너리보다 우선한다. 다음에는 인스턴스 딕셔너리, non-data
+descriptor 또는 일반 클래스 속성이 고려된다. 일반 접근이
+<code>AttributeError</code>로 실패하면 <code>__getattr__</code>이
+정의되어 있을 경우 호출된다. 재정의된 <code>__getattribute__</code>는 이
+경로를 바꿀 수 있다. 슬롯만 있는 인스턴스에는 딕셔너리가 없을 수
+있다.</p>
+<figure>
+<img alt="그림 2-5. 기본 인스턴스 속성 조회의 우선순위 (II02-F05)" src="../figures/II02-F05.svg"/>
+<figcaption aria-hidden="true">그림 2-5. 기본 인스턴스 속성 조회의
+우선순위 (II02-F05)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="descriptor의-정확한-접점">5.2 Descriptor의 정확한 접점</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>메서드</th>
+<th>의미 및 반환</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>__get__(self, obj, owner=None)</code></td>
+<td>읽기; 클래스 접근이면 일반적으로 obj가 None</td>
+</tr>
+<tr class="even">
+<td><code>__set__(self, obj, value)</code></td>
+<td>대입 처리</td>
+</tr>
+<tr class="odd">
+<td><code>__delete__(self, obj)</code></td>
+<td>삭제 처리</td>
+</tr>
+<tr class="even">
+<td><code>__set_name__(self, owner, name)</code></td>
+<td>클래스 생성 시 이름 통지</td>
+</tr>
+<tr class="odd">
+<td><code>__getattribute__(self, name)</code></td>
+<td>기본 속성 접근 전체를 가로챔</td>
+</tr>
+<tr class="even">
+<td><code>__getattr__(self, name)</code></td>
+<td>일반 속성 접근 실패 후 호출</td>
+</tr>
+<tr class="odd">
+<td><code>__setattr__(self, name, value)</code></td>
+<td>속성 대입</td>
+</tr>
+<tr class="even">
+<td><code>__delattr__(self, name)</code></td>
+<td>속성 삭제</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>__set__</code> 또는 <code>__delete__</code>를 제공하는
+Descriptor는 data descriptor로 분류된다. 읽기만 제공하는 일반 함수 같은
+Descriptor는 non-data descriptor이다. 읽기 전용 <code>property</code>도
+data descriptor이며 대입을 거부할 수 있다. <code>__set_name__</code>은
+Descriptor 여부와 별개로 작동하는 클래스 생성 훅이다. 클래스 생성 이후
+속성을 동적으로 추가하면 자동 호출되지 않는다.</p>
+<h3 id="측정값-검증을-재사용하기">5.3 측정값 검증을 재사용하기</h3>
+<p>여러 장비 설정에서 음수, 무한대, NaN을 거부해야 한다고 가정하자. 각
+클래스마다 동일한 setter를 반복 작성하는 대신 검증 정책을 Descriptor로
+분리한다. 클래스 수준에서는 검증기 객체가 공유되지만 실제 데이터는 각
+인스턴스에 보관한다. 검증기 자체에 측정값을 저장하면 모든 인스턴스가
+값을 공유하는 버그가 생긴다.</p>
+<figure>
+<img alt="그림 2-6. 공유되는 Descriptor와 인스턴스별 측정값 저장 (II02-F06)" src="../figures/II02-F06.svg"/>
+<figcaption aria-hidden="true">그림 2-6. 공유되는 Descriptor와
+인스턴스별 측정값 저장 (II02-F06)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Positive</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__set_name__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">owner</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">key</span> <span class="o">=</span> <span class="s1">'_'</span> <span class="o">+</span> <span class="n">name</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__get__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obj</span><span class="p">,</span> <span class="n">owner</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">obj</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">obj</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">]</span>
+        <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__set__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obj</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">'numeric measurement required'</span><span class="p">)</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'finite positive value required'</span><span class="p">)</span>
+        <span class="n">obj</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Assay</span><span class="p">:</span>
+    <span class="n">volume</span> <span class="o">=</span> <span class="n">Positive</span><span class="p">()</span>
+    <span class="n">duration</span> <span class="o">=</span> <span class="n">Positive</span><span class="p">()</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">volume</span><span class="p">,</span> <span class="n">duration</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">volume</span> <span class="o">=</span> <span class="n">volume</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">duration</span>
+
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">Assay</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">Assay</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">a</span><span class="o">.</span><span class="n">volume</span> <span class="o">==</span> <span class="mi">5</span> <span class="ow">and</span> <span class="n">b</span><span class="o">.</span><span class="n">volume</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="c1"># 인스턴스 딕셔너리의 동일 이름보다 data descriptor 우선</span>
+<span class="n">a</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s1">'volume'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">999</span>
+<span class="k">assert</span> <span class="n">a</span><span class="o">.</span><span class="n">volume</span> <span class="o">==</span> <span class="mi">5</span>
+<span class="k">for</span> <span class="n">bad</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">a</span><span class="o">.</span><span class="n">volume</span> <span class="o">=</span> <span class="n">bad</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">pass</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'invalid value accepted'</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">a</span><span class="o">.</span><span class="n">volume</span> <span class="o">==</span> <span class="mi">5</span></code></pre>
+<p>이 예제는 양수인 실험 설정을 위한 정책이다. 모든 과학 데이터가
+양수여야 한다는 의미는 아니다. 검출 한계 이하나 배경 보정 후 음수가
+발생할 수 있는 데이터에는 별도의 정책을 적용한다. 또한 이 검증기는
+<code>__dict__</code>에 의존하며 딕셔너리가 없는 슬롯 클래스에서는 저장
+전략을 변경해야 한다. 한 Descriptor 인스턴스를 여러 이름에 재사용하면
+<code>self.key</code>가 마지막 이름으로 덮일 수 있으므로 각 속성에 별도
+인스턴스를 생성한다.</p>
+<h3 id="non-data-descriptor와-메서드-바인딩">5.4 Non-data descriptor와
+메서드 바인딩</h3>
+<p>사용자 정의 함수는 <code>__get__</code>을 통해 인스턴스 접근 시
+바인딩된 메서드를 제공한다. 메서드 객체는 호출 대상과 원래 함수를
+연결한다. 인스턴스마다 함수 코드를 복제할 필요가 없다. 반면 non-data
+descriptor는 인스턴스 속성으로 가릴 수 있다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">Reading</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">scaled</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">value</span> <span class="o">*</span> <span class="mi">2</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">Reading</span><span class="p">()</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">scaled</span>
+<span class="k">assert</span> <span class="n">m</span><span class="o">.</span><span class="vm">__self__</span> <span class="ow">is</span> <span class="n">r</span>
+<span class="k">assert</span> <span class="n">m</span><span class="o">.</span><span class="vm">__func__</span> <span class="ow">is</span> <span class="n">Reading</span><span class="o">.</span><span class="n">scaled</span>
+<span class="k">assert</span> <span class="n">m</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="n">Reading</span><span class="o">.</span><span class="n">scaled</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">r</span><span class="o">.</span><span class="n">scaled</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="k">assert</span> <span class="n">r</span><span class="o">.</span><span class="n">scaled</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">4</span>
+<span class="k">assert</span> <span class="n">m</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span></code></pre>
+<h3 id="동적-속성-접근과-재귀-방지">5.5 동적 속성 접근과 재귀 방지</h3>
+<p><code>__getattribute__</code>에서 <code>self.name</code>을 호출하면
+같은 메서드가 다시 실행될 수 있다. 기반 구현을 사용한다.
+<code>__getattr__</code>은 없는 속성을 동적으로 제공할 때만 사용하고,
+존재하지 않는 이름에는 <code>AttributeError</code>를 발생시킨다. 모든
+이름에 None을 반환하면 <code>hasattr</code> 및 오류 진단이 왜곡된다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">Calibration</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">factor</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getattribute__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">object</span><span class="o">.</span><span class="fm">__getattribute__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s1">'unit'</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s1">'AU'</span>
+        <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">Calibration</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">c</span><span class="o">.</span><span class="n">factor</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">c</span><span class="o">.</span><span class="n">unit</span> <span class="o">==</span> <span class="s1">'AU'</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="s1">'unknown'</span><span class="p">)</span></code></pre>
+<h2 id="ii02-s06">6. 컨테이너와 반복 프로토콜</h2>
+<h3 id="sequence-mapping-iterable-iterator">6.1 Sequence, Mapping,
+Iterable, Iterator</h3>
+<p>데이터에 접근하는 방법과 데이터를 저장하는 방법은 다르다. Sequence는
+순서와 위치 기반 접근을 제공한다. Mapping은 키 기반 접근을 제공한다.
+Iterable은 반복자를 제공하고 Iterator는 반복 상태를 유지한다. 하나의
+객체가 여러 계약을 만족할 수도 있다. Dataset과 DataLoader를 이해하려면
+이 구분이 중요하다. PyTorch의 map-style Dataset은 인덱스 또는 키 접근을
+중심으로 하고 IterableDataset은 반복 흐름을 중심으로 한다.</p>
+<figure>
+<img alt="그림 2-7. 반복 가능 객체와 반복자의 수명 및 상태 (II02-F07)" src="../figures/II02-F07.svg"/>
+<figcaption aria-hidden="true">그림 2-7. 반복 가능 객체와 반복자의 수명
+및 상태 (II02-F07)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>메서드</th>
+<th>계약</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>__getitem__(self, key)</code></td>
+<td>Sequence 위치 또는 Mapping 키 조회</td>
+</tr>
+<tr class="even">
+<td><code>__setitem__(self, key, value)</code></td>
+<td>변경 가능한 컨테이너의 대입</td>
+</tr>
+<tr class="odd">
+<td><code>__delitem__(self, key)</code></td>
+<td>항목 삭제</td>
+</tr>
+<tr class="even">
+<td><code>__len__(self)</code></td>
+<td>길이</td>
+</tr>
+<tr class="odd">
+<td><code>__contains__(self, item)</code></td>
+<td>포함 여부</td>
+</tr>
+<tr class="even">
+<td><code>__iter__(self)</code></td>
+<td>iterator 반환</td>
+</tr>
+<tr class="odd">
+<td><code>__next__(self)</code></td>
+<td>다음 값 또는 StopIteration</td>
+</tr>
+<tr class="even">
+<td><code>__reversed__(self)</code></td>
+<td>역방향 iterator</td>
+</tr>
+<tr class="odd">
+<td><code>__missing__(self, key)</code></td>
+<td>dict 하위 클래스의 미존재 키 조회 훅</td>
+</tr>
+<tr class="even">
+<td><code>__length_hint__(self)</code></td>
+<td>길이 추정값; 정확한 길이 계약 아님</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>in</code>은 <code>__contains__</code>가 없으면 반복 등의 대체
+경로를 사용할 수 있다. Sequence의 잘못된 위치는 <code>IndexError</code>,
+Mapping의 잘못된 키는 <code>KeyError</code>가 일반적이다.
+<code>dict.__missing__</code>은 <code>d[key]</code>의 경로이며
+<code>get()</code> 등의 일반적인 조회를 동일하게 바꾸지는 않는다.</p>
+<h3 id="재사용-가능한-측정-시리즈와-일회성-스트림">6.2 재사용 가능한
+측정 시리즈와 일회성 스트림</h3>
+<p>동일한 데이터셋으로 여러 epoch 학습하려면 매번 독립적인 반복을 시작할
+수 있어야 한다. 단순한 Iterator를 저장한 뒤 반복하면 첫 epoch 이후
+데이터가 소진될 수 있다. Iterable 객체는 <code>iter()</code> 호출마다 새
+Iterator를 만들 수 있다. 파일 스트림이나 라이브 장비처럼 본질적으로
+일회성인 데이터도 있으므로 재반복 가능성은 API에 명시한다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Series</span><span class="p">(</span><span class="n">Sequence</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_values</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_values</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_values</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+
+<span class="n">s</span> <span class="o">=</span> <span class="n">Series</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">s</span><span class="p">),</span> <span class="nb">iter</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">next</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="nb">next</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span></code></pre>
+<p><code>Sequence</code> ABC가 제공하는 일부 편의 메서드는 기본 연산을
+반복 호출하여 구현된다. 인덱스 조회가 비싼 자료구조에서는 기본 반복
+구현이 비효율적일 수 있다. 이때 명시적 <code>__iter__</code>를 제공한다.
+시간 복잡도와 I/O 비용은 메서드 이름만으로 추론할 수 없다.</p>
+<h2 id="ii02-s07">7. Callable과 Context Manager</h2>
+<h3 id="호출-가능한-모델">7.1 호출 가능한 모델</h3>
+<p><code>__call__</code>은 객체를 함수처럼 사용할 수 있게 한다. 상태가
+필요한 보정 모델에 유용하다. <code>callable(obj)</code>가 참이라고 해서
+모든 입력에 대해 호출이 성공하는 것은 아니다. 호출 인자와 출력 계약도
+확인해야 한다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">LinearModel</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">bias</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">weight</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">bias</span> <span class="o">=</span> <span class="n">weight</span><span class="p">,</span> <span class="n">bias</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">weight</span> <span class="o">*</span> <span class="n">x</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">bias</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">LinearModel</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">callable</span><span class="p">(</span><span class="n">model</span><span class="p">)</span> <span class="ow">and</span> <span class="n">model</span><span class="p">(</span><span class="mf">3.0</span><span class="p">)</span> <span class="o">==</span> <span class="mf">6.5</span></code></pre>
+<figure>
+<img alt="그림 2-8. 객체 상태를 유지하는 Callable Model (II02-F08)" src="../figures/II02-F08.svg"/>
+<figcaption aria-hidden="true">그림 2-8. 객체 상태를 유지하는 Callable
+Model (II02-F08)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="자원-수명과-with">7.2 자원 수명과 with</h3>
+<p>파일, 장비 연결, 잠금 및 프레임워크 실행 모드 등은 일정 구간 동안만
+유지되어야 한다. <code>with</code>는 문맥에 진입한 뒤 정상 종료 또는
+예외 발생 시 종료 메서드를 호출한다. <code>__enter__</code>가 실패하면
+그 문맥의 <code>__exit__</code>은 호출되지 않는다. 진입 과정에서 일부
+자원을 획득했다면 진입 구현이 실패 시 정리해야 한다.
+<code>__exit__</code>의 참 반환은 본문의 예외를 억제하므로 의도하지 않은
+오류 은폐를 피한다.</p>
+<figure>
+<img alt="그림 2-9. Context Manager의 정상·예외 종료 경로 (II02-F09)" src="../figures/II02-F09.svg"/>
+<figcaption aria-hidden="true">그림 2-9. Context Manager의 정상·예외
+종료 경로 (II02-F09)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>계약</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>__call__(self, ...)</code></td>
+<td>호출 결과 반환</td>
+</tr>
+<tr class="even">
+<td><code>__enter__(self)</code></td>
+<td>with-as 대상에 대입되는 값 반환</td>
+</tr>
+<tr class="odd">
+<td><code>__exit__(self, exc_type, exc_value, traceback)</code></td>
+<td>정리; 참이면 전달된 예외 억제</td>
+</tr>
+<tr class="even">
+<td><code>__await__(self)</code></td>
+<td>await에 사용할 iterator</td>
+</tr>
+<tr class="odd">
+<td><code>__aiter__(self)</code></td>
+<td>async iterator 반환</td>
+</tr>
+<tr class="even">
+<td><code>__anext__(self)</code></td>
+<td>awaitable 반환; 종료는 StopAsyncIteration</td>
+</tr>
+<tr class="odd">
+<td><code>__aenter__(self)</code>,
+<code>__aexit__(self, exc_type, exc_value, traceback)</code></td>
+<td>async with에서 await할 결과</td>
+</tr>
+</tbody>
+</table></div>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">Session</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">active</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">active</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">return</span> <span class="bp">self</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc_type</span><span class="p">,</span> <span class="n">exc_value</span><span class="p">,</span> <span class="n">traceback</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">active</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="kc">False</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">Session</span><span class="p">()</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">s</span> <span class="k">as</span> <span class="n">resource</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">resource</span><span class="o">.</span><span class="n">active</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'measurement failed'</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="n">s</span><span class="o">.</span><span class="n">active</span></code></pre>
+<p>문맥 관리의 상세 구현은 II.05, 비동기 실행의 스케줄링은 III.08에서
+다룬다. Context Manager는 객체의 <code>__del__</code> 호출 시점에
+의존하는 정리 방식보다 명확한 자원 경계를 제공한다.</p>
+<h2 id="ii02-s08">8. 상속 탐색 순서와 클래스 생성</h2>
+<h3 id="mro와-협력적-super">8.1 MRO와 협력적 super</h3>
+<p>상속 관계에서 같은 이름을 가진 메서드가 여러 클래스에 있을 수 있다.
+Python은 C3 선형화를 통해 MRO를 정한다. 기반 클래스의 선언 순서와 기존
+상속 관계의 일관성을 유지하면서 각 클래스를 한 번씩 배치한다.
+<code>super()</code>는 단순히 부모 클래스 하나를 지칭하는 것이 아니라
+현재 클래스 이후의 MRO 탐색을 수행하는 프록시이다.</p>
+<figure>
+<img alt="그림 2-10. Diamond 상속과 MRO (II02-F10)" src="../figures/II02-F10.svg"/>
+<figcaption aria-hidden="true">그림 2-10. Diamond 상속과 MRO
+(II02-F10)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">A</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="k">return</span> <span class="p">[</span><span class="s1">'A'</span><span class="p">]</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">B</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="k">return</span> <span class="p">[</span><span class="s1">'B'</span><span class="p">]</span> <span class="o">+</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">C</span><span class="p">(</span><span class="n">A</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="k">return</span> <span class="p">[</span><span class="s1">'C'</span><span class="p">]</span> <span class="o">+</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">D</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">C</span><span class="p">):</span>
+    <span class="k">pass</span>
+<span class="k">assert</span> <span class="n">D</span><span class="p">()</span><span class="o">.</span><span class="n">run</span><span class="p">()</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'B'</span><span class="p">,</span> <span class="s1">'C'</span><span class="p">,</span> <span class="s1">'A'</span><span class="p">]</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">D</span><span class="o">.</span><span class="vm">__mro__</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'D'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">,</span> <span class="s1">'C'</span><span class="p">,</span> <span class="s1">'A'</span><span class="p">,</span> <span class="s1">'object'</span><span class="p">]</span></code></pre>
+<p>C3 병합에서는 각 후보 목록의 첫 원소 중 다른 목록의 꼬리에 등장하지
+않는 원소를 선택한다. 선택 가능한 원소가 없다면 일관된 순서를 구성할 수
+없다. 예를 들어 동일한 두 기반 클래스를 서로 반대 순서로 상속한 두
+클래스를 다시 함께 상속하면 충돌할 수 있다. Mixin은 좁은 기능에
+집중하고, 협력적 호출 시 전달하는 인자 및 종료점을 통일한다. 다중 상속을
+피하고 합성으로 표현하는 편이 더 단순한 경우도 많다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">X</span><span class="p">:</span> <span class="k">pass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Y</span><span class="p">:</span> <span class="k">pass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">P</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">Y</span><span class="p">):</span> <span class="k">pass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Q</span><span class="p">(</span><span class="n">Y</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span> <span class="k">pass</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">class</span><span class="w"> </span><span class="nc">R</span><span class="p">(</span><span class="n">P</span><span class="p">,</span> <span class="n">Q</span><span class="p">):</span> <span class="k">pass</span>
+<span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+    <span class="k">pass</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'inconsistent MRO accepted'</span><span class="p">)</span></code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>C.__mro__</code></td>
+<td>실제 탐색 순서 튜플</td>
+</tr>
+<tr class="even">
+<td><code>C.mro()</code></td>
+<td>MRO 계산 결과 리스트</td>
+</tr>
+<tr class="odd">
+<td><code>super()</code></td>
+<td>일반 메서드에서 암시적 클래스 및 첫 인자 이용</td>
+</tr>
+<tr class="even">
+<td><code>super(type, object_or_type)</code></td>
+<td>명시적 탐색 시작점</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="클래스도-객체이다">8.2 클래스도 객체이다</h3>
+<p>인스턴스 생성과 클래스 생성은 다른 단계다. <code>class Model:</code>
+문을 실행하면 클래스 몸체가 이름 공간에서 실행되고, 메타클래스가 그 이름
+공간을 이용해 클래스 객체를 만든다. 보통 메타클래스는
+<code>type</code>이다. 이후 <code>Model(...)</code>을 호출하면
+메타클래스의 호출 메커니즘을 거쳐 인스턴스 생성 및 초기화가 이루어진다.
+기본 경로에서 <code>__new__</code>가 해당 클래스의 인스턴스를 반환할 때
+<code>__init__</code>이 호출된다.</p>
+<figure>
+<img alt="그림 2-11. 클래스 정의와 인스턴스 생성의 구분 (II02-F11)" src="../figures/II02-F11.svg"/>
+<figcaption aria-hidden="true">그림 2-11. 클래스 정의와 인스턴스 생성의
+구분 (II02-F11)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>type(obj)</code></td>
+<td>객체의 타입 조회</td>
+</tr>
+<tr class="even">
+<td><code>type(name, bases, namespace)</code></td>
+<td>동적 클래스 생성</td>
+</tr>
+<tr class="odd">
+<td><code>__new__(cls, ...)</code></td>
+<td>객체 생성, 객체 반환</td>
+</tr>
+<tr class="even">
+<td><code>__init__(self, ...)</code></td>
+<td>초기화, None 반환</td>
+</tr>
+<tr class="odd">
+<td><code>__prepare__(name, bases, **kwargs)</code></td>
+<td>메타클래스의 이름 공간 준비</td>
+</tr>
+<tr class="even">
+<td><code>__init_subclass__(cls, **kwargs)</code></td>
+<td>하위 클래스 생성 훅</td>
+</tr>
+<tr class="odd">
+<td><code>__class_getitem__(cls, item)</code></td>
+<td>클래스 구독 표현의 접점, 메타클래스 우선 가능</td>
+</tr>
+<tr class="even">
+<td><code>__mro_entries__(self, bases)</code></td>
+<td>비타입 기반 표현을 실제 기반 클래스 튜플로 해석</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="클래스-등록-메타클래스-이전에-간단한-훅을-고려한다">8.3 클래스
+등록: 메타클래스 이전에 간단한 훅을 고려한다</h3>
+<p>분석 모델의 구현들을 자동 등록하려면 반드시 메타클래스가 필요한 것은
+아니다. <code>__init_subclass__</code>는 새 하위 클래스가 정의될 때
+간단한 검증과 등록을 수행하기 좋다. 모듈 import 시점에 클래스 정의가
+실행된다는 사실도 고려한다. 전역 Registry의 키 충돌 및 테스트 간 상태
+격리를 명시해야 한다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">Analyzer</span><span class="p">:</span>
+    <span class="n">registry</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__init_subclass__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__init_subclass__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">Analyzer</span><span class="o">.</span><span class="n">registry</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'duplicate analyzer'</span><span class="p">)</span>
+        <span class="n">Analyzer</span><span class="o">.</span><span class="n">registry</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ImageAnalyzer</span><span class="p">(</span><span class="n">Analyzer</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="s1">'image'</span><span class="p">):</span>
+    <span class="k">pass</span>
+<span class="k">assert</span> <span class="n">Analyzer</span><span class="o">.</span><span class="n">registry</span><span class="p">[</span><span class="s1">'image'</span><span class="p">]</span> <span class="ow">is</span> <span class="n">ImageAnalyzer</span></code></pre>
+<h3 id="메타클래스를-직접-구현하는-경우">8.4 메타클래스를 직접 구현하는
+경우</h3>
+<p>메타클래스는 클래스 생성 전후에 관여해야 할 때 선택한다. 다음 예제는
+분석 클래스가 스키마 버전을 명시하도록 하는 단순한 정책이다. 일반 연구
+코드에서 이 정도의 검증이라면 <code>__init_subclass__</code>도 가능하다.
+여러 기반 클래스의 메타클래스 사이에 호환성이 없으면 클래스 생성이
+실패한다. 메타클래스는 강력하지만 과용하면 읽기와 디버깅이
+어려워진다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">SchemaMeta</span><span class="p">(</span><span class="nb">type</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="n">mcls</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">namespace</span><span class="p">):</span>
+        <span class="k">if</span> <span class="s1">'schema_version'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">namespace</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">'schema_version must be declared'</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="n">mcls</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">namespace</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Result</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">SchemaMeta</span><span class="p">):</span>
+    <span class="n">schema_version</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="k">assert</span> <span class="nb">type</span><span class="p">(</span><span class="n">Result</span><span class="p">)</span> <span class="ow">is</span> <span class="n">SchemaMeta</span>
+<span class="k">assert</span> <span class="n">Result</span><span class="p">()</span><span class="o">.</span><span class="n">schema_version</span> <span class="o">==</span> <span class="mi">1</span></code></pre>
+<h2 id="ii02-s09">9. Duck typing, ABC와 정적 Protocol</h2>
+<h3 id="인터페이스를-상속과-분리하기">9.1 인터페이스를 상속과
+분리하기</h3>
+<p>분석 함수가 모델의 구체적 클래스가 아니라 <code>predict(x)</code>의
+동작에 의존하면 서로 다른 알고리즘을 바꾸어 사용할 수 있다. Duck
+typing은 필요한 동작이 가능한 객체를 받아들인다. ABC는 명시적인 추상
+계약과 공통 구현을 제공하며, typing.Protocol은 구조적 타입 관계를 정적
+검사 도구에 표현한다. 세 접근은 배타적인 선택이 아니다.</p>
+<figure>
+<img alt="그림 2-12. 동일 분석 인터페이스를 구현하는 서로 다른 모델 (II02-F12)" src="../figures/II02-F12.svg"/>
+<figcaption aria-hidden="true">그림 2-12. 동일 분석 인터페이스를
+구현하는 서로 다른 모델 (II02-F12)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F12.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>접근</th>
+<th>검사 시점과 제약</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Duck typing</td>
+<td>실행 시 실제 호출; 별도 상속 요구 없음</td>
+</tr>
+<tr class="even">
+<td><code>abc.ABC</code>, <code>abstractmethod</code></td>
+<td>추상 메서드 미구현 클래스 인스턴스화 방지</td>
+</tr>
+<tr class="odd">
+<td><code>ABCMeta.register(subclass)</code></td>
+<td>가상 하위 클래스 관계; 메서드를 주입하지 않음</td>
+</tr>
+<tr class="even">
+<td><code>collections.abc.Iterable</code></td>
+<td>일부 반복 계약의 런타임 확인; 모든 반복 가능 객체를 포착하지
+못함</td>
+</tr>
+<tr class="odd">
+<td><code>typing.Protocol</code></td>
+<td>구조적 정적 타입 계약 표현</td>
+</tr>
+<tr class="even">
+<td><code>runtime_checkable</code></td>
+<td>제한적인 런타임 속성 검사; 시그니처·의미 검증 아님</td>
+</tr>
+</tbody>
+</table></div>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">runtime_checkable</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+        <span class="o">...</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Linear</span><span class="p">(</span><span class="n">Model</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span> <span class="k">return</span> <span class="mi">2</span><span class="o">*</span><span class="n">x</span>
+<span class="nd">@runtime_checkable</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Predictor</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span> <span class="o">...</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Constant</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span> <span class="k">return</span> <span class="mf">3.0</span>
+<span class="k">assert</span> <span class="n">Linear</span><span class="p">()</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span>
+<span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">Constant</span><span class="p">(),</span> <span class="n">Predictor</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">Model</span><span class="p">()</span>
+<span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+    <span class="k">pass</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'abstract model instantiated'</span><span class="p">)</span></code></pre>
+<p>정적 타입 검사는 데이터의 단위, Tensor shape, 확률 범위 및 실제
+예측의 정확성을 자동 검증하지 않는다. 이런 계약은 별도의 검증 코드와
+테스트로 보완한다. typing의 Generic, variance 등은 II.07의 상세
+영역이다.</p>
+<h2 id="ii02-s10">10. 배열과 Tensor: Python 계약에서 프레임워크
+계약으로</h2>
+<h3 id="하나의-배열-표현-여러-실행-층">10.1 하나의 배열 표현, 여러 실행
+층</h3>
+<p>Python의 연산자 문법은 계산 요청을 객체에 전달한다. ndarray와
+Tensor는 이 요청을 배열 연산으로 해석하고 자체 디스패치, 자료형 및 장치
+처리 등을 수행한다. Python의 Data Model 자체가 GPU 병렬 계산이나 자동
+미분을 제공하는 것은 아니다. NumPy는 배열 중심 수치 연산을, PyTorch는
+Tensor 연산 및 자동 미분을, JAX는 변환 가능한 함수와 배열 계산을
+제공한다. 내부 실행 체계는 서로 다르다.</p>
+<figure>
+<img alt="그림 2-13. Python 언어 계약과 과학 계산 프레임워크의 층 (II02-F13)" src="../figures/II02-F13.svg"/>
+<figcaption aria-hidden="true">그림 2-13. Python 언어 계약과 과학 계산
+프레임워크의 층 (II02-F13)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F13.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="numpy의-배열-변환과-디스패치">10.2 NumPy의 배열 변환과
+디스패치</h3>
+<p>배열 변환과 연산 가로채기는 구분한다. <code>__array__</code>는
+ndarray로 변환할 수 있도록 하는 접점이고, <code>__array_ufunc__</code>는
+ufunc의 디스패치에 참여한다. <code>__array_function__</code>은 지원하는
+NumPy 상위 함수의 디스패치에 참여한다. <code>__array_interface__</code>
+및 Buffer Protocol은 메모리 표현과 연관되며 같은 개념이 아니다. 단순
+변환만 구현하면 단위나 시료 메타데이터가 손실될 수 있다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>접점</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>__array__(self, dtype=None, copy=None)</code></td>
+<td>NumPy 2.x 배열 변환 계약</td>
+</tr>
+<tr class="even">
+<td><code>__array_ufunc__(self, ufunc, method, *inputs, **kwargs)</code></td>
+<td>ufunc 호출 처리</td>
+</tr>
+<tr class="odd">
+<td><code>__array_function__(self, func, types, args, kwargs)</code></td>
+<td>지원 NumPy 함수 처리</td>
+</tr>
+<tr class="even">
+<td><code>__array_interface__</code></td>
+<td>배열 메모리 기술 정보</td>
+</tr>
+<tr class="odd">
+<td><code>__buffer__(self, flags)</code></td>
+<td>Python 3.12+ Python 수준 buffer 제공</td>
+</tr>
+<tr class="even">
+<td><code>__release_buffer__(self, buffer)</code></td>
+<td>buffer 해제 알림</td>
+</tr>
+<tr class="odd">
+<td><code>__dlpack__</code>, <code>__dlpack_device__</code></td>
+<td>라이브러리 간 배열 교환 접점; 버전·장치 조건 확인</td>
+</tr>
+</tbody>
+</table></div>
+<p>다음 변환 예제는 NumPy 2.x 계약을 따른다. 복사 금지 요청을 무조건
+복사로 처리하지 않는다. <code>np.asarray()</code> 호출이 기존 메모리를
+공유하는 경우 원본에 영향을 줄 수 있다. 외부로 내보내는 배열의 변경
+가능성까지 정책으로 결정한다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Values</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__array__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="n">copy</span><span class="p">)</span>
+<span class="n">v</span> <span class="o">=</span> <span class="n">Values</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">v</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">v</span><span class="o">.</span><span class="n">data</span><span class="p">)</span></code></pre>
+<p>다음은 ufunc를 제한적으로 처리하는 개념 실험이다. 모든 ufunc, out,
+reduction을 지원하는 제품 수준 구현은 아니다. 미지원 연산은 명시적으로
+거부한다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Calibrated</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__array_ufunc__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ufunc</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="o">*</span><span class="n">inputs</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">ufunc</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">add</span> <span class="ow">or</span> <span class="n">method</span> <span class="o">!=</span> <span class="s1">'__call__'</span> <span class="ow">or</span> <span class="n">kwargs</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">NotImplemented</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">Calibrated</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">inputs</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">NotImplemented</span>
+        <span class="k">return</span> <span class="n">Calibrated</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">data</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">inputs</span><span class="p">)))</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">Calibrated</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]);</span> <span class="n">b</span> <span class="o">=</span> <span class="n">Calibrated</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">])</span></code></pre>
+<h3 id="pytorch의-tensor-module과-dataset">10.3 PyTorch의 Tensor,
+Module과 Dataset</h3>
+<p><code>Tensor.__matmul__</code> 등은 Python 표현과 Tensor 연산을
+연결한다. <code>nn.Module</code>의 호출 경로는 forward 및 등록된 훅 등의
+프레임워크 동작을 제공한다. 일반적인 사용자 모델에서는
+<code>forward</code>를 정의하고 <code>model(x)</code>로 호출한다.
+<code>__torch_function__</code>은 지원되는 PyTorch API 호출을 사용자
+객체에서 가로채는 접점이며 <code>__torch_dispatch__</code>는 더 낮은
+연산 디스패치 층과 관련된다. 모든 호출 경로가 동일하다고 가정하거나
+PyTorch 내부의 비공개 메서드에 의존하지 않는다.</p>
+<p>다음 예제에서는 사용자 Dataset의 <code>__len__</code>과
+<code>__getitem__</code>이 DataLoader를 거쳐 Tensor 배치를 만든다. 모델
+호출과 Dataset 접근이라는 서로 다른 두 계약이 학습 파이프라인에서
+연결된다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">DataLoader</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Measurements</span><span class="p">(</span><span class="n">Dataset</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mf">1.</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.</span><span class="p">]])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">y</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">weight</span><span class="o">.</span><span class="n">fill_</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">bias</span><span class="o">.</span><span class="n">fill_</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">Measurements</span><span class="p">(),</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+        <span class="k">assert</span> <span class="n">torch</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">y</span><span class="p">)</span></code></pre>
+<figure>
+<img alt="그림 2-14. Dataset에서 DataLoader와 Module로 이어지는 호출 계약 (II02-F14)" src="../figures/II02-F14.svg"/>
+<figcaption aria-hidden="true">그림 2-14. Dataset에서 DataLoader와
+Module로 이어지는 호출 계약 (II02-F14)</figcaption>
+<p class="figure-zoom"><a href="../figures/II02-F14.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="jax-함수-변환과-pytree">10.4 JAX: 함수 변환과 PyTree</h3>
+<p>JAX는 Python 객체의 상태를 무조건 추적하는 것이 아니다.
+<code>jit</code>, <code>grad</code> 등의 변환에 입력되는 구조는 JAX가
+인식할 수 있어야 한다. PyTree는 중첩 컨테이너의 구조와 leaf 값을
+분리하는 개념이다. 예컨대 딕셔너리에 모델 매개변수를 담고 순수한 계산
+함수를 구성하면 변환에 전달하기 쉽다. 사용자 클래스의 PyTree 등록과
+Python의 <code>__iter__</code> 구현은 서로 다른 계약이다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'w'</span><span class="p">:</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="mf">2.</span><span class="p">),</span> <span class="s1">'b'</span><span class="p">:</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="mf">1.</span><span class="p">)}</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">p</span><span class="p">[</span><span class="s1">'w'</span><span class="p">]</span><span class="o">*</span><span class="n">x</span> <span class="o">+</span> <span class="n">p</span><span class="p">[</span><span class="s1">'b'</span><span class="p">]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">loss</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">predict</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mf">3.</span><span class="p">)</span> <span class="o">-</span> <span class="mf">8.</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span>
+<span class="n">leaves</span><span class="p">,</span> <span class="n">structure</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">tree_util</span><span class="o">.</span><span class="n">tree_flatten</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">leaves</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="nb">float</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">tree_util</span><span class="o">.</span><span class="n">tree_unflatten</span><span class="p">(</span><span class="n">structure</span><span class="p">,</span> <span class="n">leaves</span><span class="p">)[</span><span class="s1">'w'</span><span class="p">])</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="nb">float</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">predict</span><span class="p">)(</span><span class="n">params</span><span class="p">,</span> <span class="mf">3.</span><span class="p">))</span> <span class="o">==</span> <span class="mi">7</span>
+<span class="k">assert</span> <span class="nb">float</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">loss</span><span class="p">)(</span><span class="n">params</span><span class="p">)[</span><span class="s1">'w'</span><span class="p">])</span> <span class="o">==</span> <span class="o">-</span><span class="mi">6</span></code></pre>
+<p>Python의 객체 상태와 JAX 변환의 추적 상태를 혼동하면 외부 상태 변경이
+계산에 반영되지 않거나 tracing 오류가 발생할 수 있다. 상세 PyTree 등록과
+변환 규칙은 Scientific AI Programming에서 다시 다룬다.</p>
+<h2 id="ii02-s11">11. 객체 수명, 복사 및 영속성</h2>
+<h3 id="생성과-정리의-계약">11.1 생성과 정리의 계약</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>역할과 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>__del__(self)</code></td>
+<td>객체 finalization; 호출 시점 보장 없음</td>
+</tr>
+<tr class="even">
+<td><code>__copy__(self)</code></td>
+<td>copy.copy의 사용자 정의 복사</td>
+</tr>
+<tr class="odd">
+<td><code>__deepcopy__(self, memo)</code></td>
+<td>copy.deepcopy의 사용자 정의 깊은 복사</td>
+</tr>
+<tr class="even">
+<td><code>__reduce__(self)</code></td>
+<td>pickle 재구성 정보</td>
+</tr>
+<tr class="odd">
+<td><code>__reduce_ex__(self, protocol)</code></td>
+<td>프로토콜 버전을 받는 재구성 정보</td>
+</tr>
+<tr class="even">
+<td><code>__getstate__(self)</code></td>
+<td>저장 상태</td>
+</tr>
+<tr class="odd">
+<td><code>__setstate__(self, state)</code></td>
+<td>복원 상태</td>
+</tr>
+<tr class="even">
+<td><code>__getnewargs_ex__(self)</code></td>
+<td>복원 시 __new__에 줄 위치·키워드 인자</td>
+</tr>
+<tr class="odd">
+<td><code>__slots__</code></td>
+<td>인스턴스 저장 구조에 영향을 주는 클래스 선언</td>
+</tr>
+</tbody>
+</table></div>
+<p>CPython의 참조 카운트에 의한 빠른 정리와 Python 언어 수준에서
+보장하는 객체 수명은 구분한다. 파일이나 장비의 해제는 Context Manager로
+관리한다. 복사는 새로운 객체를 만들 수 있으나 외부 파일 핸들, GPU
+리소스, 모델의 공유 파라미터 등의 복사 의미는 별도로 결정해야 한다.
+직렬화는 복사와 다른 계약이며, pickle은 신뢰할 수 없는 입력에 사용하지
+않는다. 모델 재현에는 명시적 데이터 버전, 설정 및 환경 기록이
+필요하다.</p>
+<h2 id="ii02-s12">12. 종합 설계 판단 및 학습 과제</h2>
+<h3 id="어떤-계약을-선택해야-하는가">12.1 어떤 계약을 선택해야
+하는가?</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>요구</th>
+<th>우선 고려할 기술</th>
+<th>피해야 할 설계</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>읽기 좋은 실험 결과</td>
+<td>repr, str, format</td>
+<td>대규모 데이터 전체 출력</td>
+</tr>
+<tr class="even">
+<td>안정적인 시료 키</td>
+<td>불변 식별자, eq/hash</td>
+<td>근사 동등성으로 해시 키 생성</td>
+</tr>
+<tr class="odd">
+<td>반복 학습 데이터</td>
+<td>iterable과 iterator 분리</td>
+<td>소진된 iterator를 다시 사용</td>
+</tr>
+<tr class="even">
+<td>여러 설정의 검증</td>
+<td>property 또는 descriptor</td>
+<td>공유 descriptor에 측정값 저장</td>
+</tr>
+<tr class="odd">
+<td>교체 가능한 계산 모델</td>
+<td>함수, callable, ABC/Protocol</td>
+<td>필요 없는 다중 상속</td>
+</tr>
+<tr class="even">
+<td>자동 클래스 등록</td>
+<td>명시적 등록, init_subclass</td>
+<td>단순 문제에 메타클래스 과용</td>
+</tr>
+<tr class="odd">
+<td>배열 연산</td>
+<td>기존 ndarray/Tensor 및 합성</td>
+<td>일부 프로토콜만으로 완전 호환 주장</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="학습-과제">12.2 학습 과제</h3>
+<ol type="1">
+<li>Signal의 슬라이스가 새로운 Signal을 반환하게 수정하고 측정 시간 및
+단위를 함께 보존하라. 빈 슬라이스와 음수 인덱스를 테스트하라.</li>
+<li>Gain에 다른 Gain과의 곱셈을 추가하고 반사 연산의 호출 순서를 로그로
+확인하라. 지원하지 않는 타입은 NotImplemented를 반환하도록 하라.</li>
+<li>실험 설정 Descriptor를 유한한 온도 범위 및 선택적 단위 검증으로
+확장하라. 인스턴스 간 데이터가 공유되지 않는 테스트를 작성하라.</li>
+<li>PyTorch Dataset 예제에서 시료 수를 바꾸고 마지막 배치의 shape를
+확인하라. 반복 가능한 Dataset과 일회성 Iterator의 차이를 설명하라.</li>
+<li>JAX 예제의 params에 추가 매개변수를 넣고 tree 구조와 gradient 구조가
+어떤 관계인지 관찰하라.</li>
+</ol>
+<h2 id="ii02-s13">13. Knowledge Guide</h2>
+<p>공통 기술 설명은 독립적으로 집필하였다. 참고 서적의 문장, 도판,
+사례를 복제하지 않았으며, 추가 제공된 2010–2015년 문헌은 기술 범위와
+교육 구성의 점검에 활용한다. 실제 코드의 기준은 Python 3.13 및 아래 공식
+문서이다.</p>
+<ul>
+<li><a href="https://docs.python.org/3.13/reference/datamodel.html">Python 3.13
+Data Model</a></li>
+<li><a href="https://docs.python.org/3.13/howto/descriptor.html">Python
+3.13 Descriptor Guide</a></li>
+<li><a href="https://docs.python.org/3.13/library/collections.abc.html">collections.abc</a></li>
+<li><a href="https://docs.python.org/3.13/library/abc.html">abc</a></li>
+<li><a href="https://numpy.org/doc/stable/user/basics.dispatch.html">NumPy
+custom array containers</a></li>
+<li><a href="https://docs.pytorch.org/docs/stable/notes/extending.html">PyTorch
+Extending PyTorch</a></li>
+<li><a href="https://docs.jax.dev/en/latest/pytrees.html">JAX
+PyTrees</a></li>
+<li><a href="https://realpython.com/python3-object-oriented-programming/">Real
+Python OOP</a>: 단계별 설명 접근 참고.</li>
+</ul>
+<p>관련 기술 ID: I.02 객체 모델, I.03 수치 연산, I.04 Buffer Protocol,
+I.05 Collections, II.01 OOP, II.04 Iterator/Generator, II.05
+Decorator/Context Manager, II.07 Typing, II.08 Introspection, III.04
+Serialization, VI.03 Scientific Arrays.</p>
+<h2 id="추가-검토-및-실행-실험-2026-12-09-재구성본">추가 검토 및 실행
+실험 — 2026-12-09 재구성본</h2>
+<h3 id="ii02-e-r01">클래스 생성 계약과 메타클래스</h3>
+<p>메타클래스 선택은 명시적 후보와 기반 클래스의 메타클래스 사이의
+호환성을 요구한다. 일반적인 type 기반 경로는 기반 클래스 해석,
+메타클래스 결정, __prepare__에 의한 이름 공간 준비, 클래스 몸체 실행,
+클래스 생성 및 훅 실행, 데코레이터 적용과 이름 바인딩 순이다. 단순한
+클래스 변경은 class decorator, 하위 클래스 등록은
+<strong>init_subclass</strong>, 선언 이름 전달은 __set_name__을 먼저
+고려한다. 이름 공간 자체를 제어할 때 메타클래스가 적절할 수 있다.</p>
+<p><strong>재구성 실행 예제 II02-E-R01</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">MeasurementMeta</span><span class="p">(</span><span class="nb">type</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="n">mcls</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">namespace</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">namespace</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'unit'</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s1">'unit required'</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="n">mcls</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">namespace</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">OD</span><span class="p">(</span> <span class="n">metaclass</span><span class="o">=</span><span class="n">MeasurementMeta</span><span class="p">):</span>
+    <span class="n">unit</span> <span class="o">=</span> <span class="s1">'OD'</span>
+<span class="k">assert</span> <span class="n">OD</span><span class="o">.</span><span class="n">unit</span> <span class="o">==</span> <span class="s1">'OD'</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">class</span><span class="w"> </span><span class="nc">Invalid</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">MeasurementMeta</span><span class="p">):</span>
+        <span class="k">pass</span>
+<span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'invalid class rejected'</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'invalid class accepted'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'class contract verified'</span><span class="p">)</span></code></pre>
+<p><a href="../code/II02-E-R01.py">프로그램 파일</a></p>
+<p>이번 재구성 환경의 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>invalid class rejected
+class contract verified</code></pre>
+<p>공식 문서 참고: <a href="https://docs.python.org/3.13/reference/datamodel.html#customizing-class-creation">관련
+기술 문서</a>.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="object-oriented-programming.html">← Previous: II.01 Object-Oriented Programming</a><a href="functional-programming.html">Next →: II.03 Functional Programming</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

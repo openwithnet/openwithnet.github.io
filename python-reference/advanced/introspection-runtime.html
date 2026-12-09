@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Introspection &amp; Runtime</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Intermediate &amp; Advanced Python › II.08</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#ii08-s01">1. 들어가며 — 프로그램이 자기 자신을 조사한다면?</a></li><li class="h3"><a href="#모델을-실행하는-것과-모델을-이해하는-것">1.1 모델을 실행하는
+것과 모델을 이해하는 것</a></li><li class="h3"><a href="#조사할-대상의-층">1.2 조사할 대상의 층</a></li><li class="h2"><a href="#ii08-s02">2. 객체의 종류, 이름과 속성</a></li><li class="h3"><a href="#타입-동일성-상속-관계">2.1 타입, 동일성, 상속 관계</a></li><li class="h3"><a href="#속성-조회는-실행을-일으킬-수-있다">2.2 속성 조회는 실행을 일으킬
+수 있다</a></li><li class="h2"><a href="#ii08-s03">3. inspect — 함수와 클래스의 계약 조사</a></li><li class="h3"><a href="#호출-시그니처와-인자-바인딩">3.1 호출 시그니처와 인자
+바인딩</a></li><li class="h3"><a href="#wrapper-원본-함수와-closure">3.2 Wrapper, 원본 함수와
+Closure</a></li><li class="h2"><a href="#ii08-s04">4. Code Object, Frame Object와 Bytecode</a></li><li class="h3"><a href="#소스에서-실행으로">4.1 소스에서 실행으로</a></li><li class="h3"><a href="#frame과-호출-스택">4.2 Frame과 호출 스택</a></li><li class="h2"><a href="#ii08-s05">5. sys — 실행 환경과 재현성</a></li><li class="h3"><a href="#인터프리터와-모듈-환경">5.1 인터프리터와 모듈 환경</a></li><li class="h2"><a href="#ii08-s06">6. 객체의 수명 — 참조와 Garbage Collection</a></li><li class="h3"><a href="#이름-삭제와-객체-소멸은-다르다">6.1 이름 삭제와 객체 소멸은
+다르다</a></li><li class="h3"><a href="#순환-참조">6.2 순환 참조</a></li><li class="h3"><a href="#weak-reference와-캐시">6.3 Weak Reference와 캐시</a></li><li class="h2"><a href="#ii08-s07">7. 메모리 조사 — 무엇을 측정하는가?</a></li><li class="h3"><a href="#객체-자체와-참조-그래프">7.1 객체 자체와 참조 그래프</a></li><li class="h3"><a href="#tracemalloc-할당-위치-찾기">7.2 tracemalloc — 할당 위치
+찾기</a></li><li class="h3"><a href="#numpy와-tensor의-저장-구조">7.3 NumPy와 Tensor의 저장 구조</a></li><li class="h2"><a href="#ii08-s08">8. 동적 실행과 Reflection의 경계</a></li><li class="h3"><a href="#compile-eval-exec">8.1 compile, eval, exec</a></li><li class="h2"><a href="#ii08-s09">9. CPython Runtime, GIL과 병렬 계산</a></li><li class="h3"><a href="#gil은-cpu-전체를-잠그는가">9.1 GIL은 CPU 전체를 잠그는가?</a></li><li class="h3"><a href="#python-3.13의-선택적-free-threaded-빌드">9.2 Python 3.13의
+선택적 free-threaded 빌드</a></li><li class="h2"><a href="#ii08-s10">10. 측정과 디버깅</a></li><li class="h3"><a href="#wall-time-cpu-time-profiling">10.1 Wall time, CPU time,
+Profiling</a></li><li class="h2"><a href="#ii08-s11">11. Scientific AI — 모델 객체의 내부 조사</a></li><li class="h3"><a href="#pytorch-module의-구조와-상태">11.1 PyTorch Module의 구조와
+상태</a></li><li class="h3"><a href="#hook을-이용한-실행-관찰">11.2 Hook을 이용한 실행 관찰</a></li><li class="h3"><a href="#jax의-추적과-jaxpr">11.3 JAX의 추적과 JAXPR</a></li><li class="h2"><a href="#ii08-s12">12. 종합 실습 — 연구 실행 진단 기록</a></li><li class="h3"><a href="#코드의-조사-결과를-연구-기록으로-연결하기">12.1 코드의 조사
+결과를 연구 기록으로 연결하기</a></li><li class="h3"><a href="#설계-판단과-실습-과제">12.2 설계 판단과 실습 과제</a></li><li class="h2"><a href="#ii08-s13">13. Knowledge Guide</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">II.08 · Intermediate &amp; Advanced Python · Python 3.13</div><h1 id="introspection-runtime">Introspection &amp; Runtime</h1>
+<p><strong>ID:</strong> II.08 · <strong>Python:</strong> 3.13 ·
+<strong>심화 원고:</strong> v2.0 · 2026-12-05</p>
+<p><strong>선수 지식:</strong> I.02 객체와 자료형, I.07 함수, II.01 OOP,
+II.02 Data Model, II.03 함수형 프로그래밍, II.04 Generator, II.05
+Decorator, II.06 예외, II.07 Typing.</p>
+<blockquote>
+<p><strong>연계 학습 — Part II</strong></p>
+<ul>
+<li><a href="python-data-model-protocols.html#ii02-s11">II.02 §11 — 객체 수명과 복사</a></li>
+<li><a href="iterators-generators.html#ii04-s03">II.04 §3 — Generator 상태</a></li>
+<li><a href="decorators-context-managers.html#ii05-s03">II.05 §3 — 함수 래핑</a></li>
+<li><a href="exceptions-error-handling.html#ii06-s03">II.06 §3 — Call Stack과 예외 전파</a></li>
+<li><a href="typing-data-classes.html#ii07-s11">II.07 §11 — 배열 및 Tensor 계약</a></li>
+</ul>
+</blockquote>
+<h2 id="ii08-s01">1. 들어가며 — 프로그램이 자기 자신을 조사한다면?</h2>
+<h3 id="모델을-실행하는-것과-모델을-이해하는-것">1.1 모델을 실행하는
+것과 모델을 이해하는 것</h3>
+<p>현미경 영상 분석 프로그램에 외부 연구팀의 모델을 전달받았다고 하자.
+호출 방법은 문서에 있지만 실제로 어떤 함수가 호출되는지, 어떤 파라미터가
+저장되어 있는지, 모델의 학습 모드가 무엇인지, 배열이 CPU에 있는지 GPU에
+있는지는 별도의 질문이다. 실행 중인 프로그램은 이러한 정보를 객체로부터
+조사할 수 있다. 이 능력을 introspection이라 한다. Reflection은
+일반적으로 자기 구조를 조사하는 것뿐 아니라 동적으로 접근하거나 변경하는
+능력까지 포함하는 더 넓은 표현으로 사용된다. 용어의 경계가 모든 언어에서
+동일한 것은 아니다.</p>
+<p>이 장은 조사, 변경, 실행 및 측정을 구별한다.
+<code>getattr()</code>으로 얻은 값이 단순한 저장값인지 계산된
+property인지, 메모리 크기가 객체 자체인지 전체 참조 그래프인지 구별하지
+않으면 진단 도구 자체가 새로운 오류를 일으킨다. 특히 과학 장비를 읽는
+속성을 무심코 조사하면 장비 통신이 발생할 수도 있다.</p>
+<h3 id="조사할-대상의-층">1.2 조사할 대상의 층</h3>
+<p>Python 언어의 동작 계약과 CPython의 내부 구현은 같은 것이 아니다.
+객체의 타입이나 함수 호출 계약은 언어 차원의 정보이며 Bytecode, 참조
+카운팅, GIL은 구현체와 버전에 의존한다. NumPy와 PyTorch는 그 위에 별도의
+C/C++ 커널, 메모리 할당기, 장치 실행 체계를 구축한다.</p>
+<figure>
+<img alt="그림 8-1. 실행 중 조사할 수 있는 정보의 층 (II08-F01)" src="../figures/II08-F01.svg"/>
+<figcaption aria-hidden="true">그림 8-1. 실행 중 조사할 수 있는 정보의
+층 (II08-F01)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F01</code>.</p>
+<h2 id="ii08-s02">2. 객체의 종류, 이름과 속성</h2>
+<h3 id="타입-동일성-상속-관계">2.1 타입, 동일성, 상속 관계</h3>
+<p><code>type(x)</code>는 객체의 실제 타입을 반환한다.
+<code>isinstance(x, T)</code>는 상속 및 타입의 인스턴스 검사 규칙을
+고려한다. 따라서 두 검사는 동등하지 않다. 예를 들어 bool은 int의 하위
+클래스이므로 정수 입력에 bool을 허용할지 과학적 계약에 따라 결정해야
+한다. <code>id(x)</code>는 생존 기간에 고유한 정수 식별자이며 영구적인
+시료 ID가 아니다. CPython에서는 주소에 대응하지만 다른 구현에 이를
+가정해서는 안 된다. 객체가 소멸하면 ID는 재사용될 수 있다.</p>
+<p><code>dir()</code>는 탐색에 유용한 이름 목록을 제공하지만
+<code>__dir__</code>에 의해 변경될 수 있으며 완전한 인터페이스 명세가
+아니다. <code>vars(obj)</code>는 보통 객체의 <code>__dict__</code>를
+반환한다. 이는 복사본이 아닐 수 있으므로 수정하면 객체가 바뀔 수 있다.
+<code>slots</code>를 사용하는 객체에는 인스턴스 딕셔너리가 없을 수
+있다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API / Syntax</th>
+<th>반환 및 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>type(obj)</code></td>
+<td>실제 타입 객체</td>
+</tr>
+<tr class="even">
+<td><code>isinstance(obj, classinfo)</code></td>
+<td>상속 등을 포함한 인스턴스 검사</td>
+</tr>
+<tr class="odd">
+<td><code>issubclass(cls, classinfo)</code></td>
+<td>클래스 관계 검사</td>
+</tr>
+<tr class="even">
+<td><code>id(obj)</code></td>
+<td>객체 생존 기간의 식별자</td>
+</tr>
+<tr class="odd">
+<td><code>dir([obj])</code></td>
+<td>탐색용 이름 목록</td>
+</tr>
+<tr class="even">
+<td><code>vars([obj])</code></td>
+<td>namespace 또는 지역 이름 매핑; 객체에 dict가 없으면 TypeError</td>
+</tr>
+<tr class="odd">
+<td><code>callable(obj)</code></td>
+<td>호출 가능성; 실제 호출 성공은 보장하지 않음</td>
+</tr>
+<tr class="even">
+<td><code>help(obj)</code></td>
+<td>문서 및 인터페이스 탐색</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>실행 예제 II08-E01 — 실제 타입과 상속 관계의
+차이</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">Measurement</span><span class="p">(</span><span class="nb">float</span><span class="p">):</span> <span class="k">pass</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">Measurement</span><span class="p">(</span><span class="mf">0.35</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">type</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="ow">is</span> <span class="n">Measurement</span>
+<span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">type</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="nb">id</span><span class="p">(</span><span class="n">x</span><span class="p">))</span></code></pre>
+<p><strong>실행 예제 II08-E02 — 객체 namespace를 직접
+조사한다</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">Sample</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="mf">0.35</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">Sample</span><span class="p">()</span>
+<span class="k">assert</span> <span class="nb">vars</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="ow">is</span> <span class="n">s</span><span class="o">.</span><span class="vm">__dict__</span>
+<span class="k">assert</span> <span class="s1">'value'</span> <span class="ow">in</span> <span class="nb">dir</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Compact</span><span class="p">:</span>
+    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'value'</span><span class="p">,)</span>
+<span class="k">try</span><span class="p">:</span> <span class="nb">vars</span><span class="p">(</span><span class="n">Compact</span><span class="p">())</span>
+<span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'no instance dictionary'</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">AssertionError</span></code></pre>
+<h3 id="속성-조회는-실행을-일으킬-수-있다">2.2 속성 조회는 실행을 일으킬
+수 있다</h3>
+<p><code>getattr(obj, name)</code>는 점 표기와 같은 동적 조회를
+수행한다. property getter, descriptor, 사용자 정의
+<code>__getattribute__</code>, <code>__getattr__</code>가 실행될 수
+있다. <code>hasattr()</code>도 값을 조회하고 AttributeError를 잡으므로
+부수 효과가 없다고 가정할 수 없다. 속성 내부에서 발생한 AttributeError가
+단순히 속성이 없는 것으로 해석될 수도 있다.
+<code>inspect.getattr_static</code>은 동적 조회를 피하는 데 적합하지만
+반환된 값이 descriptor 객체일 수 있으며 동적으로만 생성되는 속성은
+보이지 않을 수 있다. 정적 조회 역시 신뢰할 수 없는 코드를 격리하는 보안
+샌드박스는 아니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API / Syntax</th>
+<th>동작</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>getattr(obj, name[, default])</code></td>
+<td>일반 동적 조회; 기본값이 없으면 AttributeError 가능</td>
+</tr>
+<tr class="even">
+<td><code>hasattr(obj, name)</code></td>
+<td>동적 조회 중 AttributeError를 잡음</td>
+</tr>
+<tr class="odd">
+<td><code>setattr(obj, name, value)</code></td>
+<td>속성 설정; 훅 실행 가능</td>
+</tr>
+<tr class="even">
+<td><code>delattr(obj, name)</code></td>
+<td>속성 삭제; 훅 실행 가능</td>
+</tr>
+<tr class="odd">
+<td><code>inspect.getattr_static(obj, attr, default=...)</code></td>
+<td>일반 동적 조회 회피</td>
+</tr>
+<tr class="even">
+<td><code>inspect.getmembers(obj, predicate=None)</code></td>
+<td>이름과 값의 정렬된 목록; 동적 조회 가능</td>
+</tr>
+<tr class="odd">
+<td><code>inspect.getmembers_static(obj, predicate=None)</code></td>
+<td>정적 멤버 탐색; descriptor 자체 가능</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img alt="그림 8-2. 동적 조회와 정적 조회의 차이 (II08-F02)" src="../figures/II08-F02.svg"/>
+<figcaption aria-hidden="true">그림 8-2. 동적 조회와 정적 조회의 차이
+(II08-F02)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F02</code>.</p>
+<p><strong>실행 예제 II08-E03 — property를 읽지 않고
+조사한다</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Detector</span><span class="p">:</span>
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">value</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'device unavailable'</span><span class="p">)</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">Detector</span><span class="p">()</span>
+<span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">getattr_static</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">),</span> <span class="nb">property</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">RuntimeError</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'getter executed'</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">AssertionError</span></code></pre>
+<h2 id="ii08-s03">3. inspect — 함수와 클래스의 계약 조사</h2>
+<h3 id="호출-시그니처와-인자-바인딩">3.1 호출 시그니처와 인자
+바인딩</h3>
+<p>함수의 이름만으로는 호출 규칙을 알 수 없다.
+<code>inspect.signature()</code>는 위치 전용, 위치 또는 키워드, 가변
+위치, 키워드 전용, 가변 키워드 매개변수를 구분한다.
+<code>Signature.bind()</code>는 실제로 함수를 실행하지 않고 호출 인자를
+매개변수에 대응시킨다. 잘못된 호출은 TypeError를 일으킨다.
+<code>bind_partial()</code>은 일부 필수 인자를 생략할 수 있다.
+<code>apply_defaults()</code>는 생략된 기본값을 바인딩 결과에 추가한다.
+타입 annotation의 의미나 과학적 값 범위를 검증하지는 않는다. 모든 내장
+함수나 확장 타입에서 시그니처를 얻을 수 있는 것도 아니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API / Syntax</th>
+<th>반환 및 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>inspect.signature(obj, *, follow_wrapped=True, globals=None, locals=None, eval_str=False)</code></td>
+<td>Signature; TypeError, ValueError 가능</td>
+</tr>
+<tr class="even">
+<td><code>Signature.parameters</code></td>
+<td>순서 있는 매개변수 매핑</td>
+</tr>
+<tr class="odd">
+<td><code>Signature.return_annotation</code></td>
+<td>반환 annotation 또는 empty</td>
+</tr>
+<tr class="even">
+<td><code>Signature.bind(*args, **kwargs)</code></td>
+<td>완전한 호출 인자 바인딩</td>
+</tr>
+<tr class="odd">
+<td><code>Signature.bind_partial(*args, **kwargs)</code></td>
+<td>부분 바인딩</td>
+</tr>
+<tr class="even">
+<td><code>BoundArguments.apply_defaults()</code></td>
+<td>기본값 추가</td>
+</tr>
+<tr class="odd">
+<td><code>Parameter.kind</code></td>
+<td>매개변수 종류</td>
+</tr>
+<tr class="even">
+<td><code>inspect.unwrap(func, *, stop=None)</code></td>
+<td><strong>wrapped</strong> 체인 탐색; 순환 시 ValueError</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img alt="그림 8-3. 함수 실행 전 인자 계약을 조사하는 과정 (II08-F03)" src="../figures/II08-F03.svg"/>
+<figcaption aria-hidden="true">그림 8-3. 함수 실행 전 인자 계약을
+조사하는 과정 (II08-F03)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F03</code>.</p>
+<p><strong>실행 예제 II08-E04 — 인자 종류와 기본값의 바인딩</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">blank</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">gain</span><span class="o">=</span><span class="mf">2.0</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">raw</span><span class="o">-</span><span class="n">blank</span><span class="p">)</span><span class="o">*</span><span class="n">gain</span>
+<span class="n">sig</span><span class="o">=</span><span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">correct</span><span class="p">)</span>
+<span class="n">b</span><span class="o">=</span><span class="n">sig</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="mf">0.35</span><span class="p">,</span> <span class="n">gain</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">b</span><span class="o">.</span><span class="n">apply_defaults</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">b</span><span class="o">.</span><span class="n">arguments</span> <span class="o">==</span> <span class="p">{</span><span class="s1">'raw'</span><span class="p">:</span><span class="mf">0.35</span><span class="p">,</span><span class="s1">'blank'</span><span class="p">:</span><span class="mf">0.05</span><span class="p">,</span><span class="s1">'gain'</span><span class="p">:</span><span class="mi">3</span><span class="p">}</span>
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">correct</span><span class="p">(</span><span class="o">*</span><span class="n">b</span><span class="o">.</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">b</span><span class="o">.</span><span class="n">kwargs</span><span class="p">)</span><span class="o">-</span><span class="mf">0.9</span><span class="p">)</span><span class="o">&lt;</span><span class="mf">1e-12</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sig</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">arguments</span><span class="p">)</span></code></pre>
+<p><strong>실행 예제 II08-E05 — 함수 호출 전 실패 발견</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span> <span class="k">return</span> <span class="n">x</span><span class="o">+</span><span class="n">seed</span>
+<span class="k">try</span><span class="p">:</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">run</span><span class="p">)</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'invalid call'</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">AssertionError</span>
+<span class="k">assert</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">run</span><span class="p">)</span><span class="o">.</span><span class="n">bind_partial</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">arguments</span> <span class="o">==</span> <span class="p">{</span><span class="s1">'seed'</span><span class="p">:</span><span class="mi">2</span><span class="p">}</span></code></pre>
+<h3 id="wrapper-원본-함수와-closure">3.2 Wrapper, 원본 함수와
+Closure</h3>
+<p>Decorator가 적용된 이름은 원본 함수가 아닌 Wrapper를 가리킬 수 있다.
+<code>functools.wraps()</code>는 <code>__wrapped__</code>를 연결하며
+inspect의 기본 시그니처 조회는 이를 따라간다.
+<code>follow_wrapped=False</code>는 바깥 객체의 계약을 조사하는 데
+사용한다. Wrapper가 원본의 모든 동작을 보존한다는 보장은 아니다.
+<code>inspect.getclosurevars()</code>는 함수가 참조하는 외부 바인딩을
+조사한다. 이 정보에는 민감한 설정이 포함될 수 있으므로 진단 로그에
+무조건 출력하지 않는다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API / Syntax</th>
+<th>반환</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>inspect.isfunction(obj)</code></td>
+<td>Python 함수 여부</td>
+</tr>
+<tr class="even">
+<td><code>inspect.ismethod(obj)</code></td>
+<td>Python bound method 여부</td>
+</tr>
+<tr class="odd">
+<td><code>inspect.isclass(obj)</code></td>
+<td>클래스 여부</td>
+</tr>
+<tr class="even">
+<td><code>inspect.isgeneratorfunction(obj)</code></td>
+<td>Generator 함수 여부</td>
+</tr>
+<tr class="odd">
+<td><code>inspect.isgenerator(obj)</code></td>
+<td>Generator 객체 여부</td>
+</tr>
+<tr class="even">
+<td><code>inspect.iscoroutinefunction(obj)</code></td>
+<td>Coroutine 함수 여부</td>
+</tr>
+<tr class="odd">
+<td><code>inspect.isawaitable(obj)</code></td>
+<td>await 가능한 객체 여부</td>
+</tr>
+<tr class="even">
+<td><code>inspect.getclosurevars(func)</code></td>
+<td>nonlocals, globals, builtins, unbound</td>
+</tr>
+<tr class="odd">
+<td><code>inspect.getsource(obj)</code></td>
+<td>소스 텍스트; 없으면 OSError 또는 TypeError</td>
+</tr>
+<tr class="even">
+<td><code>inspect.getfile(obj)</code></td>
+<td>관련 파일 이름; 일부 내장 객체 TypeError</td>
+</tr>
+<tr class="odd">
+<td><code>inspect.getmro(cls)</code></td>
+<td>MRO 튜플</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img alt="그림 8-4. Decorator로 연결된 함수 객체 조사 (II08-F04)" src="../figures/II08-F04.svg"/>
+<figcaption aria-hidden="true">그림 8-4. Decorator로 연결된 함수 객체
+조사 (II08-F04)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F04</code>.</p>
+<p><strong>실행 예제 II08-E06 — Wrapper와 원본의 시그니처</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">traced</span><span class="p">(</span><span class="n">fn</span><span class="p">):</span>
+    <span class="nd">@wraps</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span> <span class="k">return</span> <span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
+<span class="nd">@traced</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">gain</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span> <span class="k">return</span> <span class="n">x</span><span class="o">*</span><span class="n">gain</span>
+<span class="k">assert</span> <span class="nb">str</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">analyze</span><span class="p">))</span> <span class="o">==</span> <span class="s1">'(x, *, gain=1)'</span>
+<span class="k">assert</span> <span class="nb">str</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">analyze</span><span class="p">,</span> <span class="n">follow_wrapped</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span> <span class="o">==</span> <span class="s1">'(*args, **kwargs)'</span>
+<span class="k">assert</span> <span class="n">inspect</span><span class="o">.</span><span class="n">unwrap</span><span class="p">(</span><span class="n">analyze</span><span class="p">)</span> <span class="ow">is</span> <span class="n">analyze</span><span class="o">.</span><span class="n">__wrapped__</span>
+<span class="k">assert</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getclosurevars</span><span class="p">(</span><span class="n">analyze</span><span class="p">)</span><span class="o">.</span><span class="n">nonlocals</span><span class="p">[</span><span class="s1">'fn'</span><span class="p">]</span> <span class="ow">is</span> <span class="n">analyze</span><span class="o">.</span><span class="n">__wrapped__</span></code></pre>
+<h2 id="ii08-s04">4. Code Object, Frame Object와 Bytecode</h2>
+<h3 id="소스에서-실행으로">4.1 소스에서 실행으로</h3>
+<p>CPython에서 함수 정의는 함수 객체를 만들며 함수 객체는 컴파일된 코드
+객체를 참조한다. 함수 객체는 기본값과 전역 namespace, closure 등을 함께
+가지고 있다. 코드 객체는 명령과 상수, 지역 변수 이름 등의 정보를 담는다.
+호출마다 실행 상태가 필요하며 Frame은 이 상태를 조사할 수 있게 한다.
+재귀 호출에서는 같은 코드 객체를 사용해도 각 호출의 지역 변수 값이
+다르다. CPython은 내부 Frame의 Python 객체화를 지연할 수 있으므로 모든
+함수 호출이 즉시 Python Frame 객체를 생성한다고 가정하지 않는다.</p>
+<p><code>dis</code>는 CPython의 명령을 표시한다. 3.13의 명령과 표시
+형태는 이전 버전과 다를 수 있으며 적응형 특수화도 존재한다. Bytecode의
+특정 opcode 순서를 안정적인 공개 API로 사용하지 않는다. NumPy의 행렬
+곱셈에서는 Python Bytecode가 호출 경로만 보여 주며 BLAS 또는 GPU 커널
+내부를 보여 주지 않는다.</p>
+<figure>
+<img alt="그림 8-5. 소스, 코드 객체, 함수 객체와 호출 상태 (II08-F05)" src="../figures/II08-F05.svg"/>
+<figcaption aria-hidden="true">그림 8-5. 소스, 코드 객체, 함수 객체와
+호출 상태 (II08-F05)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F05</code>.</p>
+<p><strong>실행 예제 II08-E07 — Code Object의 메타데이터</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">dis</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">blank</span><span class="p">):</span> <span class="k">return</span> <span class="n">x</span><span class="o">-</span><span class="n">blank</span>
+<span class="n">c</span><span class="o">=</span><span class="n">correct</span><span class="o">.</span><span class="vm">__code__</span>
+<span class="k">assert</span> <span class="n">c</span><span class="o">.</span><span class="n">co_argcount</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="n">c</span><span class="o">.</span><span class="n">co_varnames</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="s1">'x'</span><span class="p">,</span><span class="s1">'blank'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">co_filename</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">co_firstlineno</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ins</span> <span class="ow">in</span> <span class="n">dis</span><span class="o">.</span><span class="n">get_instructions</span><span class="p">(</span><span class="n">correct</span><span class="p">):</span> <span class="nb">print</span><span class="p">(</span><span class="n">ins</span><span class="o">.</span><span class="n">opname</span><span class="p">,</span> <span class="n">ins</span><span class="o">.</span><span class="n">argrepr</span><span class="p">)</span></code></pre>
+<h3 id="frame과-호출-스택">4.2 Frame과 호출 스택</h3>
+<p>Frame의 <code>f_code</code>는 실행 중인 코드의 정보를,
+<code>f_back</code>은 이전 호출 Frame을, <code>f_locals</code>는 지역
+변수 정보를 제공한다. Frame을 장기간 보존하면 큰 배열이나 객체의 수명이
+길어질 수 있다. 조사 후 참조를 제거하고 필요한 최소 정보만 기록한다.
+Python 3.13의 최적화된 함수 scope에서 <code>frame.f_locals</code>는 쓰기
+가능한 proxy이며 <code>locals()</code>의 스냅샷과 다르다. 일반적인
+진단에서는 지역 변수를 수정하지 않는다. Stack 조사 비용과 개인정보
+노출도 고려해야 한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API / Syntax</th>
+<th>반환 및 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fn.__code__</code></td>
+<td>Code Object</td>
+</tr>
+<tr class="even">
+<td><code>code.co_consts</code>, <code>code.co_varnames</code></td>
+<td>상수와 지역 이름</td>
+</tr>
+<tr class="odd">
+<td><code>dis.dis(obj)</code></td>
+<td>명령 표시</td>
+</tr>
+<tr class="even">
+<td><code>dis.get_instructions(obj)</code></td>
+<td>Instruction 반복 객체</td>
+</tr>
+<tr class="odd">
+<td><code>inspect.currentframe()</code></td>
+<td>현재 Frame 또는 None</td>
+</tr>
+<tr class="even">
+<td><code>frame.f_back</code>, <code>frame.f_code</code></td>
+<td>이전 Frame 및 실행 코드</td>
+</tr>
+<tr class="odd">
+<td><code>frame.f_locals</code>, <code>frame.f_globals</code></td>
+<td>지역 및 전역 namespace 정보</td>
+</tr>
+<tr class="even">
+<td><code>inspect.stack()</code></td>
+<td>호출 스택 정보; 비용 및 참조 유지 주의</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img alt="그림 8-6. 동일한 코드 객체와 서로 다른 호출 상태 (II08-F06)" src="../figures/II08-F06.svg"/>
+<figcaption aria-hidden="true">그림 8-6. 동일한 코드 객체와 서로 다른
+호출 상태 (II08-F06)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F06</code>.</p>
+<p><strong>실행 예제 II08-E08 — 호출 경계의 이름만 안전하게
+추출</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">inner</span><span class="p">():</span>
+    <span class="n">frame</span><span class="o">=</span><span class="n">inspect</span><span class="o">.</span><span class="n">currentframe</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">f_code</span><span class="o">.</span><span class="n">co_name</span><span class="p">,</span> <span class="n">frame</span><span class="o">.</span><span class="n">f_back</span><span class="o">.</span><span class="n">f_code</span><span class="o">.</span><span class="n">co_name</span>
+    <span class="k">finally</span><span class="p">:</span> <span class="k">del</span> <span class="n">frame</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">outer</span><span class="p">():</span> <span class="k">return</span> <span class="n">inner</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">outer</span><span class="p">()</span> <span class="o">==</span> <span class="p">(</span><span class="s1">'inner'</span><span class="p">,</span><span class="s1">'outer'</span><span class="p">)</span></code></pre>
+<h2 id="ii08-s05">5. sys — 실행 환경과 재현성</h2>
+<h3 id="인터프리터와-모듈-환경">5.1 인터프리터와 모듈 환경</h3>
+<p>같은 소스라도 다른 Python 실행 파일, 설치된 패키지, 검색 경로에 따라
+동작이 달라진다. <code>sys.version_info</code>는 버전 비교에,
+<code>sys.implementation</code>은 구현체 식별에 사용한다.
+<code>sys.path</code>는 import 검색 경로이며 앞쪽 경로의 동일 이름
+파일이 의도한 모듈을 가릴 수 있다. <code>sys.modules</code>는 로드된
+모듈 캐시로 파일 목록과는 다르다. 모듈 파일이나 캐시를 무작정 삭제하는
+것은 안전한 재로딩 방법이 아니다. 가상 환경에서는
+<code>sys.prefix</code>와 <code>sys.base_prefix</code>가 다를 수 있다.
+라이브러리 버전만으로 동일한 실행을 보장할 수 없으므로 입력 해시, 설정,
+실행 코드, 장치와 수치 정밀도도 함께 기록한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API / Syntax</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sys.version_info</code></td>
+<td>Python 버전</td>
+</tr>
+<tr class="even">
+<td><code>sys.implementation</code></td>
+<td>구현체 정보</td>
+</tr>
+<tr class="odd">
+<td><code>sys.executable</code></td>
+<td>실행 파일 경로</td>
+</tr>
+<tr class="even">
+<td><code>sys.prefix</code>, <code>sys.base_prefix</code></td>
+<td>환경과 기반 설치 경로</td>
+</tr>
+<tr class="odd">
+<td><code>sys.path</code></td>
+<td>모듈 검색 경로</td>
+</tr>
+<tr class="even">
+<td><code>sys.modules</code></td>
+<td>로드된 모듈 캐시</td>
+</tr>
+<tr class="odd">
+<td><code>sys.getrecursionlimit()</code></td>
+<td>재귀 제한</td>
+</tr>
+<tr class="even">
+<td><code>sys.getsizeof(obj[, default])</code></td>
+<td>직접 객체 크기</td>
+</tr>
+<tr class="odd">
+<td><code>sys.getrefcount(obj)</code></td>
+<td>CPython 참조 수 관찰; 호출 인자 자체의 참조 포함</td>
+</tr>
+<tr class="even">
+<td><code>sysconfig.get_config_var(name)</code></td>
+<td>빌드 설정 조회</td>
+</tr>
+<tr class="odd">
+<td><code>importlib.metadata.version(name)</code></td>
+<td>설치 배포 패키지 버전</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>실행 예제 II08-E09 — 연구 실행 환경의 최소 기록</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">platform</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">md</span>
+<span class="n">record</span><span class="o">=</span><span class="p">{</span><span class="s1">'python'</span><span class="p">:</span><span class="nb">list</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">version_info</span><span class="p">[:</span><span class="mi">3</span><span class="p">]),</span><span class="s1">'implementation'</span><span class="p">:</span><span class="n">sys</span><span class="o">.</span><span class="n">implementation</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+        <span class="s1">'system'</span><span class="p">:</span><span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">(),</span><span class="s1">'machine'</span><span class="p">:</span><span class="n">platform</span><span class="o">.</span><span class="n">machine</span><span class="p">(),</span><span class="s1">'numpy'</span><span class="p">:</span><span class="n">md</span><span class="o">.</span><span class="n">version</span><span class="p">(</span><span class="s1">'numpy'</span><span class="p">)}</span>
+<span class="k">assert</span> <span class="n">record</span><span class="p">[</span><span class="s1">'python'</span><span class="p">][:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="mi">13</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span></code></pre>
+<h2 id="ii08-s06">6. 객체의 수명 — 참조와 Garbage Collection</h2>
+<h3 id="이름-삭제와-객체-소멸은-다르다">6.1 이름 삭제와 객체 소멸은
+다르다</h3>
+<p><code>del name</code>은 이름과 객체 사이의 바인딩을 제거한다. 다른
+참조가 남아 있다면 객체는 계속 존재한다. 일반 CPython은 참조 카운팅과
+순환 참조 수집을 함께 사용하지만 즉시 소멸은 Python 언어의 보장이
+아니다. 내부의 immortal 객체, 임시 참조, free-threaded 빌드의 참조 관리
+방식 때문에 관찰한 카운트의 숫자를 프로그램 계약으로 삼지 않는다.
+파일이나 장치의 종료에는 <code>with</code>를 사용한다.</p>
+<figure>
+<img alt="그림 8-7. 이름 삭제와 객체 생존 (II08-F07)" src="../figures/II08-F07.svg"/>
+<figcaption aria-hidden="true">그림 8-7. 이름 삭제와 객체 생존
+(II08-F07)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F07</code>.</p>
+<p><strong>실행 예제 II08-E10 — 이름을 삭제해도 다른 참조가
+남는다</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span><span class="o">,</span><span class="w"> </span><span class="nn">gc</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Sample</span><span class="p">:</span> <span class="k">pass</span>
+<span class="n">a</span><span class="o">=</span><span class="n">Sample</span><span class="p">();</span> <span class="n">b</span><span class="o">=</span><span class="n">a</span><span class="p">;</span> <span class="n">r</span><span class="o">=</span><span class="n">weakref</span><span class="o">.</span><span class="n">ref</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<span class="k">del</span> <span class="n">a</span>
+<span class="k">assert</span> <span class="n">r</span><span class="p">()</span> <span class="ow">is</span> <span class="n">b</span>
+<span class="k">del</span> <span class="n">b</span><span class="p">;</span> <span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">r</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span></code></pre>
+<h3 id="순환-참조">6.2 순환 참조</h3>
+<p>두 객체가 서로를 참조하고 외부 이름이 모두 제거되면 참조 수만으로는
+두 객체를 회수할 수 없다. 순환 수집기는 도달 불가능한 객체 그래프를 찾아
+정리한다. 순환 참조 자체가 곧 메모리 누수라는 뜻은 아니다. 반대로 전역
+캐시, 로그, Hook 또는 리스트에서 아직 접근 가능한 객체는 수집되지
+않는다. <code>gc.collect()</code>는 살아 있는 객체를 강제로 지우거나
+운영체제의 RSS를 반드시 감소시키지 않는다. GC 세대와 조정 방식은 버전 및
+빌드에 따라 바뀔 수 있으므로 실제 환경의 문서를 확인한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API / Syntax</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>gc.collect(generation=2)</code></td>
+<td>수집 및 발견된 수집/수집불가 객체 수 반환</td>
+</tr>
+<tr class="even">
+<td><code>gc.enable()</code>, <code>gc.disable()</code></td>
+<td>자동 순환 수집 제어</td>
+</tr>
+<tr class="odd">
+<td><code>gc.isenabled()</code></td>
+<td>자동 수집 활성화 여부</td>
+</tr>
+<tr class="even">
+<td><code>gc.get_count()</code></td>
+<td>수집 카운터</td>
+</tr>
+<tr class="odd">
+<td><code>gc.get_stats()</code></td>
+<td>세대별 수집 통계</td>
+</tr>
+<tr class="even">
+<td><code>gc.get_referents(obj)</code></td>
+<td>GC가 방문하는 참조 대상; 완전한 그래프 아님</td>
+</tr>
+<tr class="odd">
+<td><code>gc.get_referrers(obj)</code></td>
+<td>GC 지원 객체의 참조자; 진단 전용</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img alt="그림 8-8. 외부 참조가 사라진 순환 그래프 (II08-F08)" src="../figures/II08-F08.svg"/>
+<figcaption aria-hidden="true">그림 8-8. 외부 참조가 사라진 순환 그래프
+(II08-F08)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F08</code>.</p>
+<p><strong>실행 예제 II08-E11 — 순환 참조 수집 관찰</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">gc</span><span class="o">,</span><span class="w"> </span><span class="nn">weakref</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Node</span><span class="p">:</span> <span class="k">pass</span>
+<span class="n">was</span><span class="o">=</span><span class="n">gc</span><span class="o">.</span><span class="n">isenabled</span><span class="p">();</span> <span class="n">gc</span><span class="o">.</span><span class="n">disable</span><span class="p">()</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">a</span><span class="o">=</span><span class="n">Node</span><span class="p">();</span> <span class="n">b</span><span class="o">=</span><span class="n">Node</span><span class="p">();</span> <span class="n">a</span><span class="o">.</span><span class="n">other</span><span class="o">=</span><span class="n">b</span><span class="p">;</span> <span class="n">b</span><span class="o">.</span><span class="n">other</span><span class="o">=</span><span class="n">a</span>
+    <span class="n">r</span><span class="o">=</span><span class="n">weakref</span><span class="o">.</span><span class="n">ref</span><span class="p">(</span><span class="n">a</span><span class="p">);</span> <span class="k">del</span> <span class="n">a</span><span class="p">,</span><span class="n">b</span>
+    <span class="k">assert</span> <span class="n">r</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">();</span> <span class="k">assert</span> <span class="n">r</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">was</span><span class="p">:</span> <span class="n">gc</span><span class="o">.</span><span class="n">enable</span><span class="p">()</span></code></pre>
+<h3 id="weak-reference와-캐시">6.3 Weak Reference와 캐시</h3>
+<p>약한 참조는 대상의 생존을 연장하지 않는다. <code>ref()</code>가
+None이면 대상이 소멸한 것이다. 멀티스레드 환경에서 약한 참조를 두 번
+조회하는 대신 한 번 얻은 객체를 지역 변수로 유지하고 사용한다. 모든 내장
+객체가 약한 참조를 지원하지는 않는다. <code>WeakValueDictionary</code>는
+값에 대한 강한 참조를 유지하지 않으므로 이미 다른 곳에서 사용하는 객체의
+재발견에 적합하지만 영속적인 저장소가 아니다. <code>finalize</code>의
+콜백이나 인자가 대상 객체를 강하게 참조하지 않도록 한다. 종료 시점에
+의존하는 외부 자원 처리는 여전히 명시적 정리가 우선이다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API / Syntax</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>weakref.ref(obj[, callback])</code></td>
+<td>약한 참조</td>
+</tr>
+<tr class="even">
+<td><code>weakref.WeakValueDictionary()</code></td>
+<td>값에 대한 약한 참조 매핑</td>
+</tr>
+<tr class="odd">
+<td><code>weakref.WeakKeyDictionary()</code></td>
+<td>키에 대한 약한 참조 매핑</td>
+</tr>
+<tr class="even">
+<td><code>weakref.WeakSet()</code></td>
+<td>약하게 참조하는 원소 집합</td>
+</tr>
+<tr class="odd">
+<td><code>weakref.finalize(obj, func, /, *args, **kwargs)</code></td>
+<td>종료 콜백 등록</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img alt="그림 8-9. 강한 참조와 약한 캐시의 수명 차이 (II08-F09)" src="../figures/II08-F09.svg"/>
+<figcaption aria-hidden="true">그림 8-9. 강한 참조와 약한 캐시의 수명
+차이 (II08-F09)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F09</code>.</p>
+<p><strong>실행 예제 II08-E12 — 약한 캐시는 소유자가 아니다</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span><span class="o">,</span><span class="w"> </span><span class="nn">gc</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">:</span> <span class="k">pass</span>
+<span class="n">cache</span><span class="o">=</span><span class="n">weakref</span><span class="o">.</span><span class="n">WeakValueDictionary</span><span class="p">()</span>
+<span class="n">m</span><span class="o">=</span><span class="n">Model</span><span class="p">();</span> <span class="n">cache</span><span class="p">[</span><span class="s1">'A'</span><span class="p">]</span><span class="o">=</span><span class="n">m</span>
+<span class="k">assert</span> <span class="n">cache</span><span class="p">[</span><span class="s1">'A'</span><span class="p">]</span> <span class="ow">is</span> <span class="n">m</span>
+<span class="k">del</span> <span class="n">m</span><span class="p">;</span> <span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+<span class="k">assert</span> <span class="s1">'A'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">cache</span></code></pre>
+<h2 id="ii08-s07">7. 메모리 조사 — 무엇을 측정하는가?</h2>
+<h3 id="객체-자체와-참조-그래프">7.1 객체 자체와 참조 그래프</h3>
+<p><code>sys.getsizeof()</code>는 객체 자체의 직접적인 크기를 알려 준다.
+리스트가 참조하는 문자열이나 배열의 전체 크기는 포함하지 않는다. 객체의
+재귀적 크기를 합산할 경우 같은 객체를 여러 번 세지 않도록 생존 중인
+객체의 ID를 추적해야 하지만 네이티브 버퍼 및 외부 장치 메모리까지
+정확하게 계산하는 보편적인 방법은 아니다. 프로세스 RSS는 실제 메모리에
+상주하는 페이지를 측정하는 운영체제 지표이며 공유 페이지, allocator의
+예약 영역 등이 포함된다. Python 추적 할당량과 RSS가 달라도 모순이
+아니다.</p>
+<h3 id="tracemalloc-할당-위치-찾기">7.2 tracemalloc — 할당 위치
+찾기</h3>
+<p><code>tracemalloc</code>은 추적을 시작한 이후 등록된 메모리 할당을
+추적한다. 스냅샷 차이를 비교하여 어느 코드 위치에서 추적된 할당이
+증가했는지 조사할 수 있다. Peak는 관찰 구간의 최대 추적 할당량이다. 모든
+C/C++ 할당이나 GPU 메모리를 포함하지 않는다. 일부 확장 라이브러리는 별도
+도메인으로 추적에 참여할 수 있다. 추적 자체에 시간과 메모리가 필요하다.
+측정 실험에서는 추적 시점, 입력 크기, 워밍업, 반복 횟수, 라이브러리
+버전을 기록한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API / Syntax</th>
+<th>반환 및 동작</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tracemalloc.start(nframe=1)</code></td>
+<td>추적 시작</td>
+</tr>
+<tr class="even">
+<td><code>tracemalloc.get_traced_memory()</code></td>
+<td>현재 및 최대 추적 크기</td>
+</tr>
+<tr class="odd">
+<td><code>tracemalloc.reset_peak()</code></td>
+<td>최대값 재설정</td>
+</tr>
+<tr class="even">
+<td><code>tracemalloc.take_snapshot()</code></td>
+<td>추적 스냅샷</td>
+</tr>
+<tr class="odd">
+<td><code>Snapshot.compare_to(old, key_type)</code></td>
+<td>차이 통계</td>
+</tr>
+<tr class="even">
+<td><code>Snapshot.statistics(key_type)</code></td>
+<td>그룹별 할당 통계</td>
+</tr>
+<tr class="odd">
+<td><code>tracemalloc.stop()</code></td>
+<td>추적 중단 및 추적 정보 정리</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img alt="그림 8-10. 측정 도구마다 다른 메모리 범위 (II08-F10)" src="../figures/II08-F10.svg"/>
+<figcaption aria-hidden="true">그림 8-10. 측정 도구마다 다른 메모리 범위
+(II08-F10)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F10</code>.</p>
+<p><strong>실행 예제 II08-E13 — 객체 크기와 참조 대상의
+차이</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">x</span><span class="o">=</span><span class="nb">bytearray</span><span class="p">(</span><span class="mi">100000</span><span class="p">);</span> <span class="n">a</span><span class="o">=</span><span class="p">[</span><span class="n">x</span><span class="p">];</span> <span class="n">b</span><span class="o">=</span><span class="p">[</span><span class="n">x</span><span class="p">,</span><span class="n">x</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">a</span><span class="p">),</span><span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">b</span><span class="p">),</span><span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">sys</span><span class="o">.</span><span class="n">getsizeof</span><span class="p">(</span><span class="n">x</span><span class="p">)</span></code></pre>
+<p><strong>실행 예제 II08-E14 — 스냅샷과 Peak를 이용한 할당
+진단</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">tracemalloc</span>
+<span class="n">tracemalloc</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">before</span><span class="o">=</span><span class="n">tracemalloc</span><span class="o">.</span><span class="n">take_snapshot</span><span class="p">()</span>
+    <span class="n">values</span><span class="o">=</span><span class="p">[</span><span class="n">i</span><span class="o">*</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20000</span><span class="p">)]</span>
+    <span class="n">current</span><span class="p">,</span> <span class="n">peak</span><span class="o">=</span><span class="n">tracemalloc</span><span class="o">.</span><span class="n">get_traced_memory</span><span class="p">()</span>
+    <span class="n">after</span><span class="o">=</span><span class="n">tracemalloc</span><span class="o">.</span><span class="n">take_snapshot</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">peak</span> <span class="o">&gt;=</span> <span class="n">current</span> <span class="o">&gt;</span> <span class="mi">0</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">current</span><span class="p">,</span> <span class="n">peak</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">after</span><span class="o">.</span><span class="n">compare_to</span><span class="p">(</span><span class="n">before</span><span class="p">,</span><span class="s1">'lineno'</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+<span class="k">finally</span><span class="p">:</span> <span class="n">tracemalloc</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span></code></pre>
+<h3 id="numpy와-tensor의-저장-구조">7.3 NumPy와 Tensor의 저장 구조</h3>
+<p>배열의 <code>nbytes</code>는 원소 수와 원소 크기의 곱이다. View가
+동일한 메모리 영역을 공유하는 경우 여러 배열의 nbytes를 더하면 실제
+저장량을 중복 계산할 수 있다. NumPy의 <code>shares_memory()</code>는
+배열 간 공유 여부를 조사하며 <code>may_share_memory()</code>는 보수적인
+가능성을 알려 준다. <code>base</code>만으로 소유권의 전체 관계를 판단할
+수는 없다. PyTorch Tensor도 Storage를 공유할 수 있다.
+<code>numel()*element_size()</code>는 논리적 크기이며 실제 Storage, CUDA
+예약 메모리, 프로세스 전체 GPU 사용량과 구별한다. CUDA allocator는
+사용하지 않는 블록을 재사용을 위해 예약할 수 있다.
+<code>empty_cache()</code>가 살아 있는 Tensor를 제거하거나 PyTorch가
+사용할 수 있는 메모리를 늘리는 일반적인 해결책은 아니다.</p>
+<figure>
+<img alt="그림 8-11. 배열 view와 copy의 메모리 관계 (II08-F11)" src="../figures/II08-F11.svg"/>
+<figcaption aria-hidden="true">그림 8-11. 배열 view와 copy의 메모리 관계
+(II08-F11)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F11</code>.</p>
+<p><strong>실행 예제 II08-E15 — NumPy의 shape, stride, view
+조사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">x</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">y</span><span class="o">=</span><span class="n">x</span><span class="p">[:,::</span><span class="mi">2</span><span class="p">];</span> <span class="n">z</span><span class="o">=</span><span class="n">y</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">z</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">y</span><span class="o">.</span><span class="n">nbytes</span> <span class="o">==</span> <span class="n">y</span><span class="o">.</span><span class="n">size</span><span class="o">*</span><span class="n">y</span><span class="o">.</span><span class="n">itemsize</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span><span class="n">x</span><span class="o">.</span><span class="n">strides</span><span class="p">,</span><span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span><span class="n">y</span><span class="o">.</span><span class="n">strides</span><span class="p">,</span><span class="n">y</span><span class="o">.</span><span class="n">nbytes</span><span class="p">)</span></code></pre>
+<p><strong>실행 예제 II08-E16 — PyTorch Tensor와 Storage
+조사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="n">x</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">y</span><span class="o">=</span><span class="n">x</span><span class="p">[:,::</span><span class="mi">2</span><span class="p">];</span> <span class="n">z</span><span class="o">=</span><span class="n">y</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">x</span><span class="o">.</span><span class="n">untyped_storage</span><span class="p">()</span><span class="o">.</span><span class="n">data_ptr</span><span class="p">()</span><span class="o">==</span><span class="n">y</span><span class="o">.</span><span class="n">untyped_storage</span><span class="p">()</span><span class="o">.</span><span class="n">data_ptr</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">z</span><span class="o">.</span><span class="n">untyped_storage</span><span class="p">()</span><span class="o">.</span><span class="n">data_ptr</span><span class="p">()</span><span class="o">!=</span><span class="n">y</span><span class="o">.</span><span class="n">untyped_storage</span><span class="p">()</span><span class="o">.</span><span class="n">data_ptr</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span><span class="n">y</span><span class="o">.</span><span class="n">stride</span><span class="p">(),</span><span class="n">y</span><span class="o">.</span><span class="n">device</span><span class="p">,</span><span class="n">y</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span><span class="n">y</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span><span class="o">*</span><span class="n">y</span><span class="o">.</span><span class="n">element_size</span><span class="p">())</span></code></pre>
+<h2 id="ii08-s08">8. 동적 실행과 Reflection의 경계</h2>
+<h3 id="compile-eval-exec">8.1 compile, eval, exec</h3>
+<p><code>compile</code>은 문자열을 코드 객체로 변환할 수 있다.
+<code>eval</code>은 표현식을 평가하고 <code>exec</code>는 문장들을
+실행한다. 이 기능들은 신뢰된 내부 개발 도구에는 유용하지만 외부에서
+수신한 실험 설정이나 계산 식을 그대로 실행하는 것은 임의 코드 실행
+위험을 초래한다. globals에서 builtins를 제거하는 것만으로 보안
+샌드박스를 만들 수 없다. <code>ast.literal_eval</code>도 임의 코드
+실행을 목적으로 하지 않지만 지나치게 큰 입력으로 메모리나 스택을 소진할
+수 있다. 입력 크기를 제한하고 형식이 정해진 JSON이나 검증된 제한적 식
+파서를 선택한다. Python 3.13의 exec 기본 지역 namespace 의미 변화에도
+유의하고 실행 결과를 읽을 필요가 있으면 명시적 매핑을 사용한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API / Syntax</th>
+<th>반환 및 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>compile(source, filename, mode, flags=0, dont_inherit=False, optimize=-1)</code></td>
+<td>코드 객체 또는 플래그에 따라 AST</td>
+</tr>
+<tr class="even">
+<td><code>eval(source, /, globals=None, locals=None)</code></td>
+<td>평가 결과; 신뢰된 코드만</td>
+</tr>
+<tr class="odd">
+<td><code>exec(source, /, globals=None, locals=None, *, closure=None)</code></td>
+<td>None; 신뢰된 코드만</td>
+</tr>
+<tr class="even">
+<td><code>ast.literal_eval(node_or_string)</code></td>
+<td>제한된 리터럴; 자원 제한 필요</td>
+</tr>
+<tr class="odd">
+<td><code>json.loads(s)</code></td>
+<td>JSON 데이터 객체; 별도 스키마 검증 필요</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img alt="그림 8-12. 신뢰된 코드와 외부 데이터의 처리 경로 (II08-F12)" src="../figures/II08-F12.svg"/>
+<figcaption aria-hidden="true">그림 8-12. 신뢰된 코드와 외부 데이터의
+처리 경로 (II08-F12)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F12.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F12</code>.</p>
+<p><strong>실행 예제 II08-E17 — 신뢰된 내부 식과 명시적
+namespace</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">code</span><span class="o">=</span><span class="nb">compile</span><span class="p">(</span><span class="s1">'x*2'</span><span class="p">,</span><span class="s1">'&lt;trusted&gt;'</span><span class="p">,</span><span class="s1">'eval'</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">eval</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="p">{</span><span class="s1">'x'</span><span class="p">:</span><span class="mi">3</span><span class="p">})</span> <span class="o">==</span> <span class="mi">6</span>
+<span class="n">ns</span><span class="o">=</span><span class="p">{}</span>
+<span class="n">exec</span><span class="p">(</span><span class="s1">'result = 2 + 3'</span><span class="p">,</span><span class="n">ns</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">ns</span><span class="p">[</span><span class="s1">'result'</span><span class="p">]</span><span class="o">==</span><span class="mi">5</span></code></pre>
+<p><strong>실행 예제 II08-E18 — 외부 설정은 코드 대신 데이터로
+처리</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span>
+<span class="n">raw</span><span class="o">=</span><span class="s1">'{"scale":2.0,"offset":0.1}'</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">&lt;</span><span class="mi">1000</span>
+<span class="n">cfg</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span><span class="o">==</span><span class="p">{</span><span class="s1">'scale'</span><span class="p">,</span><span class="s1">'offset'</span><span class="p">}</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span><span class="nb">float</span><span class="p">)</span> <span class="ow">and</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">cfg</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'invalid configuration'</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="mf">0.35</span><span class="o">*</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'scale'</span><span class="p">]</span><span class="o">+</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'offset'</span><span class="p">]</span><span class="o">-</span><span class="mf">0.8</span><span class="p">)</span><span class="o">&lt;</span><span class="mf">1e-12</span></code></pre>
+<h2 id="ii08-s09">9. CPython Runtime, GIL과 병렬 계산</h2>
+<h3 id="gil은-cpu-전체를-잠그는가">9.1 GIL은 CPU 전체를 잠그는가?</h3>
+<p>일반적인 GIL 활성화 CPython에서는 한 인터프리터 안에서 한 시점에 한
+스레드가 Python Bytecode를 실행하도록 제한한다. 그러나 I/O 대기나 GIL을
+해제하는 네이티브 연산에서는 여러 스레드가 진행할 수 있다. NumPy의 일부
+배열 연산이 GIL을 해제한다고 해서 모든 dtype과 모든 함수가 동일한 동작을
+하는 것은 아니다. BLAS의 자체 스레드 풀, PyTorch의 내부 스레드 풀,
+Python 스레드, 프로세스의 조합은 과도한 스레드 생성(oversubscription)을
+일으킬 수 있다. GPU는 자체 커널 실행 체계를 가지며 CPU의 Python 스레드와
+다른 층에 있다.</p>
+<h3 id="python-3.13의-선택적-free-threaded-빌드">9.2 Python 3.13의
+선택적 free-threaded 빌드</h3>
+<p>Python 3.13은 GIL을 끌 수 있는 별도 실험적 CPython 빌드를 도입했다.
+일반 3.13 설치가 자동으로 GIL을 제거하는 것은 아니다.
+<code>sysconfig.get_config_var('Py_GIL_DISABLED')</code>는 빌드 특성을
+조사하고 <code>sys._is_gil_enabled()</code>는 현재 실행의 GIL 상태를
+조사한다. 지원하지 않는 확장 모듈의 import로 GIL이 다시 활성화될 수도
+있다. 가변 객체에 대한 논리적 불변식이나 여러 연산의 원자성은 GIL 유무와
+관계없이 적절한 동기화가 필요하다. 실제 처리량은 작업 크기, 라이브러리,
+하드웨어 및 데이터 이동을 고려하여 측정한다.</p>
+<figure>
+<img alt="그림 8-13. Python 실행과 네이티브 및 GPU 계산의 책임 층 (II08-F13)" src="../figures/II08-F13.svg"/>
+<figcaption aria-hidden="true">그림 8-13. Python 실행과 네이티브 및 GPU
+계산의 책임 층 (II08-F13)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F13.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F13</code>.</p>
+<p><strong>실행 예제 II08-E19 — 현재 인터프리터의 GIL 상태
+조사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">sysconfig</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'free-threaded build:'</span><span class="p">,</span><span class="nb">bool</span><span class="p">(</span><span class="n">sysconfig</span><span class="o">.</span><span class="n">get_config_var</span><span class="p">(</span><span class="s1">'Py_GIL_DISABLED'</span><span class="p">)))</span>
+<span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">sys</span><span class="p">,</span><span class="s1">'_is_gil_enabled'</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'GIL enabled:'</span><span class="p">,</span><span class="n">sys</span><span class="o">.</span><span class="n">_is_gil_enabled</span><span class="p">())</span></code></pre>
+<h2 id="ii08-s10">10. 측정과 디버깅</h2>
+<h3 id="wall-time-cpu-time-profiling">10.1 Wall time, CPU time,
+Profiling</h3>
+<p>벽시계 경과 시간은 I/O와 대기를 포함하며 CPU time은 프로세스가 사용한
+CPU 시간을 측정한다. <code>time.perf_counter()</code>는 경과 시간 차이에
+적합하다. <code>timeit</code>은 작은 코드 조각의 반복 측정에,
+<code>cProfile</code>은 함수 호출의 집계에 적합하다. GPU 계산과 JAX
+실행은 비동기적으로 제출될 수 있으므로 호스트 함수가 반환된 시점이 장치
+계산 완료 시점이 아닐 수 있다. PyTorch CUDA의 경우 동기화 또는 CUDA
+event, JAX에서는 결과의 <code>block_until_ready()</code>를 적절히
+사용한다. 첫 호출의 컴파일 비용과 반복 실행 비용을 분리한다. 측정에는
+입력 준비와 결과 복사 포함 여부를 명시한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API / Syntax</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>time.perf_counter()</code></td>
+<td>경과 시간 측정용 단조 시계</td>
+</tr>
+<tr class="even">
+<td><code>time.process_time()</code></td>
+<td>프로세스 CPU 시간</td>
+</tr>
+<tr class="odd">
+<td><code>timeit.repeat(stmt, setup, repeat=5, number=1000000)</code></td>
+<td>반복 측정</td>
+</tr>
+<tr class="even">
+<td><code>cProfile.Profile()</code></td>
+<td>함수 호출 프로파일러</td>
+</tr>
+<tr class="odd">
+<td><code>pstats.Stats(profile)</code></td>
+<td>프로파일 통계 조사</td>
+</tr>
+<tr class="even">
+<td><code>breakpoint()</code></td>
+<td>설정된 디버거 훅 호출</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img alt="그림 8-14. AI 계산의 시간 측정 경계 (II08-F14)" src="../figures/II08-F14.svg"/>
+<figcaption aria-hidden="true">그림 8-14. AI 계산의 시간 측정 경계
+(II08-F14)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F14.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F14</code>.</p>
+<p><strong>실행 예제 II08-E20 — 작은 연산의 반복 측정</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">timeit</span>
+<span class="n">results</span><span class="o">=</span><span class="n">timeit</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="s1">'sum(range(100))'</span><span class="p">,</span><span class="n">repeat</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span><span class="n">number</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="o">==</span><span class="mi">3</span> <span class="ow">and</span> <span class="nb">min</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="o">&gt;</span><span class="mi">0</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'seconds per call:'</span><span class="p">,</span><span class="nb">min</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="o">/</span><span class="mi">1000</span><span class="p">)</span></code></pre>
+<p><strong>실행 예제 II08-E21 — 프로파일러에서 함수 호출
+집계</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">cProfile</span><span class="o">,</span><span class="nn">pstats</span><span class="o">,</span><span class="nn">io</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze</span><span class="p">():</span> <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">i</span><span class="o">*</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">))</span>
+<span class="n">prof</span><span class="o">=</span><span class="n">cProfile</span><span class="o">.</span><span class="n">Profile</span><span class="p">();</span> <span class="n">prof</span><span class="o">.</span><span class="n">runcall</span><span class="p">(</span><span class="n">analyze</span><span class="p">)</span>
+<span class="n">out</span><span class="o">=</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">();</span> <span class="n">pstats</span><span class="o">.</span><span class="n">Stats</span><span class="p">(</span><span class="n">prof</span><span class="p">,</span><span class="n">stream</span><span class="o">=</span><span class="n">out</span><span class="p">)</span><span class="o">.</span><span class="n">sort_stats</span><span class="p">(</span><span class="s1">'cumulative'</span><span class="p">)</span><span class="o">.</span><span class="n">print_stats</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="k">assert</span> <span class="s1">'analyze'</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">getvalue</span><span class="p">())</span></code></pre>
+<h2 id="ii08-s11">11. Scientific AI — 모델 객체의 내부 조사</h2>
+<h3 id="pytorch-module의-구조와-상태">11.1 PyTorch Module의 구조와
+상태</h3>
+<p><code>nn.Module</code>은 단순한 Python 함수와 다르다. 학습 가능한
+Parameter, 등록된 Buffer, 하위 Module을 관리하며
+<code>state_dict()</code>는 Parameter와 영속 Buffer 등을 포함하는 상태
+매핑을 제공한다. 모든 Python 속성이나 실행 이력을 저장하지는 않는다.
+<code>named_parameters()</code>, <code>named_buffers()</code>,
+<code>named_modules()</code>를 사용하면 이름과 객체를 조사할 수 있다.
+같은 Parameter를 공유하는 모델에서는 중복 제거 여부에 따라 개수가 달라질
+수 있다. <code>state_dict()</code>는 얕은 매핑으로 값이 기존 Tensor
+저장소와 연결될 수 있으므로 독립적인 스냅샷이 필요하면 복사 방법을
+명시한다.</p>
+<h3 id="hook을-이용한-실행-관찰">11.2 Hook을 이용한 실행 관찰</h3>
+<p>Forward Hook은 Module의 호출 결과를 관찰할 수 있다.
+<code>module.forward(x)</code>를 직접 호출하면 Module 호출 경로의 Hook을
+우회할 수 있으므로 일반적인 실행에는 <code>module(x)</code>를 사용한다.
+Hook은 계산을 변경할 수도 있으며, 출력 Tensor를 계속 보존하면 그래프와
+메모리를 유지할 수 있다. 진단에는 shape, dtype, device 등 필요한
+메타데이터만 기록하고 Hook handle을 제거한다. Hook에서 얻은 shape가
+모델의 과학적 타당성을 보장하지 않는다.</p>
+<figure>
+<img alt="그림 8-15. PyTorch Module의 등록 구조와 실행 조사 (II08-F15)" src="../figures/II08-F15.svg"/>
+<figcaption aria-hidden="true">그림 8-15. PyTorch Module의 등록 구조와
+실행 조사 (II08-F15)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F15.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F15</code>.</p>
+<p><strong>실행 예제 II08-E22 — Parameter와 Buffer 및 하위 모듈을
+조사한다</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">();</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear</span><span class="o">=</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">register_buffer</span><span class="p">(</span><span class="s1">'scale'</span><span class="p">,</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">x</span><span class="p">):</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">scale</span>
+<span class="n">m</span><span class="o">=</span><span class="n">Model</span><span class="p">()</span>
+<span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">()))</span><span class="o">==</span><span class="p">{</span><span class="s1">'linear.weight'</span><span class="p">,</span><span class="s1">'linear.bias'</span><span class="p">}</span>
+<span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">named_buffers</span><span class="p">()))</span><span class="o">==</span><span class="p">{</span><span class="s1">'scale'</span><span class="p">}</span>
+<span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">state_dict</span><span class="p">())</span><span class="o">==</span><span class="p">{</span><span class="s1">'linear.weight'</span><span class="p">,</span><span class="s1">'linear.bias'</span><span class="p">,</span><span class="s1">'scale'</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">([(</span><span class="n">n</span><span class="p">,</span><span class="nb">tuple</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span><span class="n">p</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">()])</span></code></pre>
+<p><strong>실행 예제 II08-E23 — Hook에서 메타데이터만
+기록한다</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+<span class="n">m</span><span class="o">=</span><span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">),</span><span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">());</span> <span class="n">records</span><span class="o">=</span><span class="p">[]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">observe</span><span class="p">(</span><span class="n">module</span><span class="p">,</span><span class="n">args</span><span class="p">,</span><span class="n">out</span><span class="p">):</span>
+    <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">type</span><span class="p">(</span><span class="n">module</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span><span class="nb">tuple</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">shape</span><span class="p">),</span><span class="nb">str</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">dtype</span><span class="p">)))</span>
+<span class="n">h</span><span class="o">=</span><span class="n">m</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">register_forward_hook</span><span class="p">(</span><span class="n">observe</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">y</span><span class="o">=</span><span class="n">m</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">3</span><span class="p">));</span> <span class="k">assert</span> <span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="o">==</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">records</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">==</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">finally</span><span class="p">:</span> <span class="n">h</span><span class="o">.</span><span class="n">remove</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">records</span><span class="p">)</span></code></pre>
+<h3 id="jax의-추적과-jaxpr">11.3 JAX의 추적과 JAXPR</h3>
+<p>JAX의 <code>make_jaxpr()</code>는 함수의 추적된 계산을 JAX의 중간
+표현으로 보여 준다. CPython Bytecode와는 다른 층이며 GPU 기계어를 직접
+보여 주는 것도 아니다. 입력의 shape와 dtype 등 추적 조건에 따라 표현이
+달라질 수 있다. <code>jit()</code>는 함수 계산을 변환하며 일반 Python
+부수 효과는 매 실행마다 동일하게 발생하지 않을 수 있다. JAX의 함수형
+상태와 PyTree는 II.03 및 II.07에서 설명했다. 이곳에서는 변환된 계산을
+조사하는 데 초점을 둔다.</p>
+<figure>
+<img alt="그림 8-16. Python Bytecode와 JAXPR은 다른 층의 표현 (II08-F16)" src="../figures/II08-F16.svg"/>
+<figcaption aria-hidden="true">그림 8-16. Python Bytecode와 JAXPR은 다른
+층의 표현 (II08-F16)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F16.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F16</code>.</p>
+<p><strong>실행 예제 II08-E24 — JAXPR과 계산 결과를
+조사한다</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">jax</span><span class="o">,</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="n">x</span><span class="p">):</span> <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="p">)</span>
+<span class="n">x</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">3.</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">make_jaxpr</span><span class="p">(</span><span class="n">f</span><span class="p">)(</span><span class="n">x</span><span class="p">))</span>
+<span class="n">y</span><span class="o">=</span><span class="n">jax</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">f</span><span class="p">)(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">block_until_ready</span><span class="p">()</span>
+<span class="k">assert</span> <span class="nb">float</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">==</span><span class="mf">5.0</span></code></pre>
+<h2 id="ii08-s12">12. 종합 실습 — 연구 실행 진단 기록</h2>
+<h3 id="코드의-조사-결과를-연구-기록으로-연결하기">12.1 코드의 조사
+결과를 연구 기록으로 연결하기</h3>
+<p>실험 결과가 달라졌을 때 입력 데이터가 바뀌었는지, 환경이 달라졌는지,
+함수의 호출 계약이 달라졌는지 구분할 수 있어야 한다. 다음 예제는 신뢰된
+함수의 시그니처를 조사하고 입력의 shape와 dtype 및 환경을 기록한다. 배열
+전체나 Frame의 지역 변수를 저장하지 않고 필요한 최소 정보만 보존한다.
+실제 연구 실행 기록에는 코드 commit, 입력 데이터 버전과 해시, 단위, QC
+조건, 장치 설정, 출력 해시 및 실패 상태를 추가한다. 이 예제는 완전한 Run
+Manifest 표준이나 과학적 검증 시스템이 아니다.</p>
+<figure>
+<img alt="그림 8-17. 연구 실행 진단의 정보 흐름 (II08-F17)" src="../figures/II08-F17.svg"/>
+<figcaption aria-hidden="true">그림 8-17. 연구 실행 진단의 정보 흐름
+(II08-F17)</figcaption>
+<p class="figure-zoom"><a href="../figures/II08-F17.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>그림 ID: <code>II08-F17</code>.</p>
+<p><strong>실행 예제 II08-E25 — 재현성 진단 기록의 최소
+사례</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span><span class="o">,</span><span class="nn">sys</span><span class="o">,</span><span class="nn">json</span><span class="o">,</span><span class="nn">time</span><span class="o">,</span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">blank</span><span class="p">):</span> <span class="k">return</span> <span class="n">x</span><span class="o">-</span><span class="n">blank</span>
+<span class="n">x</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.35</span><span class="p">,</span><span class="mf">0.42</span><span class="p">,</span><span class="mf">0.51</span><span class="p">],</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="n">record</span><span class="o">=</span><span class="p">{</span><span class="s1">'python'</span><span class="p">:</span><span class="n">sys</span><span class="o">.</span><span class="n">version</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span><span class="s1">'numpy'</span><span class="p">:</span><span class="n">np</span><span class="o">.</span><span class="n">__version__</span><span class="p">,</span><span class="s1">'shape'</span><span class="p">:</span><span class="nb">list</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">),</span>
+        <span class="s1">'dtype'</span><span class="p">:</span><span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span><span class="p">),</span><span class="s1">'input_sha256'</span><span class="p">:</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">tobytes</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span>
+        <span class="s1">'blank'</span><span class="p">:</span><span class="mf">0.05</span><span class="p">,</span><span class="s1">'signature'</span><span class="p">:</span><span class="nb">str</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">correct</span><span class="p">))}</span>
+<span class="n">t</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">b</span><span class="o">=</span><span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">correct</span><span class="p">)</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">blank</span><span class="o">=</span><span class="n">record</span><span class="p">[</span><span class="s1">'blank'</span><span class="p">])</span>
+    <span class="n">y</span><span class="o">=</span><span class="n">correct</span><span class="p">(</span><span class="o">*</span><span class="n">b</span><span class="o">.</span><span class="n">args</span><span class="p">,</span><span class="o">**</span><span class="n">b</span><span class="o">.</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span> <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'nonfinite result'</span><span class="p">)</span>
+    <span class="n">record</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="s1">'SUCCEEDED'</span><span class="p">,</span><span class="n">output_shape</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+    <span class="n">record</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="s1">'FAILED'</span><span class="p">,</span><span class="n">error_type</span><span class="o">=</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+    <span class="k">raise</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="n">record</span><span class="p">[</span><span class="s1">'elapsed_seconds'</span><span class="p">]</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="o">-</span><span class="n">t</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">record</span><span class="p">,</span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">record</span><span class="p">[</span><span class="s1">'status'</span><span class="p">]</span><span class="o">==</span><span class="s1">'SUCCEEDED'</span></code></pre>
+<h3 id="설계-판단과-실습-과제">12.2 설계 판단과 실습 과제</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>질문</th>
+<th>적절한 출발점</th>
+<th>주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>함수가 어떤 인자를 요구하는가?</td>
+<td><code>inspect.signature</code></td>
+<td>타입 및 값 검증은 별도</td>
+</tr>
+<tr class="even">
+<td>속성을 실행 없이 확인할 수 있는가?</td>
+<td><code>inspect.getattr_static</code></td>
+<td>descriptor 반환 가능</td>
+</tr>
+<tr class="odd">
+<td>왜 객체가 살아 있는가?</td>
+<td>참조 그래프, <code>weakref</code>, <code>gc</code></td>
+<td>조사 자체가 참조를 추가할 수 있음</td>
+</tr>
+<tr class="even">
+<td>어느 코드에서 메모리가 증가하는가?</td>
+<td><code>tracemalloc</code></td>
+<td>RSS 및 GPU 사용량과 다름</td>
+</tr>
+<tr class="odd">
+<td>배열의 실제 저장 영역이 같은가?</td>
+<td><code>np.shares_memory</code>, Storage 조사</td>
+<td>수명과 stride 고려</td>
+</tr>
+<tr class="even">
+<td>AI 모델의 상태는 무엇인가?</td>
+<td><code>named_parameters</code>, <code>named_buffers</code></td>
+<td>모든 실행 상태를 의미하지 않음</td>
+</tr>
+<tr class="odd">
+<td>장치 계산이 얼마나 걸리는가?</td>
+<td>동기화와 반복 측정</td>
+<td>첫 컴파일과 정상 실행 구분</td>
+</tr>
+</tbody>
+</table></div>
+<p>실습 1. 장비의 property를 읽지 않고 클래스에 선언된 속성을 조사한다.
+정적 조회가 값을 반환하지 않는 이유를 설명한다.</p>
+<p>실습 2. 동일한 배열을 가리키는 여러 view를 생성하고 nbytes 합계와
+실제 저장 관계를 비교한다. 배열을 복사한 경우와 구분한다.</p>
+<p>실습 3. PyTorch 모델의 모든 하위 모듈의 출력 shape를 Hook으로
+기록한다. 예외 발생 시에도 handle이 제거되도록 설계한다.</p>
+<p>실습 4. NumPy와 JAX의 동일 계산을 측정한다. 입력 변환, 최초 컴파일,
+반복 실행을 별도 구간으로 설정한다. 장치 동기화를 생략했을 때의 해석상
+문제를 설명한다.</p>
+<h2 id="ii08-s13">13. Knowledge Guide</h2>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/inspect.html">inspect
+— Python 3.13</a></li>
+<li><a href="https://docs.python.org/3.13/library/dis.html">dis — Python
+3.13</a></li>
+<li><a href="https://docs.python.org/3.13/library/sys.html">sys — Python
+3.13</a></li>
+<li><a href="https://docs.python.org/3.13/library/gc.html">gc — Python
+3.13</a></li>
+<li><a href="https://docs.python.org/3.13/library/weakref.html">weakref
+— Python 3.13</a></li>
+<li><a href="https://docs.python.org/3.13/library/tracemalloc.html">tracemalloc
+— Python 3.13</a></li>
+<li><a href="https://docs.python.org/3.13/library/functions.html">Built-in
+functions — Python 3.13</a></li>
+<li><a href="https://docs.python.org/3.13/howto/free-threading-python.html">Free-threading
+HOWTO — Python 3.13</a></li>
+<li><a href="https://peps.python.org/pep-0667/">PEP 667 — Consistent
+views of namespaces</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.shares_memory.html">NumPy
+shares_memory</a></li>
+<li><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html">PyTorch
+Module</a></li>
+<li><a href="https://docs.jax.dev/en/latest/_autosummary/jax.make_jaxpr.html">JAX
+make_jaxpr</a></li>
+</ul>
+<p>연계: II.02 속성 및 객체 계약, II.03 함수와 Closure, II.04 Generator
+상태, II.05 Context Manager 및 Wrapper, II.06 예외와 traceback, II.07
+타입 정보. Part III 및 IV에서 패키지 환경 관리, 성능 측정, 테스트와
+로깅을 확장한다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="typing-data-classes.html">← Previous: II.07 Typing &amp; Data Classes</a><a href="../practical/text-processing-regular-expressions.html">Next →: III.01 Text Processing &amp; Regular Expressions</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

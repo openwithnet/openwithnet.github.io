@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>III.07 Containers &amp;
+Algorithms</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Standard Library &amp; Practical Python › III.07</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-같은-데이터인데-왜-처리-방법에-따라-시간이-달라질까">1.
+들어가며 — 같은 데이터인데 왜 처리 방법에 따라 시간이 달라질까?</a></li><li class="h2"><a href="#알고리즘의-비용을-생각하는-법">2. 알고리즘의 비용을 생각하는
+법</a></li><li class="h3"><a href="#big-o-입력이-커지면-무엇이-달라지는가">2.1 Big-O — 입력이 커지면
+무엇이 달라지는가?</a></li><li class="h3"><a href="#시간-복잡도와-공간-복잡도">2.2 시간 복잡도와 공간 복잡도</a></li><li class="h2"><a href="#collections-문제에-적합한-컨테이너">3. collections — 문제에
+적합한 컨테이너</a></li><li class="h3"><a href="#counter와-defaultdict">3.1 Counter와 defaultdict</a></li><li class="h3"><a href="#deque-양쪽-끝을-효율적으로-사용하기">3.2 deque — 양쪽 끝을
+효율적으로 사용하기</a></li><li class="h3"><a href="#namedtuple-chainmap-ordereddict">3.3 namedtuple, ChainMap,
+OrderedDict</a></li><li class="h2"><a href="#heapq-다음에-처리할-작업을-고르기">4. heapq — 다음에 처리할
+작업을 고르기</a></li><li class="h3"><a href="#heap은-정렬된-리스트와-다르다">4.1 Heap은 정렬된 리스트와
+다르다</a></li><li class="h3"><a href="#priority-queue와-동점-처리">4.2 Priority Queue와 동점 처리</a></li><li class="h3"><a href="#top-k-전체를-정렬할-필요가-있을까">4.3 Top-K — 전체를 정렬할
+필요가 있을까?</a></li><li class="h2"><a href="#bisect-정렬된-데이터에서-위치-찾기">5. bisect — 정렬된
+데이터에서 위치 찾기</a></li><li class="h3"><a href="#이진-탐색의-원리">5.1 이진 탐색의 원리</a></li><li class="h3"><a href="#실험의-시간-구간-찾기">5.2 실험의 시간 구간 찾기</a></li><li class="h2"><a href="#graphlib-연구-작업의-의존-관계">6. graphlib — 연구 작업의 의존
+관계</a></li><li class="h3"><a href="#dag와-topological-sorting">6.1 DAG와 Topological Sorting</a></li><li class="h3"><a href="#실행-준비가-된-작업과-완료된-작업">6.2 실행 준비가 된 작업과
+완료된 작업</a></li><li class="h2"><a href="#비용-측정과-실제-성능">7. 비용 측정과 실제 성능</a></li><li class="h2"><a href="#종합-실습-실험-qc와-우선순위-및-보고서">8. 종합 실습 — 실험 QC와
+우선순위 및 보고서</a></li><li class="h2"><a href="#빠른-reference">9. 빠른 Reference</a></li><li class="h3"><a href="#자료구조-선택-표">9.1 자료구조 선택 표</a></li><li class="h2"><a href="#학습-과제와-knowledge-guide">10. 학습 과제와 Knowledge
+Guide</a></li><li class="h3"><a href="#스스로-설명하기">10.1 스스로 설명하기</a></li><li class="h3"><a href="#직접-실험하기">10.2 직접 실험하기</a></li><li class="h3"><a href="#공식-reference">10.3 공식 Reference</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">III.07 · Standard Library &amp; Practical Python · Python 3.13</div><h1 id="iii.07-containers-algorithms">III.07 Containers &amp;
+Algorithms</h1>
+<p>Python 3.13 · 심화 원고 v2.0 · OpenWith Python Reference</p>
+<h2 id="들어가며-같은-데이터인데-왜-처리-방법에-따라-시간이-달라질까">1.
+들어가며 — 같은 데이터인데 왜 처리 방법에 따라 시간이 달라질까?</h2>
+<p>연구실에 수백만 개의 sequencing read가 있다고 상상하자. 연구자가 가장
+자주 등장하는 짧은 서열을 찾고 싶어 한다. 다른 연구자는 센서의 최근
+100개 측정값만 유지하면서 이동 평균을 계산한다. 또 다른 연구자는 분석
+작업의 선행 조건을 관리한다. 모두 데이터를 모아 처리하는 문제이지만
+필요한 연산은 다르다. 첫 번째는 빈도 집계, 두 번째는 양 끝의 추가와
+제거, 세 번째는 작업 사이의 의존 관계 처리이다.</p>
+<p>이 장의 질문은 어떤 컨테이너가 가장 좋은가가 아니다. 어떤 연산을
+얼마나 자주 수행하며, 어떤 정확성과 메모리 제약을 갖는가이다. Part I
+Collections에서 학습한 list, tuple, dict, set을 출발점으로 표준
+라이브러리의 특수 목적 도구를 살펴본다.</p>
+<figure>
+<img alt="그림 1. 문제에 따라 자료구조 선택" src="../figures/III07-F01.svg"/>
+<figcaption aria-hidden="true">그림 1. 문제에 따라 자료구조
+선택</figcaption>
+<p class="figure-zoom"><a href="../figures/III07-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="알고리즘의-비용을-생각하는-법">2. 알고리즘의 비용을 생각하는
+법</h2>
+<p>알고리즘은 입력을 결과로 바꾸는 유한한 절차이다. 자료구조는 그 절차에
+필요한 데이터와 관계를 조직하는 방법이다. 동일한 문제라도 자료구조에
+따라 필요한 비교, 이동, 할당 횟수가 달라진다.</p>
+<h3 id="big-o-입력이-커지면-무엇이-달라지는가">2.1 Big-O — 입력이 커지면
+무엇이 달라지는가?</h3>
+<p>Big-O는 입력 크기가 충분히 커질 때 비용 함수의 증가율에 대한 점근적
+상한을 나타낸다. 예를 들어 모든 원소를 한 번씩 검사하는 알고리즘의 비교
+횟수는 최대 n이다. 이를 O(n)이라고 표현한다. Big-O는 초 단위 실행 시간도
+아니고 항상 최악의 경우라는 뜻도 아니다. 어떤 비용과 어떤 경우를
+분석하는지 별도로 명시한다. 긴 문자열 비교는 그 길이에도 영향을 받으므로
+원소 비교가 상수 비용이라는 가정이 필요하다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>증가율</th>
+<th>대표 연산</th>
+<th style="text-align: right;">n=1,024일 때 규모 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>O(1)</td>
+<td>리스트 인덱스 접근</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td>O(log n)</td>
+<td>정렬된 배열의 이진 탐색</td>
+<td style="text-align: right;">약 10</td>
+</tr>
+<tr class="odd">
+<td>O(n)</td>
+<td>전체 레코드 검사</td>
+<td style="text-align: right;">1,024</td>
+</tr>
+<tr class="even">
+<td>O(n log n)</td>
+<td>비교 기반 효율적 정렬</td>
+<td style="text-align: right;">약 10,240</td>
+</tr>
+<tr class="odd">
+<td>O(n²)</td>
+<td>모든 순서 있는 쌍 비교</td>
+<td style="text-align: right;">1,048,576</td>
+</tr>
+</tbody>
+</table></div>
+<p>위 숫자는 증가율을 보여 주는 값이며 실제 연산 횟수 또는 시간 측정
+결과가 아니다.</p>
+<figure>
+<img alt="그림 2. 입력 규모와 비용 증가" src="../figures/III07-F02.svg"/>
+<figcaption aria-hidden="true">그림 2. 입력 규모와 비용
+증가</figcaption>
+<p class="figure-zoom"><a href="../figures/III07-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 1 — 선형 탐색의 실제 비교 횟수</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">search</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">checks</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>
+        <span class="n">checks</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">item</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">i</span><span class="p">,</span> <span class="n">checks</span>
+    <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="n">checks</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">1024</span><span class="p">):</span>
+    <span class="k">assert</span> <span class="n">search</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">search</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>16 16
+128 128
+1024 1024</code></pre>
+<h3 id="시간-복잡도와-공간-복잡도">2.2 시간 복잡도와 공간 복잡도</h3>
+<p>빠르게 검색하기 위해 해시 테이블을 만들면 추가 메모리가 필요하다.
+반대로 입력을 한 번씩 읽어 집계하면 전체 원본을 보관하지 않을 수 있다.
+그러나 고유 키가 매우 많으면 집계용 dict의 크기도 커진다. 메모리의
+단위는 Python 객체 개수인지 바이트인지 구별해야 한다. 리스트는 참조를
+보관하며 각 객체의 메모리도 별도로 고려한다.</p>
+<blockquote>
+<p><strong>개념 — 평균, 최악, 분할 상환.</strong> dict 조회는 일반적인
+해시 분포에서 평균적으로 O(1)이지만 충돌에 따라 느려질 수 있다.
+list.append는 간헐적인 재할당을 포함하여 분할 상환(amortized) O(1)이다.
+한 번의 append가 반드시 상수 비용이라는 뜻은 아니다.</p>
+</blockquote>
+<h2 id="collections-문제에-적합한-컨테이너">3. collections — 문제에
+적합한 컨테이너</h2>
+<h3 id="counter와-defaultdict">3.1 Counter와 defaultdict</h3>
+<p>염기서열의 문자 빈도를 세려면 각 문자에 대응하는 개수를 저장하면
+된다. 기본 dict에서도 가능하지만 Counter는 빈도 집계라는 목적을
+표현한다. 존재하지 않는 키를 조회하면 0을 반환한다. most_common은 빈도
+순서를 제공하며 같은 빈도에서는 처음 등장한 순서를 유지한다. subtract는
+음수나 0도 남길 수 있고, 덧셈 연산은 양수 결과만 보존한다.</p>
+<figure>
+<img alt="그림 3. 서열에서 빈도 테이블로" src="../figures/III07-F03.svg"/>
+<figcaption aria-hidden="true">그림 3. 서열에서 빈도
+테이블로</figcaption>
+<p class="figure-zoom"><a href="../figures/III07-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 2 — 염기 및 짧은 서열 빈도</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+<span class="n">seq</span> <span class="o">=</span> <span class="s1">'ACGTACAA'</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span><span class="o">.</span><span class="n">most_common</span><span class="p">())</span>
+<span class="n">k</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">seq</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="o">+</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span><span class="o">-</span><span class="n">k</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">items</span><span class="p">()))</span>
+<span class="k">assert</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span><span class="o">-</span><span class="n">k</span><span class="o">+</span><span class="mi">1</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[('A', 4), ('C', 2), ('G', 1), ('T', 1)]
+[('ACA', 1), ('ACG', 1), ('CAA', 1), ('CGT', 1), ('GTA', 1), ('TAC', 1)]</code></pre>
+<p>k-mer란 길이 k의 연속 부분 서열이다. 이 예제는 단일 문자열에서 겹치는
+부분 서열을 센다. 실제 FASTQ 분석에서는 read 경계를 넘지 않고, 염기
+모호성, reverse complement, 품질 필터 등의 규칙을 정해야 한다.
+슬라이스마다 길이 k의 문자열을 생성하므로 k까지 변수로 고려하면 비용은
+단순 O(n)이라고만 말할 수 없다.</p>
+<p>반복 측정값을 시료별로 모으려면 defaultdict(list)가 유용하다. 키가
+없을 때 []를 생성한다. 단, get은 default_factory를 호출하지 않고,
+존재하지 않는 키에 대한 대괄호 조회는 저장소를 변경할 수 있다.</p>
+<p><strong>실행 예제 3 — 시료별 반복 측정 집계</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'A'</span><span class="p">,</span> <span class="mf">.42</span><span class="p">),</span> <span class="p">(</span><span class="s1">'B'</span><span class="p">,</span> <span class="mf">.30</span><span class="p">),</span> <span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="mf">.48</span><span class="p">)]</span>
+<span class="n">groups</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">sample</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="n">groups</span><span class="p">[</span><span class="n">sample</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">mean</span><span class="p">(</span><span class="n">v</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span><span class="n">v</span> <span class="ow">in</span> <span class="n">groups</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+<span class="k">assert</span> <span class="n">groups</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'C'</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="s1">'C'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">groups</span>
+<span class="k">assert</span> <span class="n">groups</span><span class="p">[</span><span class="s1">'C'</span><span class="p">]</span> <span class="o">==</span> <span class="p">[]</span> <span class="ow">and</span> <span class="s1">'C'</span> <span class="ow">in</span> <span class="n">groups</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{'A': 0.45, 'B': 0.3}</code></pre>
+<h3 id="deque-양쪽-끝을-효율적으로-사용하기">3.2 deque — 양쪽 끝을
+효율적으로 사용하기</h3>
+<p>FIFO(First In, First Out)는 먼저 들어온 데이터를 먼저 제거하는
+규칙이다. list.pop(0)은 남은 참조를 이동시켜야 한다. deque는 양쪽 끝의
+append, pop을 효율적으로 제공한다. 중간 위치에 자주 접근하는 경우에는
+list가 더 적합할 수 있다. maxlen이 정해진 deque는 가득 찬 상태에서 끝에
+추가하면 반대쪽 끝 원소를 자동 제거한다.</p>
+<figure>
+<img alt="그림 4. 고정 길이 이동 윈도우" src="../figures/III07-F04.svg"/>
+<figcaption aria-hidden="true">그림 4. 고정 길이 이동
+윈도우</figcaption>
+<p class="figure-zoom"><a href="../figures/III07-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 4 — 이동 평균: 매번 전체 합을 구하지
+않기</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isclose</span>
+<span class="n">window</span> <span class="o">=</span> <span class="n">deque</span><span class="p">(</span><span class="n">maxlen</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">.2</span><span class="p">,</span> <span class="mf">.4</span><span class="p">,</span> <span class="mf">.6</span><span class="p">,</span> <span class="mf">.8</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">window</span><span class="p">)</span> <span class="o">==</span> <span class="n">window</span><span class="o">.</span><span class="n">maxlen</span><span class="p">:</span>
+        <span class="n">total</span> <span class="o">-=</span> <span class="n">window</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">window</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="n">total</span> <span class="o">+=</span> <span class="n">value</span>
+    <span class="k">assert</span> <span class="n">isclose</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">window</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">window</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">total</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">window</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[0.2] 0.2
+[0.2, 0.4] 0.3
+[0.2, 0.4, 0.6] 0.4
+[0.4, 0.6, 0.8] 0.6
+[0.6, 0.8, 1.0] 0.8</code></pre>
+<p>이 방식은 매 입력마다 합계에서 오래된 값을 빼고 새 값을 더한다. 고정
+길이 윈도우의 각 갱신에 필요한 연산 횟수는 상수 수준이다. 장시간
+실행하면 부동소수점 오차가 누적될 수 있으므로 필요하면 주기적으로 합계를
+다시 계산한다. NaN을 어떻게 처리할지, 누락 측정값도 시간 윈도우에
+포함하는지 등의 과학적 계약은 별도로 필요하다.</p>
+<h3 id="namedtuple-chainmap-ordereddict">3.3 namedtuple, ChainMap,
+OrderedDict</h3>
+<p>namedtuple은 필드 이름과 위치 접근을 동시에 제공하는 튜플 하위
+클래스이다. 타입 검증은 자동으로 수행하지 않는다. 복잡한 검증이나 변경
+가능한 모델에는 dataclass가 적합할 수 있다. ChainMap은 여러 매핑을
+복사하지 않고 순서대로 탐색한다. 기본적으로 쓰기와 삭제는 첫 번째 매핑에
+적용된다. OrderedDict는 일반 dict에도 삽입 순서가 보존되는 현대
+Python에서 순서 변경 자체가 필요한 경우에 유용하다.</p>
+<p><strong>실행 예제 5 — 이름 있는 레코드와 설정 우선순위</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">namedtuple</span><span class="p">,</span> <span class="n">ChainMap</span>
+<span class="n">Reading</span> <span class="o">=</span> <span class="n">namedtuple</span><span class="p">(</span><span class="s1">'Reading'</span><span class="p">,</span> <span class="s1">'sample od'</span><span class="p">)</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">Reading</span><span class="p">(</span><span class="s1">'S001'</span><span class="p">,</span> <span class="mf">.42</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">sample</span><span class="p">,</span> <span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">r</span><span class="o">.</span><span class="n">_asdict</span><span class="p">())</span>
+<span class="n">base</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'gain'</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s1">'blank'</span><span class="p">:</span> <span class="mf">.05</span><span class="p">}</span>
+<span class="n">user</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'gain'</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">}</span>
+<span class="n">config</span> <span class="o">=</span> <span class="n">ChainMap</span><span class="p">(</span><span class="n">user</span><span class="p">,</span> <span class="n">base</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s1">'gain'</span><span class="p">],</span> <span class="n">config</span><span class="p">[</span><span class="s1">'blank'</span><span class="p">])</span>
+<span class="n">config</span><span class="p">[</span><span class="s1">'blank'</span><span class="p">]</span> <span class="o">=</span> <span class="mf">.07</span>
+<span class="k">assert</span> <span class="n">base</span><span class="p">[</span><span class="s1">'blank'</span><span class="p">]</span> <span class="o">==</span> <span class="mf">.05</span> <span class="ow">and</span> <span class="n">user</span><span class="p">[</span><span class="s1">'blank'</span><span class="p">]</span> <span class="o">==</span> <span class="mf">.07</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">user</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>S001 0.42 {'sample': 'S001', 'od': 0.42}
+2.0 0.05
+{'gain': 2.0, 'blank': 0.07}</code></pre>
+<p><strong>실행 예제 6 — 최근 사용한 항목의 순서 관리</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
+<span class="n">cache</span> <span class="o">=</span> <span class="n">OrderedDict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">([</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'B'</span><span class="p">,</span><span class="s1">'C'</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">cache</span><span class="o">.</span><span class="n">move_to_end</span><span class="p">(</span><span class="s1">'A'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">cache</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cache</span><span class="o">.</span><span class="n">popitem</span><span class="p">(</span><span class="n">last</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+<span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">cache</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'C'</span><span class="p">,</span><span class="s1">'A'</span><span class="p">]</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['B', 'C', 'A']
+('B', 1)</code></pre>
+<figure>
+<img alt="그림 5. 설정의 우선순위" src="../figures/III07-F05.svg"/>
+<figcaption aria-hidden="true">그림 5. 설정의 우선순위</figcaption>
+<p class="figure-zoom"><a href="../figures/III07-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>ChainMap은 설정 계층을 표현하지만 연구 실행 당시 설정을 보존하지는
+않는다. Run Manifest에는 최종적으로 결정된 값을 복사해 저장하고, 필요한
+경우 각 설정의 출처도 기록한다.</p>
+<h2 id="heapq-다음에-처리할-작업을-고르기">4. heapq — 다음에 처리할
+작업을 고르기</h2>
+<h3 id="heap은-정렬된-리스트와-다르다">4.1 Heap은 정렬된 리스트와
+다르다</h3>
+<p>Heap은 부모와 자식 사이의 순서 조건을 만족하는 완전 이진 트리이다.
+Python heapq의 기본은 min-heap으로 부모 값이 자식 값보다 크지 않다. 가장
+작은 값은 인덱스 0에 있다. 리스트에 저장하지만 전체 리스트가 정렬되어
+있다는 뜻은 아니다. 인덱스 i의 자식 위치는 2i+1과 2i+2이다. heapify는
+기존 리스트를 제자리에서 O(n)에 heap으로 만든다. heappush와 heappop은
+O(log n)이다.</p>
+<figure>
+<img alt="그림 6. min-heap의 부모·자식 관계" src="../figures/III07-F06.svg"/>
+<figcaption aria-hidden="true">그림 6. min-heap의 부모·자식
+관계</figcaption>
+<p class="figure-zoom"><a href="../figures/III07-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 7 — Heap의 불변 조건과 제거 순서</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+<span class="n">h</span> <span class="o">=</span> <span class="p">[</span><span class="mi">9</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">7</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">8</span><span class="p">,</span><span class="mi">3</span><span class="p">]</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heapify</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'heap:'</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">h</span><span class="p">[(</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">//</span><span class="mi">2</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="nb">len</span><span class="p">(</span><span class="n">h</span><span class="p">)))</span>
+<span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">ordered</span> <span class="o">=</span> <span class="p">[</span><span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">h</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">h</span><span class="p">))]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ordered</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">ordered</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">7</span><span class="p">,</span><span class="mi">8</span><span class="p">,</span><span class="mi">9</span><span class="p">]</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>heap: [2, 5, 3, 9, 8, 7]
+[1, 2, 3, 5, 7, 8, 9]</code></pre>
+<h3 id="priority-queue와-동점-처리">4.2 Priority Queue와 동점 처리</h3>
+<p>실험 재분석의 우선순위를 숫자로 정하고 작은 값부터 처리하자. 두
+작업의 우선순위가 같다면 tuple 비교는 다음 필드를 비교한다. 비교할 수
+없는 dict가 그 자리에 있다면 TypeError가 발생할 수 있다. 증가하는 순번을
+넣으면 같은 우선순위에서 등록 순서를 유지하고 작업 내용의 직접 비교를
+피할 수 있다.</p>
+<p><strong>실행 예제 8 — 우선순위가 같은 작업의 안정적 처리</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">count</span>
+<span class="n">serial</span> <span class="o">=</span> <span class="n">count</span><span class="p">()</span>
+<span class="n">q</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">priority</span><span class="p">,</span> <span class="n">sample</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">2</span><span class="p">,</span><span class="s1">'A'</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="s1">'B'</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="s1">'C'</span><span class="p">)]:</span>
+    <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">q</span><span class="p">,(</span><span class="n">priority</span><span class="p">,</span><span class="nb">next</span><span class="p">(</span><span class="n">serial</span><span class="p">),{</span><span class="s1">'sample'</span><span class="p">:</span><span class="n">sample</span><span class="p">}))</span>
+<span class="n">order</span> <span class="o">=</span> <span class="p">[</span><span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">q</span><span class="p">)[</span><span class="mi">2</span><span class="p">][</span><span class="s1">'sample'</span><span class="p">]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">q</span><span class="p">))]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">order</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'B'</span><span class="p">,</span><span class="s1">'C'</span><span class="p">,</span><span class="s1">'A'</span><span class="p">]</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['B', 'C', 'A']</code></pre>
+<p>heapq는 스레드 동기화나 작업 완료 상태를 관리하지 않는다. 여러
+스레드에서 작업을 전달할 때에는 queue.PriorityQueue 등 동시성에 맞는
+인터페이스를 검토한다. 이미 등록된 항목의 우선순위를 직접 바꾸면 heap의
+불변 조건이 깨질 수 있다. 변경이 빈번하면 삭제 표시와 새 등록 등의
+정책이 필요하다.</p>
+<h3 id="top-k-전체를-정렬할-필요가-있을까">4.3 Top-K — 전체를 정렬할
+필요가 있을까?</h3>
+<p>수백만 개의 점수에서 상위 10개만 필요하면 전체 정렬보다 작은 heap을
+유지하는 방식이 효율적일 수 있다. min-heap에 상위 k개를 보존하면 새로운
+값이 최솟값보다 클 때만 교체한다. k가 작고 고정되었다면 메모리 사용량이
+제한된다. 점수 동점 처리와 NaN 정책은 별도로 정의해야 한다.</p>
+<figure>
+<img alt="그림 7. Top-K 갱신" src="../figures/III07-F07.svg"/>
+<figcaption aria-hidden="true">그림 7. Top-K 갱신</figcaption>
+<p class="figure-zoom"><a href="../figures/III07-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 9 — 스트리밍 Top-K</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span><span class="mi">9</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">7</span><span class="p">,</span><span class="mi">8</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span>
+<span class="n">h</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">k</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">h</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">k</span><span class="p">:</span>
+        <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="n">s</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">s</span> <span class="o">&gt;</span> <span class="n">h</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+        <span class="n">heapq</span><span class="o">.</span><span class="n">heapreplace</span><span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="n">s</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="k">assert</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">h</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="mi">7</span><span class="p">,</span><span class="mi">8</span><span class="p">,</span><span class="mi">9</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">heapq</span><span class="o">.</span><span class="n">nlargest</span><span class="p">(</span><span class="mi">3</span><span class="p">,[</span><span class="mi">3</span><span class="p">,</span><span class="mi">9</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">7</span><span class="p">,</span><span class="mi">8</span><span class="p">,</span><span class="mi">2</span><span class="p">]))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[9, 8, 7]
+[9, 8, 7]</code></pre>
+<p>전체 정렬은 일반적으로 O(n log n), 제한된 heap은 k ≥ 2일 때 O(n log
+k), 작업용 heap은 O(k)이다. 입력 자체가 이미 메모리에 있으면 전체
+메모리는 별도이다. k가 n에 가깝거나 정렬된 입력이면 실제 비용은 달라질
+수 있다. Python 3.13 기준으로 min-heap 공개 API를 사용한다.</p>
+<h2 id="bisect-정렬된-데이터에서-위치-찾기">5. bisect — 정렬된
+데이터에서 위치 찾기</h2>
+<h3 id="이진-탐색의-원리">5.1 이진 탐색의 원리</h3>
+<p>정렬된 수치 목록에서 값 11을 찾을 때 중간값이 7이라면 왼쪽 절반은
+검사하지 않아도 된다. 이와 같이 검색 범위를 절반씩 줄이는 것이 이진
+탐색이다. 정렬 조건이 깨져 있으면 결과를 신뢰할 수 없다. bisect는 값의
+일치 여부 자체보다 삽입 위치를 계산한다.</p>
+<figure>
+<img alt="그림 8. 이진 탐색에서 범위 축소" src="../figures/III07-F08.svg"/>
+<figcaption aria-hidden="true">그림 8. 이진 탐색에서 범위
+축소</figcaption>
+<p class="figure-zoom"><a href="../figures/III07-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 10 — 중복 값의 왼쪽과 오른쪽 경계</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">bisect</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect_left</span><span class="p">,</span> <span class="n">bisect_right</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">8</span><span class="p">]</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">bisect_left</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">bisect_right</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">values</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">])</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">4</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">bisect_left</span><span class="p">(</span><span class="n">values</span><span class="p">,</span><span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="mi">4</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1 4 [3, 3, 3]</code></pre>
+<figure>
+<img alt="그림 9. bisect_left와 bisect_right" src="../figures/III07-F09.svg"/>
+<figcaption aria-hidden="true">그림 9. bisect_left와
+bisect_right</figcaption>
+<p class="figure-zoom"><a href="../figures/III07-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="실험의-시간-구간-찾기">5.2 실험의 시간 구간 찾기</h3>
+<p>측정 시간을 정렬해 보관했다면 특정 구간의 측정 위치를 효율적으로 찾을
+수 있다. 반개구간 [start, stop)은 경계가 인접한 두 구간 사이에서 기록을
+중복 계산하지 않는 데 편리하다. 시간대가 있는 사건 시각의 비교는 이전
+장의 UTC 변환 원칙을 적용한다.</p>
+<p><strong>실행 예제 11 — 반개구간의 측정값 추출</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">bisect</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect_left</span>
+<span class="n">times</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">20</span><span class="p">,</span><span class="mi">20</span><span class="p">,</span><span class="mi">30</span><span class="p">,</span><span class="mi">40</span><span class="p">]</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="mf">.1</span><span class="p">,</span><span class="mf">.2</span><span class="p">,</span><span class="mf">.3</span><span class="p">,</span><span class="mf">.31</span><span class="p">,</span><span class="mf">.4</span><span class="p">,</span><span class="mf">.5</span><span class="p">]</span>
+<span class="n">a</span><span class="p">,</span><span class="n">b</span> <span class="o">=</span> <span class="n">bisect_left</span><span class="p">(</span><span class="n">times</span><span class="p">,</span><span class="mi">20</span><span class="p">),</span><span class="n">bisect_left</span><span class="p">(</span><span class="n">times</span><span class="p">,</span><span class="mi">40</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">times</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">],</span><span class="n">values</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">b</span><span class="p">])))</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">5</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[(20, 0.3), (20, 0.31), (30, 0.4)]</code></pre>
+<p><strong>실행 예제 12 — key 함수와 정렬 삽입</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">bisect</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect_left</span><span class="p">,</span> <span class="n">insort_right</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">itemgetter</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">10</span><span class="p">,</span><span class="s1">'A'</span><span class="p">),(</span><span class="mi">30</span><span class="p">,</span><span class="s1">'B'</span><span class="p">)]</span>
+<span class="n">key</span> <span class="o">=</span> <span class="n">itemgetter</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bisect_left</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span><span class="mi">20</span><span class="p">,</span><span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">))</span>
+<span class="n">insort_right</span><span class="p">(</span><span class="n">rows</span><span class="p">,(</span><span class="mi">20</span><span class="p">,</span><span class="s1">'C'</span><span class="p">),</span><span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">rows</span> <span class="o">==</span> <span class="p">[(</span><span class="mi">10</span><span class="p">,</span><span class="s1">'A'</span><span class="p">),(</span><span class="mi">20</span><span class="p">,</span><span class="s1">'C'</span><span class="p">),(</span><span class="mi">30</span><span class="p">,</span><span class="s1">'B'</span><span class="p">)]</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1
+[(10, 'A'), (20, 'C'), (30, 'B')]</code></pre>
+<p>bisect_left의 key는 리스트의 원소에 적용되지만 검색값 x에는 적용되지
+않는다. insort는 삽입 위치를 찾을 때 새 원소에도 key를 적용한다. 탐색은
+O(log n)이지만 list 삽입은 뒤 원소들을 이동시키므로 전체 insort 비용은
+O(n)이다. key 계산이 비싸면 별도의 정렬된 키 배열을 유지할 수 있다. 동일
+리스트에 대한 동시 변경은 안전하지 않으므로 동기화가 필요하다.</p>
+<h2 id="graphlib-연구-작업의-의존-관계">6. graphlib — 연구 작업의 의존
+관계</h2>
+<h3 id="dag와-topological-sorting">6.1 DAG와 Topological Sorting</h3>
+<p>RNA-seq 분석을 예로 들자. 원시 데이터를 검증해야 정렬을 시작할 수
+있고, 정렬 결과에서 발현량을 계산한다. QC 보고서는 원시 데이터 검증
+이후에 생성할 수 있다. 마지막 보고서는 발현량과 QC 결과 모두를 필요로
+한다. 이와 같은 선행 작업의 관계를 방향 그래프로 표현할 수 있다. 방향을
+선행 작업에서 후속 작업으로 정하면, 모든 간선의 방향을 지키는 실행
+순서를 위상 순서라 한다. DAG는 Directed Acyclic Graph, 즉 방향성 비순환
+그래프이다.</p>
+<figure>
+<img alt="그림 10. RNA-seq 분석의 의존 관계" src="../figures/III07-F10.svg"/>
+<figcaption aria-hidden="true">그림 10. RNA-seq 분석의 의존
+관계</figcaption>
+<p class="figure-zoom"><a href="../figures/III07-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 13 — 위상 순서 확인</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">graphlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">TopologicalSorter</span>
+<span class="n">deps</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'validate'</span><span class="p">:</span><span class="nb">set</span><span class="p">(),</span> <span class="s1">'align'</span><span class="p">:{</span><span class="s1">'validate'</span><span class="p">},</span>
+        <span class="s1">'qc'</span><span class="p">:{</span><span class="s1">'validate'</span><span class="p">},</span> <span class="s1">'count'</span><span class="p">:{</span><span class="s1">'align'</span><span class="p">},</span>
+        <span class="s1">'report'</span><span class="p">:{</span><span class="s1">'count'</span><span class="p">,</span><span class="s1">'qc'</span><span class="p">}}</span>
+<span class="n">order</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">TopologicalSorter</span><span class="p">(</span><span class="n">deps</span><span class="p">)</span><span class="o">.</span><span class="n">static_order</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">order</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="o">&lt;</span><span class="n">order</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">task</span><span class="p">,</span> <span class="n">parents</span> <span class="ow">in</span> <span class="n">deps</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parents</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['validate', 'align', 'qc', 'count', 'report']</code></pre>
+<p>TopologicalSorter에 전달하는 mapping은 각 노드에 대해 선행 노드들의
+집합을 정의한다. 그림의 화살표 방향과 dict의 표현 방향을 혼동하지
+않는다. 가능한 위상 순서는 하나만 있는 것이 아니다. 집합 순서와 노드
+등록 순서에 따라 여러 유효한 결과가 나올 수 있으므로 하나의 정확한
+순서만 테스트하는 대신 선행 조건을 검사한다.</p>
+<h3 id="실행-준비가-된-작업과-완료된-작업">6.2 실행 준비가 된 작업과
+완료된 작업</h3>
+<p>위상 정렬의 결과를 한 번에 구하는 것과 실제 작업의 실행 상태를
+관리하는 것은 다르다. prepare 이후 get_ready는 모든 선행 조건이 완료된
+작업을 반환한다. 실제 작업을 성공적으로 마친 후 done을 호출하면 다음
+작업이 준비될 수 있다.</p>
+<figure>
+<img alt="그림 11. 작업 준비와 완료의 관계" src="../figures/III07-F11.svg"/>
+<figcaption aria-hidden="true">그림 11. 작업 준비와 완료의
+관계</figcaption>
+<p class="figure-zoom"><a href="../figures/III07-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 14 — 준비 작업을 단계별로 실행</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">graphlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">TopologicalSorter</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">TopologicalSorter</span><span class="p">({</span><span class="s1">'input'</span><span class="p">:(),</span> <span class="s1">'qc'</span><span class="p">:(</span><span class="s1">'input'</span><span class="p">,),</span>
+                        <span class="s1">'model'</span><span class="p">:(</span><span class="s1">'input'</span><span class="p">,),</span> <span class="s1">'report'</span><span class="p">:(</span><span class="s1">'qc'</span><span class="p">,</span><span class="s1">'model'</span><span class="p">)})</span>
+<span class="n">s</span><span class="o">.</span><span class="n">prepare</span><span class="p">()</span>
+<span class="k">while</span> <span class="n">s</span><span class="o">.</span><span class="n">is_active</span><span class="p">():</span>
+    <span class="n">ready</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">get_ready</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'ready:'</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">ready</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="n">ready</span>
+    <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">ready</span><span class="p">:</span>
+        <span class="c1"># 교육용: 실제 계산 대신 성공을 가정한다.</span>
+        <span class="n">s</span><span class="o">.</span><span class="n">done</span><span class="p">(</span><span class="n">task</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>ready: ['input']
+ready: ['model', 'qc']
+ready: ['report']</code></pre>
+<figure>
+<img alt="그림 12. 순환 관계에서 실행 순서가 없는 이유" src="../figures/III07-F12.svg"/>
+<figcaption aria-hidden="true">그림 12. 순환 관계에서 실행 순서가 없는
+이유</figcaption>
+<p class="figure-zoom"><a href="../figures/III07-F12.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 15 — 순환 의존성 거절</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">graphlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">TopologicalSorter</span><span class="p">,</span> <span class="n">CycleError</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="nb">list</span><span class="p">(</span><span class="n">TopologicalSorter</span><span class="p">({</span><span class="s1">'A'</span><span class="p">:[</span><span class="s1">'B'</span><span class="p">],</span><span class="s1">'B'</span><span class="p">:[</span><span class="s1">'C'</span><span class="p">],</span><span class="s1">'C'</span><span class="p">:[</span><span class="s1">'A'</span><span class="p">]})</span><span class="o">.</span><span class="n">static_order</span><span class="p">())</span>
+<span class="k">except</span> <span class="n">CycleError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'cycle:'</span><span class="p">,</span> <span class="n">exc</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'expected a cycle'</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>cycle: ['A', 'C', 'B', 'A']</code></pre>
+<p>노드 V개와 간선 E개의 DAG에서 위상 정렬은 일반적으로 O(V+E)의 시간과
+공간 규모를 갖는다. graphlib는 스케줄링에 필요한 의존 관계를 관리할 뿐,
+프로세스 실행, 오류 재시도, 데이터 버전, 파일 원자적 저장 등을 구현하지
+않는다. 작업 실패를 성공으로 표시하면 후속 작업이 잘못 실행될 수 있다.
+오류 시 중단 또는 별도 상태 관리 정책이 필요하다. 실제 Workflow
+시스템과의 차이는 AI Engineering for Scientists에서 더 깊이 다룬다.</p>
+<h2 id="비용-측정과-실제-성능">7. 비용 측정과 실제 성능</h2>
+<p>이론적인 증가율이 같아도 실제 실행 시간은 다를 수 있다. Python 객체
+생성, CPU 캐시, 메모리 이동, 데이터 분포, 인터프리터와 Native Kernel의
+차이 등이 영향을 준다. 벤치마크는 동일 입력과 동일 결과를 확인한 후
+수행해야 한다. 작은 입력에서는 준비 비용이 더 중요할 수도 있다.</p>
+<p><strong>실행 예제 16 — 선형 탐색과 이진 탐색 비교</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">bisect</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect_left</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">timeit</span><span class="w"> </span><span class="kn">import</span> <span class="n">repeat</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">median</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1000</span><span class="p">,</span><span class="mi">10000</span><span class="p">):</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+    <span class="n">target</span> <span class="o">=</span> <span class="n">n</span><span class="o">-</span><span class="mi">1</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">linear</span><span class="p">():</span> <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">binary</span><span class="p">():</span> <span class="k">return</span> <span class="n">bisect_left</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="n">target</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">linear</span><span class="p">()</span> <span class="o">==</span> <span class="n">binary</span><span class="p">()</span> <span class="o">==</span> <span class="n">n</span><span class="o">-</span><span class="mi">1</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'linear'</span><span class="p">,</span><span class="n">linear</span><span class="p">),(</span><span class="s1">'binary'</span><span class="p">,</span><span class="n">binary</span><span class="p">)]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="n">name</span><span class="p">,</span><span class="nb">round</span><span class="p">(</span><span class="n">median</span><span class="p">(</span><span class="n">repeat</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="n">number</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span><span class="n">repeat</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span><span class="o">*</span><span class="mi">1000</span><span class="p">,</span><span class="mi">3</span><span class="p">),</span><span class="s1">'ms/1000 calls'</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1000 linear 6.017 ms/1000 calls
+1000 binary 0.096 ms/1000 calls
+10000 linear 62.917 ms/1000 calls
+10000 binary 0.115 ms/1000 calls</code></pre>
+<p>위 시간은 현재 환경의 한 측정값이다. 리스트 생성 및 정렬 비용은
+측정에서 제외하였다. 정렬되지 않은 자료에서 단 한 번의 검색만 한다면
+먼저 정렬하는 것이 더 비쌀 수 있다. 검색을 반복한다면 정렬 준비 비용을
+회수할 가능성이 있다.</p>
+<h2 id="종합-실습-실험-qc와-우선순위-및-보고서">8. 종합 실습 — 실험 QC와
+우선순위 및 보고서</h2>
+<p>작은 반복 측정 데이터에서 시료별 상태를 집계하고, 재검토 우선순위를
+정하고, 선행 조건에 맞게 보고서를 생성하는 프로그램을 작성한다. 측정값이
+유한하고 0부터 2 사이에 있으면 정상이라는 교육용 기준을 사용한다. 실제
+OD600 기준은 장비, 보정, 희석 및 실험 프로토콜에 따라 결정해야 한다.
+누락·비유한 값에 범위 초과보다 높은 우선순위를 부여하는 것은 예제의 처리
+규칙이지 생물학적 위험도 평가가 아니다.</p>
+<figure>
+<img alt="그림 13. 종합 실습의 자료구조 선택" src="../figures/III07-F13.svg"/>
+<figcaption aria-hidden="true">그림 13. 종합 실습의 자료구조
+선택</figcaption>
+<p class="figure-zoom"><a href="../figures/III07-F13.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 17 — QC 보고서와 재검토 목록</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span><span class="p">,</span> <span class="n">deque</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">graphlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">TopologicalSorter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">count</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'A'</span><span class="p">,</span><span class="mf">.4</span><span class="p">),(</span><span class="s1">'B'</span><span class="p">,</span><span class="mf">2.4</span><span class="p">),(</span><span class="s1">'C'</span><span class="p">,</span><span class="kc">None</span><span class="p">),(</span><span class="s1">'D'</span><span class="p">,</span><span class="mf">.6</span><span class="p">),(</span><span class="s1">'E'</span><span class="p">,</span><span class="o">-</span><span class="mf">0.2</span><span class="p">)]</span>
+<span class="n">stats</span><span class="p">,</span> <span class="n">recent</span><span class="p">,</span> <span class="n">queue</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(),</span> <span class="n">deque</span><span class="p">(</span><span class="n">maxlen</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span> <span class="p">[]</span>
+<span class="n">serial</span> <span class="o">=</span> <span class="n">count</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">sample</span><span class="p">,</span><span class="n">value</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+        <span class="n">status</span><span class="p">,</span> <span class="n">priority</span> <span class="o">=</span> <span class="s1">'missing_or_invalid'</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="k">elif</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">status</span><span class="p">,</span> <span class="n">priority</span> <span class="o">=</span> <span class="s1">'review'</span><span class="p">,</span> <span class="mi">1</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">status</span><span class="p">,</span> <span class="n">priority</span> <span class="o">=</span> <span class="s1">'accepted'</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="n">recent</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="n">stats</span><span class="p">[</span><span class="n">status</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">priority</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">queue</span><span class="p">,(</span><span class="n">priority</span><span class="p">,</span><span class="nb">next</span><span class="p">(</span><span class="n">serial</span><span class="p">),</span><span class="n">sample</span><span class="p">,</span><span class="n">status</span><span class="p">))</span>
+<span class="n">review</span> <span class="o">=</span> <span class="p">[</span><span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">queue</span><span class="p">)[</span><span class="mi">2</span><span class="p">:]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">queue</span><span class="p">))]</span>
+<span class="k">assert</span> <span class="nb">sum</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">review</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'C'</span><span class="p">,</span><span class="s1">'B'</span><span class="p">,</span><span class="s1">'E'</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">TopologicalSorter</span><span class="p">({</span><span class="s1">'aggregate'</span><span class="p">:(),</span> <span class="s1">'review'</span><span class="p">:(),</span>
+                                <span class="s1">'report'</span><span class="p">:(</span><span class="s1">'aggregate'</span><span class="p">,</span><span class="s1">'review'</span><span class="p">)})</span><span class="o">.</span><span class="n">static_order</span><span class="p">():</span>
+    <span class="k">if</span> <span class="n">task</span> <span class="o">==</span> <span class="s1">'aggregate'</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'QC:'</span><span class="p">,</span><span class="nb">dict</span><span class="p">(</span><span class="n">stats</span><span class="p">),</span><span class="s1">'recent:'</span><span class="p">,</span><span class="nb">list</span><span class="p">(</span><span class="n">recent</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">task</span> <span class="o">==</span> <span class="s1">'review'</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'review:'</span><span class="p">,</span><span class="n">review</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'report ready'</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>QC: {'accepted': 2, 'review': 2, 'missing_or_invalid': 1} recent: [0.4, 0.6]
+review: [('C', 'missing_or_invalid'), ('B', 'review'), ('E', 'review')]
+report ready</code></pre>
+<p>이 프로그램은 원본을 수정하지 않으며 정상과 거절 상태를 분리한다.
+그러나 영속 저장, 스키마 검증, 재시도, 장비 제어, 실험별 설정 버전 등은
+구현하지 않는다. 실제 시스템을 구성하려면 앞 장의 I/O, Serialization,
+Persistence와 이후 Concurrency 및 Software Engineering 기술을 조합해야
+한다.</p>
+<h2 id="빠른-reference">9. 빠른 Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>역할</th>
+<th>주의 사항</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Counter()</code></td>
+<td>빈도 집계</td>
+<td>없는 키는 0</td>
+</tr>
+<tr class="even">
+<td><code>most_common()</code></td>
+<td>빈도 순위</td>
+<td>동점의 입력 순서</td>
+</tr>
+<tr class="odd">
+<td><code>update()</code></td>
+<td>카운트 더하기</td>
+<td>dict의 update와 의미 차이</td>
+</tr>
+<tr class="even">
+<td><code>subtract()</code></td>
+<td>카운트 빼기</td>
+<td>0과 음수 가능</td>
+</tr>
+<tr class="odd">
+<td><code>total()</code></td>
+<td>카운트 합</td>
+<td>음수 포함 가능</td>
+</tr>
+<tr class="even">
+<td><code>defaultdict()</code></td>
+<td>없는 키 초기화</td>
+<td>get은 factory 호출 안 함</td>
+</tr>
+<tr class="odd">
+<td><code>deque()</code></td>
+<td>양끝 큐</td>
+<td>maxlen에 따른 제거</td>
+</tr>
+<tr class="even">
+<td><code>appendleft()</code></td>
+<td>왼쪽 추가</td>
+<td>가득 차면 반대쪽 제거</td>
+</tr>
+<tr class="odd">
+<td><code>popleft()</code></td>
+<td>왼쪽 제거</td>
+<td>빈 큐는 IndexError</td>
+</tr>
+<tr class="even">
+<td><code>rotate()</code></td>
+<td>순환 이동</td>
+<td>순서 변화</td>
+</tr>
+<tr class="odd">
+<td><code>namedtuple()</code></td>
+<td>이름 있는 튜플</td>
+<td>타입 검증 아님</td>
+</tr>
+<tr class="even">
+<td><code>ChainMap()</code></td>
+<td>매핑 계층</td>
+<td>쓰기는 첫 매핑</td>
+</tr>
+<tr class="odd">
+<td><code>OrderedDict()</code></td>
+<td>순서 변경 지원</td>
+<td>일반 dict와 목적 구별</td>
+</tr>
+<tr class="even">
+<td><code>move_to_end()</code></td>
+<td>순서 변경</td>
+<td>없는 키는 KeyError</td>
+</tr>
+<tr class="odd">
+<td><code>heapify()</code></td>
+<td>제자리 heap 구성</td>
+<td>O(n)</td>
+</tr>
+<tr class="even">
+<td><code>heappush()</code></td>
+<td>heap 삽입</td>
+<td>O(log n)</td>
+</tr>
+<tr class="odd">
+<td><code>heappop()</code></td>
+<td>최솟값 제거</td>
+<td>빈 heap은 IndexError</td>
+</tr>
+<tr class="even">
+<td><code>heapreplace()</code></td>
+<td>최솟값 제거 후 삽입</td>
+<td>빈 heap 불가</td>
+</tr>
+<tr class="odd">
+<td><code>heappushpop()</code></td>
+<td>삽입과 제거 결합</td>
+<td>교체와 반환 의미 구별</td>
+</tr>
+<tr class="even">
+<td><code>nlargest()</code></td>
+<td>상위 k개</td>
+<td>k와 n에 따라 선택</td>
+</tr>
+<tr class="odd">
+<td><code>nsmallest()</code></td>
+<td>하위 k개</td>
+<td>정렬 기준 key</td>
+</tr>
+<tr class="even">
+<td><code>merge()</code></td>
+<td>정렬 입력 병합</td>
+<td>입력 정렬 전제</td>
+</tr>
+<tr class="odd">
+<td><code>bisect_left()</code></td>
+<td>왼쪽 삽입 위치</td>
+<td>정렬 전제</td>
+</tr>
+<tr class="even">
+<td><code>bisect_right()</code></td>
+<td>오른쪽 삽입 위치</td>
+<td>중복 뒤</td>
+</tr>
+<tr class="odd">
+<td><code>insort_left()</code></td>
+<td>왼쪽 삽입</td>
+<td>리스트 이동 O(n)</td>
+</tr>
+<tr class="even">
+<td><code>insort_right()</code></td>
+<td>오른쪽 삽입</td>
+<td>리스트 이동 O(n)</td>
+</tr>
+<tr class="odd">
+<td><code>TopologicalSorter()</code></td>
+<td>DAG 의존 관계</td>
+<td>선행 노드 mapping</td>
+</tr>
+<tr class="even">
+<td><code>add()</code></td>
+<td>노드 및 선행 관계 추가</td>
+<td>prepare 이전</td>
+</tr>
+<tr class="odd">
+<td><code>prepare()</code></td>
+<td>그래프 고정 및 순환 검사</td>
+<td>3.13 기준 호출 규칙</td>
+</tr>
+<tr class="even">
+<td><code>get_ready()</code></td>
+<td>준비된 노드 반환</td>
+<td>완료와 구분</td>
+</tr>
+<tr class="odd">
+<td><code>done()</code></td>
+<td>완료 표시</td>
+<td>성공 검증 후 호출</td>
+</tr>
+<tr class="even">
+<td><code>is_active()</code></td>
+<td>진행 가능 여부</td>
+<td>완료되지 않은 준비 작업 포함</td>
+</tr>
+<tr class="odd">
+<td><code>static_order()</code></td>
+<td>위상 순서 순회</td>
+<td>실제 작업 실행 안 함</td>
+</tr>
+<tr class="even">
+<td><code>CycleError</code></td>
+<td>순환 의존 관계 오류</td>
+<td>순환 구조 수정 필요</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="자료구조-선택-표">9.1 자료구조 선택 표</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>작업</th>
+<th>우선 검토할 도구</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>위치 접근</td>
+<td>list</td>
+<td>인덱스 접근</td>
+</tr>
+<tr class="even">
+<td>키 조회</td>
+<td>dict</td>
+<td>평균적으로 빠른 조회</td>
+</tr>
+<tr class="odd">
+<td>포함 여부</td>
+<td>set</td>
+<td>해시 기반 검색</td>
+</tr>
+<tr class="even">
+<td>빈도</td>
+<td>Counter</td>
+<td>집계 의미가 명확</td>
+</tr>
+<tr class="odd">
+<td>양끝 추가/제거</td>
+<td>deque</td>
+<td>끝 연산에 적합</td>
+</tr>
+<tr class="even">
+<td>최소값 반복 제거</td>
+<td>heapq</td>
+<td>전체 정렬 불필요</td>
+</tr>
+<tr class="odd">
+<td>정렬된 위치 검색</td>
+<td>bisect</td>
+<td>로그 규모 탐색</td>
+</tr>
+<tr class="even">
+<td>선행 작업 순서</td>
+<td>graphlib</td>
+<td>의존 관계 표현</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="학습-과제와-knowledge-guide">10. 학습 과제와 Knowledge
+Guide</h2>
+<h3 id="스스로-설명하기">10.1 스스로 설명하기</h3>
+<ol type="1">
+<li>왜 heap은 정렬된 리스트와 같지 않은가?</li>
+<li>bisect의 탐색 비용과 insort의 전체 비용이 다른 이유는 무엇인가?</li>
+<li>deque(maxlen=3)에서 오래된 값을 언제 제거하는가?</li>
+<li>위상 정렬이 여러 개 존재할 수 있는 이유는 무엇인가?</li>
+<li>평균 O(1)과 분할 상환 O(1)의 차이는 무엇인가?</li>
+</ol>
+<h3 id="직접-실험하기">10.2 직접 실험하기</h3>
+<ul>
+<li>k-mer의 k를 증가시키고 고유 키 수와 메모리 사용량의 관계를
+조사한다.</li>
+<li>이동 평균을 매번 합산하는 방식과 누적 합을 갱신하는 방식으로
+구현한다. 동일한 결과인지 근사 비교로 확인한다.</li>
+<li>Top-K에서 동일 점수의 처리 순서를 명시적으로 정의한다.</li>
+<li>시간 구간 검색에서 종료 시각과 같은 기록이 포함되는지 검사한다.</li>
+<li>DAG에 실패 노드를 추가하고 성공한 작업만 done으로 표시하는 정책을
+설계한다.</li>
+</ul>
+<h3 id="공식-reference">10.3 공식 Reference</h3>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/collections.html">collections
+— Python 3.13</a></li>
+<li><a href="https://docs.python.org/3.13/library/heapq.html">heapq —
+Python 3.13</a></li>
+<li><a href="https://docs.python.org/3.13/library/bisect.html">bisect —
+Python 3.13</a></li>
+<li><a href="https://docs.python.org/3.13/library/graphlib.html">graphlib —
+Python 3.13</a></li>
+<li><a href="https://docs.python.org/3.13/library/timeit.html">timeit —
+Python 3.13</a></li>
+</ul>
+<p>관련 주제: I.05 Collections, II.04 Iterators &amp; Generators, III.05
+Persistence &amp; Databases, III.06 Date, Time &amp; Locale, III.08
+Concurrency &amp; Parallelism. 자료구조와 Workflow의 연결은 AI
+Engineering for Scientists 및 Scientific AI Programming에서
+발전시킨다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="date-time-locale.html">← Previous: III.06 Date, Time &amp; Locale</a><a href="concurrency-parallelism.html">Next →: III.08 Concurrency &amp; Parallelism</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

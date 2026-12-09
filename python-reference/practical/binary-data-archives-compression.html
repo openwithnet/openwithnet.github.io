@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>III.03 Binary Data,
+Archives &amp; Compression</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Standard Library &amp; Practical Python › III.03</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-같은-바이트가-다른-값을-의미한다면">1. 들어가며 — 같은
+바이트가 다른 값을 의미한다면?</a></li><li class="h2"><a href="#바이너리-표현-바이트를-숫자로-해석하기">2. 바이너리 표현 —
+바이트를 숫자로 해석하기</a></li><li class="h3"><a href="#바이트-순서-endianness">2.1 바이트 순서 (Endianness)</a></li><li class="h3"><a href="#struct-여러-필드를-한-레코드로">2.2 struct — 여러 필드를 한
+레코드로</a></li><li class="h3"><a href="#alignment와-padding">2.3 Alignment와 Padding</a></li><li class="h2"><a href="#여러-레코드를-안전하게-읽기">3. 여러 레코드를 안전하게 읽기</a></li><li class="h3"><a href="#고정-길이와-임의-접근">3.1 고정 길이와 임의 접근</a></li><li class="h3"><a href="#가변-길이-레코드">3.2 가변 길이 레코드</a></li><li class="h2"><a href="#압축의-원리-정보는-그대로-표현은-더-짧게">4. 압축의 원리 —
+정보는 그대로, 표현은 더 짧게</a></li><li class="h3"><a href="#무손실과-손실-압축">4.1 무손실과 손실 압축</a></li><li class="h3"><a href="#알고리즘과-컨테이너를-구분하기">4.2 알고리즘과 컨테이너를
+구분하기</a></li><li class="h2"><a href="#압축-스트림-전부-풀지-않고-읽을-수-있을까">5. 압축 스트림 — 전부
+풀지 않고 읽을 수 있을까?</a></li><li class="h3"><a href="#저수준-증분-압축">5.1 저수준 증분 압축</a></li><li class="h2"><a href="#archive-여러-파일을-하나의-단위로">6. Archive — 여러 파일을
+하나의 단위로</a></li><li class="h3"><a href="#zip-멤버-선택-읽기">6.1 ZIP — 멤버 선택 읽기</a></li><li class="h3"><a href="#tar-순차-아카이브">6.2 TAR — 순차 아카이브</a></li><li class="h2"><a href="#안전한-아카이브-처리">7. 안전한 아카이브 처리</a></li><li class="h3"><a href="#이름과-크기를-믿지-않는다">7.1 이름과 크기를 믿지 않는다</a></li><li class="h3"><a href="#zip에서-필요한-파일-하나만-읽기">7.2 ZIP에서 필요한 파일 하나만
+읽기</a></li><li class="h3"><a href="#tar-extraction-filter">7.3 TAR extraction filter</a></li><li class="h2"><a href="#압축률과-계산-비용을-함께-평가하기">8. 압축률과 계산 비용을 함께
+평가하기</a></li><li class="h2"><a href="#scientific-computing-fastq.gz-스트리밍">9. Scientific Computing
+— FASTQ.gz 스트리밍</a></li><li class="h2"><a href="#종합-실습-바이너리-센서-기록의-검증과-보존">10. 종합 실습 —
+바이너리 센서 기록의 검증과 보존</a></li><li class="h2"><a href="#빠른-reference">11. 빠른 Reference</a></li><li class="h2"><a href="#학습-과제와-knowledge-guide">12. 학습 과제와 Knowledge
+Guide</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">III.03 · Standard Library &amp; Practical Python · Python 3.13</div><h1 id="iii.03-binary-data-archives-compression">III.03 Binary Data,
+Archives &amp; Compression</h1>
+<p>Python 3.13 · 심화 원고 v2.0 · OpenWith Python Reference</p>
+<h2 id="들어가며-같은-바이트가-다른-값을-의미한다면">1. 들어가며 — 같은
+바이트가 다른 값을 의미한다면?</h2>
+<p>실험 장비가 <code>00 01</code>이라는 두 바이트를 전송했다고 생각해
+보자. 이것은 정수 1일까, 256일까? 아니면 두 개의 독립적인 측정값일까?
+바이트만으로는 답을 정할 수 없다. 데이터를 만든 장비와 읽는 프로그램
+사이에 해석 규칙이 필요하다.</p>
+<p>이번 장에서는 이 규칙을 바이너리 형식(binary format)이라 부른다. 먼저
+바이트를 숫자로 해석하는 방법을 배우고, 여러 숫자로 구성된 레코드를 읽어
+본다. 이후 데이터 자체를 작게 만드는 압축과 여러 파일을 하나로 묶는
+아카이브를 구분한다.</p>
+<p>앞 장에서 다룬 스트림은 데이터를 전달하는 통로이다. 이번 장의 형식과
+압축은 그 통로를 지나가는 바이트의 의미와 표현 방법이다.</p>
+<figure>
+<img alt="그림 1. 과학 데이터의 표현과 전달" src="../figures/III03-F01.svg"/>
+<figcaption aria-hidden="true">그림 1. 과학 데이터의 표현과
+전달</figcaption>
+<p class="figure-zoom"><a href="../figures/III03-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="바이너리-표현-바이트를-숫자로-해석하기">2. 바이너리 표현 —
+바이트를 숫자로 해석하기</h2>
+<h3 id="바이트-순서-endianness">2.1 바이트 순서 (Endianness)</h3>
+<p>16비트 정수 258은 16진수로 0x0102이다. 큰 자리의 바이트를 먼저 놓으면
+<code>01 02</code>, 작은 자리부터 놓으면 <code>02 01</code>이 된다.
+전자를 Big Endian, 후자를 Little Endian이라 한다. 이는 바이트의 순서이며
+각 바이트 안의 비트 순서를 뒤집는 것이 아니다.</p>
+<figure>
+<img alt="그림 2. 동일한 정수 258의 두 표현" src="../figures/III03-F02.svg"/>
+<figcaption aria-hidden="true">그림 2. 동일한 정수 258의 두
+표현</figcaption>
+<p class="figure-zoom"><a href="../figures/III03-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 1 — 정수와 바이트의 왕복 변환</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="mi">258</span>
+<span class="k">for</span> <span class="n">order</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"big"</span><span class="p">,</span> <span class="s2">"little"</span><span class="p">):</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">order</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">hex</span><span class="p">(</span><span class="s2">" "</span><span class="p">),</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">order</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\x01\x02</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"little"</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>big 01 02 258
+little 02 01 258
+513</code></pre>
+<p>부호 있는 정수와 부호 없는 정수도 해석이 다르다. 예를 들어
+<code>ff</code>는 8비트 부호 없는 정수에서는 255이고, 2의 보수 표현을
+사용하는 부호 있는 정수에서는 -1이다. 장비 명세가 어떤 표현을 사용하는지
+확인해야 한다.</p>
+<p><strong>실행 예제 2 — 부호에 따른 해석</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">b</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">"ff"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="s2">"big"</span><span class="p">,</span> <span class="n">signed</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="s2">"big"</span><span class="p">,</span> <span class="n">signed</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>255
+-1</code></pre>
+<h3 id="struct-여러-필드를-한-레코드로">2.2 struct — 여러 필드를 한
+레코드로</h3>
+<p>시료 번호를 16비트 부호 없는 정수로, 흡광도를 32비트 실수로 저장하는
+가상의 장비를 생각하자. <code>struct</code>는 이러한 고정 폭 필드를
+묶거나 분리하는 표준 라이브러리이다.</p>
+<p><code>&lt;Hf</code>에서 <code>&lt;</code>는 Little Endian 및 표준
+크기, <code>H</code>는 2바이트 부호 없는 정수, <code>f</code>는 4바이트
+부동소수점이다. 따라서 레코드 하나는 6바이트이다. 소수점 이하의 값은
+FP32 표현의 한계 때문에 정확히 같지 않을 수 있다.</p>
+<figure>
+<img alt="그림 3. 고정 길이 센서 레코드" src="../figures/III03-F03.svg"/>
+<figcaption aria-hidden="true">그림 3. 고정 길이 센서
+레코드</figcaption>
+<p class="figure-zoom"><a href="../figures/III03-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 3 — 바이너리 레코드 만들고 읽기</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="n">record</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">Struct</span><span class="p">(</span><span class="s2">"&lt;Hf"</span><span class="p">)</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">0.42</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">raw</span><span class="o">.</span><span class="n">hex</span><span class="p">(</span><span class="s2">" "</span><span class="p">))</span>
+<span class="n">sample</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>6 07 00 3d 0a d7 3e
+7 0.42</code></pre>
+<h3 id="alignment와-padding">2.3 Alignment와 Padding</h3>
+<p>CPU와 컴파일러가 사용하는 네이티브 메모리 구조에서는 필드 사이에 빈
+바이트(padding)가 들어갈 수 있다. <code>struct</code>의 기본 모드
+<code>@</code>는 네이티브 크기와 정렬 규칙을 사용한다. 파일 형식을 서로
+다른 컴퓨터에서 읽어야 한다면 표준 크기와 명시적 바이트 순서를 정하는
+편이 좋다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>접두사</th>
+<th>바이트 순서</th>
+<th>크기</th>
+<th>자동 정렬</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>@</code></td>
+<td>네이티브</td>
+<td>네이티브</td>
+<td>있음</td>
+</tr>
+<tr class="even">
+<td><code>=</code></td>
+<td>네이티브</td>
+<td>표준</td>
+<td>없음</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;</code></td>
+<td>Little Endian</td>
+<td>표준</td>
+<td>없음</td>
+</tr>
+<tr class="even">
+<td><code>&gt;</code></td>
+<td>Big Endian</td>
+<td>표준</td>
+<td>없음</td>
+</tr>
+<tr class="odd">
+<td><code>!</code></td>
+<td>네트워크(Big Endian)</td>
+<td>표준</td>
+<td>없음</td>
+</tr>
+</tbody>
+</table></div>
+<p>표준 모드에서도 <code>x</code>를 명시하면 padding을 넣을 수 있다.
+네이티브 모드의 패딩은 플랫폼에 따라 다르며 구조체 끝의 패딩이 자동으로
+추가되는 것으로 가정해서는 안 된다.</p>
+<figure>
+<img alt="그림 4. 필드 사이의 정렬용 공간" src="../figures/III03-F04.svg"/>
+<figcaption aria-hidden="true">그림 4. 필드 사이의 정렬용
+공간</figcaption>
+<p class="figure-zoom"><a href="../figures/III03-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 4 — 정렬 규칙의 차이 확인</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="k">for</span> <span class="n">fmt</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"@BI"</span><span class="p">,</span> <span class="s2">"&lt;BI"</span><span class="p">,</span> <span class="s2">"&lt;B3xI"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">fmt</span><span class="p">,</span> <span class="n">struct</span><span class="o">.</span><span class="n">calcsize</span><span class="p">(</span><span class="n">fmt</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>@BI 8
+&lt;BI 5
+&lt;B3xI 8</code></pre>
+<h2 id="여러-레코드를-안전하게-읽기">3. 여러 레코드를 안전하게 읽기</h2>
+<h3 id="고정-길이와-임의-접근">3.1 고정 길이와 임의 접근</h3>
+<p>레코드 길이가 일정하다면 시작 위치를 계산할 수 있다. 헤더가 없는
+6바이트 레코드에서 인덱스 3의 시작 위치는 18바이트이다. 헤더가 있다면 그
+크기를 더해야 한다.</p>
+<p><code>unpack()</code>은 정확히 한 레코드 크기의 버퍼를 요구한다.
+<code>unpack_from()</code>은 더 큰 버퍼의 지정 위치에서 읽는다.
+<code>iter_unpack()</code>은 버퍼를 일정 길이로 나누어 읽지만 전체
+길이가 레코드 크기의 배수여야 한다.</p>
+<figure>
+<img alt="그림 5. 고정 길이 레코드와 오프셋" src="../figures/III03-F05.svg"/>
+<figcaption aria-hidden="true">그림 5. 고정 길이 레코드와
+오프셋</figcaption>
+<p class="figure-zoom"><a href="../figures/III03-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 5 — 여러 레코드를 순회하고 특정 레코드
+조회</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">Struct</span><span class="p">(</span><span class="s2">"&lt;Hf"</span><span class="p">)</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">([(</span><span class="n">i</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">iter_unpack</span><span class="p">(</span><span class="n">raw</span><span class="p">)])</span>
+<span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="nb">list</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">iter_unpack</span><span class="p">(</span><span class="n">raw</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+<span class="k">except</span> <span class="n">struct</span><span class="o">.</span><span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"truncated record"</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[(1, 0.1), (2, 0.2), (3, 0.3)]
+3 0.3
+truncated record</code></pre>
+<h3 id="가변-길이-레코드">3.2 가변 길이 레코드</h3>
+<p>시료 이름처럼 길이가 달라지는 정보를 저장할 때는 길이 필드나 구분
+규칙을 정해야 한다. 길이 필드를 읽고 그만큼의 바이트를 읽는 것이 가장
+단순한 방법 중 하나이다. 길이는 문자의 개수가 아니라 인코딩된 바이트
+수로 정의하는 것이 일반적이다.</p>
+<p>외부 입력의 길이를 그대로 믿으면 과도한 메모리 할당이나 잘린 레코드
+문제가 발생할 수 있다. 다음 예제에서는 허용 길이를 먼저 확인한다. 일반
+파일의 읽기를 가정하며 소켓 등 부분 읽기가 가능한 스트림은 정확한 길이를
+모으는 반복 처리가 추가로 필요하다.</p>
+<figure>
+<img alt="그림 6. 길이 접두사가 있는 레코드" src="../figures/III03-F06.svg"/>
+<figcaption aria-hidden="true">그림 6. 길이 접두사가 있는
+레코드</figcaption>
+<p class="figure-zoom"><a href="../figures/III03-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 6 — 길이 접두사와 잘린 입력 검출</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">io</span><span class="o">,</span><span class="w"> </span><span class="nn">struct</span>
+<span class="n">payload</span> <span class="o">=</span> <span class="s2">"세포A"</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s2">"&gt;H"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">payload</span><span class="p">))</span> <span class="o">+</span> <span class="n">payload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_record</span><span class="p">(</span><span class="n">stream</span><span class="p">):</span>
+    <span class="n">header</span> <span class="o">=</span> <span class="n">stream</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">header</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"missing length"</span><span class="p">)</span>
+    <span class="n">n</span><span class="p">,</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&gt;H"</span><span class="p">,</span> <span class="n">header</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">&gt;</span> <span class="mi">1024</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"too long"</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">stream</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">!=</span> <span class="n">n</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"truncated"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">read_record</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">raw</span><span class="p">)))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">read_record</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">raw</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>세포A
+truncated</code></pre>
+<p>바이너리 형식에는 매직 바이트(파일 종류를 나타내는 고정 표식), 버전,
+레코드 수, 단위, 체크섬 등을 추가할 수 있다. 단, 표식만 맞는다고 데이터
+전체가 유효한 것은 아니다. 형식 검증, 수치 검증, 과학적 검증은
+별개이다.</p>
+<h2 id="압축의-원리-정보는-그대로-표현은-더-짧게">4. 압축의 원리 —
+정보는 그대로, 표현은 더 짧게</h2>
+<h3 id="무손실과-손실-압축">4.1 무손실과 손실 압축</h3>
+<p><code>AAAAAAAA</code>를 문자 A와 반복 횟수 8로 표현하면 원래 문자열을
+복구할 수 있다. 이것은 반복 길이 부호화(Run-length Encoding)의 단순한
+예이다. 실제 gzip 등은 이보다 훨씬 복잡한 알고리즘을 사용한다. 반복
+구조가 없는 데이터에서는 압축 결과가 오히려 커질 수도 있다.</p>
+<p>무손실 압축(lossless)은 원래 바이트를 정확하게 복원한다. 손실
+압축(lossy)은 일부 정보를 버려 표현 크기를 줄인다. 영상의 관찰 목적에는
+손실 압축이 허용될 수 있지만 정량적 픽셀 분석에는 영향을 검증해야 한다.
+이 장에서 다루는 표준 라이브러리 압축은 무손실이다.</p>
+<figure>
+<img alt="그림 7. 무손실 압축과 복원" src="../figures/III03-F07.svg"/>
+<figcaption aria-hidden="true">그림 7. 무손실 압축과 복원</figcaption>
+<p class="figure-zoom"><a href="../figures/III03-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 7 — 압축 가능성은 데이터에 따라 다르다</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span><span class="o">,</span><span class="w"> </span><span class="nn">random</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">data</span> <span class="ow">in</span> <span class="p">(</span><span class="sa">b</span><span class="s2">"A"</span> <span class="o">*</span> <span class="mi">10000</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">randbytes</span><span class="p">(</span><span class="mi">10000</span><span class="p">)):</span>
+    <span class="n">packed</span> <span class="o">=</span> <span class="n">gzip</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">mtime</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">packed</span><span class="p">),</span> <span class="n">gzip</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">packed</span><span class="p">)</span> <span class="o">==</span> <span class="n">data</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>10000 46 True
+10000 10023 True</code></pre>
+<h3 id="알고리즘과-컨테이너를-구분하기">4.2 알고리즘과 컨테이너를
+구분하기</h3>
+<p>DEFLATE는 반복 문자열의 참조 표현과 엔트로피 부호화를 결합하는 압축
+방식이다. gzip은 그 압축 데이터를 헤더와 검사용 정보 등으로 감싸는 파일
+형식이다. zlib 모듈은 압축 스트림을 더 세밀하게 제어할 수 있다. bzip2와
+LZMA 계열은 서로 다른 압축 기법을 사용한다. 어느 것이 가장 작은 파일
+또는 가장 빠른 실행을 제공하는지는 데이터와 설정에 의존한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>모듈</th>
+<th>대표 형식</th>
+<th>일반적 활용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>gzip</code></td>
+<td><code>.gz</code></td>
+<td>생물학적 텍스트 데이터, 로그</td>
+</tr>
+<tr class="even">
+<td><code>bz2</code></td>
+<td><code>.bz2</code></td>
+<td>기존 연구 데이터 교환</td>
+</tr>
+<tr class="odd">
+<td><code>lzma</code></td>
+<td><code>.xz</code>, <code>.lzma</code></td>
+<td>압축 저장, 배포</td>
+</tr>
+<tr class="even">
+<td><code>zlib</code></td>
+<td>zlib / raw DEFLATE / gzip 스트림</td>
+<td>저수준 압축 제어</td>
+</tr>
+</tbody>
+</table></div>
+<p>gzip 파일은 일반적으로 하나의 바이트 스트림을 압축한다. 여러 gzip
+member를 이어 붙일 수 있지만 파일별 디렉터리 구조를 관리하는 ZIP이나
+TAR와 동일한 아카이브는 아니다.</p>
+<p><strong>실행 예제 8 — 세 압축 방식의 왕복 및 크기 비교</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span><span class="o">,</span><span class="w"> </span><span class="nn">bz2</span><span class="o">,</span><span class="w"> </span><span class="nn">lzma</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"S001,OD600,0.42</span><span class="se">\n</span><span class="s2">"</span> <span class="o">*</span> <span class="mi">1000</span>
+<span class="k">for</span> <span class="n">codec</span> <span class="ow">in</span> <span class="p">(</span><span class="n">gzip</span><span class="p">,</span> <span class="n">bz2</span><span class="p">,</span> <span class="n">lzma</span><span class="p">):</span>
+    <span class="n">packed</span> <span class="o">=</span> <span class="n">codec</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">codec</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">packed</span><span class="p">)</span> <span class="o">==</span> <span class="n">raw</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">codec</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">packed</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>gzip 16000 84
+bz2 16000 84
+lzma 16000 136</code></pre>
+<h2 id="압축-스트림-전부-풀지-않고-읽을-수-있을까">5. 압축 스트림 — 전부
+풀지 않고 읽을 수 있을까?</h2>
+<p><code>gzip.open()</code>은 압축 파일을 스트림처럼 사용할 수 있게
+한다. 텍스트 모드에서는 압축 해제와 문자 디코딩이 연결된다. 바이너리
+모드에서는 해제된 바이트가 제공된다. 사용자가 전체 파일을 별도로 해제할
+필요는 없다.</p>
+<p>다만 순차 압축 스트림에서 임의 위치로 이동하는 작업은 일반 파일의
+<code>seek()</code>와 같은 비용이 아닐 수 있다. 앞부분을 다시 풀어야 할
+수 있기 때문이다. 대규모 유전체 데이터의 임의 접근에는 BGZF와 인덱스 등
+별도 형식 및 도구를 검토한다.</p>
+<figure>
+<img alt="그림 8. 압축된 텍스트의 스트리밍 읽기" src="../figures/III03-F08.svg"/>
+<figcaption aria-hidden="true">그림 8. 압축된 텍스트의 스트리밍
+읽기</figcaption>
+<p class="figure-zoom"><a href="../figures/III03-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 9 — gzip 텍스트 파일의 줄 단위 집계</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"od.txt.gz"</span>
+    <span class="k">with</span> <span class="n">gzip</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"wt"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"0.42</span><span class="se">\n</span><span class="s2">0.58</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">gzip</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"rt"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">total</span> <span class="o">+=</span> <span class="nb">float</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+            <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">total</span> <span class="o">/</span> <span class="n">count</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.5</code></pre>
+<p><strong>실행 예제 10 — bz2 및 xz 파일 인터페이스</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">bz2</span><span class="o">,</span><span class="w"> </span><span class="nn">lzma</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">codec</span><span class="p">,</span> <span class="n">suffix</span> <span class="ow">in</span> <span class="p">((</span><span class="n">bz2</span><span class="p">,</span> <span class="s2">".bz2"</span><span class="p">),</span> <span class="p">(</span><span class="n">lzma</span><span class="p">,</span> <span class="s2">".xz"</span><span class="p">)):</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="s2">"data"</span> <span class="o">+</span> <span class="n">suffix</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">codec</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"wt"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"세포</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">codec</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"rt"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">suffix</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>.bz2 세포
+.xz 세포</code></pre>
+<h3 id="저수준-증분-압축">5.1 저수준 증분 압축</h3>
+<p>데이터가 여러 조각으로 도착하면 <code>zlib.compressobj()</code>를
+사용할 수 있다. 각 <code>compress()</code>의 반환값이 반드시 비어 있지
+않은 것은 아니다. 마지막에는 <code>flush()</code>를 호출하여 남은 압축
+데이터를 얻는다. 반대로 디코더도 내부 상태를 유지한다. 입력을 모두
+처리했는지, 스트림이 완결되었는지 검사해야 한다.</p>
+<p><strong>실행 예제 11 — 증분 압축과 해제</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">zlib</span>
+<span class="n">enc</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">compressobj</span><span class="p">()</span>
+<span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="n">enc</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="sa">b</span><span class="s2">"A"</span> <span class="o">*</span> <span class="mi">100</span><span class="p">),</span> <span class="n">enc</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="sa">b</span><span class="s2">"B"</span> <span class="o">*</span> <span class="mi">100</span><span class="p">),</span> <span class="n">enc</span><span class="o">.</span><span class="n">flush</span><span class="p">()]</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+<span class="n">dec</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">decompressobj</span><span class="p">()</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">dec</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">raw</span><span class="p">[:</span><span class="mi">5</span><span class="p">])</span> <span class="o">+</span> <span class="n">dec</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="mi">5</span><span class="p">:])</span> <span class="o">+</span> <span class="n">dec</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">dec</span><span class="o">.</span><span class="n">eof</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">dec</span><span class="o">.</span><span class="n">unused_data</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="n">out</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"A"</span> <span class="o">*</span> <span class="mi">100</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">"B"</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>200 True</code></pre>
+<h2 id="archive-여러-파일을-하나의-단위로">6. Archive — 여러 파일을
+하나의 단위로</h2>
+<p>압축(compression)은 데이터 표현을 작게 만드는 일이다.
+아카이빙(archiving)은 파일과 이름, 일부 메타데이터를 묶는 일이다. ZIP은
+보통 멤버별로 압축을 적용하고 파일 목록을 관리한다. TAR는 멤버 헤더와
+내용을 순차적으로 배치하며 전체 스트림을 gzip 등으로 압축할 수 있다.</p>
+<p>따라서 <code>.tar</code>는 압축되지 않을 수 있고,
+<code>.tar.gz</code>는 TAR 아카이브를 gzip으로 압축한 것이다.
+<code>.zip</code> 역시 멤버를 압축하지 않고 저장할 수 있다.</p>
+<figure>
+<img alt="그림 9. 아카이브와 압축의 두 축" src="../figures/III03-F09.svg"/>
+<figcaption aria-hidden="true">그림 9. 아카이브와 압축의 두
+축</figcaption>
+<p class="figure-zoom"><a href="../figures/III03-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="zip-멤버-선택-읽기">6.1 ZIP — 멤버 선택 읽기</h3>
+<p><code>ZipFile</code>의 <code>namelist()</code>와
+<code>infolist()</code>는 파일 목록을 제공한다. <code>open()</code>을
+사용하면 멤버 하나를 별도 파일로 해제하지 않고 읽을 수 있다. 큰 멤버에
+<code>read()</code>를 사용하면 해제된 내용 전체가 메모리에 올라갈 수
+있다.</p>
+<p><strong>실행 예제 12 — ZIP 생성과 멤버 스트림 읽기</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span><span class="o">,</span><span class="w"> </span><span class="nn">io</span>
+<span class="n">buffer</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">compression</span><span class="o">=</span><span class="n">zipfile</span><span class="o">.</span><span class="n">ZIP_DEFLATED</span><span class="p">)</span> <span class="k">as</span> <span class="n">z</span><span class="p">:</span>
+    <span class="n">z</span><span class="o">.</span><span class="n">writestr</span><span class="p">(</span><span class="s2">"data/od.txt"</span><span class="p">,</span> <span class="s2">"0.42</span><span class="se">\n</span><span class="s2">0.58</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">z</span><span class="o">.</span><span class="n">writestr</span><span class="p">(</span><span class="s2">"metadata.txt"</span><span class="p">,</span> <span class="s2">"unit=OD600"</span><span class="p">)</span>
+<span class="n">buffer</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span> <span class="k">as</span> <span class="n">z</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">z</span><span class="o">.</span><span class="n">namelist</span><span class="p">())</span>
+    <span class="k">with</span> <span class="n">z</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"data/od.txt"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">z</span><span class="o">.</span><span class="n">testzip</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['data/od.txt', 'metadata.txt']
+[0.42, 0.58]
+None</code></pre>
+<h3 id="tar-순차-아카이브">6.2 TAR — 순차 아카이브</h3>
+<p>TAR는 UNIX 파일 시스템의 다양한 메타데이터를 표현할 수 있다. 연구
+파일 묶음에는 일반 파일과 디렉터리만 필요한 경우가 많지만, 심볼릭 링크,
+하드 링크, 장치 파일 등의 표현도 가능하므로 해제 정책이 중요하다.</p>
+<p><code>r|*</code> 모드는 압축 종류를 감지하는 순차 스트림 모드이다.
+이전 멤버로 자유롭게 되돌아가는 접근을 가정하면 안 된다.</p>
+<p><strong>실행 예제 13 — tar.gz 생성 후 순차 읽기</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">tarfile</span><span class="o">,</span><span class="w"> </span><span class="nn">io</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="k">with</span> <span class="n">tarfile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">fileobj</span><span class="o">=</span><span class="n">b</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"w:gz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">t</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"0.42</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="n">info</span> <span class="o">=</span> <span class="n">tarfile</span><span class="o">.</span><span class="n">TarInfo</span><span class="p">(</span><span class="s2">"data.txt"</span><span class="p">)</span>
+    <span class="n">info</span><span class="o">.</span><span class="n">size</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">.</span><span class="n">addfile</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+<span class="n">b</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">tarfile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">fileobj</span><span class="o">=</span><span class="n">b</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"r|*"</span><span class="p">)</span> <span class="k">as</span> <span class="n">t</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">member</span> <span class="ow">in</span> <span class="n">t</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">member</span><span class="o">.</span><span class="n">isfile</span><span class="p">():</span>
+            <span class="k">with</span> <span class="n">t</span><span class="o">.</span><span class="n">extractfile</span><span class="p">(</span><span class="n">member</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="n">member</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>data.txt 0.42</code></pre>
+<h2 id="안전한-아카이브-처리">7. 안전한 아카이브 처리</h2>
+<h3 id="이름과-크기를-믿지-않는다">7.1 이름과 크기를 믿지 않는다</h3>
+<p>외부에서 받은 아카이브는 파일 이름이 목적지 디렉터리 밖을 가리키거나,
+기존 파일을 덮어쓰거나, 매우 큰 데이터로 풀리는 경우가 있다. 파일 개수,
+이름 길이, 경로, 압축 해제 크기, 처리 시간 등에 제한이 필요하다. CRC
+검사나 해시는 데이터 일관성을 확인하는 도구이지 그 파일의 발신자를
+인증하는 도구는 아니다.</p>
+<p>가능하다면 필요한 멤버를 스트림으로 읽고 파일 시스템에 해제하지 않는
+방법을 먼저 고려한다. 해제가 필요하면 새 임시 디렉터리에서 일반 파일만
+허용하고 검증된 결과만 승격하는 편이 낫다.</p>
+<figure>
+<img alt="그림 10. 신뢰할 수 없는 아카이브 처리의 경계" src="../figures/III03-F10.svg"/>
+<figcaption aria-hidden="true">그림 10. 신뢰할 수 없는 아카이브 처리의
+경계</figcaption>
+<p class="figure-zoom"><a href="../figures/III03-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="zip에서-필요한-파일-하나만-읽기">7.2 ZIP에서 필요한 파일 하나만
+읽기</h3>
+<p>다음 예제는 신뢰하지 않는 이름을 파일 경로로 사용하지 않는다. 정확히
+하나의 지정 멤버를 선택하고 제한된 바이트만 읽는다. 이 작은 실습은
+전체적인 악성 입력 방어기가 아니다. ZIP 중앙 디렉터리 자체의 크기나 처리
+시간, 중첩 압축 등도 별도 제한해야 한다.</p>
+<p><strong>실행 예제 14 — 허용된 멤버와 해제 크기 제한</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">io</span><span class="o">,</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">compression</span><span class="o">=</span><span class="n">zipfile</span><span class="o">.</span><span class="n">ZIP_DEFLATED</span><span class="p">)</span> <span class="k">as</span> <span class="n">z</span><span class="p">:</span>
+    <span class="n">z</span><span class="o">.</span><span class="n">writestr</span><span class="p">(</span><span class="s2">"data.txt"</span><span class="p">,</span> <span class="s2">"0.42"</span><span class="p">)</span>
+    <span class="n">z</span><span class="o">.</span><span class="n">writestr</span><span class="p">(</span><span class="s2">"other.txt"</span><span class="p">,</span> <span class="s2">"ignore"</span><span class="p">)</span>
+<span class="n">b</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">as</span> <span class="n">z</span><span class="p">:</span>
+    <span class="n">matches</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">z</span><span class="o">.</span><span class="n">infolist</span><span class="p">()</span> <span class="k">if</span> <span class="n">i</span><span class="o">.</span><span class="n">filename</span> <span class="o">==</span> <span class="s2">"data.txt"</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">matches</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="n">info</span> <span class="o">=</span> <span class="n">matches</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">limit</span> <span class="o">=</span> <span class="mi">1024</span>
+    <span class="k">if</span> <span class="n">info</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span> <span class="ow">or</span> <span class="n">info</span><span class="o">.</span><span class="n">file_size</span> <span class="o">&gt;</span> <span class="n">limit</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"not allowed"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">z</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">info</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">limit</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">limit</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"too large"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">data</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.42</code></pre>
+<h3 id="tar-extraction-filter">7.3 TAR extraction filter</h3>
+<p>Python 3.13에서는 <code>tarfile.extractall()</code>에
+<code>filter="data"</code>를 명시하는 것이 중요하다. Python 3.14부터
+기본 필터가 바뀌지만 이 교재의 기준은 3.13이다. 필터는 위험한 파일
+시스템 기능을 제한하는 방어 수단이다. 모든 공격이나 자원 소진을 막는
+것은 아니다.</p>
+<p>아래 실습은 자체 생성한 작은 TAR를 새 임시 폴더에 푸는 예이다. 일반
+파일 하나만 허용하고 이름과 크기도 검사한다. 실제 신뢰할 수 없는
+아카이브에서는 멤버 수 제한을 순회 중 적용하고, OS 수준의 권한 및 자원
+제한도 병행해야 한다.</p>
+<p><strong>실행 예제 15 — 제한된 TAR 파일 해제</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">io</span><span class="o">,</span><span class="w"> </span><span class="nn">tarfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+<span class="k">with</span> <span class="n">tarfile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">fileobj</span><span class="o">=</span><span class="n">b</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">t</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"0.42"</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">tarfile</span><span class="o">.</span><span class="n">TarInfo</span><span class="p">(</span><span class="s2">"data.txt"</span><span class="p">)</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">size</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">.</span><span class="n">addfile</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+<span class="n">b</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">,</span> <span class="n">tarfile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">fileobj</span><span class="o">=</span><span class="n">b</span><span class="p">)</span> <span class="k">as</span> <span class="n">t</span><span class="p">:</span>
+    <span class="n">members</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">getmembers</span><span class="p">()</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">members</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"member count"</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">members</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">m</span><span class="o">.</span><span class="n">isfile</span><span class="p">()</span> <span class="ow">or</span> <span class="n">m</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s2">"data.txt"</span> <span class="ow">or</span> <span class="n">m</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;</span> <span class="mi">1024</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"member rejected"</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">.</span><span class="n">extractall</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">members</span><span class="o">=</span><span class="n">members</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="s2">"data"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">((</span><span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"data.txt"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.42</code></pre>
+<h2 id="압축률과-계산-비용을-함께-평가하기">8. 압축률과 계산 비용을 함께
+평가하기</h2>
+<p>압축률을 원본 크기 / 압축 크기로 정의하면 값이 클수록 작게 저장된
+것이다. 절감률은 1 − 압축 크기 / 원본 크기이다. 두 용어를 혼용하지 말고
+보고서에 정의를 적는다.</p>
+<p>압축으로 저장 및 전송량을 줄여도 CPU 계산 비용이 증가할 수 있다. 느린
+저장장치나 네트워크에서는 압축이 전체 처리 시간을 줄일 수 있다. 이미
+압축된 영상에서는 다시 압축해도 별 이득이 없을 수 있다. 병렬 처리, 캐시,
+압축 수준, 데이터의 종류가 모두 영향을 미친다.</p>
+<figure>
+<img alt="그림 11. 압축 성능의 Trade-off" src="../figures/III03-F11.svg"/>
+<figcaption aria-hidden="true">그림 11. 압축 성능의
+Trade-off</figcaption>
+<p class="figure-zoom"><a href="../figures/III03-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 16 — 압축 수준별 크기와 복원 검증</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="p">(</span><span class="sa">b</span><span class="s2">"S001,0.42</span><span class="se">\n</span><span class="s2">"</span> <span class="o">*</span> <span class="mi">10000</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">level</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">):</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="n">gzip</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">compresslevel</span><span class="o">=</span><span class="n">level</span><span class="p">,</span> <span class="n">mtime</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">gzip</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">z</span><span class="p">)</span> <span class="o">==</span> <span class="n">raw</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">z</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">z</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1 584 171.23
+6 242 413.22
+9 242 413.22</code></pre>
+<p>실제 성능 실험에서는 <code>time.perf_counter()</code>로 여러 차례
+측정하고 환경과 데이터의 해시를 기록한다. 작은 인공 데이터의 결과를 전체
+연구 데이터에 일반화하지 않는다. 압축된 파일을 바로 읽는 방식과 미리
+풀어 두고 반복 읽는 방식의 총비용을 비교할 필요가 있다.</p>
+<h2 id="scientific-computing-fastq.gz-스트리밍">9. Scientific Computing
+— FASTQ.gz 스트리밍</h2>
+<p>FASTQ의 일반적인 네 줄 표현에는 식별자, 염기서열, 구분 줄, 품질
+문자열이 포함된다. 품질 문자열은 염기서열의 각 위치에 대응한다. Phred+33
+방식에서는 문자의 코드 포인트에서 33을 빼면 품질 점수를 얻는다. 그러나
+과거 파일의 품질 인코딩은 다를 수 있으므로 출처와 형식 명세를 확인해야
+한다.</p>
+<p>이번 예제는 현대적인 네 줄 FASTQ의 제한된 하위 형식을 처리한다. 여러
+줄로 감긴 서열, 다양한 헤더 정책 및 모든 FASTQ 변형을 처리하는 범용
+파서는 아니다. 실제 연구에서는 검증된 BioPython 등의 파서를 사용하는
+것이 적절할 수 있다.</p>
+<figure>
+<img alt="그림 12. FASTQ 레코드와 품질값 대응" src="../figures/III03-F12.svg"/>
+<figcaption aria-hidden="true">그림 12. FASTQ 레코드와 품질값
+대응</figcaption>
+<p class="figure-zoom"><a href="../figures/III03-F12.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 17 — 작은 FASTQ.gz의 레코드별 품질
+집계</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">records</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">header</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">header</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">seq</span><span class="p">,</span> <span class="n">plus</span><span class="p">,</span> <span class="n">qual</span> <span class="o">=</span> <span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">((</span><span class="n">seq</span><span class="p">,</span> <span class="n">plus</span><span class="p">,</span> <span class="n">qual</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"truncated FASTQ"</span><span class="p">)</span>
+        <span class="n">seq</span><span class="p">,</span> <span class="n">qual</span> <span class="o">=</span> <span class="n">seq</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\r\n</span><span class="s2">"</span><span class="p">),</span> <span class="n">qual</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\r\n</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">header</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"@"</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">plus</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"+"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid header"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">seq</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">c</span> <span class="ow">not</span> <span class="ow">in</span> <span class="s2">"ACGTN"</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">seq</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid sequence"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">qual</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="mi">33</span> <span class="o">&lt;=</span> <span class="nb">ord</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">126</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">qual</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid quality"</span><span class="p">)</span>
+        <span class="k">yield</span> <span class="n">seq</span><span class="p">,</span> <span class="p">[</span><span class="nb">ord</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">-</span> <span class="mi">33</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">qual</span><span class="p">]</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"reads.fastq.gz"</span>
+    <span class="k">with</span> <span class="n">gzip</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"wt"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"ascii"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"@r1</span><span class="se">\n</span><span class="s2">ACGT</span><span class="se">\n</span><span class="s2">+</span><span class="se">\n</span><span class="s2">IIII</span><span class="se">\n</span><span class="s2">@r2</span><span class="se">\n</span><span class="s2">AN</span><span class="se">\n</span><span class="s2">+</span><span class="se">\n</span><span class="s2">!!</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">reads</span> <span class="o">=</span> <span class="n">bases</span> <span class="o">=</span> <span class="n">q30</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">with</span> <span class="n">gzip</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"rt"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"ascii"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">seq</span><span class="p">,</span> <span class="n">qualities</span> <span class="ow">in</span> <span class="n">records</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+            <span class="n">reads</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">bases</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span>
+            <span class="n">q30</span> <span class="o">+=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">q</span> <span class="o">&gt;=</span> <span class="mi">30</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">qualities</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">reads</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">q30</span> <span class="o">/</span> <span class="n">bases</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>2 6 0.667</code></pre>
+<p>품질값 30은 통상적인 Phred 정의에서 오류 확률 추정치 0.001에
+해당한다. 이는 실제 오류가 반드시 그 비율로 관측된다는 보장은 아니다. 위
+집계는 품질값을 읽는 기술 실습이지 실제 시퀀싱 QC 프로토콜이 아니다.</p>
+<h2 id="종합-실습-바이너리-센서-기록의-검증과-보존">10. 종합 실습 —
+바이너리 센서 기록의 검증과 보존</h2>
+<p>장비가 고정 길이 바이너리 레코드를 gzip으로 전달한다고 가정하자.
+프로그램은 압축된 입력을 줄이 아닌 레코드 크기로 읽고, 시료 ID와
+흡광도를 해석하고, 유효성 검사를 거쳐 결과를 만든다. 원본 파일은
+변경하지 않는다.</p>
+<p>실제 연구 시스템에서는 해제된 전체 크기와 레코드 수의 상한, 파일 형식
+버전, 단위, 원본 및 결과 해시, 실험 조건, 실패 로그 등이 필요하다.</p>
+<figure>
+<img alt="그림 13. 압축된 바이너리 측정값의 처리" src="../figures/III03-F13.svg"/>
+<figcaption aria-hidden="true">그림 13. 압축된 바이너리 측정값의
+처리</figcaption>
+<p class="figure-zoom"><a href="../figures/III03-F13.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 18 — gzip 바이너리 레코드 처리와 원본
+해시</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span><span class="o">,</span><span class="w"> </span><span class="nn">struct</span><span class="o">,</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">Struct</span><span class="p">(</span><span class="s2">"&lt;Hf"</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"readings.bin.gz"</span>
+    <span class="k">with</span> <span class="n">gzip</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">.42</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">3.</span><span class="p">)]:</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="o">*</span><span class="n">item</span><span class="p">))</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">digest</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">path</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">file_digest</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="s2">"sha256"</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="n">before</span> <span class="o">=</span> <span class="n">digest</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+    <span class="n">accepted</span> <span class="o">=</span> <span class="n">rejected</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">with</span> <span class="n">gzip</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">chunk</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span> <span class="o">!=</span> <span class="n">r</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"truncated record"</span><span class="p">)</span>
+            <span class="n">sample</span><span class="p">,</span> <span class="n">od</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">od</span><span class="p">)</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">od</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="n">accepted</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="nb">print</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">od</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"ACCEPTED"</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">rejected</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="nb">print</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="s2">"REJECTED"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">accepted</span> <span class="o">+</span> <span class="n">rejected</span> <span class="o">&gt;</span> <span class="mi">1000</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"record limit"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">accepted</span><span class="p">,</span> <span class="n">rejected</span><span class="p">,</span> <span class="n">before</span> <span class="o">==</span> <span class="n">digest</span><span class="p">(</span><span class="n">p</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1 0.42 ACCEPTED
+2 REJECTED
+3 REJECTED
+1 2 True</code></pre>
+<h2 id="빠른-reference">11. 빠른 Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>역할</th>
+<th>주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>int.to_bytes()</code>, <code>int.from_bytes()</code></td>
+<td>정수와 바이트 변환</td>
+<td>signed, byteorder</td>
+</tr>
+<tr class="even">
+<td><code>struct.pack()</code>, <code>struct.unpack()</code></td>
+<td>레코드 생성 및 해석</td>
+<td>형식과 길이 일치</td>
+</tr>
+<tr class="odd">
+<td><code>struct.pack_into()</code>,
+<code>struct.unpack_from()</code></td>
+<td>버퍼 일부에서 접근</td>
+<td>오프셋과 버퍼 크기</td>
+</tr>
+<tr class="even">
+<td><code>struct.iter_unpack()</code>,
+<code>struct.calcsize()</code></td>
+<td>반복 해석과 크기 계산</td>
+<td>전체 길이 배수</td>
+</tr>
+<tr class="odd">
+<td><code>struct.Struct</code></td>
+<td>반복 사용하는 형식 객체</td>
+<td>명시적 바이트 순서</td>
+</tr>
+<tr class="even">
+<td><code>gzip.open()</code>, <code>gzip.GzipFile</code></td>
+<td>압축 파일 스트림</td>
+<td>텍스트/바이너리 모드</td>
+</tr>
+<tr class="odd">
+<td><code>gzip.compress()</code>, <code>gzip.decompress()</code></td>
+<td>메모리 압축</td>
+<td>큰 입력 전체 처리 주의</td>
+</tr>
+<tr class="even">
+<td><code>bz2.open()</code>, <code>bz2.BZ2File</code></td>
+<td>bzip2 파일 처리</td>
+<td>압축 수준과 비용</td>
+</tr>
+<tr class="odd">
+<td><code>bz2.compress()</code>, <code>bz2.decompress()</code></td>
+<td>메모리 처리</td>
+<td>전체 해제 크기</td>
+</tr>
+<tr class="even">
+<td><code>bz2.BZ2Compressor</code>,
+<code>bz2.BZ2Decompressor</code></td>
+<td>증분 처리</td>
+<td>스트림 종료 및 남은 입력</td>
+</tr>
+<tr class="odd">
+<td><code>lzma.open()</code>, <code>lzma.LZMAFile</code></td>
+<td>xz 등 파일 처리</td>
+<td>형식 및 필터 설정</td>
+</tr>
+<tr class="even">
+<td><code>lzma.compress()</code>, <code>lzma.decompress()</code></td>
+<td>메모리 처리</td>
+<td>해제 메모리 제한 고려</td>
+</tr>
+<tr class="odd">
+<td><code>lzma.LZMACompressor</code>,
+<code>lzma.LZMADecompressor</code></td>
+<td>증분 처리</td>
+<td>eof, unused_data</td>
+</tr>
+<tr class="even">
+<td><code>zlib.compress()</code>, <code>zlib.decompress()</code></td>
+<td>저수준 압축 처리</td>
+<td>wbits에 따른 형식</td>
+</tr>
+<tr class="odd">
+<td><code>zlib.compressobj()</code>,
+<code>zlib.decompressobj()</code></td>
+<td>상태 유지 스트림</td>
+<td>flush, eof, unconsumed_tail</td>
+</tr>
+<tr class="even">
+<td><code>zlib.crc32()</code>, <code>zlib.adler32()</code></td>
+<td>오류 검출용 값</td>
+<td>인증 수단 아님</td>
+</tr>
+<tr class="odd">
+<td><code>zipfile.ZipFile</code>, <code>zipfile.ZipInfo</code></td>
+<td>ZIP 객체와 멤버 정보</td>
+<td>이름·크기·종류 검사</td>
+</tr>
+<tr class="even">
+<td><code>ZipFile.open()</code>, <code>ZipFile.read()</code></td>
+<td>멤버 읽기</td>
+<td>read는 전체 적재</td>
+</tr>
+<tr class="odd">
+<td><code>ZipFile.write()</code>, <code>ZipFile.writestr()</code></td>
+<td>멤버 추가</td>
+<td>arcname 명시</td>
+</tr>
+<tr class="even">
+<td><code>ZipFile.namelist()</code>, <code>ZipFile.infolist()</code>,
+<code>ZipFile.getinfo()</code></td>
+<td>목록 및 상세 정보</td>
+<td>중복 이름 가능</td>
+</tr>
+<tr class="odd">
+<td><code>ZipFile.testzip()</code></td>
+<td>CRC 검사</td>
+<td>자원 소진 및 인증 문제 별개</td>
+</tr>
+<tr class="even">
+<td><code>ZipFile.extract()</code>,
+<code>ZipFile.extractall()</code></td>
+<td>파일 해제</td>
+<td>신뢰하지 않는 입력에 무조건 사용 금지</td>
+</tr>
+<tr class="odd">
+<td><code>tarfile.open()</code>, <code>tarfile.TarInfo</code></td>
+<td>TAR 열기 및 멤버 정보</td>
+<td>순차 모드와 일반 모드 구분</td>
+</tr>
+<tr class="even">
+<td><code>TarFile.add()</code>, <code>TarFile.addfile()</code></td>
+<td>멤버 추가</td>
+<td>이름·메타데이터 주의</td>
+</tr>
+<tr class="odd">
+<td><code>TarFile.extractfile()</code></td>
+<td>멤버의 바이트 스트림</td>
+<td>일반 파일 여부 검사</td>
+</tr>
+<tr class="even">
+<td><code>TarFile.extractall()</code>,
+<code>tarfile.data_filter</code></td>
+<td>제한적 해제</td>
+<td>3.13에서 filter 명시</td>
+</tr>
+<tr class="odd">
+<td><code>shutil.make_archive()</code>,
+<code>shutil.unpack_archive()</code></td>
+<td>고수준 아카이브 처리</td>
+<td>형식별 정책 차이</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="학습-과제와-knowledge-guide">12. 학습 과제와 Knowledge
+Guide</h2>
+<ol type="1">
+<li>동일한 정수를 Big Endian과 Little Endian으로 저장하고 잘못된 순서로
+읽으면 어떻게 되는지 확인한다.</li>
+<li><code>struct</code>의 표준 형식과 네이티브 형식의 크기를 Windows와
+Linux에서 비교한다.</li>
+<li>반복적인 텍스트, 임의 바이트, 이미 압축된 파일에 gzip을 적용해 결과
+크기를 비교한다.</li>
+<li>FASTQ 예제에 길이가 다른 품질 문자열을 넣고 오류가 검출되는지
+확인한다.</li>
+<li>종합 실습에서 마지막 바이너리 레코드를 잘라 내고 처리 결과가
+성공으로 보고되지 않도록 검사한다.</li>
+<li>압축 수준별 크기와 시간 측정 실험을 설계한다. 데이터 해시, Python
+버전, 환경 및 반복 횟수를 기록한다.</li>
+</ol>
+<p>관련 주제: I.03 Numbers &amp; Operators, I.04 Strings, Bytes &amp;
+Encoding, II.04 Iterators &amp; Generators, II.06 Exceptions &amp; Error
+Handling, III.02 File, Directory &amp; Stream I/O, III.04 Serialization
+&amp; Data Exchange, III.10 Security Utilities.</p>
+<p>공식 Reference (Python 3.13):</p>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/struct.html">struct</a>, <a href="https://docs.python.org/3.13/library/zlib.html">zlib</a></li>
+<li><a href="https://docs.python.org/3.13/library/gzip.html">gzip</a>,
+<a href="https://docs.python.org/3.13/library/bz2.html">bz2</a>, <a href="https://docs.python.org/3.13/library/lzma.html">lzma</a></li>
+<li><a href="https://docs.python.org/3.13/library/zipfile.html">zipfile</a>, <a href="https://docs.python.org/3.13/library/tarfile.html">tarfile</a>, <a href="https://docs.python.org/3.13/library/shutil.html">shutil</a></li>
+</ul>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="file-directory-stream-i-o.html">← Previous: III.02 File, Directory &amp; Stream I/O</a><a href="serialization-data-exchange.html">Next →: III.04 Serialization &amp; Data Exchange</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

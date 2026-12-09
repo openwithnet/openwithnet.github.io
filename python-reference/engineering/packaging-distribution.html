@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>IV.02 Packaging &amp;
+Distribution</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Python Software Engineering › IV.02</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-notebook에서-다른-연구자의-컴퓨터까지">1. 들어가며 —
+Notebook에서 다른 연구자의 컴퓨터까지</a></li><li class="h2"><a href="#package라는-단어의-두-가지-의미">2. Package라는 단어의 두 가지
+의미</a></li><li class="h3"><a href="#import-package와-distribution-package">2.1 Import package와
+distribution package</a></li><li class="h3"><a href="#소스-저장소-배포물-설치-환경">2.2 소스 저장소, 배포물, 설치
+환경</a></li><li class="h2"><a href="#프로젝트의-디렉터리-설계">3. 프로젝트의 디렉터리 설계</a></li><li class="h3"><a href="#flat-layout과-src-layout">3.1 flat layout과 src layout</a></li><li class="h3"><a href="#실습-프로젝트의-구조">3.2 실습 프로젝트의 구조</a></li><li class="h2"><a href="#iv.02.01-pyproject.toml-빌드와-프로젝트의-계약">4. IV.02.01
+pyproject.toml — 빌드와 프로젝트의 계약</a></li><li class="h3"><a href="#toml과-세-종류의-설정">4.1 TOML과 세 종류의 설정</a></li><li class="h3"><a href="#빌드-의존성과-실행-의존성">4.2 빌드 의존성과 실행 의존성</a></li><li class="h3"><a href="#관련-표준의-역할">4.3 관련 표준의 역할</a></li><li class="h2"><a href="#iv.02.02-build-frontend와-backend">5. IV.02.02 Build frontend와
+backend</a></li><li class="h3"><a href="#누가-실제로-빌드하는가">5.1 누가 실제로 빌드하는가?</a></li><li class="h3"><a href="#빌드-격리와-오프라인-빌드">5.2 빌드 격리와 오프라인 빌드</a></li><li class="h3"><a href="#editable-install">5.3 Editable install</a></li><li class="h2"><a href="#iv.02.03-wheels-and-sdists">6. IV.02.03 Wheels and sdists</a></li><li class="h3"><a href="#파일-형식과-설치-과정">6.1 파일 형식과 설치 과정</a></li><li class="h3"><a href="#wheel-파일-이름을-읽는-법">6.2 Wheel 파일 이름을 읽는 법</a></li><li class="h3"><a href="#과학-컴퓨팅의-native-wheel">6.3 과학 컴퓨팅의 native wheel</a></li><li class="h2"><a href="#iv.02.04-metadata-versioning-resources">7. IV.02.04 Metadata,
+versioning, resources</a></li><li class="h3"><a href="#버전은-문자열-이상의-의미를-가진다">7.1 버전은 문자열 이상의
+의미를 가진다</a></li><li class="h3"><a href="#메타데이터와-record-검사">7.2 메타데이터와 RECORD 검사</a></li><li class="h3"><a href="#package-data와-importlib.resources">7.3 Package data와
+importlib.resources</a></li><li class="h3"><a href="#cli-entry-point">7.4 CLI entry point</a></li><li class="h2"><a href="#종합-실습-합성-od600-분석-배포물">8. 종합 실습 — 합성 OD600 분석
+배포물</a></li><li class="h3"><a href="#계산-코드와-사용-인터페이스">8.1 계산 코드와 사용
+인터페이스</a></li><li class="h3"><a href="#빌드하고-독립-환경에-설치하기">8.2 빌드하고 독립 환경에
+설치하기</a></li><li class="h3"><a href="#이번-실행-결과">8.3 이번 실행 결과</a></li><li class="h3"><a href="#실패를-진단하는-순서">8.4 실패를 진단하는 순서</a></li><li class="h2"><a href="#iv.02.05-publishing-배포의-마지막-단계">9. IV.02.05 Publishing —
+배포의 마지막 단계</a></li><li class="h3"><a href="#github-release와-pypi">9.1 GitHub release와 PyPI</a></li><li class="h3"><a href="#검사와-업로드-명령의-의미">9.2 검사와 업로드 명령의 의미</a></li><li class="h3"><a href="#trusted-publishing과-비밀-관리">9.3 Trusted Publishing과 비밀
+관리</a></li><li class="h2"><a href="#과학-분야별-적용과-선택">10. 과학 분야별 적용과 선택</a></li><li class="h2"><a href="#quick-reference">11. Quick Reference</a></li><li class="h2"><a href="#학습-과제와-knowledge-guide">12. 학습 과제와 Knowledge
+Guide</a></li><li class="h3"><a href="#직접-해-보는-과제">12.1 직접 해 보는 과제</a></li><li class="h3"><a href="#공식-학습-자료">12.2 공식 학습 자료</a></li><li class="h3"><a href="#faq">12.3 FAQ</a></li><li class="h2"><a href="#추가-검토-및-실행-실험-2026-12-09-재구성본">추가 검토 및 실행
+실험 — 2026-12-09 재구성본</a></li><li class="h3"><a href="#iv02-e-r01">진입점 메타데이터와 실행 검증</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">IV.02 · Python Software Engineering · Python 3.13</div><h1 id="iv.02-packaging-distribution">IV.02 Packaging &amp;
+Distribution</h1>
+<p>Python 3.13 · Python Software Engineering · 심화 원고 v2.0</p>
+<h2 id="들어가며-notebook에서-다른-연구자의-컴퓨터까지">1. 들어가며 —
+Notebook에서 다른 연구자의 컴퓨터까지</h2>
+<p>연구자가 미생물 배양 실험의 OD600 측정값에서 blank를 빼는 함수를
+작성했다고 하자. Notebook에서 여러 번 실행하여 계산을 확인했다. 다른
+연구실에서도 이 함수를 사용하려 한다. Notebook을 보내면 되지 않을까?
+처음에는 충분할 수 있다. 그러나 시간이 지나면서 복사본이 늘어나고, 어느
+복사본의 함수가 최신인지, 어떤 Python에서 실행할 수 있는지, 예제
+데이터와 함께 전달되었는지 알기 어려워진다.</p>
+<p>함수를 모듈로 옮기는 것은 첫 단계이다. 그 모듈을 설치 가능한 배포물로
+만들면 사용자는 소스 트리의 내부 구조를 알지 않아도 일정한 방법으로
+설치하고 import할 수 있다. 설치된 버전도 조사할 수 있다. 이때 계산
+함수의 정확성과 배포물의 정확성은 별개의 검증 대상이다. 좋은 수식이 담긴
+패키지도 필요한 파일을 누락하면 사용할 수 없다.</p>
+<blockquote>
+<p><strong>학습 목표</strong> — Python 소스 프로젝트에서 배포 파일이
+만들어지고, 설치되어 실행되는 과정을 이해한다. 설치 가능한 작은 과학
+패키지를 직접 만들고, 배포 파일의 내용과 독립 환경에서의 동작을
+확인한다.</p>
+</blockquote>
+<figure>
+<img alt="그림 IV02-F01. Notebook에서 재사용 가능한 연구 소프트웨어로" src="../figures/IV02-F01.svg"/>
+<figcaption aria-hidden="true">그림 IV02-F01. Notebook에서 재사용 가능한
+연구 소프트웨어로</figcaption>
+<p class="figure-zoom"><a href="../figures/IV02-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="package라는-단어의-두-가지-의미">2. Package라는 단어의 두 가지
+의미</h2>
+<h3 id="import-package와-distribution-package">2.1 Import package와
+distribution package</h3>
+<p>I.08에서 살펴본 package는 Python의 이름 공간을 구성하는 단위이다.
+<code>import openwith_odlab</code>은 Python이 해당 이름의 모듈 또는
+패키지를 찾아 실행할 준비를 하라는 뜻이다. 반면
+<code>pip install openwith-odlab-demo</code>는 배포 이름을 기준으로
+설치할 파일을 찾는 명령이다. 배포 이름에는 하이픈을 사용할 수 있지만
+Python의 일반 import 문에 등장하는 식별자에는 하이픈을 사용할 수 없다.
+두 이름이 반드시 일치해야 하는 것은 아니다.</p>
+<p>예를 들어 Pillow의 import 이름은 PIL이다. 하나의 배포물이 여러 import
+package를 제공할 수도 있으며 namespace package는 여러 배포물에 걸칠 수
+있다. <code>importlib.metadata.packages_distributions()</code>는 설치
+메타데이터를 이용한 대응 관계를 제공하지만 모든 editable 설치에서 완전한
+결과가 보장되는 것은 아니다.</p>
+<figure>
+<img alt="그림 IV02-F02. 설치 이름과 import 이름의 관계" src="../figures/IV02-F02.svg"/>
+<figcaption aria-hidden="true">그림 IV02-F02. 설치 이름과 import 이름의
+관계</figcaption>
+<p class="figure-zoom"><a href="../figures/IV02-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 IV02-E01 — 현재 환경에서 배포 이름과 import 이름
+조사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">version</span><span class="p">,</span> <span class="n">packages_distributions</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"pip:"</span><span class="p">,</span> <span class="n">version</span><span class="p">(</span><span class="s2">"pip"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"pip import providers:"</span><span class="p">,</span> <span class="n">packages_distributions</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pip"</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>pip: 25.1.1
+pip import providers: ['pip']</code></pre>
+<h3 id="소스-저장소-배포물-설치-환경">2.2 소스 저장소, 배포물, 설치
+환경</h3>
+<p>Git 저장소는 개발의 이력을 보존한다. sdist와 wheel은 특정 시점에
+만들어진 배포 파일이다. 설치 환경은 그 파일의 코드와 메타데이터를 배치한
+결과이다. Git 저장소를 clone했다는 사실만으로 설치가 완료된 것이 아니고,
+설치된 파일에 모든 개발 자료가 포함되는 것도 아니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>대상</th>
+<th>주된 역할</th>
+<th>대표 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Repository</td>
+<td>공동 개발과 변경 이력</td>
+<td>소스, 테스트, 문서, CI 설정</td>
+</tr>
+<tr class="even">
+<td>Source distribution</td>
+<td>소스에서 빌드하기 위한 배포물</td>
+<td>소스, 빌드 명세, PKG-INFO</td>
+</tr>
+<tr class="odd">
+<td>Wheel</td>
+<td>설치에 적합한 빌드 결과</td>
+<td>모듈, 자원, dist-info</td>
+</tr>
+<tr class="even">
+<td>Installed environment</td>
+<td>실제 실행</td>
+<td>site-packages, 실행 스크립트</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="프로젝트의-디렉터리-설계">3. 프로젝트의 디렉터리 설계</h2>
+<h3 id="flat-layout과-src-layout">3.1 flat layout과 src layout</h3>
+<p>작은 프로젝트에서 저장소 최상위에 import package를 두는 flat layout은
+이해하기 쉽다. 그러나 저장소에서 테스트를 실행할 때 현재 디렉터리 때문에
+설치되지 않은 소스가 import될 수 있다. 패키지 배포 과정에서 파일이
+빠졌는데도 테스트가 성공하는 상황이 생긴다.</p>
+<p>src layout에서는 import package를 <code>src/</code> 아래에 둔다.
+일반적인 실행에서 저장소 루트가 import 경로에 포함되더라도
+<code>src/</code> 자체는 자동으로 추가되지 않는다. 개발할 때 editable
+install을 하고, 배포를 확인할 때에는 wheel을 별도 환경에 설치한다. 단,
+테스트 도구 설정이나 PYTHONPATH로 src를 추가하면 이 장점이 사라질 수
+있으므로 테스트 환경도 함께 확인한다.</p>
+<figure>
+<img alt="그림 IV02-F03. flat layout과 src layout" src="../figures/IV02-F03.svg"/>
+<figcaption aria-hidden="true">그림 IV02-F03. flat layout과 src
+layout</figcaption>
+<p class="figure-zoom"><a href="../figures/IV02-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="실습-프로젝트의-구조">3.2 실습 프로젝트의 구조</h3>
+<p>아래는 이 장에서 사용할 가상의 배포 프로젝트이다. 이름은 공개 등록
+여부를 확인하지 않은 교육용 이름이며 실제 인덱스에 업로드하지 않는다.
+합성 OD600 세 점을 사용한다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>odlab/
+  pyproject.toml
+  README.md
+  LICENSE
+  src/
+    openwith_odlab/
+      __init__.py
+      analysis.py
+      cli.py
+      sample.csv
+  tests/
+    test_analysis.py
+  dist/                 # 빌드 후 생성</code></pre>
+<p>README는 설치와 사용 방법을 전달하며 LICENSE는 코드의 사용 조건을
+밝힌다. tests는 회귀 검증의 출발점이다. 규모가 커지면 docs, examples,
+CHANGELOG 등을 추가할 수 있다. 실제 환자 정보, 원본 실험 데이터, 인증
+파일, 가상 환경, 캐시를 습관적으로 배포물에 넣지 않는다.</p>
+<h2 id="iv.02.01-pyproject.toml-빌드와-프로젝트의-계약">4. IV.02.01
+pyproject.toml — 빌드와 프로젝트의 계약</h2>
+<h3 id="toml과-세-종류의-설정">4.1 TOML과 세 종류의 설정</h3>
+<p><code>pyproject.toml</code>은 Python 파일이 아니라 선언적 설정
+파일이다. TOML은 문자열, 배열, 테이블을 표현한다. Python 3.13의 표준
+라이브러리 <code>tomllib</code>으로 읽을 수 있으나 쓰기 기능은 제공하지
+않는다.</p>
+<p><code>[build-system]</code>은 빌드에 필요한 패키지와 backend를
+지정한다. <code>[project]</code>는 배포 프로젝트의 표준 메타데이터를
+담는다. <code>[tool.*]</code>는 각 도구의 고유 설정 영역이다. 따라서
+setuptools의 package discovery 설정을 다른 backend로 변경할 때 그대로
+사용할 수 있다고 가정하지 않는다.</p>
+<p><strong>실습 파일 — <code>pyproject.toml</code></strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="toml"><code>[build-system]
+requires = ["setuptools&gt;=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openwith-odlab-demo"
+version = "0.1.0"
+description = "Synthetic OD600 teaching example"
+readme = "README.md"
+requires-python = "&gt;=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+odlab = "openwith_odlab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+openwith_odlab = ["sample.csv"]</code></pre>
+<p><strong>실행 예제 IV02-E02 — TOML 설정 읽기 (실습 프로젝트 동봉
+필요)</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tomllib</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"odlab"</span> <span class="o">/</span> <span class="s2">"pyproject.toml"</span>
+<span class="k">with</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">config</span> <span class="o">=</span> <span class="n">tomllib</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"build-system"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"project"</span><span class="p">][</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">config</span><span class="p">[</span><span class="s2">"project"</span><span class="p">][</span><span class="s2">"version"</span><span class="p">])</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{'requires': ['setuptools&gt;=77'], 'build-backend': 'setuptools.build_meta'}
+openwith-odlab-demo 0.1.0</code></pre>
+<h3 id="빌드-의존성과-실행-의존성">4.2 빌드 의존성과 실행 의존성</h3>
+<p><code>build-system.requires</code>의 setuptools는 배포 파일을
+제작하는 데 필요하다. 이 실습의 계산 코드는 표준 라이브러리만 사용하므로
+<code>project.dependencies</code>는 빈 배열이다. wheel을 설치한 사용자의
+환경에 setuptools를 실행 의존성으로 추가할 필요는 없다.
+<code>requires-python</code>은 지원을 선언하는 조건이며 실제 모든 해당
+버전에서 검증되었다는 증명은 아니다.</p>
+<p>NumPy를 사용하도록 확장하면 다음처럼 실행 의존성을 선언할 수 있다.
+숫자는 교육용 정책의 예이며 실제 지원 범위는 테스트 결과로 정한다.</p>
+<p><strong>CODE SNIPPET — 개념 설명용 부분 설정 (독립 실행
+불가)</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="toml"><code>[project]
+dependencies = ["numpy&gt;=2,&lt;3"]
+[project.optional-dependencies]
+plot = ["matplotlib&gt;=3.9"]</code></pre>
+<p><code>pip install '.[plot]'</code>은 현재 프로젝트와 plot extra를
+요청한다. extra는 선택 기능의 추가 의존성이지 서로 독립된 가상 환경이
+아니다. 개발·검증 환경의 버전 고정은 IV.01의 환경 명세와 별도로
+관리한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>설정</th>
+<th>뜻</th>
+<th>주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>build-system.requires</code></td>
+<td>빌드 환경 요구 조건</td>
+<td>실행 의존성과 구별</td>
+</tr>
+<tr class="even">
+<td><code>build-system.build-backend</code></td>
+<td>backend import 경로</td>
+<td>backend별 설정 확인</td>
+</tr>
+<tr class="odd">
+<td><code>project.name</code></td>
+<td>배포 이름</td>
+<td>import 이름과 별개</td>
+</tr>
+<tr class="even">
+<td><code>project.version</code></td>
+<td>릴리스 버전</td>
+<td>PEP 440 형식</td>
+</tr>
+<tr class="odd">
+<td><code>project.requires-python</code></td>
+<td>Python 지원 조건</td>
+<td>실제 검증은 별도</td>
+</tr>
+<tr class="even">
+<td><code>project.dependencies</code></td>
+<td>실행 요구 조건</td>
+<td>정확한 환경 스냅샷 아님</td>
+</tr>
+<tr class="odd">
+<td><code>project.optional-dependencies</code></td>
+<td>extra 요구 조건</td>
+<td>추가 기능용</td>
+</tr>
+<tr class="even">
+<td><code>project.scripts</code></td>
+<td>콘솔 명령 진입점</td>
+<td>재설치 시 생성</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="관련-표준의-역할">4.3 관련 표준의 역할</h3>
+<p>PEP 518은 빌드 시스템이 필요로 하는 의존성을 선언할 수 있게 했고, PEP
+517은 frontend와 backend 사이의 빌드 인터페이스를 정했다. PEP 621은
+<code>[project]</code> 메타데이터를 표준화했다. PEP 660은 editable
+설치의 표준 빌드 인터페이스를 마련했다. PEP 639는 SPDX 기반 라이선스
+표현과 라이선스 파일의 메타데이터를 다룬다. 각각은 서로 다른 문제를
+해결한다. 오래된 프로젝트에서 setup.py나 setup.cfg를 만날 수 있지만 새
+프로젝트에서는 가능한 한 pyproject.toml 중심으로 구성한다.</p>
+<figure>
+<img alt="그림 IV02-F04. 설정과 소비 주체" src="../figures/IV02-F04.svg"/>
+<figcaption aria-hidden="true">그림 IV02-F04. 설정과 소비
+주체</figcaption>
+<p class="figure-zoom"><a href="../figures/IV02-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="iv.02.02-build-frontend와-backend">5. IV.02.02 Build frontend와
+backend</h2>
+<h3 id="누가-실제로-빌드하는가">5.1 누가 실제로 빌드하는가?</h3>
+<p><code>python -m build</code>의 build는 frontend의 예이다. 프로젝트
+설정을 읽고 필요한 빌드 환경을 구성하여 backend에 작업을 요청한다.
+setuptools, Hatchling, Flit 등은 backend의 예이다. pip 역시 소스에서
+설치하거나 wheel을 생성할 때 빌드 인터페이스를 사용한다. backend는
+프로젝트의 파일을 선택하고 메타데이터를 만들고 배포 파일을 생성한다.</p>
+<p>대표적인 PEP 517 hook에는 <code>build_sdist</code>,
+<code>build_wheel</code>이 있다.
+<code>get_requires_for_build_wheel</code>과
+<code>prepare_metadata_for_build_wheel</code> 등 추가 hook은 빌드 요구
+조건과 메타데이터의 효율적인 처리를 돕는다. 일반 사용자는 hook을 직접
+부르기보다 frontend를 사용하는 편이 좋다.</p>
+<figure>
+<img alt="그림 IV02-F05. frontend와 backend의 역할 분담" src="../figures/IV02-F05.svg"/>
+<figcaption aria-hidden="true">그림 IV02-F05. frontend와 backend의 역할
+분담</figcaption>
+<p class="figure-zoom"><a href="../figures/IV02-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="빌드-격리와-오프라인-빌드">5.2 빌드 격리와 오프라인 빌드</h3>
+<p>빌드 격리는 대상 실행 환경과 별도의 환경에 빌드 의존성을 마련하는
+방식이다. 실행 환경에 우연히 설치된 도구 버전에 의존하는 문제를 줄인다.
+그러나 빌드 격리 자체가 보안 sandbox 또는 완전한 재현성 보장은 아니다.
+backend는 실행 코드이며 신뢰할 수 있는 프로젝트인지 먼저 판단해야
+한다.</p>
+<p>통상적인 명령은 다음과 같다. build와 적절한 backend가 준비되어 있어야
+하며 격리된 빌드 환경의 의존성을 확보하려면 네트워크 또는 로컬 wheel
+저장소가 필요할 수 있다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="bash"><code>python -m build</code></pre>
+<p>이번 검증 환경에는 build 모듈이 없었으므로 설치하지 않고 이미 설치된
+setuptools 82.0.1의 <code>build_sdist</code>를 직접 호출했다. 그
+sdist에서 pip wheel로 wheel을 빌드하였다.
+<code>--no-build-isolation</code>을 사용했으므로 빌드 요구 조건은
+호출자가 미리 충족해야 한다. 이는 오프라인 교육 검증용 대안이며 일반
+배포 절차에서 격리를 무조건 해제하라는 뜻이 아니다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="bash"><code>python -c 'from setuptools.build_meta import build_sdist; print(build_sdist("dist"))'
+python -m pip wheel --no-index --no-deps --no-build-isolation --wheel-dir dist dist/openwith_odlab_demo-0.1.0.tar.gz</code></pre>
+<p>명령은 프로젝트 루트 기준 Bash 예시이다. Windows에서는 py -3.13을
+선택하고 PowerShell의 인용부호 규칙을 적용한다.
+<code>--no-index</code>는 인덱스 검색을 막는 옵션이며 임의의 빌드 코드가
+네트워크에 접근하지 못하게 하는 보안 장치는 아니다.</p>
+<h3 id="editable-install">5.3 Editable install</h3>
+<p>개발 중에는 소스를 한 줄 수정할 때마다 wheel을 다시 만들면 불편하다.
+<code>python -m pip install -e .</code>은 backend가 지원하는 경우
+editable 설치를 구성한다. PEP 660에서는 설치용 editable wheel을 만드는
+hook을 사용하지만 이 wheel은 일반 배포 파일로 게시할 목적이 아니다.
+구현에 따라 경로 추가나 import hook 등이 사용될 수 있다.</p>
+<p>소스 변경은 대체로 다시 설치하지 않아도 반영되지만 버전, 진입점 또는
+컴파일된 확장 모듈의 변경은 재설치나 재빌드가 필요할 수 있다. 배포
+전에는 일반 wheel 설치로 반드시 별도 확인한다.</p>
+<figure>
+<img alt="그림 IV02-F06. 개발용 editable 설치와 배포용 설치" src="../figures/IV02-F06.svg"/>
+<figcaption aria-hidden="true">그림 IV02-F06. 개발용 editable 설치와
+배포용 설치</figcaption>
+<p class="figure-zoom"><a href="../figures/IV02-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="iv.02.03-wheels-and-sdists">6. IV.02.03 Wheels and sdists</h2>
+<h3 id="파일-형식과-설치-과정">6.1 파일 형식과 설치 과정</h3>
+<p>sdist는 통상 <code>.tar.gz</code> 파일이며 빌드에 필요한 소스와
+메타데이터를 제공한다. wheel은 ZIP 기반의 설치 형식이다. wheel을 설치할
+때 일반적으로 프로젝트의 빌드 backend를 다시 실행할 필요가 없다. 호환
+wheel이 없다면 pip가 sdist에서 wheel을 만들 수 있다. 이때 컴파일러나
+헤더, 외부 라이브러리가 필요할 수 있다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>sdist</th>
+<th>wheel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>대표 확장자</td>
+<td><code>.tar.gz</code></td>
+<td><code>.whl</code></td>
+</tr>
+<tr class="even">
+<td>중심 내용</td>
+<td>빌드 가능한 소스</td>
+<td>설치할 파일</td>
+</tr>
+<tr class="odd">
+<td>대표 metadata</td>
+<td><code>PKG-INFO</code></td>
+<td><code>METADATA</code>, <code>WHEEL</code>, <code>RECORD</code></td>
+</tr>
+<tr class="even">
+<td>설치 전 빌드</td>
+<td>일반적으로 필요</td>
+<td>일반적으로 불필요</td>
+</tr>
+<tr class="odd">
+<td>플랫폼 적합성</td>
+<td>빌드 결과에 좌우</td>
+<td>태그로 표현</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="wheel-파일-이름을-읽는-법">6.2 Wheel 파일 이름을 읽는 법</h3>
+<p><code>openwith_odlab_demo-0.1.0-py3-none-any.whl</code>은 배포 이름,
+버전, Python 태그, ABI 태그, 플랫폼 태그로 구성된다. 선택적인 build
+tag가 들어가는 형식도 있다. <code>py3-none-any</code>는 Python 3용이며
+특정 ABI와 플랫폼을 요구하지 않는다는 의미이다. Python 3.13 이상이라는
+별도 조건은 METADATA의 Requires-Python으로 표현한다.</p>
+<p>예를 들어 <code>cp313-cp313-win_amd64</code>는 CPython 3.13, 해당 ABI
+및 Windows x86-64를 나타낸다. Linux의 manylinux 태그는 특정 glibc 기반
+플랫폼 호환 정책을 표현하며 macOS 태그에는 OS 버전 및 아키텍처 정보가
+들어갈 수 있다. <code>abi3</code>는 제한된 안정 ABI를 이용한 확장
+모듈에서 볼 수 있다. 태그가 일치해도 필요한 시스템 라이브러리나 GPU
+드라이버가 있다는 보장은 없다.</p>
+<figure>
+<img alt="그림 IV02-F07. Wheel 이름의 호환성 정보" src="../figures/IV02-F07.svg"/>
+<figcaption aria-hidden="true">그림 IV02-F07. Wheel 이름의 호환성
+정보</figcaption>
+<p class="figure-zoom"><a href="../figures/IV02-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 IV02-E03 — wheel 이름 파싱과 현재 환경 태그 비교
+(packaging 필요)</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">packaging.tags</span><span class="w"> </span><span class="kn">import</span> <span class="n">sys_tags</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">packaging.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_wheel_filename</span>
+<span class="n">name</span><span class="p">,</span> <span class="n">version</span><span class="p">,</span> <span class="n">build</span><span class="p">,</span> <span class="n">tags</span> <span class="o">=</span> <span class="n">parse_wheel_filename</span><span class="p">(</span><span class="s2">"openwith_odlab_demo-0.1.0-py3-none-any.whl"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">version</span><span class="p">,</span> <span class="n">build</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"compatible:"</span><span class="p">,</span> <span class="nb">bool</span><span class="p">(</span><span class="n">tags</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">sys_tags</span><span class="p">())))</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>openwith-odlab-demo 0.1.0 ()
+compatible: True</code></pre>
+<h3 id="과학-컴퓨팅의-native-wheel">6.3 과학 컴퓨팅의 native wheel</h3>
+<p>순수 Python 함수는 하나의 범용 wheel로 여러 플랫폼을 지원하기 쉽다.
+C/C++/Fortran 또는 Rust 확장을 포함하는 NumPy 계열 라이브러리는 여러
+플랫폼별 빌드가 필요할 수 있다. GPU 관련 배포물에는 CUDA 런타임이나 별도
+라이브러리의 요구 사항이 추가된다. pip가 wheel을 설치했다고 해서 모든
+연산이 GPU에서 정상 수행된다는 뜻은 아니다.</p>
+<p>실제 배포에서는 대상 플랫폼마다 import, 대표 계산, 메모리와 장치 사용
+여부 등을 확인한다. Python 호환성 태그와 과학적 결과의 허용 오차는 서로
+다른 계약이다.</p>
+<h2 id="iv.02.04-metadata-versioning-resources">7. IV.02.04 Metadata,
+versioning, resources</h2>
+<h3 id="버전은-문자열-이상의-의미를-가진다">7.1 버전은 문자열 이상의
+의미를 가진다</h3>
+<p>Python 배포 버전 비교에는 PEP 440 규칙이 사용된다. 단순 문자열
+비교로는 1.10과 1.9의 순서도 잘못 판단할 수 있다.
+<code>packaging.version.Version</code>을 사용하면 표준에 따른 비교가
+가능하다. Semantic Versioning의 major/minor/patch 변경 정책을 채택할 수
+있지만 PEP 440의 문법과 SemVer의 호환성 정책은 동일한 개념이 아니다.</p>
+<p><strong>실행 예제 IV02-E04 — 개발판, 출시 후보, 정식판, 후속판 순서
+(packaging 필요)</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">packaging.version</span><span class="w"> </span><span class="kn">import</span> <span class="n">Version</span>
+<span class="n">versions</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"1.0"</span><span class="p">,</span> <span class="s2">"1.0rc1"</span><span class="p">,</span> <span class="s2">"1.0.post1"</span><span class="p">,</span> <span class="s2">"1.0.dev1"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">([</span><span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">Version</span><span class="p">,</span> <span class="n">versions</span><span class="p">))])</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['1.0.dev1', '1.0rc1', '1.0', '1.0.post1']</code></pre>
+<h3 id="메타데이터와-record-검사">7.2 메타데이터와 RECORD 검사</h3>
+<p>wheel의 <code>.dist-info/METADATA</code>에는 배포 이름, 버전, Python
+요구 조건, 의존성 등이 들어간다. <code>WHEEL</code>에는 wheel 형식과
+호환성 관련 정보가 있고 <code>RECORD</code>는 파일 목록과 해시, 크기를
+기록한다. 설치 도구는 설치 파일을 추적하는 데 이 정보를 활용할 수
+있다.</p>
+<p>다음 프로그램은 이번 실습에서 실제로 생성된 wheel을 ZIP 파일로 열어
+RECORD에 해시가 기록된 항목을 검사한다. 신뢰하지 않는 파일을 실행하거나
+압축을 풀지 않고 내용을 조사할 수 있다. RECORD 자체 등 해시가 없는
+항목도 있을 수 있다. 해시 검증은 배포자의 신원이나 악성 코드의 부재를
+보장하지 않는다. 공격자가 파일과 RECORD를 함께 변경할 수 있기
+때문이다.</p>
+<p><strong>실행 예제 IV02-E05 — 실제 wheel 메타데이터와 RECORD 검사
+(동봉 dist 필요)</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span><span class="o">,</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">base64</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">email.parser</span><span class="w"> </span><span class="kn">import</span> <span class="n">BytesParser</span>
+<span class="n">wheel</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"odlab"</span> <span class="o">/</span> <span class="s2">"dist"</span><span class="p">)</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.whl"</span><span class="p">))</span>
+<span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">wheel</span><span class="p">)</span> <span class="k">as</span> <span class="n">z</span><span class="p">:</span>
+    <span class="n">metadata</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">z</span><span class="o">.</span><span class="n">namelist</span><span class="p">()</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".dist-info/METADATA"</span><span class="p">))</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="n">BytesParser</span><span class="p">()</span><span class="o">.</span><span class="n">parsebytes</span><span class="p">(</span><span class="n">z</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">metadata</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">msg</span><span class="p">[</span><span class="s2">"Name"</span><span class="p">],</span> <span class="n">msg</span><span class="p">[</span><span class="s2">"Version"</span><span class="p">],</span> <span class="n">msg</span><span class="p">[</span><span class="s2">"Requires-Python"</span><span class="p">])</span>
+    <span class="n">record</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">z</span><span class="o">.</span><span class="n">namelist</span><span class="p">()</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".dist-info/RECORD"</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">digest</span><span class="p">,</span> <span class="n">size</span> <span class="ow">in</span> <span class="n">csv</span><span class="o">.</span><span class="n">reader</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">(</span><span class="n">z</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">record</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">())):</span>
+        <span class="k">if</span> <span class="n">digest</span><span class="p">:</span>
+            <span class="n">algo</span><span class="p">,</span> <span class="n">expected</span> <span class="o">=</span> <span class="n">digest</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"="</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="n">actual</span> <span class="o">=</span> <span class="n">base64</span><span class="o">.</span><span class="n">urlsafe_b64encode</span><span class="p">(</span><span class="n">hashlib</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">algo</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">())</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"="</span><span class="p">)</span>
+            <span class="k">assert</span> <span class="n">actual</span> <span class="o">==</span> <span class="n">expected</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">==</span> <span class="nb">int</span><span class="p">(</span><span class="n">size</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"RECORD hashes and sizes verified"</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>openwith-odlab-demo 0.1.0 &gt;=3.13
+RECORD hashes and sizes verified</code></pre>
+<p><strong>실행 예제 IV02-E06 — 실제 sdist에 빌드 명세 및 자원이
+포함되었는지 검사 (동봉 dist 필요)</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tarfile</span>
+<span class="n">archive</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"odlab"</span> <span class="o">/</span> <span class="s2">"dist"</span><span class="p">)</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.tar.gz"</span><span class="p">))</span>
+<span class="k">with</span> <span class="n">tarfile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">archive</span><span class="p">)</span> <span class="k">as</span> <span class="n">t</span><span class="p">:</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">getnames</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">suffix</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"pyproject.toml"</span><span class="p">,</span> <span class="s2">"PKG-INFO"</span><span class="p">,</span> <span class="s2">"sample.csv"</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">suffix</span><span class="p">,</span> <span class="nb">any</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"/"</span> <span class="o">+</span> <span class="n">suffix</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>pyproject.toml True
+PKG-INFO True
+sample.csv True</code></pre>
+<figure>
+<img alt="그림 IV02-F08. 배포 파일과 설치 메타데이터" src="../figures/IV02-F08.svg"/>
+<figcaption aria-hidden="true">그림 IV02-F08. 배포 파일과 설치
+메타데이터</figcaption>
+<p class="figure-zoom"><a href="../figures/IV02-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="package-data와-importlib.resources">7.3 Package data와
+importlib.resources</h3>
+<p>실험 계산의 단위 사전, 설정 템플릿 또는 작은 합성 데이터처럼 패키지에
+포함해야 할 파일이 있다. 개발 디렉터리에서는 상대 경로가 우연히 맞아도
+다른 위치에서 CLI를 실행하면 파일을 찾지 못할 수 있다.
+<code>importlib.resources.files()</code>는 import 가능한 패키지를
+기준으로 자원에 접근한다. 실제 파일 경로를 요구하는 외부 API에는 필요 시
+<code>as_file()</code> 컨텍스트 관리자를 사용할 수 있다.</p>
+<p>setuptools에서는 이 실습처럼
+<code>[tool.setuptools.package-data]</code>로 포함할 파일 패턴을 명시할
+수 있다. source distribution과 wheel은 포함 파일 선정 규칙이 다를 수
+있으므로 두 파일 모두 검사한다. 대규모 원본 데이터, 장비별 민감 설정,
+모델 체크포인트 등은 별도의 데이터 릴리스나 저장소에서 버전·권한·해시를
+관리하는 편이 좋다.</p>
+<h3 id="cli-entry-point">7.4 CLI entry point</h3>
+<p><code>[project.scripts]</code>에서
+<code>odlab = "openwith_odlab.cli:main"</code>을 지정하면 설치 도구가
+해당 함수를 호출하는 콘솔 명령을 생성한다. Windows에서는 실행 wrapper가
+만들어질 수 있으며 Linux에서는 일반적으로 환경의 bin 디렉터리에
+스크립트가 생성된다. main 함수는 인자를 읽고 작업을 수행하며 정수 종료
+상태를 반환할 수 있다. CLI의 인자 처리 원리는 III.09를 참조한다.</p>
+<blockquote>
+<p><strong>설계 원칙</strong> — 계산 함수는 CLI에서 분리한다. 그러면
+Notebook, 다른 Python 프로그램, 콘솔 명령이 동일한 검증 대상 함수를
+호출할 수 있다.</p>
+</blockquote>
+<figure>
+<img alt="그림 IV02-F09. 하나의 계산 함수와 여러 진입점" src="../figures/IV02-F09.svg"/>
+<figcaption aria-hidden="true">그림 IV02-F09. 하나의 계산 함수와 여러
+진입점</figcaption>
+<p class="figure-zoom"><a href="../figures/IV02-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="종합-실습-합성-od600-분석-배포물">8. 종합 실습 — 합성 OD600 분석
+배포물</h2>
+<h3 id="계산-코드와-사용-인터페이스">8.1 계산 코드와 사용
+인터페이스</h3>
+<p>이 예제의 목적은 생물학적 모델을 검증하는 것이 아니라 배포 구조를
+이해하는 것이다. 측정 OD600에서 blank를 빼는 간단한 연산만 수행한다.
+음수는 QC 판단을 위해 보존하며 NaN 및 무한대는 허용하지 않는다. 실제
+연구에서는 장비의 선형 범위, blank 선정, 측정 조건, 배양 조건 등을
+별도로 검증해야 한다.</p>
+<p><strong>실습 파일 —
+<code>src/openwith_odlab/analysis.py</code></strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">net_od</span><span class="p">(</span><span class="n">measured</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">blank</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Subtract blank; negative results are retained for QC."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="n">measured</span><span class="p">,</span> <span class="n">blank</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"OD values must be finite"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">measured</span> <span class="o">-</span> <span class="n">blank</span></code></pre>
+<p><strong>실습 파일 —
+<code>src/openwith_odlab/__init__.py</code></strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">net_od</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"net_od"</span><span class="p">]</span></code></pre>
+<p><strong>실습 파일 —
+<code>src/openwith_odlab/cli.py</code></strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib.resources</span><span class="w"> </span><span class="kn">import</span> <span class="n">files</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">net_od</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Synthetic OD600 demo"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--blank"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">files</span><span class="p">(</span><span class="s2">"openwith_odlab"</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"sample.csv"</span><span class="p">)</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"hour"</span><span class="p">],</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">net_od</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"od600"</span><span class="p">]),</span><span class="w"> </span><span class="n">args</span><span class="o">.</span><span class="n">blank</span><span class="p">)</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mi">0</span></code></pre>
+<p><strong>실습 파일 —
+<code>src/openwith_odlab/sample.csv</code></strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>hour,od600
+0,0.10
+1,0.18
+2,0.32</code></pre>
+<p><strong>실습 파일 — <code>tests/test_analysis.py</code></strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">unittest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openwith_odlab</span><span class="w"> </span><span class="kn">import</span> <span class="n">net_od</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TestOD</span><span class="p">(</span><span class="n">unittest</span><span class="o">.</span><span class="n">TestCase</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_blank</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertAlmostEqual</span><span class="p">(</span><span class="n">net_od</span><span class="p">(</span><span class="mf">0.32</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">),</span> <span class="mf">0.27</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_negative</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertLess</span><span class="p">(</span><span class="n">net_od</span><span class="p">(</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_nonfinite</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+            <span class="n">net_od</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span> <span class="mf">0.05</span><span class="p">)</span></code></pre>
+<h3 id="빌드하고-독립-환경에-설치하기">8.2 빌드하고 독립 환경에
+설치하기</h3>
+<p>배포 파일이 들어 있는 dist 디렉터리를 확인한다. 다음은 새 검증 환경을
+만드는 실습 명령이다. 프로젝트 루트에 있다고 가정한다. 빌드한 wheel의
+파일명을 실제 파일에 맞춘다. Windows PowerShell에서는 다음과 같이
+실행한다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="powershell"><code>py -3.13 -m venv .verify
+.\.verify\Scripts\python.exe -m pip install --no-index --no-deps dist/openwith_odlab_demo-0.1.0-py3-none-any.whl
+.\.verify\Scripts\odlab.exe --blank 0.05
+.\.verify\Scripts\python.exe -m pip check</code></pre>
+<p>Linux Bash에서는 다음과 같다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="bash"><code>python3.13 -m venv .verify
+.verify/bin/python -m pip install --no-index --no-deps dist/openwith_odlab_demo-0.1.0-py3-none-any.whl
+.verify/bin/odlab --blank 0.05
+.verify/bin/python -m pip check</code></pre>
+<p><code>--no-deps</code>는 이 예제가 외부 실행 의존성을 요구하지 않기
+때문에 사용한다. 의존성이 있는 일반 패키지에서 이를 습관적으로 사용하면
+실행 오류가 생길 수 있다. 실제 자동 검증 스크립트는 프로젝트 복사본에서
+sdist를 만들고, 그 sdist로 wheel을 생성하며, 저장소 밖의 임시
+디렉터리에서 새로운 venv에 wheel을 설치한다. 즉 개발 소스가 우연히
+import되는 위험을 줄였다.</p>
+<h3 id="이번-실행-결과">8.3 이번 실행 결과</h3>
+<p>Linux x86_64, CPython 3.13.5, setuptools 82.0.1에서 오프라인 빌드와
+설치를 수행했다. build 모듈은 설치되어 있지 않아 직접 backend 호출과 pip
+wheel을 사용했다. Windows 명령은 설명용이며 실제 Windows 실행은 검증하지
+않았다.</p>
+<p><strong>CLI 출력</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0 0.050
+1 0.130
+2 0.270</code></pre>
+<p><strong>unittest 결과</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>test_blank (test_analysis.TestOD.test_blank) ... ok
+test_negative (test_analysis.TestOD.test_negative) ... ok
+test_nonfinite (test_analysis.TestOD.test_nonfinite) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK</code></pre>
+<p><strong>pip check 결과</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>No broken requirements found.
+WARNING: The directory '/home/oai/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.</code></pre>
+<figure>
+<img alt="그림 IV02-F10. 릴리스 검증의 순서" src="../figures/IV02-F10.svg"/>
+<figcaption aria-hidden="true">그림 IV02-F10. 릴리스 검증의
+순서</figcaption>
+<p class="figure-zoom"><a href="../figures/IV02-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="실패를-진단하는-순서">8.4 실패를 진단하는 순서</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>증상</th>
+<th>먼저 확인할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>설치는 성공했지만 import 실패</td>
+<td>배포 이름과 import 이름, 대상 interpreter, wheel 내부 파일</td>
+</tr>
+<tr class="even">
+<td>개발 환경에서만 성공</td>
+<td>editable 설치, 현재 경로, 누락된 자원</td>
+</tr>
+<tr class="odd">
+<td>CLI를 찾지 못함</td>
+<td>project.scripts, 설치 환경의 실행 파일 경로</td>
+</tr>
+<tr class="even">
+<td>no matching distribution</td>
+<td>Python 조건, wheel 태그, 인덱스 후보</td>
+</tr>
+<tr class="odd">
+<td>빌드 실패</td>
+<td>backend 요구 조건, compiler, 헤더, 시스템 라이브러리</td>
+</tr>
+<tr class="even">
+<td>계산 결과가 달라짐</td>
+<td>데이터와 조건, 의존성 버전, 수치 정밀도 및 테스트</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="iv.02.05-publishing-배포의-마지막-단계">9. IV.02.05 Publishing —
+배포의 마지막 단계</h2>
+<h3 id="github-release와-pypi">9.1 GitHub release와 PyPI</h3>
+<p>GitHub의 tag와 release는 소스 이력의 특정 시점 및 릴리스 파일, 변경
+기록을 공유하는 수단이다. PyPI는 배포 이름과 버전으로 Python 설치 도구가
+패키지를 찾을 수 있게 하는 인덱스이다. GitHub release를 생성했다고
+PyPI에도 자동으로 게시되는 것은 아니다. 반대로 PyPI에 게시된 wheel이
+어떤 Git commit에서 빌드되었는지 별도로 연결하지 않으면 추적하기
+어렵다.</p>
+<p>TestPyPI는 별도의 테스트 인덱스이다. PyPI와 계정·프로젝트·패키지
+내용이 별도로 관리될 수 있다. TestPyPI의 패키지 의존성이 실제 PyPI와
+일치한다고 기대하지 않는다. 교육용 프로젝트의 이름은 가상이며 본
+실습에서는 두 인덱스 어느 곳에도 업로드하지 않는다.</p>
+<figure>
+<img alt="그림 IV02-F11. 릴리스 이력과 패키지 인덱스의 구별" src="../figures/IV02-F11.svg"/>
+<figcaption aria-hidden="true">그림 IV02-F11. 릴리스 이력과 패키지
+인덱스의 구별</figcaption>
+<p class="figure-zoom"><a href="../figures/IV02-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="검사와-업로드-명령의-의미">9.2 검사와 업로드 명령의 의미</h3>
+<p>Twine은 배포 파일의 메타데이터 검사와 인덱스 업로드에 이용되는
+도구이다. 다음은 실제 공개 권한과 프로젝트 이름을 확보한 경우에만
+사용하는 명령의 예이다. 이 장에서는 실행하지 않았다. 실습용 이름과
+파일은 업로드하지 않는다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="bash"><code>python -m twine check dist/*
+# 실제 배포 프로젝트의 승인 후에만 실행
+python -m twine upload --repository testpypi dist/*</code></pre>
+<p><code>twine check</code>가 성공해도 계산 정확성 또는 전체 패키징
+규칙이 검증된 것은 아니다. dist에 오래된 파일이 남아 있으면 함께
+업로드될 수 있으므로 깨끗한 빌드 디렉터리와 정확한 파일 목록을 확인한다.
+공개 인덱스는 파일 이름과 버전의 재사용을 제한하므로 수정된 결과는 새
+버전으로 릴리스하는 것이 원칙이다.</p>
+<h3 id="trusted-publishing과-비밀-관리">9.3 Trusted Publishing과 비밀
+관리</h3>
+<p>지원되는 CI/CD 환경에서는 Trusted Publishing으로 OpenID Connect
+기반의 신원 확인을 사용하여 짧은 수명의 업로드 자격을 얻을 수 있다.
+장기간 유효한 API token을 저장소에 넣어 관리할 필요가 줄어든다. 단,
+PyPI에서 허용한 저장소, workflow 등의 신뢰 설정과 CI 권한 범위가
+일치해야 한다. 릴리스 작업에 대한 변경 승인, 보호된 환경, 제한된 권한은
+여전히 중요하다.</p>
+<p>수동 token을 사용하는 경우 가능한 최소 범위를 부여하고 비밀 저장소를
+이용한다. 토큰을 pyproject.toml, README, Notebook, 로그, Git 이력 또는
+배포 파일에 포함하지 않는다. 유출되면 폐기하고 새 자격을 발급하며 이미
+공개된 이력도 확인한다. III.10의 보안 원칙과 연결된다.</p>
+<blockquote>
+<p><strong>연구 릴리스의 계약</strong> — 코드 버전, 데이터 릴리스 ID,
+실행 환경, 검증 기록, 배포 파일 해시를 연결해 보존한다. 설치 성공은 연구
+결과 재현의 필요조건 중 하나이지 충분조건이 아니다.</p>
+</blockquote>
+<h2 id="과학-분야별-적용과-선택">10. 과학 분야별 적용과 선택</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>분야</th>
+<th>작은 배포 패키지 사례</th>
+<th>추가로 보존할 정보</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Biology</td>
+<td>OD600 blank correction, 영상 특징 계산</td>
+<td>장비 조건, QC 규칙, 단위</td>
+</tr>
+<tr class="even">
+<td>Chemistry</td>
+<td>LC-MS 피크 면적 보정</td>
+<td>calibration, 검출 한계</td>
+</tr>
+<tr class="odd">
+<td>Physics</td>
+<td>센서 시계열 필터</td>
+<td>sampling rate, 경계 조건</td>
+</tr>
+<tr class="even">
+<td>Materials</td>
+<td>회절 peak 특징 계산</td>
+<td>측정 geometry, 보정 기준</td>
+</tr>
+</tbody>
+</table></div>
+<p>대형 모델이나 GPU 라이브러리를 배포할 때는 코드와 모델 가중치,
+데이터, 실행 환경의 릴리스 주기를 분리하는 설계가 유용하다. 코드 패키지
+하나에 모든 연구 자산을 포함하는 방법이 언제나 적절하지는 않다.</p>
+<h2 id="quick-reference">11. Quick Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>명령 또는 API</th>
+<th>사용 형태</th>
+<th>반환·효과 및 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>python -m build</code></td>
+<td>프로젝트 루트에서 실행</td>
+<td>sdist와 wheel 생성, build 설치 필요</td>
+</tr>
+<tr class="even">
+<td><code>pip wheel</code></td>
+<td><code>python -m pip wheel .</code></td>
+<td>wheel 빌드, 기본 의존성 처리 고려</td>
+</tr>
+<tr class="odd">
+<td><code>pip install</code></td>
+<td><code>python -m pip install file.whl</code></td>
+<td>대상 환경에 설치</td>
+</tr>
+<tr class="even">
+<td><code>pip install -e</code></td>
+<td><code>python -m pip install -e .</code></td>
+<td>개발용 editable 설치</td>
+</tr>
+<tr class="odd">
+<td><code>pip check</code></td>
+<td><code>python -m pip check</code></td>
+<td>설치 의존성 조건 검사</td>
+</tr>
+<tr class="even">
+<td><code>twine check</code></td>
+<td><code>python -m twine check dist/*</code></td>
+<td>메타데이터 등 검사</td>
+</tr>
+<tr class="odd">
+<td><code>twine upload</code></td>
+<td><code>python -m twine upload dist/*</code></td>
+<td>외부 게시, 승인과 인증 필요</td>
+</tr>
+<tr class="even">
+<td><code>tomllib.load</code></td>
+<td><code>tomllib.load(binary_file)</code></td>
+<td>dict, 잘못된 TOML은 오류</td>
+</tr>
+<tr class="odd">
+<td><code>importlib.metadata.version</code></td>
+<td><code>version(distribution_name)</code></td>
+<td>str, 미설치 시 PackageNotFoundError</td>
+</tr>
+<tr class="even">
+<td><code>importlib.metadata.distribution</code></td>
+<td><code>distribution(name)</code></td>
+<td>Distribution 객체</td>
+</tr>
+<tr class="odd">
+<td><code>importlib.metadata.packages_distributions</code></td>
+<td><code>packages_distributions()</code></td>
+<td>import 이름과 배포 이름 대응 dict</td>
+</tr>
+<tr class="even">
+<td><code>importlib.metadata.entry_points</code></td>
+<td><code>entry_points(group="console_scripts")</code></td>
+<td>진입점 집합, Python 3.13 기준</td>
+</tr>
+<tr class="odd">
+<td><code>importlib.resources.files</code></td>
+<td><code>files(package)</code></td>
+<td>Traversable 자원 객체</td>
+</tr>
+<tr class="even">
+<td><code>importlib.resources.as_file</code></td>
+<td><code>with as_file(resource) as path:</code></td>
+<td>컨텍스트 동안 Path 제공</td>
+</tr>
+<tr class="odd">
+<td><code>packaging.version.Version</code></td>
+<td><code>Version("1.0rc1")</code></td>
+<td>표준 버전 비교 객체</td>
+</tr>
+<tr class="even">
+<td><code>packaging.tags.sys_tags</code></td>
+<td><code>sys_tags()</code></td>
+<td>현재 환경 호환 태그 iterator</td>
+</tr>
+<tr class="odd">
+<td><code>packaging.utils.parse_wheel_filename</code></td>
+<td><code>parse_wheel_filename(name)</code></td>
+<td>이름, 버전, build, 태그 집합</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="학습-과제와-knowledge-guide">12. 학습 과제와 Knowledge
+Guide</h2>
+<h3 id="직접-해-보는-과제">12.1 직접 해 보는 과제</h3>
+<ol type="1">
+<li>실습 프로젝트의 배포 이름과 import 이름이 다르다는 것을 독립
+환경에서 확인한다. <code>importlib.metadata.version()</code>에는 어느
+이름을 전달해야 하는가?</li>
+<li>sample.csv를 제외하도록 설정을 변경하고 깨끗한 프로젝트 복사본에서
+다시 빌드한다. CLI 테스트가 실패하는 이유를 설명한다. 기존 egg-info 및
+빌드 캐시가 파일 선정에 영향을 주지 않도록 주의한다.</li>
+<li>버전을 0.2.0으로 바꾸고 새 wheel을 만들어 metadata의 버전과 파일명을
+비교한다. 기존 배포 파일은 덮어쓰지 않는다.</li>
+<li>실제 데이터에 적용하기 전에 입력 검증과 단위, 측정 조건을 추가로
+설계한다. IV.03에서 테스트 전략을 발전시킨다.</li>
+</ol>
+<h3 id="공식-학습-자료">12.2 공식 학습 자료</h3>
+<ul>
+<li><a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">PyPA
+Packaging Python Projects</a> — 처음부터 패키지를 제작하는 공식
+안내.</li>
+<li><a href="https://packaging.python.org/en/latest/flow/">The Packaging
+Flow</a> — 소스에서 인덱스까지 역할 구분.</li>
+<li><a href="https://packaging.python.org/en/latest/discussions/package-formats/">Package
+Formats</a> — wheel과 sdist 비교.</li>
+<li><a href="https://pip.pypa.io/en/stable/reference/build-system/">pip
+Build System Interface</a> — 빌드 환경과 hook.</li>
+<li><a href="https://setuptools.pypa.io/en/stable/userguide/package_discovery.html">setuptools
+Package Discovery</a> 및 <a href="https://setuptools.pypa.io/en/stable/userguide/datafiles.html">Data
+Files Support</a> — 소스 구조와 자원 포함.</li>
+<li><a href="https://packaging.python.org/en/latest/guides/tool-recommendations/">PyPA
+Tool Recommendations</a> — 도구 선택과 신뢰된 배포.</li>
+<li><a href="https://docs.python.org/3.13/library/importlib.metadata.html">Python
+3.13 importlib.metadata</a>, <a href="https://docs.python.org/3.13/library/importlib.resources.html">importlib.resources</a>,
+<a href="https://docs.python.org/3.13/library/tomllib.html">tomllib</a>
+— 표준 라이브러리 상세 Reference.</li>
+<li><a href="https://peps.python.org/pep-0517/">PEP 517</a>, <a href="https://peps.python.org/pep-0518/">PEP 518</a>, <a href="https://peps.python.org/pep-0621/">PEP 621</a>, <a href="https://peps.python.org/pep-0660/">PEP 660</a>, <a href="https://peps.python.org/pep-0639/">PEP 639</a> — 빌드와 메타데이터
+표준 원문.</li>
+</ul>
+<h3 id="faq">12.3 FAQ</h3>
+<p><strong>Q1. GitHub에 올렸는데 왜 설치가 안 되는가?</strong> 저장소
+공개와 설치 가능한 배포 프로젝트 작성은 별개의 작업이다. 빌드 명세와
+포함 파일을 확인한다.</p>
+<p><strong>Q2. wheel만 있으면 완전히 재현되는가?</strong> 아니다. 실행
+의존성과 시스템 환경, 데이터 및 검증 조건도 필요하다.</p>
+<p><strong>Q3. setup.py는 사용하면 안 되는가?</strong> 기존 설정 방식은
+여전히 존재한다. 다만 setup.py를 직접 실행하여 빌드·설치하는 관행보다는
+표준 frontend를 사용하는 편이 좋다.</p>
+<p><strong>Q4. Notebook만 사용할 때도 패키지가 필요한가?</strong> 탐색
+단계에는 필수가 아니다. 반복 사용, 공유, 검증, 장기 유지가 중요해지면
+계산 코드를 패키지로 분리할 가치가 커진다.</p>
+<p><strong>다음 주제: IV.03 Testing &amp; Validation.</strong> 배포할 수
+있는 프로그램을 만들었으므로 이제 변경 이후에도 그 프로그램이 올바르게
+동작하는지 확인하는 방법으로 이어진다.</p>
+<h2 id="추가-검토-및-실행-실험-2026-12-09-재구성본">추가 검토 및 실행
+실험 — 2026-12-09 재구성본</h2>
+<h3 id="iv02-e-r01">진입점 메타데이터와 실행 검증</h3>
+<p>[project.scripts]의 ow-demo = “ow_demo.cli:main”은 CLI 진입점
+선언이다. 소스, Wheel, 설치, CLI 실행, 과학적 결과 검증은 서로 다른
+단계다. 아래는 임시 dist-info 메타데이터 검사만 수행하며 실제 설치나
+실행은 증명하지 않는다.</p>
+<p><strong>재구성 실행 예제 IV02-E-R01</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">Distribution</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
+    <span class="n">d</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span><span class="s1">'ow_demo-0.1.dist-info'</span><span class="p">);</span> <span class="n">d</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span>
+    <span class="p">(</span><span class="n">d</span><span class="o">/</span><span class="s1">'METADATA'</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s1">'Name: ow-demo</span><span class="se">\n</span><span class="s1">Version: 0.1</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">d</span><span class="o">/</span><span class="s1">'entry_points.txt'</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s1">'[console_scripts]</span><span class="se">\n</span><span class="s1">ow-demo = ow_demo.cli:main</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+    <span class="n">dist</span><span class="o">=</span><span class="n">Distribution</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="n">ep</span><span class="o">=</span><span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">dist</span><span class="o">.</span><span class="n">entry_points</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="n">dist</span><span class="o">.</span><span class="n">version</span><span class="o">==</span><span class="s1">'0.1'</span> <span class="ow">and</span> <span class="n">ep</span><span class="o">.</span><span class="n">value</span><span class="o">==</span><span class="s1">'ow_demo.cli:main'</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">dist</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s1">'Name'</span><span class="p">],</span><span class="n">dist</span><span class="o">.</span><span class="n">version</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">ep</span><span class="o">.</span><span class="n">name</span><span class="p">,</span><span class="n">ep</span><span class="o">.</span><span class="n">value</span><span class="p">)</span></code></pre>
+<p><a href="../code/IV02-E-R01.py">프로그램 파일</a></p>
+<p>이번 재구성 환경의 실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>ow-demo 0.1
+ow-demo ow_demo.cli:main</code></pre>
+<p>공식 문서 참고: <a href="https://packaging.python.org/en/latest/specifications/entry-points/">관련
+기술 문서</a>.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="environments-dependencies.html">← Previous: IV.01 Environments &amp; Dependencies</a><a href="testing-validation.html">Next →: IV.03 Testing &amp; Validation</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Decorators &amp; Context
+Managers</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Intermediate &amp; Advanced Python › II.05</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#ii05-s01">1. 들어가며 — 계산과 실행 관리를 분리한다</a></li><li class="h3"><a href="#실험-분석에서-반복되는-책임">1.1 실험 분석에서 반복되는
+책임</a></li><li class="h3"><a href="#두-기술의-선택-기준">1.2 두 기술의 선택 기준</a></li><li class="h2"><a href="#ii05-s02">2. Decorator의 실행 모델</a></li><li class="h3"><a href="#함수-객체의-변환과-이름-재바인딩">2.1 함수 객체의 변환과 이름
+재바인딩</a></li><li class="h3"><a href="#closure와-인자를-받는-decorator">2.2 Closure와 인자를 받는
+Decorator</a></li><li class="h3"><a href="#여러-decorator의-평가와-적용-순서">2.3 여러 Decorator의 평가와
+적용 순서</a></li><li class="h2"><a href="#ii05-s03">3. Wrapping과 함수 계약</a></li><li class="h3"><a href="#호출-인자와-메타데이터는-별개의-계약이다">3.1 호출 인자와
+메타데이터는 별개의 계약이다</a></li><li class="h3"><a href="#정적-typing-paramspec과-typevar">3.2 정적 Typing: ParamSpec과
+TypeVar</a></li><li class="h3"><a href="#api-reference">3.3 API Reference</a></li><li class="h2"><a href="#ii05-s04">4. 함수, 클래스 및 메서드 Decorator</a></li><li class="h3"><a href="#메서드와-descriptor">4.1 메서드와 Descriptor</a></li><li class="h3"><a href="#클래스-등록과-callable-object">4.2 클래스 등록과 Callable
+Object</a></li><li class="h2"><a href="#ii05-s05">5. 실행 시점이 다른 callable의 래핑</a></li><li class="h3"><a href="#generator와-coroutine">5.1 Generator와 Coroutine</a></li><li class="h2"><a href="#ii05-s06">6. Context Manager — 자원 수명의 구조</a></li><li class="h3"><a href="#파일에서-일반-자원으로">6.1 파일에서 일반 자원으로</a></li><li class="h3"><a href="#클래스-기반-프로토콜과-예외">6.2 클래스 기반 프로토콜과
+예외</a></li><li class="h3"><a href="#여러-컨텍스트와-재진입">6.3 여러 컨텍스트와 재진입</a></li><li class="h2"><a href="#ii05-s07">7. contextlib — Generator를 통한 수명 관리</a></li><li class="h3"><a href="#contextmanager의-동작-원리">7.1 contextmanager의 동작 원리</a></li><li class="h3"><a href="#선택적인-자원과-예외-처리">7.2 선택적인 자원과 예외 처리</a></li><li class="h3"><a href="#contextlib-api-reference">7.3 contextlib API Reference</a></li><li class="h2"><a href="#ii05-s08">8. ExitStack과 동적 자원 관리</a></li><li class="h3"><a href="#자원-개수가-실행-중에-정해질-때">8.1 자원 개수가 실행 중에
+정해질 때</a></li><li class="h3"><a href="#api-reference-1">8.2 API Reference</a></li><li class="h2"><a href="#ii05-s09">9. 비동기 자원과 실행 범위</a></li><li class="h3"><a href="#async-with와-비동기-종료">9.1 async with와 비동기 종료</a></li><li class="h2"><a href="#ii05-s10">10. Scientific AI — 실행 정책과 계산 변환</a></li><li class="h3"><a href="#pytorch-학습-상태와-gradient-기록">10.1 PyTorch: 학습 상태와
+gradient 기록</a></li><li class="h3"><a href="#jax-decorator-문법과-함수-변환">10.2 JAX: decorator 문법과 함수
+변환</a></li><li class="h2"><a href="#ii05-s11">11. 종합 예제 — 과학 계산 실행 기록</a></li><li class="h3"><a href="#실행-결과와-실패를-별도로-기록한다">11.1 실행 결과와 실패를
+별도로 기록한다</a></li><li class="h3"><a href="#설계-판단과-실습">11.2 설계 판단과 실습</a></li><li class="h2"><a href="#ii05-s12">12. Knowledge Guide</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">II.05 · Intermediate &amp; Advanced Python · Python 3.13</div><h1 id="decorators-context-managers">Decorators &amp; Context
+Managers</h1>
+<p><strong>ID:</strong> II.05 · <strong>Python:</strong> 3.13 ·
+<strong>상태:</strong> 심화 집필 검토본 v2.0 · <strong>선수
+지식:</strong> I.07, II.01–04</p>
+<blockquote>
+<p><strong>연계 학습 — Part II</strong></p>
+<ul>
+<li><a href="functional-programming.html#ii03-s03">II.03 §3 — Closure의 변수 바인딩</a></li>
+<li><a href="iterators-generators.html#ii04-s04">II.04 §4 — Generator의 양방향 제어</a></li>
+<li><a href="exceptions-error-handling.html#ii06-s04">II.06 §4 — 예외 제어 흐름</a></li>
+<li><a href="typing-data-classes.html#ii07-s04">II.07 §4 — ParamSpec을 이용한 호출 계약</a></li>
+<li><a href="introspection-runtime.html#ii08-s03">II.08 §3 — 원본 함수와 Wrapper 조사</a></li>
+</ul>
+</blockquote>
+<h2 id="ii05-s01">1. 들어가며 — 계산과 실행 관리를 분리한다</h2>
+<h3 id="실험-분석에서-반복되는-책임">1.1 실험 분석에서 반복되는
+책임</h3>
+<p>측정값에 보정식을 적용하는 함수가 있다고 하자. 계산 자체는 몇 줄이면
+충분하지만 연구 프로그램에서는 실행 시간, 입력의 유효성, 오류 기록,
+파일의 닫힘 여부까지 관리해야 한다. 이 모든 일을 계산 함수마다 복사하면
+보정식을 수정할 때와 로그 정책을 수정할 때 동일한 함수를 건드리게 된다.
+분석 코드를 읽는 사람도 과학적인 계산 규칙을 찾기 어렵다. 보정 함수는
+계산에 집중하고, 공통 실행 책임은 별도 구조로 옮길 수 있다.</p>
+<p>Decorator는 호출할 객체의 정의를 변환하는 방식이고 Context Manager는
+코드 블록의 진입과 종료를 관리하는 방식이다. 둘 다 반복되는 책임을
+분리하지만 적용 범위와 실행 시점은 다르다. 특히 둘 모두 함수나 객체를
+사용한다고 해서 같은 메커니즘은 아니다.</p>
+<figure>
+<img alt="그림 5-1. 계산 규칙과 실행 책임의 분리 (II05-F01)" src="../figures/II05-F01.svg"/>
+<figcaption aria-hidden="true">그림 5-1. 계산 규칙과 실행 책임의 분리
+(II05-F01)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E01</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">blank</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="o">-</span> <span class="n">blank</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">checked_call</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">blank</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">x</span> <span class="o">&lt;=</span> <span class="mi">10</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"outside instrument range"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fn</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">blank</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">checked_call</span><span class="p">(</span><span class="n">correct</span><span class="p">,</span> <span class="mf">.35</span><span class="p">,</span> <span class="mf">.05</span><span class="p">)</span> <span class="o">-</span> <span class="mf">.30</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-12</span></code></pre>
+<h3 id="두-기술의-선택-기준">1.2 두 기술의 선택 기준</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>기술</th>
+<th>적용 단위</th>
+<th>적합한 책임</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>@decorator</code></td>
+<td>함수 또는 클래스 정의</td>
+<td>호출 정책, 등록, 함수 변환</td>
+</tr>
+<tr class="even">
+<td><code>with</code></td>
+<td>실행 블록</td>
+<td>자원 수명, 임시 설정, 종료 처리</td>
+</tr>
+<tr class="odd">
+<td><code>try/finally</code></td>
+<td>직접 작성한 블록</td>
+<td>일회성 정리, 저수준 구현</td>
+</tr>
+<tr class="even">
+<td>일반 함수</td>
+<td>명시적 호출</td>
+<td>계산과 정책이 직접 드러나야 하는 경우</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>핵심: 공통 책임을 숨기는 것이 목적은 아니다. 연구 결과에 영향을 주는
+보정값, 단위, 허용 범위는 호출자에게 명시되어야 한다. 실행 편의성을 위한
+추상화가 과학적 조건을 은폐해서는 안 된다.</p>
+</blockquote>
+<h2 id="ii05-s02">2. Decorator의 실행 모델</h2>
+<h3 id="함수-객체의-변환과-이름-재바인딩">2.1 함수 객체의 변환과 이름
+재바인딩</h3>
+<p><code>def</code>는 함수 객체를 만든다. <code>@decorate</code>가
+붙으면 그 함수 객체를 decorator에 전달하고 반환된 객체를 함수 이름에
+바인딩한다. 일반적인 경우 <code>f = decorate(f)</code>에 대응한다. 다만
+실제 문법에서는 원래 함수가 그 이름에 먼저 바인딩되는 것은 아니다.
+Decorator가 반드시 wrapper 함수를 반환해야 하는 것도 아니다. 등록만
+수행하고 원본을 반환할 수도 있고 callable 클래스 인스턴스를 반환할 수도
+있다. 반환값이 호출 불가능하면 정의는 성공하더라도 나중의 호출은
+실패한다.</p>
+<p>정의 시점에 수행되는 작업과 호출 때마다 수행되는 작업을 분리해야
+한다. 모듈 import 중 함수 정의가 실행되므로 decorator에서 장비를 열거나
+파일을 변경하면 import 자체에 부수 효과가 생긴다. 보통 정의 단계에서는
+정책을 구성하고 실제 I/O는 호출 단계에 둔다.</p>
+<figure>
+<img alt="그림 5-2. 정의 시점과 호출 시점 (II05-F02)" src="../figures/II05-F02.svg"/>
+<figcaption aria-hidden="true">그림 5-2. 정의 시점과 호출 시점
+(II05-F02)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E02</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">events</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">trace</span><span class="p">(</span><span class="n">fn</span><span class="p">):</span>
+    <span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"decorate"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+        <span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"call"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">fn</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
+<span class="nd">@trace</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">double</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mi">2</span><span class="o">*</span><span class="n">x</span>
+<span class="k">assert</span> <span class="n">events</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"decorate"</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">double</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span>
+<span class="k">assert</span> <span class="n">events</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"decorate"</span><span class="p">,</span> <span class="s2">"call"</span><span class="p">]</span></code></pre>
+<h3 id="closure와-인자를-받는-decorator">2.2 Closure와 인자를 받는
+Decorator</h3>
+<p>정책에 필요한 허용 상한을 decorator마다 다르게 설정하려면 팩토리를
+둔다. 바깥 함수는 설정값을 받아 실제 decorator를 생성한다. 실제
+decorator는 원본 함수를 받아 wrapper를 생성한다. 마지막 wrapper가 호출
+인자를 받고 계산한다. 세 함수의 역할을 혼동하면 정의 때 데이터를
+검사하거나 호출 때마다 설정을 재구성하는 오류가 발생한다. Closure는
+상한과 원본 함수의 바인딩을 유지한다. 값이 가변 객체이면 이후 변경이
+반영될 수 있으므로 재현 가능한 정책에는 불변 설정을 고려한다.</p>
+<figure>
+<img alt="그림 5-3. 설정 · 함수 변환 · 실제 계산의 세 단계 (II05-F03)" src="../figures/II05-F03.svg"/>
+<figcaption aria-hidden="true">그림 5-3. 설정 · 함수 변환 · 실제 계산의
+세 단계 (II05-F03)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E03</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">limit</span><span class="p">(</span><span class="n">maximum</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">decorate</span><span class="p">(</span><span class="n">fn</span><span class="p">):</span>
+        <span class="nd">@wraps</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">x</span> <span class="o">&lt;=</span> <span class="n">maximum</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid measurement"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">fn</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">wrapper</span>
+    <span class="k">return</span> <span class="n">decorate</span>
+<span class="nd">@limit</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="n">x</span><span class="p">):</span> <span class="k">return</span> <span class="n">x</span>
+<span class="k">assert</span> <span class="n">read</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span>
+<span class="k">try</span><span class="p">:</span> <span class="n">read</span><span class="p">(</span><span class="mi">11</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span> <span class="k">pass</span>
+<span class="k">else</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">"validation did not run"</span><span class="p">)</span></code></pre>
+<h3 id="여러-decorator의-평가와-적용-순서">2.3 여러 Decorator의 평가와
+적용 순서</h3>
+<p><code>@outer</code>와 <code>@inner</code>를 위아래로 적으면 표현식은
+위에서 아래로 평가되고 원본 함수에 적용하는 순서는 아래에서 위다. 최종
+호출은 outer wrapper가 먼저 받는다. 이 차이는 로그와 검증을 조합할 때
+중요하다. 검증이 로그의 안쪽이면 거절된 호출도 로그 대상이 될 수 있지만
+바깥이면 검증 실패 시 로그 wrapper에 도달하지 못한다. 인증, 캐시, 오류
+처리의 순서 역시 관찰 가능한 결과를 바꿀 수 있다.</p>
+<figure>
+<img alt="그림 5-4. 중첩 wrapper의 호출 및 반환 (II05-F04)" src="../figures/II05-F04.svg"/>
+<figcaption aria-hidden="true">그림 5-4. 중첩 wrapper의 호출 및 반환
+(II05-F04)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E04</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
+<span class="n">log</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">layer</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"factory:"</span><span class="o">+</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">decorate</span><span class="p">(</span><span class="n">fn</span><span class="p">):</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"apply:"</span><span class="o">+</span><span class="n">name</span><span class="p">)</span>
+        <span class="nd">@wraps</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"enter:"</span><span class="o">+</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span> <span class="k">return</span> <span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+            <span class="k">finally</span><span class="p">:</span> <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"exit:"</span><span class="o">+</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">wrapper</span>
+    <span class="k">return</span> <span class="n">decorate</span>
+<span class="nd">@layer</span><span class="p">(</span><span class="s2">"outer"</span><span class="p">)</span>
+<span class="nd">@layer</span><span class="p">(</span><span class="s2">"inner"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">work</span><span class="p">():</span> <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"body"</span><span class="p">)</span>
+<span class="n">work</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">log</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"factory:outer"</span><span class="p">,</span> <span class="s2">"factory:inner"</span><span class="p">,</span> <span class="s2">"apply:inner"</span><span class="p">,</span> <span class="s2">"apply:outer"</span><span class="p">,</span> <span class="s2">"enter:outer"</span><span class="p">,</span> <span class="s2">"enter:inner"</span><span class="p">,</span> <span class="s2">"body"</span><span class="p">,</span> <span class="s2">"exit:inner"</span><span class="p">,</span> <span class="s2">"exit:outer"</span><span class="p">]</span></code></pre>
+<h2 id="ii05-s03">3. Wrapping과 함수 계약</h2>
+<h3 id="호출-인자와-메타데이터는-별개의-계약이다">3.1 호출 인자와
+메타데이터는 별개의 계약이다</h3>
+<p>재사용 wrapper는 보통 <code>*args, **kwargs</code>를 받으며 원래
+함수에 전달한다. 결과는 그대로 반환하고, 오류 정책을 명시적으로 바꾸지
+않는 한 원래 예외를 전파해야 한다. <code>functools.wraps()</code>는
+이름과 문서 등 메타데이터를 보존하는 도구다. <code>__wrapped__</code>를
+통해 원본에 접근하고 <code>inspect.signature()</code>는 기본적으로 그
+연결을 따라간다. 그러나 실제 wrapper의 호출 시그니처가 바뀌는 것은
+아니다. 예를 들어 원래 함수가 키워드 전용 인자를 요구한다면 wrapper가
+모든 인자를 받아도 원본 호출에서 검증된다. Python 3.13에서는
+<code>__type_params__</code>도 기본 복사 대상이다.</p>
+<figure>
+<img alt="그림 5-5. wrapper와 원본 함수의 계약 (II05-F05)" src="../figures/II05-F05.svg"/>
+<figcaption aria-hidden="true">그림 5-5. wrapper와 원본 함수의 계약
+(II05-F05)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E05</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">inspect</span><span class="w"> </span><span class="kn">import</span> <span class="n">signature</span><span class="p">,</span> <span class="n">unwrap</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">trace</span><span class="p">(</span><span class="n">fn</span><span class="p">):</span>
+    <span class="nd">@wraps</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
+<span class="nd">@trace</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">measure</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">gain</span><span class="p">:</span> <span class="nb">float</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">x</span><span class="o">*</span><span class="n">gain</span>
+<span class="k">assert</span> <span class="n">measure</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">gain</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="mi">12</span>
+<span class="k">assert</span> <span class="n">measure</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"measure"</span>
+<span class="k">assert</span> <span class="n">unwrap</span><span class="p">(</span><span class="n">measure</span><span class="p">)</span> <span class="ow">is</span> <span class="n">measure</span><span class="o">.</span><span class="n">__wrapped__</span>
+<span class="k">assert</span> <span class="s2">"gain"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">signature</span><span class="p">(</span><span class="n">measure</span><span class="p">))</span>
+<span class="k">assert</span> <span class="nb">str</span><span class="p">(</span><span class="n">signature</span><span class="p">(</span><span class="n">measure</span><span class="p">,</span> <span class="n">follow_wrapped</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"(*args, **kwargs)"</span><span class="p">)</span></code></pre>
+<h3 id="정적-typing-paramspec과-typevar">3.2 정적 Typing: ParamSpec과
+TypeVar</h3>
+<p><code>Callable[..., R]</code>는 반환 자료형을 표현할 수 있지만 입력
+계약을 정밀하게 연결하기 어렵다. <code>ParamSpec</code>은 wrapper가 원래
+callable의 매개변수 구조를 유지한다는 의도를 정적 타입 검사기에
+전달한다. <code>TypeVar</code>는 반환 타입의 관계를 유지한다. 런타임
+검증을 추가하는 기능은 아니다. 정적 분석과 실제 동작을 각각 검증해야
+한다.</p>
+<p><strong>실행 예제 II05-E06</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">ParamSpec</span><span class="p">,</span> <span class="n">TypeVar</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
+<span class="n">P</span> <span class="o">=</span> <span class="n">ParamSpec</span><span class="p">(</span><span class="s2">"P"</span><span class="p">)</span>
+<span class="n">R</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"R"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">traced</span><span class="p">(</span><span class="n">fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="n">P</span><span class="p">,</span> <span class="n">R</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[</span><span class="n">P</span><span class="p">,</span> <span class="n">R</span><span class="p">]:</span>
+    <span class="nd">@wraps</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">P</span><span class="o">.</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">P</span><span class="o">.</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">R</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
+<span class="nd">@traced</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">replicate</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sample</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">replicate</span><span class="si">}</span><span class="s2">"</span>
+<span class="k">assert</span> <span class="n">label</span><span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="n">replicate</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"A-2"</span></code></pre>
+<h3 id="api-reference">3.3 API Reference</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API / Syntax</th>
+<th>반환 및 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>@decorator</code></td>
+<td>정의된 객체를 변환한다.</td>
+</tr>
+<tr class="even">
+<td><code>@factory(arg)</code></td>
+<td>표현식의 결과를 decorator로 적용한다.</td>
+</tr>
+<tr class="odd">
+<td><code>functools.wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES)</code></td>
+<td>메타데이터 갱신용 decorator.</td>
+</tr>
+<tr class="even">
+<td><code>functools.update_wrapper(wrapper, wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES)</code></td>
+<td>wrapper를 갱신하여 반환.</td>
+</tr>
+<tr class="odd">
+<td><code>inspect.unwrap(func, *, stop=None)</code></td>
+<td><code>__wrapped__</code> 체인을 따라가며 순환 시 ValueError.</td>
+</tr>
+<tr class="even">
+<td><code>inspect.signature(obj, *, follow_wrapped=True, globals=None, locals=None, eval_str=False)</code></td>
+<td>Signature 객체. 모든 callable에서 지원되지는 않는다.</td>
+</tr>
+<tr class="odd">
+<td><code>ParamSpec</code></td>
+<td>호출 인자 타입 관계를 표현.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ii05-s04">4. 함수, 클래스 및 메서드 Decorator</h2>
+<h3 id="메서드와-descriptor">4.1 메서드와 Descriptor</h3>
+<p>클래스의 일반 함수는 인스턴스를 통해 조회할 때 바인딩된 메서드가
+된다. 일반 함수 wrapper를 반환하면 이 규칙을 활용할 수 있다. 반면
+callable 객체를 반환하는 decorator는 그 객체가 descriptor 계약을
+제공하지 않는 한 자동으로 self를 전달하지 않는다.
+<code>classmethod</code>와 <code>staticmethod</code>는 함수에 적용되는
+특수한 descriptor를 만들기 때문에 일반 wrapper와 결합할 때 순서가
+중요하다. 일반적으로 클래스 메서드 descriptor가 가장 바깥쪽에 위치하도록
+한다.</p>
+<p><code>property</code>는 호출 구문을 속성 접근으로 바꾸고 getter,
+setter, deleter의 계약을 제공한다. <code>cached_property</code>는 계산
+결과를 보관하므로 원본 상태가 바뀔 때 무효화 정책이 필요하다. 관련 내부
+메커니즘은 II.02를 참조한다.</p>
+<figure>
+<img alt="그림 5-6. 메서드 래핑과 바인딩 (II05-F06)" src="../figures/II05-F06.svg"/>
+<figcaption aria-hidden="true">그림 5-6. 메서드 래핑과 바인딩
+(II05-F06)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E07</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">trace</span><span class="p">(</span><span class="n">fn</span><span class="p">):</span>
+    <span class="nd">@wraps</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span> <span class="k">return</span> <span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">:</span>
+    <span class="nd">@classmethod</span>
+    <span class="nd">@trace</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">kind</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span> <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__name__</span>
+    <span class="nd">@trace</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span> <span class="k">return</span> <span class="n">x</span><span class="o">*</span><span class="mi">2</span>
+<span class="k">assert</span> <span class="n">Model</span><span class="o">.</span><span class="n">kind</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"Model"</span>
+<span class="k">assert</span> <span class="n">Model</span><span class="p">()</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span></code></pre>
+<h3 id="클래스-등록과-callable-object">4.2 클래스 등록과 Callable
+Object</h3>
+<p>클래스 decorator는 클래스 정의가 끝난 객체를 받아 등록하거나
+수정하거나 대체한다. 과학 프로그램에서는 모델 구현을 문자열 이름으로
+찾아야 할 때 등록 방식이 유용하다. 등록은 import 순서에 의존한다. 따라서
+중복 이름을 거절하고 어떤 모듈이 로드되는지 명확히 해야 한다. 모든
+클래스를 자동 등록하는 metaclass를 도입하기 전에 명시적인 등록 함수나
+클래스 decorator를 먼저 고려한다.</p>
+<p>Callable Object 기반 wrapper는 호출 횟수 등 상태를 유지하기 쉽지만
+상태의 공유 범위와 동시성 문제를 검토해야 한다. 함수별 Closure로도 같은
+설계를 구현할 수 있으므로 문법보다 수명과 책임에 따라 선택한다.</p>
+<p><strong>실행 예제 II05-E08</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">registry</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">decorate</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">registry</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="n">registry</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span>
+        <span class="k">return</span> <span class="bp">cls</span>
+    <span class="k">return</span> <span class="n">decorate</span>
+<span class="nd">@register</span><span class="p">(</span><span class="s2">"linear"</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Linear</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span> <span class="k">return</span> <span class="mi">2</span><span class="o">*</span><span class="n">x</span>
+<span class="k">assert</span> <span class="n">registry</span><span class="p">[</span><span class="s2">"linear"</span><span class="p">]()(</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span></code></pre>
+<h2 id="ii05-s05">5. 실행 시점이 다른 callable의 래핑</h2>
+<h3 id="generator와-coroutine">5.1 Generator와 Coroutine</h3>
+<p>Generator 함수를 호출하면 본문이 실행되지 않고 Generator 객체가
+반환된다. 따라서 일반적인 시간 측정 wrapper는 Generator 생성 시간만
+기록할 수 있다. 실제 소비 시간을 측정하려면 반복 자체를 감싸야 한다.
+<code>yield from</code>으로 위임하면 하위 generator의 반환값과 제어
+전달을 더 충실하게 보존할 수 있다. Coroutine 또한 호출만으로 계산이
+끝나지 않는다. 비동기 wrapper 안에서 <code>await</code>해야 실제
+완료까지 측정할 수 있다. 비동기 wrapper가 동기 함수처럼 바뀌면 검사
+도구와 프레임워크가 이를 올바르게 인식하지 못할 수 있다.</p>
+<figure>
+<img alt="그림 5-7. 세 callable의 실제 계산 시점 (II05-F07)" src="../figures/II05-F07.svg"/>
+<figcaption aria-hidden="true">그림 5-7. 세 callable의 실제 계산 시점
+(II05-F07)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E09</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="n">log</span><span class="o">=</span><span class="p">[]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">trace_async</span><span class="p">(</span><span class="n">fn</span><span class="p">):</span>
+    <span class="nd">@wraps</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"start"</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span> <span class="k">return</span> <span class="k">await</span> <span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+        <span class="k">finally</span><span class="p">:</span> <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"end"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
+<span class="nd">@trace_async</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">():</span>
+    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mi">7</span>
+<span class="k">assert</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">read</span><span class="p">())</span> <span class="o">==</span> <span class="mi">7</span>
+<span class="k">assert</span> <span class="n">log</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">]</span></code></pre>
+<p><strong>실행 예제 II05-E10</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
+<span class="n">log</span><span class="o">=</span><span class="p">[]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">trace_stream</span><span class="p">(</span><span class="n">fn</span><span class="p">):</span>
+    <span class="nd">@wraps</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"start"</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span> <span class="k">return</span> <span class="p">(</span><span class="k">yield from</span> <span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">))</span>
+        <span class="k">finally</span><span class="p">:</span> <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"end"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
+<span class="nd">@trace_stream</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">readings</span><span class="p">():</span>
+    <span class="k">yield</span> <span class="mf">0.3</span>
+    <span class="k">yield</span> <span class="mf">0.4</span>
+<span class="n">g</span><span class="o">=</span><span class="n">readings</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">log</span> <span class="o">==</span> <span class="p">[]</span>
+<span class="k">assert</span> <span class="nb">next</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="o">==</span> <span class="mf">.3</span>
+<span class="n">g</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">log</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">]</span></code></pre>
+<h2 id="ii05-s06">6. Context Manager — 자원 수명의 구조</h2>
+<h3 id="파일에서-일반-자원으로">6.1 파일에서 일반 자원으로</h3>
+<p>파일, 임시 디렉터리, 장비 세션, 데이터베이스 연결은 사용을 시작한 뒤
+정리해야 하는 자원이다. 정상적으로 처리한 경우만 닫는 코드는 계산 중
+오류가 나면 누수를 일으킨다. <code>try/finally</code>로 종료를 보장할 수
+있지만 동일한 정리 규칙을 모든 호출 지점에서 반복할 필요는 없다. Context
+Manager는 자원의 진입과 종료를 객체의 메서드에 위임한다. 자원과
+manager가 반드시 같은 객체인 것은 아니다. <code>as</code>에 바인딩되는
+값은 <code>__enter__</code>의 반환값이다.</p>
+<p>종료는 블록의 정상 종료, 예외, <code>return</code>,
+<code>break</code> 등에서 수행된다. 프로세스 강제 종료나 전원 장애까지
+보장하는 것은 아니다. 장비 제어의 안전 장치는 소프트웨어의 finally에만
+의존해서는 안 된다.</p>
+<figure>
+<img alt="그림 5-8. with 블록의 수명 (II05-F08)" src="../figures/II05-F08.svg"/>
+<figcaption aria-hidden="true">그림 5-8. with 블록의 수명
+(II05-F08)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E11</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">folder</span><span class="p">:</span>
+    <span class="n">p</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span><span class="o">/</span><span class="s2">"od.txt"</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"0.4"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="nb">float</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">())</span> <span class="o">==</span> <span class="mf">.4</span>
+    <span class="k">assert</span> <span class="n">f</span><span class="o">.</span><span class="n">closed</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span></code></pre>
+<h3 id="클래스-기반-프로토콜과-예외">6.2 클래스 기반 프로토콜과
+예외</h3>
+<p><code>__exit__(self, exc_type, exc_value, traceback)</code>의 세 예외
+인자는 정상 종료 시 모두 None이다. 본문에서 예외가 발생하면 해당 정보를
+받는다. 종료 메서드가 참 값을 반환하면 그 예외를 억제하고, 거짓 값을
+반환하면 예외를 전파한다. 일반적인 자원 정리에서는 False 또는 None이
+적절하다. 실패를 성공으로 취급하는 것은 과학적 데이터의 신뢰성을 해칠 수
+있다. 진입이 실패한 객체 자신의 종료 메서드는 자동 호출되지 않으므로
+진입 도중 부분 획득한 자원은 직접 정리해야 한다. 진입이 성공했으나 as
+대상에 대입하는 과정에서 실패한 경우에는 종료 메서드가 호출된다.</p>
+<figure>
+<img alt="그림 5-9. 예외의 전파와 억제 (II05-F09)" src="../figures/II05-F09.svg"/>
+<figcaption aria-hidden="true">그림 5-9. 예외의 전파와 억제
+(II05-F09)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E12</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">Lease</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="bp">self</span><span class="o">.</span><span class="n">active</span><span class="o">=</span><span class="kc">True</span><span class="p">;</span> <span class="k">return</span> <span class="bp">self</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">tb</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">active</span><span class="o">=</span><span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">failure</span><span class="o">=</span><span class="n">kind</span>
+        <span class="k">return</span> <span class="kc">False</span>
+<span class="n">lease</span><span class="o">=</span><span class="n">Lease</span><span class="p">()</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">lease</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"bad record"</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span> <span class="k">pass</span>
+<span class="k">else</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">()</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">lease</span><span class="o">.</span><span class="n">active</span> <span class="ow">and</span> <span class="n">lease</span><span class="o">.</span><span class="n">failure</span> <span class="ow">is</span> <span class="ne">ValueError</span></code></pre>
+<p><strong>실행 예제 II05-E13</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">log</span><span class="o">=</span><span class="p">[]</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Broken</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"partial acquire"</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">OSError</span><span class="p">(</span><span class="s2">"connection failed"</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"release partial"</span><span class="p">)</span>
+            <span class="k">raise</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="o">*</span><span class="n">exc</span><span class="p">):</span> <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"exit"</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">Broken</span><span class="p">():</span> <span class="k">pass</span>
+<span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span> <span class="k">pass</span>
+<span class="k">assert</span> <span class="n">log</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"partial acquire"</span><span class="p">,</span> <span class="s2">"release partial"</span><span class="p">]</span></code></pre>
+<h3 id="여러-컨텍스트와-재진입">6.3 여러 컨텍스트와 재진입</h3>
+<p><code>with A() as a, B() as b:</code>는 개념상 두 with를 중첩한
+것이다. A가 진입한 뒤 B가 진입하고, B에서 나간 뒤 A에서 나간다. B의
+진입이 실패하면 이미 진입한 A는 정리된다. 같은 manager를 다시 사용하는
+것이 가능한지, 동시에 중첩해서 사용하는 것이 가능한지는 별개 문제다.
+일회성 객체, 재사용 가능 객체, 재진입 가능 객체를 구별한다. 예를 들어
+파일 객체는 닫힌 뒤 재사용할 수 없고, <code>threading.RLock</code>은
+동일 스레드의 중첩 획득을 지원한다. 모든 context manager가 스레드 안전한
+것은 아니다.</p>
+<figure>
+<img alt="그림 5-10. 중첩 자원의 역순 종료 (II05-F10)" src="../figures/II05-F10.svg"/>
+<figcaption aria-hidden="true">그림 5-10. 중첩 자원의 역순 종료
+(II05-F10)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="ii05-s07">7. contextlib — Generator를 통한 수명 관리</h2>
+<h3 id="contextmanager의-동작-원리">7.1 contextmanager의 동작 원리</h3>
+<p>II.04에서 살펴본 Generator는 yield에서 실행 상태를 보존한다.
+<code>@contextmanager</code>는 이 메커니즘을 활용해 yield 이전을 진입
+단계, yield 이후를 종료 단계로 구성한다. Generator는 정확히 한 번
+yield해야 한다. 본문 예외는 Generator의 yield 위치로 전달된다. 예외를
+기록한 뒤 다시 raise하지 않으면 의도하지 않게 억제할 수 있다. 따라서
+정리 목적에는 try/finally가 적합하다. 팩토리 호출마다 새로운 context
+manager가 생성되며 같은 생성 객체를 반복해서 with에 넣으면 실패할 수
+있다.</p>
+<figure>
+<img alt="그림 5-11. yield와 with 본문 사이의 제어 전달 (II05-F11)" src="../figures/II05-F11.svg"/>
+<figcaption aria-hidden="true">그림 5-11. yield와 with 본문 사이의 제어
+전달 (II05-F11)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E14</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
+<span class="n">log</span><span class="o">=</span><span class="p">[]</span>
+<span class="nd">@contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">lease</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"open "</span><span class="o">+</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span> <span class="k">yield</span> <span class="n">name</span>
+    <span class="k">finally</span><span class="p">:</span> <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"close "</span><span class="o">+</span><span class="n">name</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">lease</span><span class="p">(</span><span class="s2">"A"</span><span class="p">)</span> <span class="k">as</span> <span class="n">device</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">device</span> <span class="o">==</span> <span class="s2">"A"</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"QC failed"</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">RuntimeError</span><span class="p">:</span> <span class="k">pass</span>
+<span class="k">else</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">log</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"open A"</span><span class="p">,</span> <span class="s2">"close A"</span><span class="p">]</span></code></pre>
+<h3 id="선택적인-자원과-예외-처리">7.2 선택적인 자원과 예외 처리</h3>
+<p><code>closing</code>은 close 메서드가 있으나 context manager가 아닌
+객체를 다룬다. <code>aclosing</code>은 비동기 종료를 지원한다.
+<code>nullcontext</code>는 호출자가 자원을 제공했을 때 소유권을
+유지하면서 동일한 with 구조를 사용할 수 있게 한다. 자원을 전달받은
+함수가 임의로 닫아 버리면 호출자의 후속 작업이 실패한다.
+<code>suppress</code>는 무시해도 안전한 특정 예외에 제한한다. Python
+3.12부터는 BaseExceptionGroup 내부에서 일치하는 예외를 제거하고 남은
+그룹을 다시 전파하는 기능도 지원한다.</p>
+<p><code>redirect_stdout</code>과 <code>redirect_stderr</code>는 전역
+스트림을 일시 변경한다. 다른 스레드에 영향을 줄 수 있고 하위 프로세스
+출력까지 자동 전환하지는 않는다. <code>chdir</code> 역시 프로세스 전역
+작업 디렉터리를 변경하므로 비동기 또는 병렬 처리 중에는 특히 주의해야
+한다.</p>
+<p><strong>실행 예제 II05-E15</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">nullcontext</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">io</span><span class="w"> </span><span class="kn">import</span> <span class="n">StringIO</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_value</span><span class="p">(</span><span class="n">source</span><span class="p">):</span>
+    <span class="n">cm</span> <span class="o">=</span> <span class="n">nullcontext</span><span class="p">(</span><span class="n">source</span><span class="p">)</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="s2">"read"</span><span class="p">)</span> <span class="k">else</span> <span class="nb">open</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">cm</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span> <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+<span class="n">stream</span><span class="o">=</span><span class="n">StringIO</span><span class="p">(</span><span class="s2">"0.5"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">read_value</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span> <span class="o">==</span> <span class="mf">.5</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">stream</span><span class="o">.</span><span class="n">closed</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">path</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="o">/</span><span class="s2">"value.txt"</span><span class="p">;</span> <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"0.7"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">read_value</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">==</span> <span class="mf">.7</span></code></pre>
+<p><strong>실행 예제 II05-E16</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">suppress</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">FileNotFoundError</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">ExceptionGroup</span><span class="p">(</span><span class="s2">"cleanup"</span><span class="p">,</span> <span class="p">[</span><span class="ne">FileNotFoundError</span><span class="p">(),</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"bad data"</span><span class="p">)])</span>
+<span class="k">except</span><span class="o">*</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">group</span><span class="p">:</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="o">.</span><span class="n">exceptions</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span></code></pre>
+<h3 id="contextlib-api-reference">7.3 contextlib API Reference</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>역할과 반환</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>contextlib.contextmanager(func)</code></td>
+<td>동기 Generator 기반 팩토리</td>
+</tr>
+<tr class="even">
+<td><code>contextlib.asynccontextmanager(func)</code></td>
+<td>비동기 Generator 기반 팩토리</td>
+</tr>
+<tr class="odd">
+<td><code>contextlib.AbstractContextManager</code></td>
+<td>동기 프로토콜 ABC</td>
+</tr>
+<tr class="even">
+<td><code>contextlib.AbstractAsyncContextManager</code></td>
+<td>비동기 프로토콜 ABC</td>
+</tr>
+<tr class="odd">
+<td><code>contextlib.closing(thing)</code></td>
+<td>close 호출</td>
+</tr>
+<tr class="even">
+<td><code>contextlib.aclosing(thing)</code></td>
+<td>aclose 대기</td>
+</tr>
+<tr class="odd">
+<td><code>contextlib.nullcontext(enter_result=None)</code></td>
+<td>지정 결과 반환, 정리 없음</td>
+</tr>
+<tr class="even">
+<td><code>contextlib.suppress(*exceptions)</code></td>
+<td>지정된 예외 억제</td>
+</tr>
+<tr class="odd">
+<td><code>contextlib.redirect_stdout(new_target)</code></td>
+<td>표준 출력 임시 변경</td>
+</tr>
+<tr class="even">
+<td><code>contextlib.redirect_stderr(new_target)</code></td>
+<td>표준 오류 임시 변경</td>
+</tr>
+<tr class="odd">
+<td><code>contextlib.chdir(path)</code></td>
+<td>작업 디렉터리 임시 변경</td>
+</tr>
+<tr class="even">
+<td><code>contextlib.ContextDecorator</code></td>
+<td>재사용 가능한 context manager를 decorator로 활용</td>
+</tr>
+<tr class="odd">
+<td><code>contextlib.AsyncContextDecorator</code></td>
+<td>비동기 대응</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ii05-s08">8. ExitStack과 동적 자원 관리</h2>
+<h3 id="자원-개수가-실행-중에-정해질-때">8.1 자원 개수가 실행 중에
+정해질 때</h3>
+<p>실험 파일의 개수가 고정되어 있지 않으면 중첩 with의 깊이를 미리
+작성할 수 없다. <code>ExitStack</code>은 획득한 자원의 종료 처리를
+스택에 쌓는다. 새 자원의 진입이 실패하더라도 이미 등록된 자원은 역순
+정리한다. 다만 <code>enter_context</code>로 등록하는 과정에서 manager
+자체의 진입이 실패하면 그 manager의 부분 획득은 스스로 정리해야 한다.
+<code>callback</code>은 예외 정보를 받지 않으며 예외 억제를 지원하지
+않는다. <code>push</code>는 종료 메서드 또는 해당 호출 계약을 가진
+함수를 등록한다. <code>pop_all</code>은 종료 책임을 새 스택으로
+이전하므로 그 새 스택을 닫을 책임이 생긴다.</p>
+<figure>
+<img alt="그림 5-12. 동적 자원 스택 (II05-F12)" src="../figures/II05-F12.svg"/>
+<figcaption aria-hidden="true">그림 5-12. 동적 자원 스택
+(II05-F12)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F12.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E17</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span><span class="p">,</span> <span class="n">ExitStack</span>
+<span class="n">log</span><span class="o">=</span><span class="p">[]</span>
+<span class="nd">@contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">lease</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"C"</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">OSError</span><span class="p">(</span><span class="s2">"failed"</span><span class="p">)</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"open "</span><span class="o">+</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span> <span class="k">yield</span> <span class="n">name</span>
+    <span class="k">finally</span><span class="p">:</span> <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"close "</span><span class="o">+</span><span class="n">name</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">ExitStack</span><span class="p">()</span> <span class="k">as</span> <span class="n">stack</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span><span class="s2">"B"</span><span class="p">,</span><span class="s2">"C"</span><span class="p">]:</span> <span class="n">stack</span><span class="o">.</span><span class="n">enter_context</span><span class="p">(</span><span class="n">lease</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
+<span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span> <span class="k">pass</span>
+<span class="k">assert</span> <span class="n">log</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"open A"</span><span class="p">,</span><span class="s2">"open B"</span><span class="p">,</span><span class="s2">"close B"</span><span class="p">,</span><span class="s2">"close A"</span><span class="p">]</span></code></pre>
+<h3 id="api-reference-1">8.2 API Reference</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>계약</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ExitStack()</code></td>
+<td>종료 콜백 스택</td>
+</tr>
+<tr class="even">
+<td><code>ExitStack.enter_context(cm)</code></td>
+<td>진입 결과를 반환하고 종료 등록</td>
+</tr>
+<tr class="odd">
+<td><code>ExitStack.push(exit)</code></td>
+<td>종료 콜백 등록, 객체 반환</td>
+</tr>
+<tr class="even">
+<td><code>ExitStack.callback(callback, /, *args, **kwds)</code></td>
+<td>일반 정리 함수 등록</td>
+</tr>
+<tr class="odd">
+<td><code>ExitStack.pop_all()</code></td>
+<td>새 스택으로 책임 이전</td>
+</tr>
+<tr class="even">
+<td><code>ExitStack.close()</code></td>
+<td>정상 종료 조건으로 콜백 실행</td>
+</tr>
+<tr class="odd">
+<td><code>AsyncExitStack()</code></td>
+<td>동기·비동기 종료 결합</td>
+</tr>
+<tr class="even">
+<td><code>AsyncExitStack.enter_async_context(cm)</code></td>
+<td>비동기 진입 및 등록</td>
+</tr>
+<tr class="odd">
+<td><code>AsyncExitStack.push_async_exit(exit)</code></td>
+<td>비동기 종료 등록</td>
+</tr>
+<tr class="even">
+<td><code>AsyncExitStack.push_async_callback(callback, /, *args, **kwds)</code></td>
+<td>비동기 콜백 등록</td>
+</tr>
+<tr class="odd">
+<td><code>AsyncExitStack.aclose()</code></td>
+<td>비동기 정리</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ii05-s09">9. 비동기 자원과 실행 범위</h2>
+<h3 id="async-with와-비동기-종료">9.1 async with와 비동기 종료</h3>
+<p>네트워크 기반 실험 장비의 데이터 수신은 연결과 해제 모두 대기를
+요구할 수 있다. <code>async with</code>는 <code>__aenter__</code>와
+<code>__aexit__</code>의 결과를 await한다. 일반 with와 종료 의미는
+유사하지만 동기 자원 관리자를 자동으로 비동기 방식으로 바꿔 주지는
+않는다. 블록 중 취소가 발생해도 종료 처리를 시도하지만 정리 과정이 다시
+취소될 가능성, 외부 시스템의 시간 제한 및 부분 실패는 별도 설계가
+필요하다.</p>
+<figure>
+<img alt="그림 5-13. 비동기 자원 수명 (II05-F13)" src="../figures/II05-F13.svg"/>
+<figcaption aria-hidden="true">그림 5-13. 비동기 자원 수명
+(II05-F13)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F13.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E18</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">asynccontextmanager</span><span class="p">,</span> <span class="n">AsyncExitStack</span>
+<span class="n">log</span><span class="o">=</span><span class="p">[]</span>
+<span class="nd">@asynccontextmanager</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">session</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"open "</span><span class="o">+</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span> <span class="k">yield</span> <span class="n">name</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"close "</span><span class="o">+</span><span class="n">name</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">AsyncExitStack</span><span class="p">()</span> <span class="k">as</span> <span class="n">stack</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">stack</span><span class="o">.</span><span class="n">enter_async_context</span><span class="p">(</span><span class="n">session</span><span class="p">(</span><span class="s2">"A"</span><span class="p">))</span>
+        <span class="k">await</span> <span class="n">stack</span><span class="o">.</span><span class="n">enter_async_context</span><span class="p">(</span><span class="n">session</span><span class="p">(</span><span class="s2">"B"</span><span class="p">))</span>
+<span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+<span class="k">assert</span> <span class="n">log</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"open A"</span><span class="p">,</span><span class="s2">"open B"</span><span class="p">,</span><span class="s2">"close B"</span><span class="p">,</span><span class="s2">"close A"</span><span class="p">]</span></code></pre>
+<h2 id="ii05-s10">10. Scientific AI — 실행 정책과 계산 변환</h2>
+<h3 id="pytorch-학습-상태와-gradient-기록">10.1 PyTorch: 학습 상태와
+gradient 기록</h3>
+<p>모델의 <code>train()</code>과 <code>eval()</code>은 Dropout,
+BatchNorm 등 모듈의 동작을 전환한다. Autograd의 기록 여부와는 별개다.
+<code>torch.no_grad()</code>는 범위 내 일반적인 연산의 gradient 기록을
+끄고 종료 후 이전 모드를 복원한다. <code>requires_grad</code> 인자를
+받는 factory 함수에는 예외가 있으며 forward-mode AD에는 적용되지 않는다.
+<code>inference_mode()</code>는 추가 추적 비용을 줄이지만 그 안에서 만든
+inference tensor를 이후 autograd 기록에 사용하는 데 제약이 있다.
+추론이라고 해서 무조건 두 모드를 섞어 쓰지 말고 목적과 tensor 수명을
+확인한다.</p>
+<p><code>autocast</code>는 연산별 dtype 선택을 관리한다. 모든 tensor를
+일괄적으로 저정밀도로 변환하는 것이 아니며, CPU와 GPU의 지원 정책이
+다르다. FP16 학습에서 gradient scaling을 고려할 수 있지만 autocast
+자체가 손실 스케일링을 수행하는 것은 아니다. 검증된 dtype 및 장치 설정은
+실험 기록에 남겨야 한다.</p>
+<figure>
+<img alt="그림 5-14. 모델 상태와 gradient 모드의 독립성 (II05-F14)" src="../figures/II05-F14.svg"/>
+<figcaption aria-hidden="true">그림 5-14. 모델 상태와 gradient 모드의
+독립성 (II05-F14)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F14.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E19</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+<span class="n">model</span><span class="o">=</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="n">x</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">requires_grad</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">requires_grad</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="n">torch</span><span class="o">.</span><span class="n">is_grad_enabled</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">torch</span><span class="o">.</span><span class="n">is_grad_enabled</span><span class="p">()</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">training</span></code></pre>
+<p><strong>실행 예제 II05-E20</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="n">x</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">autocast</span><span class="p">(</span><span class="n">device_type</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bfloat16</span><span class="p">):</span>
+    <span class="n">y</span><span class="o">=</span><span class="n">x</span><span class="nd">@x</span>
+<span class="k">assert</span> <span class="n">y</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="n">torch</span><span class="o">.</span><span class="n">bfloat16</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">x</span><span class="nd">@x</span><span class="p">)</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="n">torch</span><span class="o">.</span><span class="n">float32</span></code></pre>
+<h3 id="jax-decorator-문법과-함수-변환">10.2 JAX: decorator 문법과 함수
+변환</h3>
+<p><code>@jax.jit</code>는 원래 함수를 컴파일 가능한 계산으로 변환한
+callable에 이름을 연결한다. 이는 단순히 호출 앞뒤에 로깅을 삽입하는
+wrapper와 의미가 다르다. JAX는 입력의 추상적인 형태와 자료형 등을
+바탕으로 함수를 추적하고 컴파일하며 적합한 컴파일 결과를 재사용한다.
+Python 부수 효과는 일반적으로 추적 시점에 발생하며 매 호출마다
+실행된다고 가정할 수 없다. 가변 전역 상태를 계산 조건으로 사용하지 말고
+명시적 인자로 전달한다. 비동기 장치 실행의 시간 측정에는
+<code>block_until_ready()</code> 등 동기화가 필요하다. 최초 컴파일을
+포함한 시간과 이후 실행 시간을 구별한다.</p>
+<figure>
+<img alt="그림 5-15. JAX jit의 개념적 실행 경로 (II05-F15)" src="../figures/II05-F15.svg"/>
+<figcaption aria-hidden="true">그림 5-15. JAX jit의 개념적 실행 경로
+(II05-F15)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F15.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E21</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="nd">@jax</span><span class="o">.</span><span class="n">jit</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">blank</span><span class="p">,</span> <span class="n">gain</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">x</span><span class="o">-</span><span class="n">blank</span><span class="p">)</span><span class="o">*</span><span class="n">gain</span>
+<span class="n">out</span><span class="o">=</span><span class="n">correct</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">.3</span><span class="p">,</span><span class="mf">.5</span><span class="p">]),</span> <span class="mf">.1</span><span class="p">,</span> <span class="mf">2.</span><span class="p">)</span>
+<span class="n">out</span><span class="o">.</span><span class="n">block_until_ready</span><span class="p">()</span>
+<span class="k">assert</span> <span class="nb">bool</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">.4</span><span class="p">,</span><span class="mf">.8</span><span class="p">])))</span></code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>도구</th>
+<th>역할</th>
+<th>중요한 경계</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>torch.no_grad()</code></td>
+<td>역방향 미분 기록 제한</td>
+<td>eval과 다름</td>
+</tr>
+<tr class="even">
+<td><code>torch.inference_mode()</code></td>
+<td>추론 모드</td>
+<td>생성 tensor의 후속 사용 제한</td>
+</tr>
+<tr class="odd">
+<td><code>torch.autocast(device_type, dtype=None, enabled=True, cache_enabled=None)</code></td>
+<td>혼합 정밀도 정책</td>
+<td>장치 및 연산별 정책</td>
+</tr>
+<tr class="even">
+<td><code>jax.jit</code></td>
+<td>함수의 추적·컴파일</td>
+<td>Python 부수 효과와 추적 시점</td>
+</tr>
+<tr class="odd">
+<td><code>jax.grad</code></td>
+<td>미분 함수 변환</td>
+<td>미분 대상과 출력 계약</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ii05-s11">11. 종합 예제 — 과학 계산 실행 기록</h2>
+<h3 id="실행-결과와-실패를-별도로-기록한다">11.1 실행 결과와 실패를
+별도로 기록한다</h3>
+<p>실험 데이터의 입력값을 보정하고 결과를 저장하는 작은 분석 프로그램을
+생각하자. 계산은 별도의 순수 함수로 두고 decorator는 성공과 실패를
+기록하며 context manager는 임시 작업 공간을 관리한다. 실패를 억제하지
+않으며 원래 오류를 호출자에게 전달한다. 여기서는 로그를 메모리에
+보관하는 교육용 예제이므로 실제 연구 시스템의 내구성 있는 Run Manifest는
+아니다. 실제 운영에서는 입력 데이터 버전, 단위, 설정, 소프트웨어 버전,
+산출물의 위치 및 해시를 기록하고, 기록 자체가 실패했을 때의 처리
+정책까지 정의해야 한다.</p>
+<figure>
+<img alt="그림 5-16. 계산과 실행 기록의 책임 경계 (II05-F16)" src="../figures/II05-F16.svg"/>
+<figcaption aria-hidden="true">그림 5-16. 계산과 실행 기록의 책임 경계
+(II05-F16)</figcaption>
+<p class="figure-zoom"><a href="../figures/II05-F16.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 II05-E22</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="n">records</span><span class="o">=</span><span class="p">[]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">recorded</span><span class="p">(</span><span class="n">fn</span><span class="p">):</span>
+    <span class="nd">@wraps</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">result</span><span class="o">=</span><span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"FAILED"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">))</span>
+            <span class="k">raise</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"SUCCEEDED"</span><span class="p">,</span> <span class="n">result</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">result</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
+<span class="nd">@recorded</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">blank</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">values</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid measurements"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+        <span class="n">corrected</span><span class="o">=</span><span class="p">[</span><span class="n">x</span><span class="o">-</span><span class="n">blank</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">values</span><span class="p">]</span>
+        <span class="n">p</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="o">/</span><span class="s2">"result.txt"</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">corrected</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">corrected</span><span class="p">)),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">analyze</span><span class="p">([</span><span class="mf">.3</span><span class="p">,</span><span class="mf">.5</span><span class="p">],</span> <span class="mf">.1</span><span class="p">)</span><span class="o">-</span><span class="mf">.3</span><span class="p">)</span><span class="o">&lt;</span><span class="mf">1e-12</span>
+<span class="k">try</span><span class="p">:</span> <span class="n">analyze</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)],</span> <span class="mf">.1</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span> <span class="k">pass</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">records</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"SUCCEEDED"</span><span class="p">,</span><span class="s2">"FAILED"</span><span class="p">]</span></code></pre>
+<h3 id="설계-판단과-실습">11.2 설계 판단과 실습</h3>
+<ul>
+<li>같은 로그 wrapper를 Generator 함수에 적용하면 어떤 기록이 빠지는지
+실험한다.</li>
+<li>검증과 기록의 decorator 순서를 변경하여 실패한 입력의 기록 여부를
+비교한다.</li>
+<li>두 번째 자원의 진입이 실패하도록 만들어 첫 번째 자원이 해제되는지
+확인한다.</li>
+<li>PyTorch의 eval과 no_grad를 각각 적용하거나 함께 적용해
+requires_grad와 training 속성을 비교한다.</li>
+</ul>
+<h2 id="ii05-s12">12. Knowledge Guide</h2>
+<p>관련 원고: I.07 Functions, II.01 Object-Oriented Programming, II.02
+Python Data Model &amp; Protocols, II.03 Functional Programming, II.04
+Iterators &amp; Generators, II.06 Exceptions &amp; Error Handling, II.07
+Typing &amp; Data Classes. 상세 비동기 스케줄링, 테스트 및 장비 운영
+설계는 후속 Part의 책임이다.</p>
+<ul>
+<li><a href="https://docs.python.org/3.13/reference/compound_stmts.html">Python
+3.13 compound statements</a></li>
+<li><a href="https://docs.python.org/3.13/library/functools.html">Python
+3.13 functools</a></li>
+<li><a href="https://docs.python.org/3.13/library/contextlib.html">Python 3.13
+contextlib</a></li>
+<li><a href="https://docs.python.org/3.13/library/inspect.html">Python
+3.13 inspect</a></li>
+<li><a href="https://docs.pytorch.org/docs/stable/generated/torch.no_grad.html">PyTorch
+no_grad</a></li>
+<li><a href="https://docs.pytorch.org/docs/stable/amp.html">PyTorch
+AMP</a></li>
+<li><a href="https://docs.jax.dev/en/latest/jit-compilation.html">JAX
+JIT compilation</a></li>
+</ul>
+<p>표 안의 API 표현은 검색용이며 독립 실행 프로그램이 아니다. 예제는
+각각 독립 실행 파일로 제공한다. 그림은 언어와 프레임워크의 개념적
+흐름이며 내부 구현의 모든 분기를 표현하지 않는다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="iterators-generators.html">← Previous: II.04 Iterators &amp; Generators</a><a href="exceptions-error-handling.html">Next →: II.06 Exceptions &amp; Error Handling</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

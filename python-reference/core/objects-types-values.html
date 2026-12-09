@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Objects, Types &amp; Values</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Python Language Foundations › I.02</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-복사했다고-생각했는데-원본이-바뀌었다">1. 들어가며 —
+복사했다고 생각했는데 원본이 바뀌었다</a></li><li class="h2"><a href="#이름과-객체는-무엇이-다른가">2. 이름과 객체는 무엇이
+다른가?</a></li><li class="h3"><a href="#객체의-세-가지-측면">2.1 객체의 세 가지 측면</a></li><li class="h3"><a href="#대입과-재바인딩">2.2 대입과 재바인딩</a></li><li class="h3"><a href="#함수에-객체를-전달하면-무엇이-전달되는가">2.3 함수에 객체를
+전달하면 무엇이 전달되는가?</a></li><li class="h2"><a href="#같은-객체인가-같은-값인가">3. 같은 객체인가, 같은 값인가?</a></li><li class="h3"><a href="#is와-를-구별하기">3.1 is와 ==를 구별하기</a></li><li class="h3"><a href="#동등성과-해시의-계약">3.2 동등성과 해시의 계약</a></li><li class="h2"><a href="#타입은-객체가-할-수-있는-일을-결정한다">4. 타입은 객체가 할 수
+있는 일을 결정한다</a></li><li class="h3"><a href="#내장-타입의-큰-지도">4.1 내장 타입의 큰 지도</a></li><li class="h3"><a href="#정확한-타입과-상속-관계">4.2 정확한 타입과 상속 관계</a></li><li class="h3"><a href="#속성도-객체를-조사하는-인터페이스이다">4.3 속성도 객체를
+조사하는 인터페이스이다</a></li><li class="h2"><a href="#가변성과-불변성-무엇이-바뀌는가">5. 가변성과 불변성 — 무엇이
+바뀌는가?</a></li><li class="h3"><a href="#객체의-변경과-이름의-재연결">5.1 객체의 변경과 이름의
+재연결</a></li><li class="h3"><a href="#불변-컨테이너-안에-가변-객체가-있다면">5.2 불변 컨테이너 안에
+가변 객체가 있다면</a></li><li class="h3"><a href="#리스트-반복의-함정">5.3 리스트 반복의 함정</a></li><li class="h2"><a href="#복사의-깊이-어느-부분까지-독립적인가">6. 복사의 깊이 — 어느
+부분까지 독립적인가?</a></li><li class="h3"><a href="#대입-얕은-복사-깊은-복사">6.1 대입, 얕은 복사, 깊은 복사</a></li><li class="h3"><a href="#깊은-복사는-순환과-공유-관계를-어떻게-처리하는가">6.2 깊은
+복사는 순환과 공유 관계를 어떻게 처리하는가?</a></li><li class="h3"><a href="#일부-필드만-교체하기-python-3.13">6.3 일부 필드만 교체하기 —
+Python 3.13</a></li><li class="h2"><a href="#객체의-수명-del은-객체를-파괴하는-명령인가">7. 객체의 수명 —
+del은 객체를 파괴하는 명령인가?</a></li><li class="h3"><a href="#참조가-사라지는-과정">7.1 참조가 사라지는 과정</a></li><li class="h3"><a href="#순환-참조와-약한-참조">7.2 순환 참조와 약한 참조</a></li><li class="h2"><a href="#자료형-변환은-무엇을-의미하는가">8. 자료형 변환은 무엇을
+의미하는가?</a></li><li class="h3"><a href="#값-변환과-해석">8.1 값 변환과 해석</a></li><li class="h3"><a href="#정수-변환과-정수-인덱스-계약">8.2 정수 변환과 정수 인덱스
+계약</a></li><li class="h3"><a href="#진릿값과-결측값">8.3 진릿값과 결측값</a></li><li class="h3"><a href="#변환-api-reference">8.4 변환 API Reference</a></li><li class="h2"><a href="#scientific-computing-객체-공유와-데이터-버퍼-공유">9. Scientific
+Computing — 객체 공유와 데이터 버퍼 공유</a></li><li class="h3"><a href="#numpy-배열-객체와-저장-영역">9.1 NumPy 배열 객체와 저장
+영역</a></li><li class="h3"><a href="#인덱싱-방식에-따라-달라지는-복사">9.2 인덱싱 방식에 따라
+달라지는 복사</a></li><li class="h3"><a href="#배열의-불변성과-읽기-전용은-다르다">9.3 배열의 불변성과 읽기
+전용은 다르다</a></li><li class="h3"><a href="#pytorch와-jax로-연결하기">9.4 PyTorch와 JAX로 연결하기</a></li><li class="h2"><a href="#종합-실습-원본-측정값을-보존하는-분석-프로그램">10. 종합 실습 —
+원본 측정값을 보존하는 분석 프로그램</a></li><li class="h2"><a href="#빠른-reference와-학습-과제">11. 빠른 Reference와 학습 과제</a></li><li class="h3"><a href="#객체-검사-api">11.1 객체 검사 API</a></li><li class="h3"><a href="#스스로-설명해-보기">11.2 스스로 설명해 보기</a></li><li class="h2"><a href="#knowledge-guide-및-공식-reference">12. Knowledge Guide 및 공식
+Reference</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">I.02 · Python Language Foundations · Python 3.13</div><h1 id="objects-types-values">Objects, Types &amp; Values</h1>
+<p><strong>I.02 · Core Python · 심화 검토본 v2.0 · Python
+3.13</strong></p>
+<p>실험 기록을 복사했다고 생각했는데 원본 데이터까지 바뀌었다면 어떻게
+해야 할까? Python을 처음 배울 때는 변수에 값이 들어 있다고 생각하는 것이
+편하다. 그러나 이 생각만으로는 중첩된 데이터, 배열, 모델 객체를 안전하게
+다루기 어렵다.</p>
+<p>이 장에서는 이름과 객체를 구별하는 작은 실험부터 시작한다. 이후
+객체의 정체성, 타입, 가변성, 복사, 수명, 자료형 변환을 살펴보고 과학
+계산에서 메모리를 공유한다는 의미까지 연결한다.</p>
+<p><strong>읽는 방법:</strong> 처음에는 질문, 그림, 실행 실험을 순서대로
+읽는다. 세부 API 표는 필요한 시점에 찾아보아도 된다. 객체의 사용자 정의
+동작은 II.02 Python Data Model &amp; Protocols, 메모리 관리의 심화는
+II.08 Introspection &amp; Runtime에서 다룬다.</p>
+<h2 id="들어가며-복사했다고-생각했는데-원본이-바뀌었다">1. 들어가며 —
+복사했다고 생각했는데 원본이 바뀌었다</h2>
+<p>두 사람이 동일한 시료 목록을 사용한다고 하자. 한 사람은 원본을
+유지하고 다른 사람은 검토 목록에 시료를 추가하려 한다. 다음 코드를 보면
+<code>review = raw</code>가 복사처럼 보인다. 실제로는 무엇이
+일어날까?</p>
+<p><strong>실행 실험 I02-E01 — 복사처럼 보이는 대입</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">raw</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"S001"</span><span class="p">,</span> <span class="s2">"S002"</span><span class="p">]</span>
+<span class="n">review</span> <span class="o">=</span> <span class="n">raw</span>
+<span class="n">review</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"S003"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">review</span> <span class="ow">is</span> <span class="n">raw</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['S001', 'S002', 'S003']
+True</code></pre>
+<p>원본과 검토 목록이라는 두 이름이 같은 리스트를 가리킨다. 따라서 어느
+이름을 통해 리스트를 변경하더라도 같은 객체의 상태가 달라진다.</p>
+<figure>
+<img alt="그림 1. 두 이름이 하나의 리스트를 공유하는 구조" src="../figures/I02-F01.svg"/>
+<figcaption aria-hidden="true">그림 1. 두 이름이 하나의 리스트를
+공유하는 구조</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p>이 현상을 이해하는 데 필요한 핵심은 세 가지이다. 이름은 객체를
+가리킨다. 객체에는 타입과 정체성, 값이 있다. 대입은 일반적으로 객체를
+복제하지 않는다. 앞으로 등장하는 많은 문제는 이 세 문장으로 설명할 수
+있다.</p>
+<h2 id="이름과-객체는-무엇이-다른가">2. 이름과 객체는 무엇이
+다른가?</h2>
+<h3 id="객체의-세-가지-측면">2.1 객체의 세 가지 측면</h3>
+<p>정체성(identity)은 다른 객체와 구별되는 개체로서의 성질이다.
+타입(type)은 어떤 연산을 지원하는지 나타낸다. 값(value)은 객체가
+표현하는 내용이다. 예를 들어 두 개의 리스트가 동일한 측정값을 갖더라도
+서로 독립적으로 만들어진 객체일 수 있다.</p>
+<figure>
+<img alt="그림 2. 객체를 이해하는 세 가지 관점" src="../figures/I02-F02.svg"/>
+<figcaption aria-hidden="true">그림 2. 객체를 이해하는 세 가지
+관점</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E02 — 동일한 값, 서로 다른 객체</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.42</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.42</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="o">==</span> <span class="n">b</span><span class="p">,</span> <span class="n">a</span> <span class="ow">is</span> <span class="n">b</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">id</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">id</span><span class="p">(</span><span class="n">b</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>True False
+list</code></pre>
+<p>두 리스트는 값 비교에서 같지만 정체성은 다르다. id의 실제 숫자는
+실행마다 달라질 수 있다. 객체가 살아 있는 동안에만 식별의 유일성이
+보장되며, 수명이 끝난 뒤에는 숫자가 재사용될 수 있다. CPython에서는
+주소를 사용하지만 모든 구현체가 그래야 하는 것은 아니다.</p>
+<h3 id="대입과-재바인딩">2.2 대입과 재바인딩</h3>
+<p>대입은 이름과 객체의 연결을 만든다. 이후 같은 이름에 다른 객체를
+대입하면 그 연결이 바뀐다. 기존 객체의 상태를 변경하는 것과는 다르다.
+특히 <code>x = x + 1</code>은 정수 객체 자체를 변경하지 않는다.</p>
+<figure>
+<img alt="그림 3. 정수 대입 전후의 이름 연결" src="../figures/I02-F03.svg"/>
+<figcaption aria-hidden="true">그림 3. 정수 대입 전후의 이름
+연결</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E03 — 재바인딩과 원래 참조</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">y</span> <span class="o">==</span> <span class="mi">10</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>11 10</code></pre>
+<p>객체의 타입은 보통 그 객체가 생성될 때 결정된다. 일부 사용자 정의
+클래스의 호환되는 <code>__class__</code> 변경처럼 특수한 예외가 있지만,
+일반적인 자료형 변환은 기존 객체의 타입을 바꾸는 것이 아니라 변환된
+결과를 얻는 작업이다. 같은 이름이 여러 타입의 객체를 차례로 가리킬 수
+있다는 사실과 혼동하지 않는다.</p>
+<h3 id="함수에-객체를-전달하면-무엇이-전달되는가">2.3 함수에 객체를
+전달하면 무엇이 전달되는가?</h3>
+<p>함수의 매개변수도 이름이다. 호출하면 전달된 객체를 가리키는 지역
+이름이 만들어진다. 함수 안에서 이 이름을 다른 객체에 연결하는 것과,
+공유된 가변 객체를 변경하는 것은 효과가 다르다. 이 모델은 객체 공유에
+의한 호출(call by sharing)이라고 설명할 수 있다.</p>
+<figure>
+<img alt="그림 4. 함수 인자 전달과 객체 공유" src="../figures/I02-F04.svg"/>
+<figcaption aria-hidden="true">그림 4. 함수 인자 전달과 객체
+공유</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E04 — 함수에서 변경과 재대입 비교</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">mutate</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+    <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"B"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rebind</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"C"</span><span class="p">]</span>
+
+<span class="n">samples</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">]</span>
+<span class="n">mutate</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span>
+<span class="n">rebind</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">samples</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">]</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['A', 'B']</code></pre>
+<p>함수 설계에서는 입력을 변경하는지, 새 결과를 반환하는지 문서화하는
+것이 좋다. I.07 Functions에서 인자 전달을 더 자세히 다룬다.</p>
+<h2 id="같은-객체인가-같은-값인가">3. 같은 객체인가, 같은 값인가?</h2>
+<h3 id="is와-를-구별하기">3.1 is와 ==를 구별하기</h3>
+<p><code>is</code>는 객체의 동일성을 검사한다. <code>==</code>는 타입이
+정의한 동등 비교를 요청한다. 리스트의 경우 각 원소를 비교하지만 사용자
+정의 타입은 다른 의미를 정의할 수 있다. NumPy 배열은 원소별 비교 결과를
+반환한다. 따라서 <code>==</code>가 언제나 단일 bool을 반환한다고 가정할
+수 없다.</p>
+<figure>
+<img alt="그림 5. 동일성과 동등성의 차이" src="../figures/I02-F05.svg"/>
+<figcaption aria-hidden="true">그림 5. 동일성과 동등성의
+차이</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E05 — 동일성 비교와 None</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">a</span>
+<span class="n">c</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="ow">is</span> <span class="n">b</span><span class="p">,</span> <span class="n">a</span> <span class="o">==</span> <span class="n">c</span><span class="p">,</span> <span class="n">a</span> <span class="ow">is</span> <span class="n">c</span><span class="p">)</span>
+<span class="n">value</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="k">assert</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>True True False</code></pre>
+<p>작은 정수나 문자열이 내부적으로 공유되는 경우가 있어도 그것을 값
+비교에 이용하지 않는다. <code>None</code>처럼 특정 싱글턴 객체를 검사할
+때 <code>is</code>를 사용한다.</p>
+<h3 id="동등성과-해시의-계약">3.2 동등성과 해시의 계약</h3>
+<p>딕셔너리와 집합은 해시를 이용해 후보를 빠르게 찾는다. 해시값은 객체의
+영구 ID나 암호학적 지문이 아니다. 서로 동등한 해시 가능 객체는 같은
+해시값을 가져야 하지만, 서로 다른 객체가 같은 해시값을 가질 수 있다.
+이를 충돌이라고 한다.</p>
+<p>키로 사용되는 동안 해시값이 안정적이어야 한다. 예를 들어 변경 가능한
+측정값 리스트 자체를 키로 사용하면, 내용 변경 이후 검색 규칙이 깨질 수
+있다. Python의 리스트는 이 때문에 기본적으로 해시 불가능하다. 튜플도
+내부에 해시 불가능한 객체가 있으면 해시할 수 없다.</p>
+<figure>
+<img alt="그림 6. 해시 검색과 동등 비교의 역할" src="../figures/I02-F06.svg"/>
+<figcaption aria-hidden="true">그림 6. 해시 검색과 동등 비교의
+역할</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E06 — 숫자 타입 간 해시와 동등성</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="nb">print</span><span class="p">(</span><span class="mi">1</span> <span class="o">==</span> <span class="mf">1.0</span> <span class="o">==</span> <span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">({</span><span class="mi">1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="kc">True</span><span class="p">}))</span>
+<span class="k">assert</span> <span class="nb">hash</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="nb">hash</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span> <span class="o">==</span> <span class="nb">hash</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="nb">hash</span><span class="p">(([],))</span>
+<span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"unhashable tuple"</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>True
+1
+unhashable tuple</code></pre>
+<p>bool은 int의 하위 클래스이다. 숫자 값이 같은 키는 같은 항목으로
+취급될 수 있다. 실험 ID에 숫자와 bool을 혼용하지 않는 이유 중
+하나이다.</p>
+<p><strong>실행 실험 I02-E07 — 근사 비교는 별도의 연산</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.09</span><span class="p">,</span> <span class="mf">0.18</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">0.1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">0.1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">0.1</span><span class="p">))</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>True
+True
+False</code></pre>
+<p>허용 오차를 둔 비교는 추이성을 만족하지 않을 수 있다. 따라서 단순한
+근사 비교를 해시 키의 동등성 정의로 채택하는 것은 위험하다. 수치 비교의
+자세한 규칙은 I.03에서 다룬다.</p>
+<h2 id="타입은-객체가-할-수-있는-일을-결정한다">4. 타입은 객체가 할 수
+있는 일을 결정한다</h2>
+<h3 id="내장-타입의-큰-지도">4.1 내장 타입의 큰 지도</h3>
+<p>타입 이름을 모두 외울 필요는 없다. 먼저 값이 어떤 구조를 표현하는지,
+변경 가능한지, 어떤 연산을 지원하는지 이해한다. 아래 분류는 학습을 위한
+대표 범주이며 모든 타입을 상호 배타적으로 나눈 것은 아니다.</p>
+<figure>
+<img alt="그림 7. 대표적인 Python 내장 값과 자료구조" src="../figures/I02-F07.svg"/>
+<figcaption aria-hidden="true">그림 7. 대표적인 Python 내장 값과
+자료구조</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>타입</th>
+<th>표현 대상</th>
+<th>가변성</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>int</code>, <code>float</code>, <code>complex</code>,
+<code>bool</code></td>
+<td>수치 및 논리값</td>
+<td>불변</td>
+</tr>
+<tr class="even">
+<td><code>str</code>, <code>bytes</code></td>
+<td>텍스트, 바이트열</td>
+<td>불변</td>
+</tr>
+<tr class="odd">
+<td><code>list</code>, <code>bytearray</code></td>
+<td>순서 있는 원소 또는 바이트</td>
+<td>가변</td>
+</tr>
+<tr class="even">
+<td><code>tuple</code>, <code>range</code></td>
+<td>고정된 원소 참조 또는 정수 범위</td>
+<td>불변</td>
+</tr>
+<tr class="odd">
+<td><code>dict</code>, <code>set</code></td>
+<td>매핑, 집합</td>
+<td>가변</td>
+</tr>
+<tr class="even">
+<td><code>frozenset</code></td>
+<td>고정된 집합</td>
+<td>불변</td>
+</tr>
+<tr class="odd">
+<td><code>memoryview</code></td>
+<td>버퍼에 대한 접근</td>
+<td>원본 및 뷰의 읽기 전용 여부에 의존</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="정확한-타입과-상속-관계">4.2 정확한 타입과 상속 관계</h3>
+<p><code>type(x) is T</code>는 정확히 그 타입인지 검사한다.
+<code>isinstance(x, T)</code>는 하위 타입 등을 포함해 판정한다. 일반적인
+객체지향 인터페이스에서는 후자가 유용하지만, 데이터 형식에서 bool을
+제외한 정수만 허용하는 경우에는 정책이 달라질 수 있다.</p>
+<p><strong>실행 실험 I02-E08 — bool과 int의 관계</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="nb">int</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">issubclass</span><span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">int</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">int</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">float</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>bool
+True
+True
+False</code></pre>
+<figure>
+<img alt="그림 8. 정확한 타입 검사와 하위 타입 포함 검사" src="../figures/I02-F08.svg"/>
+<figcaption aria-hidden="true">그림 8. 정확한 타입 검사와 하위 타입 포함
+검사</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="속성도-객체를-조사하는-인터페이스이다">4.3 속성도 객체를
+조사하는 인터페이스이다</h3>
+<p><code>getattr()</code>은 속성 접근을 실행한다.
+<code>hasattr()</code>도 속성 접근을 수행하여 AttributeError가
+발생하는지 확인한다. 그러므로 단순한 존재 검사라고 생각했는데 property의
+계산이나 부수 효과가 발생할 수 있다. 정적 조회는
+<code>inspect.getattr_static()</code>을 활용할 수 있지만 실제 값이 아닌
+descriptor를 반환할 수도 있다.</p>
+<p><strong>실행 실험 I02-E09 — 동적 속성 조회와 정적 조회</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Sample</span><span class="p">:</span>
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">value</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"property called"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="s2">"not measured"</span><span class="p">)</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">Sample</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">hasattr</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">getattr_static</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">),</span> <span class="nb">property</span><span class="p">))</span>
+<span class="nb">setattr</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"sample_id"</span><span class="p">,</span> <span class="s2">"S001"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"sample_id"</span><span class="p">))</span>
+<span class="nb">delattr</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"sample_id"</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>property called
+False
+True
+S001</code></pre>
+<h2 id="가변성과-불변성-무엇이-바뀌는가">5. 가변성과 불변성 — 무엇이
+바뀌는가?</h2>
+<h3 id="객체의-변경과-이름의-재연결">5.1 객체의 변경과 이름의
+재연결</h3>
+<p>가변 객체는 같은 정체성을 유지한 채 내용을 변경할 수 있다. 불변
+객체는 생성된 후 그 값 자체를 변경할 수 없다. 문자열에서
+<code>s += "A"</code>를 실행하면 결과 문자열을 이름에 다시 연결한다.
+리스트에서는 <code>+=</code>가 일반적으로 기존 리스트를 확장한다. 두
+문법의 외형은 같아도 동작은 다르다.</p>
+<figure>
+<img alt="그림 9. 같은 증강 대입 문법의 서로 다른 효과" src="../figures/I02-F09.svg"/>
+<figcaption aria-hidden="true">그림 9. 같은 증강 대입 문법의 서로 다른
+효과</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E10 — 문자열과 리스트의 증강 대입</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">s</span> <span class="o">=</span> <span class="s2">"A"</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">s</span>
+<span class="n">s</span> <span class="o">+=</span> <span class="s2">"B"</span>
+<span class="n">x</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span>
+<span class="n">x</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"B"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">x</span> <span class="ow">is</span> <span class="n">y</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">x</span> <span class="ow">is</span> <span class="n">y</span> <span class="ow">and</span> <span class="n">s</span> <span class="o">!=</span> <span class="n">t</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>AB A
+['A', 'B'] ['A', 'B'] True</code></pre>
+<h3 id="불변-컨테이너-안에-가변-객체가-있다면">5.2 불변 컨테이너 안에
+가변 객체가 있다면</h3>
+<p>튜플의 각 위치가 가리키는 객체는 바꿀 수 없다. 그러나 그 위치가
+리스트를 가리키고 있다면 리스트 자체는 변경될 수 있다. 튜플을 사용한다는
+사실만으로 내부 데이터 전체가 불변이라는 결론을 내릴 수 없다.</p>
+<figure>
+<img alt="그림 10. 불변 튜플 안의 가변 리스트" src="../figures/I02-F10.svg"/>
+<figcaption aria-hidden="true">그림 10. 불변 튜플 안의 가변
+리스트</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E11 — 튜플 내부의 리스트</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">record</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"S001"</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.42</span><span class="p">])</span>
+<span class="n">record</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">0.51</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">record</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"tuple slot cannot be replaced"</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>('S001', [0.35, 0.42, 0.51])
+tuple slot cannot be replaced</code></pre>
+<h3 id="리스트-반복의-함정">5.3 리스트 반복의 함정</h3>
+<p>3개의 실험 반복에 각각 2개의 측정값을 저장하기 위해
+<code>[[0] * 2] * 3</code>을 작성하기 쉽다. 그런데 바깥쪽 반복은 내부
+리스트를 새로 만들지 않고 동일한 참조를 세 번 배치한다.</p>
+<figure>
+<img alt="그림 11. 잘못된 중첩 리스트 초기화와 독립적인 초기화" src="../figures/I02-F11.svg"/>
+<figcaption aria-hidden="true">그림 11. 잘못된 중첩 리스트 초기화와
+독립적인 초기화</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E12 — 실험 반복별 독립 행</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">bad</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span>
+<span class="n">good</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+<span class="n">bad</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">7</span>
+<span class="n">good</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">7</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bad</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">good</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">good</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[[0, 7], [0, 7], [0, 7]]
+[[0, 7], [0, 0], [0, 0]]</code></pre>
+<blockquote>
+<p><strong>주의 — 함수 기본값도 객체이다.</strong>
+<code>def f(values=[]):</code>의 리스트는 호출할 때마다 새로 만들어지는
+것이 아니다. 호출 사이에 상태가 의도치 않게 공유될 수 있다. I.07에서
+기본값의 평가 시점을 심화한다.</p>
+</blockquote>
+<p><strong>실행 실험 I02-E13 — 가변 기본값 대신 None 사용</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">add_sample</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">values</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">values</span>
+<span class="k">assert</span> <span class="n">add_sample</span><span class="p">(</span><span class="s2">"A"</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">add_sample</span><span class="p">(</span><span class="s2">"B"</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"B"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"independent calls"</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>independent calls</code></pre>
+<h2 id="복사의-깊이-어느-부분까지-독립적인가">6. 복사의 깊이 — 어느
+부분까지 독립적인가?</h2>
+<h3 id="대입-얕은-복사-깊은-복사">6.1 대입, 얕은 복사, 깊은 복사</h3>
+<p>복사 여부는 객체의 외부와 내부를 나누어 생각하면 쉽다. 얕은 복사는
+일반적인 리스트나 딕셔너리의 바깥 구조만 새로 만들고 내부 원소를
+공유한다. 깊은 복사는 내부 객체까지 재귀적으로 복사하도록 시도한다. 단,
+불변 객체나 사용자 정의 복사 정책에 따라 일부 객체는 공유될 수 있다.</p>
+<figure>
+<img alt="그림 12. 대입과 얕은 복사, 깊은 복사의 참조 구조" src="../figures/I02-F12.svg"/>
+<figcaption aria-hidden="true">그림 12. 대입과 얕은 복사, 깊은 복사의
+참조 구조</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F12.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E14 — 중첩된 실험 메타데이터의
+복사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">copy</span><span class="p">,</span> <span class="n">deepcopy</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"sample"</span><span class="p">:</span> <span class="s2">"S001"</span><span class="p">,</span> <span class="s2">"qc"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"passed"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}}</span>
+<span class="n">shallow</span> <span class="o">=</span> <span class="n">copy</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="n">deep</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="n">shallow</span><span class="p">[</span><span class="s2">"qc"</span><span class="p">][</span><span class="s2">"passed"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="s2">"qc"</span><span class="p">],</span> <span class="n">deep</span><span class="p">[</span><span class="s2">"qc"</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"qc"</span><span class="p">]</span> <span class="ow">is</span> <span class="n">shallow</span><span class="p">[</span><span class="s2">"qc"</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"qc"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">deep</span><span class="p">[</span><span class="s2">"qc"</span><span class="p">]</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{'passed': True} {'passed': False}</code></pre>
+<h3 id="깊은-복사는-순환과-공유-관계를-어떻게-처리하는가">6.2 깊은
+복사는 순환과 공유 관계를 어떻게 처리하는가?</h3>
+<p>객체는 트리처럼 한 방향으로만 연결되지 않는다. 동일한 내부 객체를
+여러 곳에서 참조할 수 있고 자기 자신을 가리킬 수도 있다. 깊은 복사는
+이미 방문한 객체를 memo에 기록해 순환을 처리하고, 일반적인 컨테이너의
+원래 공유 관계도 유지한다.</p>
+<figure>
+<img alt="그림 13. 깊은 복사와 공유 관계의 보존" src="../figures/I02-F13.svg"/>
+<figcaption aria-hidden="true">그림 13. 깊은 복사와 공유 관계의
+보존</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F13.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E15 — 공유 및 순환 구조 복사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
+<span class="n">inner</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="n">inner</span><span class="p">,</span> <span class="n">inner</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">and</span> <span class="n">b</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">inner</span>
+<span class="n">cycle</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">cycle</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cycle</span><span class="p">)</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">cycle</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">c</span> <span class="ow">is</span> <span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">and</span> <span class="n">c</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">cycle</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"shared and cyclic references preserved"</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>shared and cyclic references preserved</code></pre>
+<p>깊은 복사가 항상 적절한 것은 아니다. 파일, 소켓, 장비 연결 등 외부
+자원은 메모리 객체를 복사한다고 복제되지 않는다. 큰 배열까지 복사하면
+메모리 요구량이 커진다. 사용자 정의 클래스에서는
+<code>__copy__()</code>와 <code>__deepcopy__(memo)</code>로 정책을
+정의할 수 있다. 메모의 전달 및 순환 구조 처리는 II.02에서 연결하여
+학습한다.</p>
+<h3 id="일부-필드만-교체하기-python-3.13">6.3 일부 필드만 교체하기 —
+Python 3.13</h3>
+<p>실험 설정의 일부만 바꾼 새 설정을 만드는 경우 전체 상태를 재귀 복제할
+이유가 없다. <code>copy.replace()</code>는 dataclass, namedtuple 및
+<code>__replace__</code>를 지원하는 객체에서 필드를 교체한 새 객체를
+만든다. 교체하지 않은 내부 가변 값이 자동으로 독립되는 것은 아니다.</p>
+<p><strong>실행 실험 I02-E16 — 불변 실험 설정의 필드 교체</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">:</span>
+    <span class="n">blank</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">gain</span><span class="p">:</span> <span class="nb">float</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">Settings</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">gain</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">gain</span> <span class="o">==</span> <span class="mf">2.0</span> <span class="ow">and</span> <span class="n">t</span><span class="o">.</span><span class="n">gain</span> <span class="o">==</span> <span class="mf">3.0</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>Settings(blank=0.05, gain=2.0) Settings(blank=0.05, gain=3.0)</code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>역할</th>
+<th>주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>copy.copy(obj)</code></td>
+<td>얕은 복사</td>
+<td>사용자 정의 정책 가능</td>
+</tr>
+<tr class="even">
+<td><code>copy.deepcopy(obj, memo=None)</code></td>
+<td>재귀 복사</td>
+<td>내부 공유·순환 처리, 비용 고려</td>
+</tr>
+<tr class="odd">
+<td><code>copy.replace(obj, /, **changes)</code></td>
+<td>필드 교체</td>
+<td>3.13 추가, 지원 타입만</td>
+</tr>
+<tr class="even">
+<td><code>list.copy()</code></td>
+<td>리스트 얕은 복사</td>
+<td>내부 원소 공유</td>
+</tr>
+<tr class="odd">
+<td><code>dict.copy()</code></td>
+<td>매핑 얕은 복사</td>
+<td>값 객체 공유</td>
+</tr>
+<tr class="even">
+<td><code>set.copy()</code></td>
+<td>집합 얕은 복사</td>
+<td>원소 참조 공유 가능</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="객체의-수명-del은-객체를-파괴하는-명령인가">7. 객체의 수명 —
+del은 객체를 파괴하는 명령인가?</h2>
+<h3 id="참조가-사라지는-과정">7.1 참조가 사라지는 과정</h3>
+<p><code>del x</code>는 이름의 연결을 제거한다. 다른 이름이나 컨테이너가
+여전히 같은 객체를 참조한다면 객체는 계속 사용할 수 있다. CPython은 참조
+카운팅과 순환 참조 수집을 이용하지만, 다른 구현체도 동일한 시점에 객체를
+정리한다고 가정하지 않는다.</p>
+<figure>
+<img alt="그림 14. 이름 삭제 이후에도 살아 있는 객체" src="../figures/I02-F14.svg"/>
+<figcaption aria-hidden="true">그림 14. 이름 삭제 이후에도 살아 있는
+객체</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F14.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E17 — del 이후의 객체 접근</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span>
+<span class="k">del</span> <span class="n">x</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">y</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[1, 2]</code></pre>
+<h3 id="순환-참조와-약한-참조">7.2 순환 참조와 약한 참조</h3>
+<p>두 객체가 서로를 참조하면 외부 이름이 사라져도 참조 개수만으로는 회수
+가능성을 판단하기 어렵다. CPython의 순환 수집기는 외부에서 도달할 수
+없는 순환 구조를 조사한다. 약한 참조는 대상의 수명을 연장하지 않고 접근
+기회를 제공한다. 모든 객체가 약한 참조를 지원하지는 않는다.</p>
+<figure>
+<img alt="그림 15. 강한 참조와 약한 참조의 역할" src="../figures/I02-F15.svg"/>
+<figcaption aria-hidden="true">그림 15. 강한 참조와 약한 참조의
+역할</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F15.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E18 — 약한 참조의 수명 관찰</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">gc</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Sample</span><span class="p">:</span>
+    <span class="k">pass</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">Sample</span><span class="p">()</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">weakref</span><span class="o">.</span><span class="n">ref</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">r</span><span class="p">()</span> <span class="ow">is</span> <span class="n">s</span>
+<span class="k">del</span> <span class="n">s</span>
+<span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>True</code></pre>
+<p>이 출력은 실행 환경에서 관찰한 결과이다. 파일과 장비 같은 자원의
+종료를 가비지 컬렉션에 맡기지 않는다. <code>with</code>나 명시적 종료
+메서드를 사용한다. 자세한 수명 및 메모리 관리는 II.08, 자원 관리는
+II.05에서 다룬다.</p>
+<h2 id="자료형-변환은-무엇을-의미하는가">8. 자료형 변환은 무엇을
+의미하는가?</h2>
+<h3 id="값-변환과-해석">8.1 값 변환과 해석</h3>
+<p>외부 장비에서 얻은 CSV 데이터는 흔히 문자열로 들어온다. 문자열
+“0.35”를 부동소수점으로 해석해야 계산에 사용할 수 있다. 변환이
+성공했다는 것은 형식상 해석이 가능하다는 의미이지 과학적으로 적절하다는
+보장은 아니다.</p>
+<figure>
+<img alt="그림 16. 외부 문자열에서 검증된 측정값까지" src="../figures/I02-F16.svg"/>
+<figcaption aria-hidden="true">그림 16. 외부 문자열에서 검증된
+측정값까지</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F16.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E19 — 변환과 유한성 검사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"0.35"</span><span class="p">,</span> <span class="s2">"nan"</span><span class="p">,</span> <span class="s2">"invalid"</span><span class="p">]:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="s2">"format error"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="s2">"valid number"</span> <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"nonfinite"</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.35 valid number
+nan nonfinite
+invalid format error</code></pre>
+<h3 id="정수-변환과-정수-인덱스-계약">8.2 정수 변환과 정수 인덱스
+계약</h3>
+<p><code>int()</code>는 실수의 소수 부분을 0 방향으로 버린다.
+<code>operator.index()</code>는 정수 인덱스로 사용할 수 있는 객체의
+계약을 요구한다. 실험 반복 횟수에 2.9를 전달했을 때 임의로 2로 바꾸는
+것이 허용되는지 먼저 결정해야 한다.</p>
+<p><strong>실행 실험 I02-E20 — 절삭과 인덱스 검사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">operator</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="o">-</span><span class="mf">2.9</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="s2">"101"</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">operator</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">operator</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="mf">2.9</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"integer index required"</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>-2 5
+3
+integer index required</code></pre>
+<h3 id="진릿값과-결측값">8.3 진릿값과 결측값</h3>
+<p>빈 문자열, 빈 컨테이너, 수치 0, None은 일반적으로 거짓으로 평가된다.
+하지만 이 값들이 모두 동일한 의미를 갖는 것은 아니다. 실제 측정값 0은
+유효할 수 있고, None은 미측정 상태를 나타낼 수 있다. NaN은 Python
+float에서 참으로 평가된다. 문자열 “False”도 비어 있지 않으므로
+참이다.</p>
+<figure>
+<img alt="그림 17. 측정값의 진릿값과 과학적 의미 구분" src="../figures/I02-F17.svg"/>
+<figcaption aria-hidden="true">그림 17. 측정값의 진릿값과 과학적 의미
+구분</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F17.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E21 — 진릿값은 결측 판정이 아니다</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span> <span class="s2">"False"</span><span class="p">,</span> <span class="s2">""</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="nb">bool</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="k">assert</span> <span class="mf">0.0</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+<span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">))</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.0 False
+None False
+nan True
+'False' True
+'' False</code></pre>
+<h3 id="변환-api-reference">8.4 변환 API Reference</h3>
+<p>일부 호출은 설명을 위해 간략화했다. 타입별 전체 시그니처는 공식
+문서를 참조한다. 변환이 새 객체를 반드시 생성하는 것도 아니다. 예를 들어
+이미 적절한 불변 타입의 값은 그대로 반환될 수 있다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>호출</th>
+<th>반환 / 역할</th>
+<th>주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>int(x=0)</code></td>
+<td>정수</td>
+<td>실수는 0 방향 절삭</td>
+</tr>
+<tr class="even">
+<td><code>int(string, base=10)</code></td>
+<td>진법 문자열 해석</td>
+<td>base 사용 시 문자열·바이트열 등 필요</td>
+</tr>
+<tr class="odd">
+<td><code>float(x=0.0)</code></td>
+<td>부동소수점</td>
+<td>NaN, Inf도 해석 가능</td>
+</tr>
+<tr class="even">
+<td><code>complex(real=0, imag=0)</code></td>
+<td>복소수</td>
+<td>문자열 입력과 별도 허수부를 혼용하지 않음</td>
+</tr>
+<tr class="odd">
+<td><code>bool(x)</code></td>
+<td>진릿값</td>
+<td><code>__bool__</code>, <code>__len__</code> 계약</td>
+</tr>
+<tr class="even">
+<td><code>str(obj)</code></td>
+<td>문자열 표현</td>
+<td>바이트 디코딩과 다름</td>
+</tr>
+<tr class="odd">
+<td><code>repr(obj)</code></td>
+<td>개발자용 표현</td>
+<td>항상 역변환 가능하지 않음</td>
+</tr>
+<tr class="even">
+<td><code>ascii(obj)</code></td>
+<td>비ASCII를 이스케이프한 표현</td>
+<td>데이터 인코딩 자체는 아님</td>
+</tr>
+<tr class="odd">
+<td><code>bin(x)</code>, <code>oct(x)</code>, <code>hex(x)</code></td>
+<td>진법 문자열</td>
+<td>정수 인덱스 계약</td>
+</tr>
+<tr class="even">
+<td><code>list(iterable)</code></td>
+<td>리스트</td>
+<td>iterable 소비, 내부 객체 공유 가능</td>
+</tr>
+<tr class="odd">
+<td><code>tuple(iterable)</code></td>
+<td>튜플</td>
+<td>내부 객체 공유 가능</td>
+</tr>
+<tr class="even">
+<td><code>set(iterable)</code></td>
+<td>집합</td>
+<td>원소의 해시 가능성 필요</td>
+</tr>
+<tr class="odd">
+<td><code>dict(mapping)</code></td>
+<td>딕셔너리</td>
+<td>키·값 쌍 iterable도 가능</td>
+</tr>
+<tr class="even">
+<td><code>operator.index(x)</code></td>
+<td>정수 인덱스</td>
+<td>단순 실수 절삭 아님</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>실행 실험 I02-E22 — 컬렉션 변환과 표현</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">rows</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">([(</span><span class="s2">"A"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"B"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span>
+<span class="n">d</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">complex</span><span class="p">(</span><span class="s2">"1+2j"</span><span class="p">),</span> <span class="nb">hex</span><span class="p">(</span><span class="mi">255</span><span class="p">),</span> <span class="nb">bin</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="nb">oct</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ascii</span><span class="p">(</span><span class="s2">"세포"</span><span class="p">))</span>
+<span class="k">assert</span> <span class="nb">set</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> <span class="o">==</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">}</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{'A': 1, 'B': 2} []
+(1+2j) 0xff 0b101 0o10
+'\uc138\ud3ec'</code></pre>
+<h2 id="scientific-computing-객체-공유와-데이터-버퍼-공유">9. Scientific
+Computing — 객체 공유와 데이터 버퍼 공유</h2>
+<h3 id="numpy-배열-객체와-저장-영역">9.1 NumPy 배열 객체와 저장
+영역</h3>
+<p>지금까지는 리스트 안의 객체 참조를 살펴보았다. NumPy에서는 배열
+객체와 실제 수치가 저장되는 버퍼를 구분해야 한다. 서로 다른 배열 객체가
+같은 버퍼의 일부를 바라볼 수 있다. 이를 View라고 한다. 배열의 shape,
+dtype, strides 등의 정보는 데이터를 해석하는 방법을 결정한다.</p>
+<figure>
+<img alt="그림 18. 서로 다른 배열 객체가 동일한 데이터 버퍼를 공유" src="../figures/I02-F18.svg"/>
+<figcaption aria-hidden="true">그림 18. 서로 다른 배열 객체가 동일한
+데이터 버퍼를 공유</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F18.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E23 — View와 Copy</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="p">[::</span><span class="mi">2</span><span class="p">]</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">y</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">99</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span> <span class="ow">is</span> <span class="n">y</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">))</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[99  1  2  3  4  5] [99  2  4] [0 2 4]
+False True</code></pre>
+<p>x와 y는 서로 다른 객체이지만 메모리를 공유한다. 객체 동일성 검사는
+버퍼 공유 여부를 알려 주지 않는다.</p>
+<h3 id="인덱싱-방식에-따라-달라지는-복사">9.2 인덱싱 방식에 따라
+달라지는 복사</h3>
+<p>일반 슬라이싱으로 얻은 배열은 보통 뷰이다. 정수 배열 또는 불리언
+배열을 이용한 고급 인덱싱의 조회 결과는 복사이다. 단일 원소 조회는
+배열이 아니라 스칼라를 반환할 수 있으며, 고급 인덱싱을 대입문의 왼쪽에
+사용할 때는 원본에 값을 쓰는 동작이라는 점을 구별한다. reshape도 가능한
+경우 뷰이지만 항상 그런 것은 아니다.</p>
+<p><strong>실행 실험 I02-E24 — 슬라이스와 고급 인덱싱</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">4</span><span class="p">]</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">x</span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">z</span><span class="p">))</span>
+<span class="n">z</span><span class="p">[:]</span> <span class="o">=</span> <span class="mi">100</span>
+<span class="k">assert</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="n">x</span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]</span> <span class="o">=</span> <span class="mi">9</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>True False
+[0 9 9 3 4 5]</code></pre>
+<h3 id="배열의-불변성과-읽기-전용은-다르다">9.3 배열의 불변성과 읽기
+전용은 다르다</h3>
+<p>NumPy 배열의 writeable 플래그를 끄면 해당 배열을 통한 쓰기가
+제한된다. 이미 존재하는 다른 쓰기 가능한 뷰까지 모두 보호되는 것은
+아니다. 원본 데이터를 보호하는 방법은 객체 소유권, 뷰의 노출 범위, 복사
+시점과 함께 설계해야 한다.</p>
+<p><strong>실행 실험 I02-E25 — 읽기 전용 뷰와 원본 변경</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">view</span><span class="p">()</span>
+<span class="n">y</span><span class="o">.</span><span class="n">flags</span><span class="o">.</span><span class="n">writeable</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">9</span>
+<span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"read-only view"</span><span class="p">)</span>
+<span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">9</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">9</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>read-only view
+[9 1 2]</code></pre>
+<h3 id="pytorch와-jax로-연결하기">9.4 PyTorch와 JAX로 연결하기</h3>
+<p>PyTorch Tensor도 객체와 저장 영역을 구별해야 한다.
+<code>detach()</code>는 자동 미분 그래프에서 분리하지만 저장 영역을
+공유한다. <code>clone()</code>은 데이터를 복사하지만 미분 연결은 유지할
+수 있다. 독립적인 데이터 사본과 미분 분리를 모두 원하는 경우
+<code>detach().clone()</code>을 사용할 수 있다. NumPy와 CPU Tensor
+사이에도 조건에 따라 메모리 공유가 가능하다.</p>
+<p>JAX 배열은 사용자 관점에서 불변이다.
+<code>.at[index].set(value)</code>는 변경된 값을 표현하는 새 배열을
+반환한다. 컴파일된 실행의 내부 메모리 재사용 여부와 Python 수준의 불변
+의미는 구분한다.</p>
+<figure>
+<img alt="그림 19. Tensor의 데이터 독립성과 미분 연결은 별개" src="../figures/I02-F19.svg"/>
+<figcaption aria-hidden="true">그림 19. Tensor의 데이터 독립성과 미분
+연결은 별개</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F19.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E26 — Tensor 복사와 미분 연결</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">],</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">requires_grad</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">requires_grad</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">requires_grad</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">data_ptr</span><span class="p">()</span> <span class="o">==</span> <span class="n">a</span><span class="o">.</span><span class="n">data_ptr</span><span class="p">())</span>
+<span class="k">assert</span> <span class="n">x</span><span class="o">.</span><span class="n">data_ptr</span><span class="p">()</span> <span class="o">!=</span> <span class="n">c</span><span class="o">.</span><span class="n">data_ptr</span><span class="p">()</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>False True False
+True</code></pre>
+<p><strong>실행 실험 I02-E27 — JAX 배열의 함수형 갱신</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mf">9.</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">==</span> <span class="mf">1.0</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[1. 2.] [9. 2.]</code></pre>
+<h2 id="종합-실습-원본-측정값을-보존하는-분석-프로그램">10. 종합 실습 —
+원본 측정값을 보존하는 분석 프로그램</h2>
+<p>작은 실험 데이터의 보정 및 검토를 수행한다. 원시 데이터와 처리 결과를
+구분하고, QC 기준을 통과하지 않은 값을 조용히 제거하는 대신 그 상태를
+기록한다. 이 예의 QC 기준은 학습 목적의 가상 규칙이며 실제 측정법의
+검증된 기준이 아니다.</p>
+<figure>
+<img alt="그림 20. 원시 데이터에서 독립적인 검토 결과까지" src="../figures/I02-F20.svg"/>
+<figcaption aria-hidden="true">그림 20. 원시 데이터에서 독립적인 검토
+결과까지</figcaption>
+<p class="figure-zoom"><a href="../figures/I02-F20.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I02-E28 — 독립적인 실험 검토 결과 생성</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">blank</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">blank</span><span class="p">)</span> <span class="ow">or</span> <span class="n">blank</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid blank"</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"measurements"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid input measurements"</span><span class="p">)</span>
+    <span class="n">corrected</span> <span class="o">=</span> <span class="n">data</span> <span class="o">-</span> <span class="n">blank</span>
+    <span class="n">result</span><span class="p">[</span><span class="s2">"corrected"</span><span class="p">]</span> <span class="o">=</span> <span class="n">corrected</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="n">result</span><span class="p">[</span><span class="s2">"qc"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"PASS"</span> <span class="k">if</span> <span class="n">v</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"REVIEW"</span>
+                    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">corrected</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+<span class="n">raw</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"S001"</span><span class="p">,</span> <span class="s2">"measurements"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.51</span><span class="p">],</span>
+       <span class="s2">"meta"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"unit"</span><span class="p">:</span> <span class="s2">"OD600"</span><span class="p">}}</span>
+<span class="n">review</span> <span class="o">=</span> <span class="n">analyze</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)</span>
+<span class="n">review</span><span class="p">[</span><span class="s2">"meta"</span><span class="p">][</span><span class="s2">"reviewed"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="k">assert</span> <span class="s2">"reviewed"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"meta"</span><span class="p">]</span>
+<span class="k">assert</span> <span class="s2">"corrected"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">raw</span>
+<span class="k">assert</span> <span class="n">review</span><span class="p">[</span><span class="s2">"qc"</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"PASS"</span><span class="p">,</span> <span class="s2">"REVIEW"</span><span class="p">,</span> <span class="s2">"PASS"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">review</span><span class="p">[</span><span class="s2">"qc"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">([</span><span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">review</span><span class="p">[</span><span class="s2">"corrected"</span><span class="p">]])</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['PASS', 'REVIEW', 'PASS']
+[0.3, -0.01, 0.46]</code></pre>
+<p>실제 연구 시스템에서는 원시 데이터의 영구 식별자, 버전, 해시, 실험
+조건, 분석 코드 버전 및 QC 근거도 별도로 보존한다. Python 객체의
+복사만으로 연구 데이터의 장기 보존이나 재현성을 달성하는 것은
+아니다.</p>
+<h2 id="빠른-reference와-학습-과제">11. 빠른 Reference와 학습 과제</h2>
+<h3 id="객체-검사-api">11.1 객체 검사 API</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>의미</th>
+<th>반환 또는 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>id(obj, /)</code></td>
+<td>정체성 식별값</td>
+<td>수명 종료 후 재사용 가능</td>
+</tr>
+<tr class="even">
+<td><code>type(obj, /)</code></td>
+<td>실제 타입</td>
+<td>클래스 객체</td>
+</tr>
+<tr class="odd">
+<td><code>isinstance(obj, classinfo, /)</code></td>
+<td>인스턴스 검사</td>
+<td>상속 등 포함</td>
+</tr>
+<tr class="even">
+<td><code>issubclass(cls, classinfo, /)</code></td>
+<td>클래스 관계 검사</td>
+<td>bool 또는 TypeError</td>
+</tr>
+<tr class="odd">
+<td><code>hash(obj, /)</code></td>
+<td>해시 계산</td>
+<td>해시 불가능하면 TypeError</td>
+</tr>
+<tr class="even">
+<td><code>getattr(obj, name[, default])</code></td>
+<td>속성 조회</td>
+<td>기본값 없으면 AttributeError 가능</td>
+</tr>
+<tr class="odd">
+<td><code>hasattr(obj, name, /)</code></td>
+<td>속성 조회 성공 여부</td>
+<td>실제 속성 코드 실행 가능</td>
+</tr>
+<tr class="even">
+<td><code>setattr(obj, name, value, /)</code></td>
+<td>속성 설정</td>
+<td>None</td>
+</tr>
+<tr class="odd">
+<td><code>delattr(obj, name, /)</code></td>
+<td>속성 제거</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td><code>inspect.getattr_static(obj, name)</code></td>
+<td>정적 속성 조사</td>
+<td>descriptor 자체 반환 가능</td>
+</tr>
+<tr class="odd">
+<td><code>weakref.ref(obj[, callback])</code></td>
+<td>약한 참조</td>
+<td>지원 타입만</td>
+</tr>
+<tr class="even">
+<td><code>gc.collect()</code></td>
+<td>수집 요청</td>
+<td>수집 결과에 대한 정수</td>
+</tr>
+<tr class="odd">
+<td><code>np.shares_memory(a, b)</code></td>
+<td>배열 메모리 공유 검사</td>
+<td>정확한 판정은 비용이 클 수 있음</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="스스로-설명해-보기">11.2 스스로 설명해 보기</h3>
+<ol type="1">
+<li><code>a = b</code>와 <code>a = b.copy()</code>는 왜 다른가? 중첩
+리스트를 이용해 설명한다.</li>
+<li>두 객체가 <code>==</code>로 같다면 반드시 <code>is</code>도 참인가?
+반대 방향은 NaN이나 사용자 정의 비교에서 어떤 문제가 있는가?</li>
+<li>튜플 안에 리스트가 있을 때 무엇이 불변인가?</li>
+<li>얕은 복사, 깊은 복사, 필드 교체 중 무엇을 선택할지 실험 설정과
+측정값의 예를 들어 설명한다.</li>
+<li><code>if value:</code>를 사용해서 결측 데이터를 제거하면 왜 0이
+사라질 수 있는가?</li>
+<li>NumPy에서 서로 다른 객체가 같은 저장 영역을 공유할 수 있는 이유를
+그림으로 그린다.</li>
+<li>종합 예제에 NaN이 포함된 원본을 전달해 실패가 기록되는 위치를
+조사한다. 실제 파이프라인에서 실패 상태를 어디에 보존할지도
+설계한다.</li>
+</ol>
+<h2 id="knowledge-guide-및-공식-reference">12. Knowledge Guide 및 공식
+Reference</h2>
+<ul>
+<li><a href="https://docs.python.org/3.13/reference/datamodel.html">Python 3.13
+Data model</a> — 정체성, 타입, 값, 가변성.</li>
+<li><a href="https://docs.python.org/3.13/library/functions.html">Built-in
+functions</a> — 객체 검사와 변환.</li>
+<li><a href="https://docs.python.org/3.13/library/copy.html">copy</a> —
+복사와 필드 교체.</li>
+<li><a href="https://docs.python.org/3.13/library/weakref.html">weakref</a> ·
+<a href="https://docs.python.org/3.13/library/gc.html">gc</a> — 객체
+수명.</li>
+<li><a href="https://numpy.org/doc/stable/user/basics.copies.html">NumPy
+Copies and views</a> — 배열과 버퍼.</li>
+<li><a href="https://docs.pytorch.org/docs/stable/generated/torch.Tensor.detach.html">PyTorch
+Tensor.detach</a> · <a href="https://docs.pytorch.org/docs/stable/generated/torch.clone.html">torch.clone</a>.</li>
+<li><a href="https://docs.jax.dev/en/latest/_autosummary/jax.Array.at.html">JAX
+array.at</a>.</li>
+</ul>
+<p>연계: I.01 Language &amp; Execution, I.03 Numbers &amp; Operators,
+I.05 Collections, I.07 Functions, II.01 OOP, II.02 Data Model, II.05
+Context Managers, II.07 Typing &amp; Data Classes, II.08 Introspection
+&amp; Runtime. 구체적인 API의 최종 규칙은 해당 버전 공식 문서가
+기준이다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="language-execution.html">← Previous: I.01 Language &amp; Execution</a><a href="numbers-operators.html">Next →: I.03 Numbers &amp; Operators</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

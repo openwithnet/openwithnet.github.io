@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>VI.04 Scientific Data
+Representation</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Scientific Python › VI.04</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-숫자는-언제-과학-데이터가-되는가">1. 들어가며 — 숫자는
+언제 과학 데이터가 되는가?</a></li><li class="h2"><a href="#scientific-schemas-데이터의-의미를-계약으로-만들기">2.
+Scientific schemas — 데이터의 의미를 계약으로 만들기</a></li><li class="h3"><a href="#값-레코드-데이터셋">2.1 값, 레코드, 데이터셋</a></li><li class="h3"><a href="#python-타입과-런타임-검증">2.2 Python 타입과 런타임 검증</a></li><li class="h3"><a href="#구조-검증과-과학적-검증">2.3 구조 검증과 과학적 검증</a></li><li class="h2"><a href="#dtype-and-shape-저장-형식과-축의-의미">3. dtype and shape — 저장
+형식과 축의 의미</a></li><li class="h3"><a href="#dtype은-수치-표현의-계약이다">3.1 dtype은 수치 표현의
+계약이다</a></li><li class="h3"><a href="#shape만으로는-축을-알-수-없다">3.2 shape만으로는 축을 알 수
+없다</a></li><li class="h3"><a href="#동질-배열-구조화-배열-테이블">3.3 동질 배열, 구조화 배열,
+테이블</a></li><li class="h2"><a href="#units-and-missingness-단위와-결측-상태">4. Units and Missingness
+— 단위와 결측 상태</a></li><li class="h3"><a href="#단위-변환은-값의-의미를-바꾸지-않는-연산이다">4.1 단위 변환은
+값의 의미를 바꾸지 않는 연산이다</a></li><li class="h3"><a href="#none-nan-결측-마스크-검출-한계">4.2 0, None, NaN, 결측 마스크,
+검출 한계</a></li><li class="h3"><a href="#결측과-교환-형식의-차이">4.3 결측과 교환 형식의 차이</a></li><li class="h2"><a href="#metadata-데이터가-생성된-맥락">5. Metadata — 데이터가 생성된
+맥락</a></li><li class="h3"><a href="#기술-메타데이터와-과학-메타데이터">5.1 기술 메타데이터와 과학
+메타데이터</a></li><li class="h3"><a href="#좌표-식별자-시간">5.2 좌표, 식별자, 시간</a></li><li class="h3"><a href="#무결성과-재현성은-서로-다르다">5.3 무결성과 재현성은 서로
+다르다</a></li><li class="h2"><a href="#interchange-데이터를-다른-시스템에-전달하기">6. Interchange —
+데이터를 다른 시스템에 전달하기</a></li><li class="h3"><a href="#파일-형식과-데이터-모델의-차이">6.1 파일 형식과 데이터 모델의
+차이</a></li><li class="h3"><a href="#왕복-검증과-안전한-로딩">6.2 왕복 검증과 안전한 로딩</a></li><li class="h2"><a href="#종합-실습-배양-실험-데이터-계약과-교환">7. 종합 실습 — 배양 실험
+데이터 계약과 교환</a></li><li class="h2"><a href="#빠른-reference">8. 빠른 Reference</a></li><li class="h2"><a href="#문제-해결-학습-과제-및-faq">9. 문제 해결, 학습 과제 및 FAQ</a></li><li class="h3"><a href="#문제-해결">9.1 문제 해결</a></li><li class="h3"><a href="#학습-과제">9.2 학습 과제</a></li><li class="h3"><a href="#faq">9.3 FAQ</a></li><li class="h2"><a href="#knowledge-guide">10. Knowledge Guide</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">VI.04 · Scientific Python · Python 3.13</div><h1 id="vi.04-scientific-data-representation">VI.04 Scientific Data
+Representation</h1>
+<p>Python 3.13 · Scientific Python · 심화 원고 v2.0</p>
+<h2 id="들어가며-숫자는-언제-과학-데이터가-되는가">1. 들어가며 — 숫자는
+언제 과학 데이터가 되는가?</h2>
+<p>실험실에서 0.42라는 값을 받았다. 이 숫자는 무엇인가? 흡광도인가,
+농도인가, 영상의 정규화된 밝기인가? 농도라면 mol/L인가 mg/L인가? 어느
+시료에서 언제 측정했는가? 측정 장비가 검출하지 못한 것인지, 정말로 0에
+가까운 값인지도 알아야 한다. 숫자를 읽을 수 있다는 사실과 숫자를
+과학적으로 해석할 수 있다는 사실은 다르다.</p>
+<p>VI.01에서는 숫자 자체의 표현과 오차를, VI.02에서는 숫자의 통계적
+처리와 확률을, VI.03에서는 수치 배열의 메모리 계약을 배웠다. 이번
+장에서는 그러한 저장소에 의미를 부여하는 방법을 살펴본다. 모델에
+데이터를 입력하기 전에 무엇을 보존하고 무엇을 검증할지 결정하는 일은
+모델의 구조를 선택하는 것만큼 중요하다.</p>
+<blockquote>
+<p><strong>학습 목표</strong> — scientific schema, dtype과 shape, 단위와
+결측 상태, metadata와 provenance, 데이터 교환 형식을 구분하고, 작은 과학
+데이터 계약을 Python으로 구현한다. 이 장은 형식별 API 백과가 아니라
+과학적 의미를 잃지 않는 표현 방법의 안내이다. 파일 입출력은 III.02–04,
+검증과 테스트는 IV.03을 함께 참고한다.</p>
+</blockquote>
+<figure>
+<img alt="그림 VI04-F01. 수치 저장소에 과학적 의미를 부여하는 단계" src="../figures/VI04-F01.svg"/>
+<figcaption aria-hidden="true">그림 VI04-F01. 수치 저장소에 과학적
+의미를 부여하는 단계</figcaption>
+<p class="figure-zoom"><a href="../figures/VI04-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="scientific-schemas-데이터의-의미를-계약으로-만들기">2.
+Scientific schemas — 데이터의 의미를 계약으로 만들기</h2>
+<h3 id="값-레코드-데이터셋">2.1 값, 레코드, 데이터셋</h3>
+<p>배양 실험에서 한 번의 OD600 측정은 스칼라지만, 어느 배양 용기에서
+언제 측정했는지 결합하면 레코드가 된다. 여러 레코드의 집합이
+데이터셋이다. 데이터셋에는 공통 단위, 장비, 실험 조건, 스키마 버전이
+필요하다. 레코드에 반복 저장할 항목과 데이터셋 수준에 한 번만 저장할
+항목을 분리한다. 단, 서로 다른 배치에 걸쳐 조건이 달라질 수 있다면
+레코드에 배치 ID를 남겨야 한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>층</th>
+<th>예</th>
+<th>계약의 역할</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>값</td>
+<td>0.42</td>
+<td>수치 표현 및 범위</td>
+</tr>
+<tr class="even">
+<td>레코드</td>
+<td>S01, 2 h, OD600 0.42</td>
+<td>식별자와 좌표, 값, 상태</td>
+</tr>
+<tr class="odd">
+<td>데이터셋</td>
+<td>배양 실험 R01</td>
+<td>공통 조건과 스키마, 출처</td>
+</tr>
+<tr class="even">
+<td>컬렉션</td>
+<td>여러 배양 실험</td>
+<td>배치 간 비교와 버전 관리</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="python-타입과-런타임-검증">2.2 Python 타입과 런타임 검증</h3>
+<p>Python의 dataclass는 필드 구조를 읽기 쉽게 만들고, 타입 힌트는 IDE 및
+정적 분석 도구에 정보를 제공한다. 하지만 타입 힌트 자체는 런타임 검증이
+아니다. frozen=True도 필드 내부의 리스트나 사전을 자동으로 불변으로
+만들지 않는다. 아래처럼 값의 종류와 범위, 단위, 상태를 직접 확인하거나
+검증 라이브러리를 사용해야 한다. 이 예제의 OD600은 편의상 보정 전 음수가
+아닌 유한 측정값으로 제한한다. 실제 blank correction 결과의 음수는 별도
+계약에 따라 허용할 수 있다.</p>
+<p><strong>실행 예제 VI04-E01 — 측정 레코드와 명시적 검증</strong> · <a href="../code/VI04-E01.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Reading</span><span class="p">:</span>
+    <span class="n">sample_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">time_h</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">od600</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_id</span><span class="p">,</span><span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_id</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'empty sample ID'</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">time_h</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">od600</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span><span class="nb">float</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'invalid numeric field'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Reading</span><span class="p">(</span><span class="s1">'S01'</span><span class="p">,</span><span class="mf">2.0</span><span class="p">,</span><span class="mf">0.42</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">Reading</span><span class="p">(</span><span class="s1">'S01'</span><span class="p">,</span><span class="mf">2.0</span><span class="p">,</span><span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">))</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'rejected:'</span><span class="p">,</span><span class="n">e</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>Reading(sample_id='S01', time_h=2.0, od600=0.42)
+rejected: invalid numeric field</code></pre>
+<figure>
+<img alt="그림 VI04-F02. 스키마 검증의 층" src="../figures/VI04-F02.svg"/>
+<figcaption aria-hidden="true">그림 VI04-F02. 스키마 검증의
+층</figcaption>
+<p class="figure-zoom"><a href="../figures/VI04-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="구조-검증과-과학적-검증">2.3 구조 검증과 과학적 검증</h3>
+<p>JSON Schema는 필수 필드, 타입, 배열 길이, enum 등을 선언할 수 있다.
+그러나 스키마에 적합하다는 것이 장비가 정확하거나 실험이 타당했다는
+의미는 아니다. 예를 들어 양수인 농도는 구조적으로 유효해도 표준곡선의
+검증 범위를 넘을 수 있다. 필드 간 제약, 단위 변환, 참조 ID 존재 여부 및
+장비 교정 상태는 별도 검증이 필요하다. 파일을 받았을 때 검증 실패를
+자동으로 0으로 바꾸는 것보다 원본과 거부 이유를 기록하는 편이 좋다.</p>
+<p>다음은 스키마 선언의 일부이다. 실제 JSON Schema validator에 전달할 수
+있지만 이 블록 자체는 독립 실행 프로그램이 아니다.</p>
+<p><strong>CODE SNIPPET — 개념 설명용 부분 코드 (독립 실행
+불가)</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="json"><code>{
+  "type": "object",
+  "required": ["sample_id", "time_h", "status"],
+  "properties": {
+    "sample_id": {"type": "string", "minLength": 1},
+    "time_h": {"type": "number", "minimum": 0},
+    "status": {"enum": ["valid", "not_measured", "below_lod", "qc_failed"]}
+  }
+}</code></pre>
+<p>스키마 버전은 파일 포맷의 버전과 별개이다. 예컨대 CSV라는 형식은
+그대로 유지하면서 시간 단위를 분에서 시간으로 변경하면 과학적 계약은
+달라진다. 변환기와 버전별 검증기를 분리하고 기존 데이터에 새로운 의미를
+소급해서 부여하지 않는다.</p>
+<h2 id="dtype-and-shape-저장-형식과-축의-의미">3. dtype and shape — 저장
+형식과 축의 의미</h2>
+<h3 id="dtype은-수치-표현의-계약이다">3.1 dtype은 수치 표현의
+계약이다</h3>
+<p>NumPy dtype은 원소의 종류, 바이트 크기, 바이트 순서를 지정한다.
+uint16 영상의 값 범위는 0–65535이다. float32로 변환하면 이 범위의 정수는
+정확히 표현할 수 있지만 배경 보정 결과는 일반적으로 근사값이 된다. 정수
+배열에서 직접 뺄셈을 하면 음수가 표현되지 않아 wraparound가 일어날 수
+있다. 연산에 앞서 목표 dtype과 범위를 결정한다.</p>
+<p><strong>실행 예제 VI04-E02 — 영상의 unsigned 정수와 계산
+dtype</strong> · <a href="../code/VI04-E02.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">raw</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">100</span><span class="p">,</span><span class="mi">400</span><span class="p">],</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint16</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'raw subtraction:'</span><span class="p">,</span><span class="n">raw</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">uint16</span><span class="p">(</span><span class="mi">200</span><span class="p">))</span>
+<span class="n">corrected</span><span class="o">=</span><span class="n">raw</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">-</span><span class="mi">200</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'corrected:'</span><span class="p">,</span><span class="n">corrected</span><span class="p">,</span><span class="n">corrected</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">corrected</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span><span class="o">==</span><span class="p">[</span><span class="o">-</span><span class="mf">100.0</span><span class="p">,</span><span class="mf">200.0</span><span class="p">]</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>raw subtraction: [65436   200]
+corrected: [-100.  200.] float32</code></pre>
+<h3 id="shape만으로는-축을-알-수-없다">3.2 shape만으로는 축을 알 수
+없다</h3>
+<p>shape=(2,3,4)는 축의 길이만 표현한다. 채널, 시간, 깊이, 높이, 폭의
+의미는 별도 정보이다. 현미경 영상에서 (C,Y,X)와 (Z,Y,X)는 같은 shape를
+가질 수 있지만 완전히 다른 데이터이다. 채널 순서도 RGB와 BGR처럼 바뀔 수
+있다. 좌표와 축 이름을 함께 저장하고 배열의 transpose를 수행할 때 이름
+및 좌표도 같은 순서로 바꾼다.</p>
+<figure>
+<img alt="그림 VI04-F03. 동일 shape, 서로 다른 축 의미" src="../figures/VI04-F03.svg"/>
+<figcaption aria-hidden="true">그림 VI04-F03. 동일 shape, 서로 다른 축
+의미</figcaption>
+<p class="figure-zoom"><a href="../figures/VI04-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI04-E03 — 축 이름을 동반한 transpose</strong> · <a href="../code/VI04-E03.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">image</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">24</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint16</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">axes</span><span class="o">=</span><span class="p">(</span><span class="s1">'channel'</span><span class="p">,</span><span class="s1">'y'</span><span class="p">,</span><span class="s1">'x'</span><span class="p">)</span>
+<span class="n">perm</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">out</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="n">perm</span><span class="p">)</span>
+<span class="n">new_axes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">perm</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span><span class="n">axes</span><span class="p">,</span><span class="s1">'-&gt;'</span><span class="p">,</span><span class="n">out</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span><span class="n">new_axes</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">out</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="o">==</span><span class="n">image</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>(2, 3, 4) ('channel', 'y', 'x') -&gt; (3, 4, 2) ('y', 'x', 'channel')</code></pre>
+<h3 id="동질-배열-구조화-배열-테이블">3.3 동질 배열, 구조화 배열,
+테이블</h3>
+<p>동질 배열은 동일 dtype의 값을 효율적으로 계산하는 데 적합하다. 구조화
+배열은 레코드 안에 필드별 dtype과 offset을 지정할 수 있다. 예를 들어
+센서 ID는 정수이고 측정값은 float인 경우이다. 문자열 길이가 고정된
+dtype은 긴 문자열을 잘라낼 수 있으며 object dtype은 Python 객체를
+참조하므로 일반적인 고정 크기 수치 배열과 다르다. 임의 객체가 들어 있는
+파일을 pickle로 읽는 것은 신뢰할 수 없는 입력에 대해 위험하다.</p>
+<p>행별 구조(AoS)는 개별 레코드 처리에, 열별 구조(SoA)는 동일 측정량의
+일괄 계산에 유리할 수 있다. 메모리 배치와 계산 패턴의 관계는 VI.05에서
+다룬다. 표 형식에서 nullable 정수와 범주, 시간대 정보가 유지되는지는
+라이브러리 및 교환 포맷에 따라 다르다.</p>
+<p><strong>실행 예제 VI04-E04 — 구조화 dtype과 필드별 접근</strong> · <a href="../code/VI04-E04.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">dt</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">([(</span><span class="s1">'sample'</span><span class="p">,</span><span class="s1">'&lt;u4'</span><span class="p">),(</span><span class="s1">'od600'</span><span class="p">,</span><span class="s1">'&lt;f4'</span><span class="p">)])</span>
+<span class="n">a</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([(</span><span class="mi">1</span><span class="p">,</span><span class="mf">.42</span><span class="p">),(</span><span class="mi">2</span><span class="p">,</span><span class="mf">.65</span><span class="p">)],</span><span class="n">dtype</span><span class="o">=</span><span class="n">dt</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span><span class="n">a</span><span class="o">.</span><span class="n">itemsize</span><span class="p">,</span><span class="n">a</span><span class="p">[</span><span class="s1">'od600'</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'offsets:'</span><span class="p">,{</span><span class="n">k</span><span class="p">:</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span><span class="n">v</span> <span class="ow">in</span> <span class="n">dt</span><span class="o">.</span><span class="n">fields</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+<span class="k">assert</span> <span class="n">a</span><span class="p">[</span><span class="s1">'sample'</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span><span class="o">==</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[('sample', '&lt;u4'), ('od600', '&lt;f4')] 8 [0.42 0.65]
+offsets: {'sample': 0, 'od600': 4}</code></pre>
+<h2 id="units-and-missingness-단위와-결측-상태">4. Units and Missingness
+— 단위와 결측 상태</h2>
+<h3 id="단위-변환은-값의-의미를-바꾸지-않는-연산이다">4.1 단위 변환은
+값의 의미를 바꾸지 않는 연산이다</h3>
+<p>1 mg/mL와 1 g/L는 같은 질량 농도이다. 반면 mol/L로 바꾸려면 물질의 몰
+질량을 알아야 한다. 단위 문자열만 바꾸어서는 안 된다. 온도는 더
+까다롭다. 섭씨 절대 온도를 켈빈으로 바꾸려면 273.15를 더하지만 섭씨 온도
+차이는 켈빈 온도 차이와 수치상 같다. 단위 차원과 스케일, offset을
+구별해야 한다. OD600은 무차원 흡광도 지표이지만 파장 600 nm, 광경로,
+blank 처리 등 측정 조건은 여전히 중요하다.</p>
+<figure>
+<img alt="그림 VI04-F04. 단위 변환의 조건" src="../figures/VI04-F04.svg"/>
+<figcaption aria-hidden="true">그림 VI04-F04. 단위 변환의
+조건</figcaption>
+<p class="figure-zoom"><a href="../figures/VI04-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI04-E05 — 질량 농도에서 몰 농도로 변환</strong> ·
+<a href="../code/VI04-E05.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">mg_ml_to_mol_l</span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="n">molar_mass_g_mol</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="ow">and</span> <span class="n">x</span><span class="o">&gt;</span><span class="mi">0</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="n">molar_mass_g_mol</span><span class="p">,))</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="n">value</span><span class="o">&lt;</span><span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'invalid concentration or molar mass'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">value</span><span class="o">/</span><span class="n">molar_mass_g_mol</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'glucose mol/L:'</span><span class="p">,</span><span class="n">mg_ml_to_mol_l</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span><span class="mf">180.156</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'37 degC in K:'</span><span class="p">,</span><span class="mi">37</span><span class="o">+</span><span class="mf">273.15</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>glucose mol/L: 0.005550744909966918
+37 degC in K: 310.15</code></pre>
+<h3 id="none-nan-결측-마스크-검출-한계">4.2 0, None, NaN, 결측 마스크,
+검출 한계</h3>
+<p>0은 측정 결과일 수 있지만 None은 Python 객체의 부재를 나타낸다. NaN은
+IEEE 754의 특수 부동소수점 값이며 산술 결과가 정의되지 않은 경우에도
+생긴다. NaN 하나로 측정 누락, 검출 한계 미만, 포화, QC 실패를 모두
+표시하면 연구자가 나중에 이유를 알 수 없다. 값 배열과 상태 배열을 함께
+저장하는 것이 유용하다. LOD(검출 한계) 미만이라는 기록은 실제 값이
+0이라는 뜻이 아니다. LOQ(정량 한계)는 신뢰할 만한 정량에 관한 별도의
+기준이다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>상태</th>
+<th>저장 값 예</th>
+<th>해석</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>valid</td>
+<td>0.0</td>
+<td>유효한 0 측정</td>
+</tr>
+<tr class="even">
+<td>not_measured</td>
+<td>null</td>
+<td>관측하지 않음</td>
+</tr>
+<tr class="odd">
+<td>below_lod</td>
+<td>null + LOD</td>
+<td>검출 기준 미만, 검열된 관측</td>
+</tr>
+<tr class="even">
+<td>saturated</td>
+<td>null + 상한</td>
+<td>측정 범위 초과</td>
+</tr>
+<tr class="odd">
+<td>qc_failed</td>
+<td>원값 보존 가능</td>
+<td>분석 제외 사유 기록</td>
+</tr>
+</tbody>
+</table></div>
+<p>결측값을 평균으로 대체하거나 LOD/2로 대체하는 것은 보편적으로 옳은
+처리법이 아니다. 연구 목적과 결측 발생 과정, 검열 모형에 따라 결정한다.
+관측 여부가 값에 의존하면 단순 제외도 편향을 초래할 수 있다.</p>
+<figure>
+<img alt="그림 VI04-F05. 값과 상태를 분리하여 보존" src="../figures/VI04-F05.svg"/>
+<figcaption aria-hidden="true">그림 VI04-F05. 값과 상태를 분리하여
+보존</figcaption>
+<p class="figure-zoom"><a href="../figures/VI04-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI04-E06 — 상태 마스크에 따라 분석 대상
+선택</strong> · <a href="../code/VI04-E06.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">values</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">.42</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span><span class="mf">.9</span><span class="p">])</span>
+<span class="n">status</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s1">'valid'</span><span class="p">,</span><span class="s1">'valid'</span><span class="p">,</span><span class="s1">'below_lod'</span><span class="p">,</span><span class="s1">'qc_failed'</span><span class="p">])</span>
+<span class="n">mask</span><span class="o">=</span><span class="p">(</span><span class="n">status</span><span class="o">==</span><span class="s1">'valid'</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'selected:'</span><span class="p">,</span><span class="n">values</span><span class="p">[</span><span class="n">mask</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'mean:'</span><span class="p">,</span><span class="n">values</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'valid count:'</span><span class="p">,</span><span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="k">assert</span> <span class="n">mask</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span><span class="o">==</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span><span class="kc">True</span><span class="p">,</span><span class="kc">False</span><span class="p">,</span><span class="kc">False</span><span class="p">]</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>selected: [0.42 0.  ]
+mean: 0.21
+valid count: 2</code></pre>
+<h3 id="결측과-교환-형식의-차이">4.3 결측과 교환 형식의 차이</h3>
+<p>JSON의 null은 Python None으로 복원된다. 표준 JSON에는 NaN과
+Infinity가 없는데 Python json.dumps는 기본값으로 이들을 허용한다. 다른
+시스템과 교환할 때 allow_nan=False로 검사하고, 파싱 때에도 비표준 상수를
+거부하는 것이 좋다. CSV에서는 빈 필드가 빈 문자열인지 결측인지 포맷
+자체가 알려 주지 않는다. 별도 상태 열과 파싱 규칙을 정의한다.</p>
+<p><strong>실행 예제 VI04-E07 — 엄격한 JSON과 결측 상태</strong> · <a href="../code/VI04-E07.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="n">r</span><span class="o">=</span><span class="p">{</span><span class="s1">'value'</span><span class="p">:</span><span class="kc">None</span><span class="p">,</span><span class="s1">'status'</span><span class="p">:</span><span class="s1">'below_lod'</span><span class="p">,</span><span class="s1">'lod'</span><span class="p">:</span><span class="mf">0.01</span><span class="p">}</span>
+<span class="n">s</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s1">'value'</span><span class="p">:</span><span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">)},</span><span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'non-standard NaN rejected'</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{"value": null, "status": "below_lod", "lod": 0.01} {'value': None, 'status': 'below_lod', 'lod': 0.01}
+non-standard NaN rejected</code></pre>
+<h2 id="metadata-데이터가-생성된-맥락">5. Metadata — 데이터가 생성된
+맥락</h2>
+<h3 id="기술-메타데이터와-과학-메타데이터">5.1 기술 메타데이터와 과학
+메타데이터</h3>
+<p>기술 메타데이터는 dtype, shape, encoding, byte order, 압축 형식, 파일
+길이 등을 나타낸다. 과학 메타데이터는 실험 조건, 장비 ID, 파장, 시간
+기준, 시료 ID 및 처리 상태를 나타낸다. 출처(provenance)는 어디서 어떻게
+생성되었는지, 어떤 코드와 입력에서 파생되었는지를 기록한다. 모두
+중요하지만 하나의 거대한 자유 형식 사전에 넣어 두면 검증하기 어렵다.
+의미가 정해진 필드와 확장용 필드를 분리한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>분류</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>기술</td>
+<td>dtype, axes, shape, endian</td>
+</tr>
+<tr class="even">
+<td>과학</td>
+<td>assay, wavelength_nm, unit, sample ID</td>
+</tr>
+<tr class="odd">
+<td>품질</td>
+<td>LOD, LOQ, QC 상태, 교정 기록</td>
+</tr>
+<tr class="even">
+<td>출처</td>
+<td>source ID, SHA-256, transform version, run ID</td>
+</tr>
+<tr class="odd">
+<td>관리</td>
+<td>schema version, access policy, license</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="좌표-식별자-시간">5.2 좌표, 식별자, 시간</h3>
+<p>시료 ID는 행 번호와 다르다. 데이터를 정렬하거나 필터링해도 시료 ID는
+유지되어야 한다. 동일 시료의 여러 측정은 시간과 replicate ID 등으로
+구분한다. 절대 시각에는 시간대를 명시하고, 실험 시작 후 경과 시간은
+단위와 기준 사건을 명시한다. 단순히 time=2라고 기록하면 날짜인지,
+초인지, 배양 시작 후 두 시간인지 판단할 수 없다. 공간 좌표에는 기준
+좌표계, 원점, 픽셀 간격, 축 방향이 필요하다. 영상에서 픽셀 중심 간격과
+물리적 원점은 서로 다른 정보이다.</p>
+<figure>
+<img alt="그림 VI04-F06. 데이터셋과 메타데이터의 관계" src="../figures/VI04-F06.svg"/>
+<figcaption aria-hidden="true">그림 VI04-F06. 데이터셋과 메타데이터의
+관계</figcaption>
+<p class="figure-zoom"><a href="../figures/VI04-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI04-E08 — 시간과 데이터 출처 기록</strong> · <a href="../code/VI04-E08.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span><span class="n">timezone</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="nn">json</span>
+<span class="n">raw</span><span class="o">=</span><span class="sa">b</span><span class="s1">'sample_id,od600</span><span class="se">\n</span><span class="s1">S01,0.42</span><span class="se">\n</span><span class="s1">'</span>
+<span class="n">meta</span><span class="o">=</span><span class="p">{</span><span class="s1">'schema_version'</span><span class="p">:</span><span class="s1">'1.0'</span><span class="p">,</span><span class="s1">'source_sha256'</span><span class="p">:</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span>
+      <span class="s1">'acquired_at'</span><span class="p">:</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">9</span><span class="p">,</span><span class="n">tzinfo</span><span class="o">=</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+      <span class="s1">'assay'</span><span class="p">:</span><span class="s1">'OD600'</span><span class="p">,</span><span class="s1">'wavelength_nm'</span><span class="p">:</span><span class="mi">600</span><span class="p">,</span><span class="s1">'unit'</span><span class="p">:</span><span class="s1">'1'</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">meta</span><span class="p">,</span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{
+  "schema_version": "1.0",
+  "source_sha256": "58de4713db3389ea35937a5235d1581f46b54a581a45885aea104403cb118634",
+  "acquired_at": "2026-01-01T09:00:00+00:00",
+  "assay": "OD600",
+  "wavelength_nm": 600,
+  "unit": "1"
+}</code></pre>
+<h3 id="무결성과-재현성은-서로-다르다">5.3 무결성과 재현성은 서로
+다르다</h3>
+<p>SHA-256은 동일한 바이트인지 확인하는 데 유용하지만, 기록한 해시
+자체가 신뢰할 수 있어야 하며 해시가 실험의 진실성을 증명하지는 않는다.
+원시 데이터와 파생 데이터의 해시는 따로 기록한다. 같은 값을 저장해도
+JSON 필드 순서, 압축, 줄바꿈이 다르면 파일 해시가 달라질 수 있다. 의미적
+동일성을 확인하려면 정규화 규칙을 별도로 정의해야 한다. 연구 시스템의
+실행 기록과 데이터 버전 설계는 AI Engineering for Scientists에서 더 깊게
+다룬다.</p>
+<h2 id="interchange-데이터를-다른-시스템에-전달하기">6. Interchange —
+데이터를 다른 시스템에 전달하기</h2>
+<h3 id="파일-형식과-데이터-모델의-차이">6.1 파일 형식과 데이터 모델의
+차이</h3>
+<p>CSV는 단순한 행과 열을 전달하기 좋다. 하지만 dtype과 단위, 결측
+규칙을 스스로 표현하지 못한다. JSON은 중첩 구조와 메타데이터 표현에
+편리하지만 대규모 수치 배열에는 비효율적일 수 있다. NPY는 배열 dtype,
+shape와 저장 순서를 기록하지만 과학적 축 이름이나 단위는 별도로 관리해야
+한다. NPZ는 여러 NPY 배열을 하나의 ZIP 컨테이너에 담는다. 파일 확장자가
+데이터의 과학적 의미를 보장하는 것은 아니다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>형식</th>
+<th>강점</th>
+<th>별도 고려 사항</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CSV</td>
+<td>사람이 읽기 쉬운 표</td>
+<td>타입, 단위, 결측 계약</td>
+</tr>
+<tr class="even">
+<td>JSON</td>
+<td>레코드와 메타데이터</td>
+<td>NaN 금지, 큰 배열 비용</td>
+</tr>
+<tr class="odd">
+<td>NPY / NPZ</td>
+<td>NumPy 배열 왕복</td>
+<td>과학 메타데이터 별도</td>
+</tr>
+<tr class="even">
+<td>HDF5</td>
+<td>계층 데이터, chunk 접근</td>
+<td>그룹 구조와 규약, 동시 접근 정책</td>
+</tr>
+<tr class="odd">
+<td>Zarr</td>
+<td>chunk 기반 배열 저장</td>
+<td>버전 및 저장소, 쓰기 동시성</td>
+</tr>
+<tr class="even">
+<td>Parquet</td>
+<td>열 기반 표 교환</td>
+<td>논리 타입, schema 호환성</td>
+</tr>
+<tr class="odd">
+<td>NetCDF</td>
+<td>차원과 변수의 과학 데이터</td>
+<td>좌표·단위 규약(CF 등)</td>
+</tr>
+<tr class="even">
+<td>OME-TIFF / OME-Zarr</td>
+<td>현미경 영상 및 메타데이터 규약</td>
+<td>지원 버전, 축, 다중 해상도</td>
+</tr>
+</tbody>
+</table></div>
+<p>HDF5와 Zarr는 배열 저장을 지원하는 기술이고 OME나 CF는 특정 과학
+영역에서 의미를 공유하기 위한 규약의 예이다. 이러한 형식에 관한 비교는
+개념적 소개이며 이 장에서 모든 라이브러리를 설치하거나 검증하지
+않는다.</p>
+<figure>
+<img alt="그림 VI04-F07. 교환 포맷 선택 지도" src="../figures/VI04-F07.svg"/>
+<figcaption aria-hidden="true">그림 VI04-F07. 교환 포맷 선택
+지도</figcaption>
+<p class="figure-zoom"><a href="../figures/VI04-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI04-E09 — NPY 왕복과 dtype/shape 검사</strong> ·
+<a href="../code/VI04-E09.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="o">/</span><span class="s1">'image.npy'</span>
+    <span class="n">a</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="n">dtype</span><span class="o">=</span><span class="s1">'&lt;u2'</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="n">a</span><span class="p">,</span><span class="n">allow_pickle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">b</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="n">allow_pickle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">b</span><span class="o">.</span><span class="n">dtype</span><span class="o">==</span><span class="n">a</span><span class="o">.</span><span class="n">dtype</span> <span class="ow">and</span> <span class="n">b</span><span class="o">.</span><span class="n">shape</span><span class="o">==</span><span class="n">a</span><span class="o">.</span><span class="n">shape</span>
+    <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span><span class="n">b</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span><span class="n">b</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>uint16 (3, 4) [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]</code></pre>
+<h3 id="왕복-검증과-안전한-로딩">6.2 왕복 검증과 안전한 로딩</h3>
+<p>파일을 저장하고 다시 읽어 값, dtype, shape, 단위, 축, 상태가 동일한지
+확인한다. 부동소수점의 변환을 의도했다면 동일성 대신 과학적으로 정한
+허용 오차를 검증한다(VI.01). pickle을 사용하는 임의 객체 로딩은 신뢰할
+수 없는 파일에서 금지한다. allow_pickle=False도 모든 공격을 막는 것은
+아니다. 파일 크기, 압축 해제 후 크기, 헤더 및 배열 shape의 한계를
+검증하고 신뢰 경계를 구분한다. 아래 실습은 자체 생성한 작은 파일만
+다룬다.</p>
+<h2 id="종합-실습-배양-실험-데이터-계약과-교환">7. 종합 실습 — 배양 실험
+데이터 계약과 교환</h2>
+<p>배양 실험에서 시료별 시간과 OD600을 수집한다. 유효한 0과 검출 한계
+미만을 구분하고, 시간 좌표의 단위와 데이터셋 수준의 측정 정보를
+기록한다. 예제에서는 JSON 하나로 작은 데이터셋을 전달한다. 대규모
+배열이라면 배열 파일과 별도 manifest를 함께 배포할 수 있다. 데이터셋의
+크기, 행 ID 중복, 값과 상태의 일관성 및 원시 파일 해시를 검사한 뒤
+분석용 배열을 만든다.</p>
+<figure>
+<img alt="그림 VI04-F08. 종합 실습의 데이터 흐름" src="../figures/VI04-F08.svg"/>
+<figcaption aria-hidden="true">그림 VI04-F08. 종합 실습의 데이터
+흐름</figcaption>
+<p class="figure-zoom"><a href="../figures/VI04-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 예제 VI04-E10 — 검증 가능한 작은 데이터셋의
+왕복</strong> · <a href="../code/VI04-E10.py">Python 파일</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="n">ds</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">ds</span><span class="p">[</span><span class="s1">'schema_version'</span><span class="p">]</span><span class="o">!=</span><span class="s1">'1.0'</span> <span class="ow">or</span> <span class="n">ds</span><span class="p">[</span><span class="s1">'time_unit'</span><span class="p">]</span><span class="o">!=</span><span class="s1">'h'</span> <span class="ow">or</span> <span class="n">ds</span><span class="p">[</span><span class="s1">'unit'</span><span class="p">]</span><span class="o">!=</span><span class="s1">'1'</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'unsupported schema or unit'</span><span class="p">)</span>
+    <span class="n">seen</span><span class="o">=</span><span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">[</span><span class="s1">'records'</span><span class="p">]:</span>
+        <span class="n">t</span><span class="p">,</span><span class="n">v</span><span class="p">,</span><span class="n">s</span><span class="o">=</span><span class="n">r</span><span class="p">[</span><span class="s1">'time'</span><span class="p">],</span><span class="n">r</span><span class="p">[</span><span class="s1">'value'</span><span class="p">],</span><span class="n">r</span><span class="p">[</span><span class="s1">'status'</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s1">'sample_id'</span><span class="p">],</span><span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="s1">'sample_id'</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'sample ID'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span><span class="nb">float</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="ow">or</span> <span class="n">t</span><span class="o">&lt;</span><span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'time'</span><span class="p">)</span>
+        <span class="n">key</span><span class="o">=</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s1">'sample_id'</span><span class="p">],</span><span class="n">t</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'duplicate coordinate'</span><span class="p">)</span>
+        <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">s</span><span class="o">==</span><span class="s1">'valid'</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span><span class="nb">float</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">or</span> <span class="n">v</span><span class="o">&lt;</span><span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'invalid measurement'</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">s</span><span class="o">==</span><span class="s1">'below_lod'</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s1">'lod'</span><span class="p">])</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span><span class="nb">float</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s1">'lod'</span><span class="p">])</span> <span class="ow">or</span> <span class="n">r</span><span class="p">[</span><span class="s1">'lod'</span><span class="p">]</span><span class="o">&lt;=</span><span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'LOD contract'</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">s</span><span class="o">==</span><span class="s1">'not_measured'</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'missing contract'</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span> <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'unknown status'</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">reject_constant</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+
+<span class="n">ds</span><span class="o">=</span><span class="p">{</span><span class="s1">'schema_version'</span><span class="p">:</span><span class="s1">'1.0'</span><span class="p">,</span><span class="s1">'assay'</span><span class="p">:</span><span class="s1">'OD600'</span><span class="p">,</span><span class="s1">'unit'</span><span class="p">:</span><span class="s1">'1'</span><span class="p">,</span><span class="s1">'time_unit'</span><span class="p">:</span><span class="s1">'h'</span><span class="p">,</span>
+    <span class="s1">'records'</span><span class="p">:[{</span><span class="s1">'sample_id'</span><span class="p">:</span><span class="s1">'S01'</span><span class="p">,</span><span class="s1">'time'</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="s1">'value'</span><span class="p">:</span><span class="mf">0.</span><span class="p">,</span><span class="s1">'status'</span><span class="p">:</span><span class="s1">'valid'</span><span class="p">},</span>
+               <span class="p">{</span><span class="s1">'sample_id'</span><span class="p">:</span><span class="s1">'S01'</span><span class="p">,</span><span class="s1">'time'</span><span class="p">:</span><span class="mi">2</span><span class="p">,</span><span class="s1">'value'</span><span class="p">:</span><span class="mf">.42</span><span class="p">,</span><span class="s1">'status'</span><span class="p">:</span><span class="s1">'valid'</span><span class="p">},</span>
+               <span class="p">{</span><span class="s1">'sample_id'</span><span class="p">:</span><span class="s1">'S02'</span><span class="p">,</span><span class="s1">'time'</span><span class="p">:</span><span class="mi">2</span><span class="p">,</span><span class="s1">'value'</span><span class="p">:</span><span class="kc">None</span><span class="p">,</span><span class="s1">'status'</span><span class="p">:</span><span class="s1">'below_lod'</span><span class="p">,</span><span class="s1">'lod'</span><span class="p">:</span><span class="mf">.01</span><span class="p">}]}</span>
+<span class="n">validate</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">d</span><span class="p">:</span>
+    <span class="n">p</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="o">/</span><span class="s1">'dataset.json'</span>
+    <span class="n">raw</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span><span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span>
+    <span class="n">expected</span><span class="o">=</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="n">restored</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">restored</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span><span class="o">==</span><span class="n">expected</span>
+    <span class="n">result</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">restored</span><span class="p">,</span><span class="n">parse_constant</span><span class="o">=</span><span class="n">reject_constant</span><span class="p">)</span>
+    <span class="n">validate</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">result</span><span class="o">==</span><span class="n">ds</span>
+    <span class="n">valid</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">r</span><span class="p">[</span><span class="s1">'value'</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="s1">'records'</span><span class="p">]</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s1">'status'</span><span class="p">]</span><span class="o">==</span><span class="s1">'valid'</span><span class="p">],</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'valid observations:'</span><span class="p">,</span><span class="n">valid</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'excluded:'</span><span class="p">,</span><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'records'</span><span class="p">])</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">valid</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'sha256:'</span><span class="p">,</span><span class="n">expected</span><span class="p">)</span>
+    <span class="n">result</span><span class="p">[</span><span class="s1">'records'</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'records'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
+    <span class="k">try</span><span class="p">:</span> <span class="n">validate</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'rejected:'</span><span class="p">,</span><span class="n">e</span><span class="p">)</span></code></pre>
+<p>실행 결과 (검증 환경의 출력):</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>valid observations: [0.0, 0.42]
+excluded: 1
+sha256: b0a6770286dbf60326bdbee3c7308d4bdee98b5d6b39e91dcdd1867575d42c70
+rejected: duplicate coordinate</code></pre>
+<p>이 예제의 유효 관측은 서로 다른 시간의 데이터이므로 단순 평균을
+독립적인 생물학적 반복의 평균처럼 해석하지 않는다. 시료, 시간, 배치,
+반복의 계층 구조에 맞는 분석은 VI.02의 실험 단위 설명을 참고한다. 또한
+예제는 메모리 내부의 기대 해시와 비교할 뿐 서명된 manifest나 실제 운영
+시스템의 인증을 구현하지 않는다.</p>
+<h2 id="빠른-reference">8. 빠른 Reference</h2>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>도구</th>
+<th>역할</th>
+<th>주의점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dataclasses.dataclass</code></td>
+<td>레코드 구조</td>
+<td>자동 검증 아님</td>
+</tr>
+<tr class="even">
+<td><code>__post_init__</code></td>
+<td>생성 시 도메인 검증</td>
+<td>변경 경로도 고려</td>
+</tr>
+<tr class="odd">
+<td><code>math.isfinite</code></td>
+<td>유한 수치 검사</td>
+<td>단위 및 의미 검증 별도</td>
+</tr>
+<tr class="even">
+<td><code>np.dtype</code></td>
+<td>표현 형식</td>
+<td>endian 및 범위</td>
+</tr>
+<tr class="odd">
+<td><code>ndarray.shape</code>, <code>ndarray.ndim</code></td>
+<td>차원 구조</td>
+<td>축 의미 없음</td>
+</tr>
+<tr class="even">
+<td><code>ndarray.astype</code></td>
+<td>dtype 변환</td>
+<td>정밀도 및 overflow</td>
+</tr>
+<tr class="odd">
+<td><code>np.isfinite</code>, <code>np.isnan</code></td>
+<td>수치 상태 검사</td>
+<td>결측 사유 별도</td>
+</tr>
+<tr class="even">
+<td><code>np.save</code>, <code>np.load</code></td>
+<td>배열 파일 왕복</td>
+<td>allow_pickle=False</td>
+</tr>
+<tr class="odd">
+<td><code>json.dumps</code>, <code>json.loads</code></td>
+<td>구조화 데이터</td>
+<td>allow_nan=False, parse_constant</td>
+</tr>
+<tr class="even">
+<td><code>csv.DictReader</code></td>
+<td>CSV 레코드 읽기</td>
+<td>기본적으로 문자열</td>
+</tr>
+<tr class="odd">
+<td><code>hashlib.sha256</code></td>
+<td>바이트 무결성</td>
+<td>출처 인증과 별개</td>
+</tr>
+<tr class="even">
+<td><code>datetime.isoformat</code></td>
+<td>시간 문자열</td>
+<td>시간대 및 기준</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="문제-해결-학습-과제-및-faq">9. 문제 해결, 학습 과제 및 FAQ</h2>
+<h3 id="문제-해결">9.1 문제 해결</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>증상</th>
+<th>확인할 항목</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>같은 shape인데 결과가 다름</td>
+<td>축 이름, 좌표, channel 순서</td>
+</tr>
+<tr class="even">
+<td>음수가 큰 양수로 나옴</td>
+<td>unsigned dtype 연산</td>
+</tr>
+<tr class="odd">
+<td>데이터셋 병합 후 값이 1000배 차이</td>
+<td>단위 및 변환 이력</td>
+</tr>
+<tr class="even">
+<td>결측값이 0으로 변환됨</td>
+<td>파서 기본값 및 상태 열</td>
+</tr>
+<tr class="odd">
+<td>다른 환경에서 JSON 파싱 실패</td>
+<td>NaN, Infinity, encoding</td>
+</tr>
+<tr class="even">
+<td>파일은 동일하지만 분석이 다름</td>
+<td>스키마 버전, 코드, 조건</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="학습-과제">9.2 학습 과제</h3>
+<ol type="1">
+<li>종합 실습에서 시간 단위를 min으로 바꾸어 검증 실패를 확인하고
+명시적인 변환기를 작성하라.</li>
+<li>(C,Y,X) 배열을 (Y,X,C)로 바꿀 때 좌표와 축 이름을 함께 변환하는
+함수를 작성하라.</li>
+<li>유효한 0, LOD 미만, 측정 누락 및 QC 실패를 별도 상태로 표현하고 CSV
+왕복 시 손실되지 않는지 확인하라.</li>
+<li>원본 파일의 바이트 하나를 바꾸어 해시 검사가 실패하도록 하라. 해시
+검증이 과학적 타당성을 보장하지 않는 이유를 설명하라.</li>
+<li>화학 LC-MS 피크 테이블 또는 물리 센서 시계열에 필요한 dtype, 좌표,
+단위 및 provenance 필드를 설계하라.</li>
+</ol>
+<h3 id="faq">9.3 FAQ</h3>
+<p><strong>Q1. NumPy 배열에 단위가 자동으로 붙는가?</strong> 일반
+ndarray에는 과학 단위가 자동으로 붙지 않는다. 별도 메타데이터나 단위
+라이브러리를 사용할 수 있다.</p>
+<p><strong>Q2. NaN을 사용하면 충분한가?</strong> 수치 계산에 편리하지만
+결측의 원인이나 LOD 정보를 표현하지 못한다.</p>
+<p><strong>Q3. JSON Schema를 사용하면 실험의 품질도 검증되는가?</strong>
+구조와 선언된 제약을 검증할 뿐 교정, 표본 선택, 실험 설계의 타당성은
+별도이다.</p>
+<p><strong>Q4. 모든 데이터를 Parquet에 저장해야 하는가?</strong> 표,
+다차원 배열, 영상은 서로 다른 접근 패턴과 표현 요구를 가진다. 도메인과
+사용 목적에 맞추어 선택한다.</p>
+<p><strong>Q5. 파일 형식을 바꾸면 데이터셋 버전을 올려야
+하는가?</strong> 바이트 수준의 릴리스는 달라질 수 있다. 과학적 의미의
+변경과 저장 형식 변경을 분리하여 버전 정책을 정의한다.</p>
+<h2 id="knowledge-guide">10. Knowledge Guide</h2>
+<p>공식 문서와 규약을 후속 학습 경로로 제시한다. 링크 전수 접속 및 외부
+형식별 실제 호환성 검증은 후속 QA 대상이다.</p>
+<ul>
+<li><a href="https://docs.python.org/3.13/library/dataclasses.html">Python
+dataclasses</a></li>
+<li><a href="https://docs.python.org/3.13/library/json.html">Python
+json</a></li>
+<li><a href="https://docs.python.org/3.13/library/csv.html">Python
+csv</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/arrays.dtypes.html">NumPy
+dtype</a></li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html">NumPy
+binary format</a></li>
+<li><a href="https://json-schema.org/">JSON Schema</a></li>
+<li><a href="https://pint.readthedocs.io/">Pint — 단위 계산</a></li>
+<li><a href="https://docs.xarray.dev/">xarray — 이름 있는 차원과
+좌표</a></li>
+<li><a href="https://www.hdfgroup.org/solutions/hdf5/">HDF5</a></li>
+<li><a href="https://zarr.dev/">Zarr</a></li>
+<li><a href="https://parquet.apache.org/">Apache Parquet</a></li>
+<li><a href="https://cfconventions.org/">CF Conventions</a></li>
+<li><a href="https://ome-model.readthedocs.io/">OME Data Model</a></li>
+</ul>
+<p>다음 VI.05에서는 의미와 표현 계약이 정해진 데이터를 효율적으로
+계산하는 vectorization, memory locality, GPU transfer, JIT와
+benchmarking으로 넘어간다. NumPy Programming Guide에서는 다차원 배열과
+수치 연산을 더 깊게 다룬다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="arrays-memory-buffer-protocol.html">← Previous: VI.03 Arrays, Memory &amp; Buffer Protocol</a><a href="vectorization-accelerated-computing.html">Next →: VI.05 Vectorization &amp; Accelerated Computing</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

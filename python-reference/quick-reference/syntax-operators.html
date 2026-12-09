@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Q.03 Syntax &amp; Operators</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Quick Reference &amp; Index › Q.03</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-문법은-어떻게-찾아보는가">1. 들어가며 — 문법은 어떻게
+찾아보는가?</a></li><li class="h2"><a href="#q.03.01-grammar-lookup">2. Q.03.01 Grammar Lookup</a></li><li class="h3"><a href="#어휘-리터럴-표현식">2.1 어휘, 리터럴, 표현식</a></li><li class="h3"><a href="#할당과-언패킹">2.2 할당과 언패킹</a></li><li class="h3"><a href="#제어문-함수-클래스-모듈">2.3 제어문, 함수, 클래스, 모듈</a></li><li class="h2"><a href="#q.03.02-keywords">3. Q.03.02 Keywords</a></li><li class="h2"><a href="#q.03.03-operator-precedence">4. Q.03.03 Operator Precedence</a></li><li class="h3"><a href="#연산자-검색">4.1 연산자 검색</a></li><li class="h3"><a href="#우선순위-강한-결합에서-약한-결합으로">4.2 우선순위 — 강한
+결합에서 약한 결합으로</a></li><li class="h3"><a href="#단락-평가와-연쇄-비교">4.3 단락 평가와 연쇄 비교</a></li><li class="h3"><a href="#과학적-응용-qc-조건과-배열">4.4 과학적 응용 — QC 조건과
+배열</a></li><li class="h2"><a href="#q.03.04-syntax-changes">5. Q.03.04 Syntax Changes</a></li><li class="h2"><a href="#독립-실행-실험-및-학습-과제">6. 독립 실행 실험 및 학습 과제</a></li><li class="h3"><a href="#우선순위와-ast">6.1 우선순위와 AST</a></li><li class="h3"><a href="#단락-평가와-연쇄-비교-1">6.2 단락 평가와 연쇄 비교</a></li><li class="h3"><a href="#할당과-별칭">6.3 할당과 별칭</a></li><li class="h3"><a href="#예약어-및-soft-keyword">6.4 예약어 및 soft keyword</a></li><li class="h3"><a href="#측정값-qc와-패턴-매칭">6.5 측정값 QC와 패턴 매칭</a></li><li class="h3"><a href="#버전별-문법-검사">6.6 버전별 문법 검사</a></li><li class="h3"><a href="#스스로-확인하기">6.7 스스로 확인하기</a></li><li class="h2"><a href="#knowledge-guide-정본으로-이동하기">7. Knowledge Guide — 정본으로
+이동하기</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">Q.03 · Quick Reference &amp; Index · Python 3.13</div><h1 id="q.03-syntax-operators">Q.03 Syntax &amp; Operators</h1>
+<p><em>OpenWith Python Reference · Quick Reference &amp; Index · Python
+3.13 · v2.0</em></p>
+<h2 id="들어가며-문법은-어떻게-찾아보는가">1. 들어가며 — 문법은 어떻게
+찾아보는가?</h2>
+<p>실험 데이터의 평균을 계산하던 중 <code>if</code>의 한 줄 표현식과
+일반 조건문을 혼동하거나, 두 배열의 비교 결과를 <code>and</code>로
+결합해 오류를 경험할 수 있다. 문법을 정확히 아는 일은 프로그램을
+실행하는 일과 그 결과를 올바르게 해석하는 일의 출발점이다. 이 장은
+문법의 전체 재강의가 아니라 필요한 형태, 조건, 정본 장을 빠르게 찾는
+색인이다.</p>
+<p>표현식은 평가되어 값을 얻는 문법 단위이며 문장은 실행 동작을 기술하는
+문법 단위이다. 표현식도 부수 효과를 가질 수 있다. 표현식 문장처럼
+표현식이 문장에 포함되는 경우도 있다. 아래 그림은 교육용 분류이지 정식
+PEG 파서의 구조가 아니다.</p>
+<figure>
+<img alt="그림 Q.03-1. 문법의 지식 지도" src="../figures/Q03-F01.svg"/>
+<figcaption aria-hidden="true">그림 Q.03-1. 문법의 지식
+지도</figcaption>
+<p class="figure-zoom"><a href="../figures/Q03-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="q.03.01-grammar-lookup">2. Q.03.01 Grammar Lookup</h2>
+<h3 id="어휘-리터럴-표현식">2.1 어휘, 리터럴, 표현식</h3>
+<p>소스는 기본적으로 UTF-8로 읽힌다. 물리적 줄과 논리적 줄은 다를 수
+있으며 괄호 안에서는 줄을 나누기 쉽다. 들여쓰기는 블록을 구분한다. 아래
+예시는 문법 조각이며 독립 실행 프로그램이 아니다. <code>...</code>는
+표의 문법 자리 표시자일 수 있으며, 실제 Python 표현식으로 사용하면
+Ellipsis 객체라는 별도 의미를 가진다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>분류</th>
+<th>문법/연산</th>
+<th>예시</th>
+<th>계약 및 주의</th>
+<th>정본</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>식별자</td>
+<td><code>sample_id</code></td>
+<td>대소문자를 구분; Unicode 이름 가능, 예약어 제외</td>
+<td>I.01</td>
+</tr>
+<tr class="even">
+<td>어휘/표현식</td>
+<td>주석</td>
+<td><code># QC note</code></td>
+<td>문자열 밖에서 줄 끝까지 주석</td>
+<td>I.01</td>
+</tr>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>들여쓰기</td>
+<td><code>if ok:</code> 다음 들여쓴 줄</td>
+<td>블록의 경계; 탭과 공백 혼용 주의</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>어휘/표현식</td>
+<td>줄 연결</td>
+<td>괄호 안에서 여러 줄</td>
+<td>괄호 내 암시적 연결 권장</td>
+<td>I.01</td>
+</tr>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>정수 리터럴</td>
+<td><code>1_000</code>, <code>0xff</code>, <code>0b101</code>,
+<code>0o17</code></td>
+<td>밑줄은 허용된 위치만; 접두사로 진법 지정</td>
+<td>I.03</td>
+</tr>
+<tr class="even">
+<td>어휘/표현식</td>
+<td>실수 리터럴</td>
+<td><code>1.2e-3</code></td>
+<td>이진 부동소수점 근사</td>
+<td>VI.01</td>
+</tr>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>허수 리터럴</td>
+<td><code>2j</code></td>
+<td>복소수는 <code>1+2j</code>처럼 표현</td>
+<td>I.03</td>
+</tr>
+<tr class="even">
+<td>어휘/표현식</td>
+<td>문자열</td>
+<td><code>'ACGT'</code>, <code>"ACGT"</code></td>
+<td>Unicode 텍스트</td>
+<td>I.04</td>
+</tr>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>raw 문자열</td>
+<td><code>r"\d+"</code></td>
+<td>백슬래시 해석을 대부분 억제; 홀수 개의 끝 백슬래시 불가</td>
+<td>I.04</td>
+</tr>
+<tr class="even">
+<td>어휘/표현식</td>
+<td>bytes 리터럴</td>
+<td><code>b"ACGT"</code></td>
+<td>비 ASCII 문자는 escape 또는 encode 사용</td>
+<td>I.04</td>
+</tr>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>f-string</td>
+<td><code>f"{od:.3f}"</code></td>
+<td>표현식 평가와 형식 지정</td>
+<td>I.04</td>
+</tr>
+<tr class="even">
+<td>어휘/표현식</td>
+<td>튜플</td>
+<td><code>(x,)</code></td>
+<td>쉼표가 단일 원소 튜플을 구분</td>
+<td>I.05</td>
+</tr>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>리스트</td>
+<td><code>[1, 2]</code></td>
+<td>가변 시퀀스</td>
+<td>I.05</td>
+</tr>
+<tr class="even">
+<td>어휘/표현식</td>
+<td>딕셔너리</td>
+<td><code>{"id": 1}</code></td>
+<td>키는 해시 가능해야 함</td>
+<td>I.05</td>
+</tr>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>집합</td>
+<td><code>{1, 2}</code></td>
+<td>빈 집합은 <code>set()</code>; <code>{}</code>는 dict</td>
+<td>I.05</td>
+</tr>
+<tr class="even">
+<td>어휘/표현식</td>
+<td>인덱싱</td>
+<td><code>data[0]</code></td>
+<td>객체의 구독 계약에 따름</td>
+<td>I.05</td>
+</tr>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>슬라이싱</td>
+<td><code>data[1:5:2]</code></td>
+<td>종료 위치는 일반 시퀀스에서 제외</td>
+<td>I.05</td>
+</tr>
+<tr class="even">
+<td>어휘/표현식</td>
+<td>속성</td>
+<td><code>record.value</code></td>
+<td>속성 조회는 descriptor 등의 영향을 받음</td>
+<td>II.02</td>
+</tr>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>호출</td>
+<td><code>f(x, scale=2)</code></td>
+<td>인자 바인딩 규칙 준수</td>
+<td>I.07</td>
+</tr>
+<tr class="even">
+<td>어휘/표현식</td>
+<td>조건 표현식</td>
+<td><code>x if ok else y</code></td>
+<td>선택된 분기만 평가</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>lambda</td>
+<td><code>lambda x: x*x</code></td>
+<td>본문은 단일 표현식</td>
+<td>II.03</td>
+</tr>
+<tr class="even">
+<td>어휘/표현식</td>
+<td>리스트 컴프리헨션</td>
+<td><code>[x*x for x in data if x&gt;0]</code></td>
+<td>즉시 리스트 구성</td>
+<td>I.05</td>
+</tr>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>집합 컴프리헨션</td>
+<td><code>{x for x in data}</code></td>
+<td>해시 가능한 원소</td>
+<td>I.05</td>
+</tr>
+<tr class="even">
+<td>어휘/표현식</td>
+<td>딕셔너리 컴프리헨션</td>
+<td><code>{x: x*x for x in data}</code></td>
+<td>중복 키는 나중 값으로 대체</td>
+<td>I.05</td>
+</tr>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>제너레이터 표현식</td>
+<td><code>(x*x for x in data)</code></td>
+<td>지연 평가; 가장 바깥 iterable은 즉시 평가</td>
+<td>II.04</td>
+</tr>
+<tr class="even">
+<td>어휘/표현식</td>
+<td>할당 표현식</td>
+<td><code>(n := len(data))</code></td>
+<td>이름에 바인딩하고 값을 반환; 위치별 제한</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>어휘/표현식</td>
+<td>표현식 문장</td>
+<td><code>print(x)</code></td>
+<td>평가 결과를 일반 스크립트에서는 버림</td>
+<td>I.06</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="할당과-언패킹">2.2 할당과 언패킹</h3>
+<p>할당은 이름과 객체의 관계를 설정한다. <code>a = b</code>는 일반적으로
+객체 복제가 아니다. 증강 할당은 객체의 구현에 따라 원래 객체를
+수정하거나 새로운 객체를 바인딩할 수 있다. 특히 공유 리스트와 수치
+배열에서 차이가 중요하다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>분류</th>
+<th>문법/연산</th>
+<th>예시</th>
+<th>계약 및 주의</th>
+<th>정본</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>할당</td>
+<td>일반 할당</td>
+<td><code>x = value</code></td>
+<td>오른쪽을 평가한 뒤 대상에 할당</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>할당</td>
+<td>연쇄 할당</td>
+<td><code>a = b = []</code></td>
+<td>두 이름이 동일 리스트를 참조</td>
+<td>I.02</td>
+</tr>
+<tr class="odd">
+<td>할당</td>
+<td>다중 할당</td>
+<td><code>a, b = b, a</code></td>
+<td>오른쪽 평가 후 대상에 할당</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>할당</td>
+<td>확장 언패킹</td>
+<td><code>first, *rest = data</code></td>
+<td>star 대상은 리스트가 됨</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>할당</td>
+<td>증강 할당</td>
+<td><code>x += 1</code></td>
+<td>대상을 한 번 평가; in-place 동작 가능</td>
+<td>I.03</td>
+</tr>
+<tr class="even">
+<td>할당</td>
+<td>타입 주석 할당</td>
+<td><code>n: int = 3</code></td>
+<td>일반 실행에서 타입 강제 아님</td>
+<td>II.07</td>
+</tr>
+<tr class="odd">
+<td>할당</td>
+<td>리스트 펼치기</td>
+<td><code>[*a, *b]</code></td>
+<td>원소를 펼쳐 새 리스트 구성</td>
+<td>I.05</td>
+</tr>
+<tr class="even">
+<td>할당</td>
+<td>매핑 펼치기</td>
+<td><code>{**a, **b}</code></td>
+<td>뒤쪽 중복 키가 이김</td>
+<td>I.05</td>
+</tr>
+<tr class="odd">
+<td>할당</td>
+<td>인자 펼치기</td>
+<td><code>f(*args, **kwargs)</code></td>
+<td>중복 인자나 부적절한 키는 오류</td>
+<td>I.07</td>
+</tr>
+<tr class="even">
+<td>할당</td>
+<td>삭제</td>
+<td><code>del data[0]</code></td>
+<td>대상 삭제; 객체 즉시 소멸 보장 아님</td>
+<td>I.02</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="제어문-함수-클래스-모듈">2.3 제어문, 함수, 클래스, 모듈</h3>
+<p>복합 문장의 헤더는 콜론으로 끝나며 보통 들여쓴 suite가 이어진다. 아래
+표는 형태 검색용이다. <code>break</code>, <code>continue</code>,
+<code>return</code>, <code>yield</code>, <code>await</code>는 허용된
+문맥에서만 쓸 수 있다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>분류</th>
+<th>문법/연산</th>
+<th>예시</th>
+<th>계약 및 주의</th>
+<th>정본</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>문장</td>
+<td>if / elif / else</td>
+<td><code>if ok: process()</code></td>
+<td>조건 순서대로 평가</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>for</td>
+<td><code>for x in data: process(x)</code></td>
+<td>iterable에서 원소를 가져옴</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>while</td>
+<td><code>while running: step()</code></td>
+<td>조건이 참인 동안 반복</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>loop else</td>
+<td><code>for ...</code> 뒤 <code>else:</code></td>
+<td>break 없이 정상 종료할 때 실행</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>break</td>
+<td><code>break</code></td>
+<td>가장 안쪽 반복 종료</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>continue</td>
+<td><code>continue</code></td>
+<td>다음 반복으로 이동</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>pass</td>
+<td><code>pass</code></td>
+<td>아무 동작도 하지 않는 문장</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>match / case</td>
+<td><code>match record:</code> 뒤 <code>case {"id": x}:</code></td>
+<td>패턴 매칭; 이름 캡처와 값 비교 구분</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>case guard</td>
+<td><code>case x if x &gt; 0:</code></td>
+<td>패턴 일치 뒤 조건 검사</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>try / except</td>
+<td><code>try:</code> 및 <code>except ValueError:</code></td>
+<td>예외 타입을 기준으로 처리</td>
+<td>II.06</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>try / else</td>
+<td><code>try:</code> 및 <code>except ...:</code> 및
+<code>else:</code></td>
+<td>try 블록에서 예외 없이 정상 완료 시 실행</td>
+<td>II.06</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>finally</td>
+<td><code>try:</code> 및 <code>finally:</code></td>
+<td>제어가 블록을 떠날 때 정리; 강제 프로세스 종료 등 제외</td>
+<td>II.06</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>except*</td>
+<td><code>except* ValueError:</code></td>
+<td>예외 그룹을 분할 처리; 같은 try에서 except와 혼용 불가</td>
+<td>II.06</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>raise</td>
+<td><code>raise ValueError("invalid")</code></td>
+<td>예외 발생; bare raise는 활성 예외 재발생</td>
+<td>II.06</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>raise from</td>
+<td><code>raise RuntimeError() from exc</code></td>
+<td>원인 예외 연결</td>
+<td>II.06</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>assert</td>
+<td><code>assert n &gt; 0</code></td>
+<td>최적화 모드에서 제거 가능; 입력 검증에 의존 금지</td>
+<td>IV.03</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>with</td>
+<td><code>with open(path) as f:</code></td>
+<td>컨텍스트 관리자 진입/종료</td>
+<td>II.05</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>def</td>
+<td><code>def f(x): return x</code></td>
+<td>함수 객체 생성 및 이름 바인딩</td>
+<td>I.07</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>return</td>
+<td><code>return value</code></td>
+<td>함수 종료 및 값 반환</td>
+<td>I.07</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>yield</td>
+<td><code>yield x</code></td>
+<td>제너레이터 실행 일시 중단</td>
+<td>II.04</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>yield from</td>
+<td><code>yield from items</code></td>
+<td>하위 iterable/제너레이터에 위임</td>
+<td>II.04</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>매개변수 /</td>
+<td><code>def f(x, /): ...</code></td>
+<td>앞쪽은 위치 전용</td>
+<td>I.07</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>매개변수 *</td>
+<td><code>def f(*, scale=1): ...</code></td>
+<td>뒤쪽은 키워드 전용</td>
+<td>I.07</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>가변 인자</td>
+<td><code>def f(*args, **kwargs): ...</code></td>
+<td>tuple 및 dict로 수집</td>
+<td>I.07</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>class</td>
+<td><code>class Sample: ...</code></td>
+<td>클래스 생성</td>
+<td>II.01</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>decorator</td>
+<td><code>@decorator</code> 다음 def 또는 class</td>
+<td>정의 결과에 적용</td>
+<td>II.05</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>import</td>
+<td><code>import math as m</code></td>
+<td>모듈 로딩 및 이름 바인딩</td>
+<td>I.08</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>from import</td>
+<td><code>from math import sqrt</code></td>
+<td>선택한 이름 바인딩</td>
+<td>I.08</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>relative import</td>
+<td><code>from .utils import f</code></td>
+<td>패키지 문맥 필요</td>
+<td>I.08</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>global</td>
+<td><code>global count</code></td>
+<td>모듈 전역 이름 바인딩 선언</td>
+<td>I.07</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>nonlocal</td>
+<td><code>nonlocal count</code></td>
+<td>가장 가까운 적절한 외부 함수 바인딩</td>
+<td>I.07</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>async def</td>
+<td><code>async def read(): ...</code></td>
+<td>코루틴 함수 또는 비동기 제너레이터 함수</td>
+<td>III.08</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>await</td>
+<td><code>await task</code></td>
+<td>awaitable 완료 대기; async 함수 문맥</td>
+<td>III.08</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>async for</td>
+<td><code>async for x in stream:</code></td>
+<td>비동기 iterable 소비</td>
+<td>III.08</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>async with</td>
+<td><code>async with resource:</code></td>
+<td>비동기 컨텍스트 관리자</td>
+<td>III.08</td>
+</tr>
+<tr class="even">
+<td>문장</td>
+<td>type alias</td>
+<td><code>type SampleID = str</code></td>
+<td>3.12+ TypeAliasType 생성</td>
+<td>II.07</td>
+</tr>
+<tr class="odd">
+<td>문장</td>
+<td>generic syntax</td>
+<td><code>def first[T](xs: list[T]) -&gt; T: ...</code></td>
+<td>3.12+ 타입 매개변수 문법</td>
+<td>II.07</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="q.03.02-keywords">3. Q.03.02 Keywords</h2>
+<p>예약어는 일반 이름으로 쓸 수 없다. soft keyword는 특정 문법
+위치에서만 특별한 의미를 가지므로 다른 위치에서는 이름으로 사용할 수
+있다. <code>len</code>, <code>print</code>, <code>list</code>는 예약어가
+아니다. 그러나 같은 이름을 변수로 쓰면 내장 객체를 가릴 수 있다.</p>
+<p>다음 목록은 CPython 3.13 런타임의 keyword 모듈로 확보했다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>분류</th>
+<th>문법/연산</th>
+<th>예시</th>
+<th>계약 및 주의</th>
+<th>정본</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>예약어</td>
+<td><code>False</code></td>
+<td><code>False</code></td>
+<td>불리언 상수</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>None</code></td>
+<td><code>None</code></td>
+<td>None 객체</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>True</code></td>
+<td><code>True</code></td>
+<td>불리언 상수</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>and</code></td>
+<td><code>and</code></td>
+<td>논리 AND</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>as</code></td>
+<td><code>as</code></td>
+<td>이름 바인딩</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>assert</code></td>
+<td><code>assert</code></td>
+<td>개발 중 불변조건 검사</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>async</code></td>
+<td><code>async</code></td>
+<td>비동기 정의/구조</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>await</code></td>
+<td><code>await</code></td>
+<td>awaitable 대기</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>break</code></td>
+<td><code>break</code></td>
+<td>반복 종료</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>class</code></td>
+<td><code>class</code></td>
+<td>클래스 정의</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>continue</code></td>
+<td><code>continue</code></td>
+<td>다음 반복</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>def</code></td>
+<td><code>def</code></td>
+<td>함수 정의</td>
+<td>I.07</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>del</code></td>
+<td><code>del</code></td>
+<td>대상 삭제</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>elif</code></td>
+<td><code>elif</code></td>
+<td>추가 조건</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>else</code></td>
+<td><code>else</code></td>
+<td>대체 분기/정상 종료</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>except</code></td>
+<td><code>except</code></td>
+<td>예외 처리</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>finally</code></td>
+<td><code>finally</code></td>
+<td>정리 블록</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>for</code></td>
+<td><code>for</code></td>
+<td>반복</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>from</code></td>
+<td><code>from</code></td>
+<td>import/예외 원인/yield 위임</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>global</code></td>
+<td><code>global</code></td>
+<td>전역 이름 선언</td>
+<td>I.07</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>if</code></td>
+<td><code>if</code></td>
+<td>조건</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>import</code></td>
+<td><code>import</code></td>
+<td>모듈 가져오기</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>in</code></td>
+<td><code>in</code></td>
+<td>멤버십/반복</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>is</code></td>
+<td><code>is</code></td>
+<td>동일성</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>lambda</code></td>
+<td><code>lambda</code></td>
+<td>익명 함수 표현식</td>
+<td>I.07</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>nonlocal</code></td>
+<td><code>nonlocal</code></td>
+<td>외부 함수 이름 선언</td>
+<td>I.07</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>not</code></td>
+<td><code>not</code></td>
+<td>논리 부정</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>or</code></td>
+<td><code>or</code></td>
+<td>논리 OR</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>pass</code></td>
+<td><code>pass</code></td>
+<td>빈 동작</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>raise</code></td>
+<td><code>raise</code></td>
+<td>예외 발생</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>return</code></td>
+<td><code>return</code></td>
+<td>함수 반환</td>
+<td>I.07</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>try</code></td>
+<td><code>try</code></td>
+<td>예외 처리 시작</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>while</code></td>
+<td><code>while</code></td>
+<td>조건 반복</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>예약어</td>
+<td><code>with</code></td>
+<td><code>with</code></td>
+<td>컨텍스트 관리</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>예약어</td>
+<td><code>yield</code></td>
+<td><code>yield</code></td>
+<td>제너레이터 산출</td>
+<td>I.06</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>분류</th>
+<th>문법/연산</th>
+<th>예시</th>
+<th>계약 및 주의</th>
+<th>정본</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>soft keyword</td>
+<td><code>match</code></td>
+<td><code>match record:</code></td>
+<td>패턴 매칭 시작 위치</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>soft keyword</td>
+<td><code>case</code></td>
+<td><code>case 0:</code></td>
+<td>match 내부의 패턴 분기</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>soft keyword</td>
+<td><code>_</code></td>
+<td><code>case _:</code></td>
+<td>패턴의 wildcard; 일반 이름도 가능</td>
+<td>I.06</td>
+</tr>
+<tr class="even">
+<td>soft keyword</td>
+<td><code>type</code></td>
+<td><code>type ID = str</code></td>
+<td>타입 별칭 문장 시작 위치</td>
+<td>II.07</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="q.03.03-operator-precedence">4. Q.03.03 Operator Precedence</h2>
+<h3 id="연산자-검색">4.1 연산자 검색</h3>
+<p>같은 기호라도 객체의 타입에 따라 다른 동작을 할 수 있다.
+<code>+</code>는 숫자 덧셈뿐 아니라 문자열 연결에도 사용된다. 연산자와
+특수 메서드의 연결은 II.02 및 Q.04에 위임한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>분류</th>
+<th>문법/연산</th>
+<th>예시</th>
+<th>계약 및 주의</th>
+<th>정본</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>연산자</td>
+<td><code>+</code>, <code>-</code></td>
+<td><code>a+b</code>, <code>a-b</code></td>
+<td>수치 덧셈/뺄셈; 타입에 따라 다른 계약</td>
+<td>I.03</td>
+</tr>
+<tr class="even">
+<td>연산자</td>
+<td><code>*</code>, <code>/</code>, <code>//</code>, <code>%</code></td>
+<td><code>7/2</code>, <code>7//2</code>, <code>7%2</code></td>
+<td>참 나눗셈, 바닥 나눗셈, 나머지 구분</td>
+<td>I.03</td>
+</tr>
+<tr class="odd">
+<td>연산자</td>
+<td><code>**</code></td>
+<td><code>2**3</code></td>
+<td>거듭제곱; 오른쪽 결합</td>
+<td>I.03</td>
+</tr>
+<tr class="even">
+<td>연산자</td>
+<td><code>@</code></td>
+<td><code>A @ B</code></td>
+<td>행렬 곱 프로토콜; 기본 list에는 미정의</td>
+<td>VI.05</td>
+</tr>
+<tr class="odd">
+<td>연산자</td>
+<td>단항 <code>+</code>, <code>-</code>, <code>|</code></td>
+<td><code>-x</code>, <code>| mask</code></td>
+<td>부호와 비트 반전 구분</td>
+<td>I.03</td>
+</tr>
+<tr class="even">
+<td>연산자</td>
+<td><code>&lt;&lt;</code>, <code>&gt;&gt;</code></td>
+<td><code>mask &lt;&lt; 1</code></td>
+<td>정수 비트 이동; 음수 이동량 오류</td>
+<td>I.03</td>
+</tr>
+<tr class="odd">
+<td>연산자</td>
+<td><code>&amp;</code>, <code>\|</code>, <code>^</code></td>
+<td><code>flags &amp; mask</code></td>
+<td>비트 연산; 집합/배열에서도 별도 계약</td>
+<td>I.03</td>
+</tr>
+<tr class="even">
+<td>연산자</td>
+<td><code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>,
+<code>&gt;=</code></td>
+<td><code>0 &lt; x &lt;= 1</code></td>
+<td>연쇄 비교 가능</td>
+<td>I.03</td>
+</tr>
+<tr class="odd">
+<td>연산자</td>
+<td><code>==</code>, <code>!=</code></td>
+<td><code>a == b</code></td>
+<td>값 비교; 사용자 정의 타입의 반환 계약 고려</td>
+<td>I.02</td>
+</tr>
+<tr class="even">
+<td>연산자</td>
+<td><code>is</code>, <code>is not</code></td>
+<td><code>x is None</code></td>
+<td>객체 동일성 검사</td>
+<td>I.02</td>
+</tr>
+<tr class="odd">
+<td>연산자</td>
+<td><code>in</code>, <code>not in</code></td>
+<td><code>gene in genes</code></td>
+<td>멤버십 검사</td>
+<td>I.05</td>
+</tr>
+<tr class="even">
+<td>연산자</td>
+<td><code>not</code></td>
+<td><code>not valid</code></td>
+<td>불리언 반환</td>
+<td>I.03</td>
+</tr>
+<tr class="odd">
+<td>연산자</td>
+<td><code>and</code>, <code>or</code></td>
+<td><code>x and y</code></td>
+<td>단락 평가; 피연산자 자체 반환 가능</td>
+<td>I.03</td>
+</tr>
+<tr class="even">
+<td>연산자</td>
+<td><code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>
+등</td>
+<td><code>total += x</code></td>
+<td>증강 할당 문장; 표현식 아님</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>연산자</td>
+<td><code>:=</code></td>
+<td><code>(n := len(xs))</code></td>
+<td>할당 표현식; 대상은 단일 이름</td>
+<td>I.06</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="우선순위-강한-결합에서-약한-결합으로">4.2 우선순위 — 강한
+결합에서 약한 결합으로</h3>
+<p>아래는 Python 3.13의 우선순위 규칙을 학습용으로 재구성한 표이다. 같은
+층의 이항 연산자는 일반적으로 왼쪽부터 결합하지만 거듭제곱과 조건
+표현식은 오른쪽 결합이다. 비교 연쇄는 단순한 왼쪽 결합이 아니다.
+우선순위는 피연산자의 평가 순서와도 구별해야 한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>순위</th>
+<th>분류</th>
+<th>연산자/구성</th>
+<th>결합/조건</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>괄호·리터럴 구성</td>
+<td><code>(x)</code>, <code>[x]</code>, <code>{x}</code>,
+<code>{k:v}</code></td>
+<td>구성/그룹화</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>접근·호출</td>
+<td><code>a[i]</code>, <code>a[i:j]</code>, <code>f(x)</code>,
+<code>a.x</code></td>
+<td>primary</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>await</td>
+<td><code>await x</code></td>
+<td>비동기 문맥</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>거듭제곱</td>
+<td><code>**</code></td>
+<td>오른쪽 결합</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>단항</td>
+<td><code>+x</code>, <code>-x</code>, <code>~x</code></td>
+<td>거듭제곱과 비대칭</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>곱셈 계열</td>
+<td><code>*</code>, <code>@</code>, <code>/</code>, <code>//</code>,
+<code>%</code></td>
+<td>왼쪽</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>덧셈 계열</td>
+<td><code>+</code>, <code>-</code></td>
+<td>왼쪽</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>비트 이동</td>
+<td><code>&lt;&lt;</code>, <code>&gt;&gt;</code></td>
+<td>왼쪽</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>비트 AND</td>
+<td><code>&amp;</code></td>
+<td>왼쪽</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>비트 XOR</td>
+<td><code>^</code></td>
+<td>왼쪽</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>비트 OR</td>
+<td><code>\|</code></td>
+<td>왼쪽</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>비교·멤버십·동일성</td>
+<td><code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>,
+<code>&gt;=</code>, <code>==</code>, <code>!=</code>, <code>in</code>,
+<code>not in</code>, <code>is</code>, <code>is not</code></td>
+<td>연쇄 비교</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>논리 NOT</td>
+<td><code>not x</code></td>
+<td>단항</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>논리 AND</td>
+<td><code>and</code></td>
+<td>단락 평가</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>논리 OR</td>
+<td><code>or</code></td>
+<td>단락 평가</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>조건 표현식</td>
+<td><code>x if c else y</code></td>
+<td>오른쪽 결합</td>
+</tr>
+<tr class="odd">
+<td>17</td>
+<td>lambda</td>
+<td><code>lambda</code></td>
+<td>본문 표현식</td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td>할당 표현식</td>
+<td><code>:=</code></td>
+<td>괄호 요구 문맥 주의</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img alt="그림 Q.03-2. 우선순위와 괄호" src="../figures/Q03-F02.svg"/>
+<figcaption aria-hidden="true">그림 Q.03-2. 우선순위와 괄호</figcaption>
+<p class="figure-zoom"><a href="../figures/Q03-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<blockquote>
+<p><strong>주의 — 거듭제곱과 단항 부호:</strong> <code>-2**2</code>는
+<code>-(2**2)</code>로 -4이다. 그러나 <code>2**-2</code>는
+<code>2**(-2)</code>로 0.25이다. <code>2**3**2</code>는
+<code>2**(3**2)</code>로 512이다.</p>
+</blockquote>
+<h3 id="단락-평가와-연쇄-비교">4.3 단락 평가와 연쇄 비교</h3>
+<p><code>0 &lt; x &lt; 10</code>은 가운데 표현식을 한 번 평가하고 첫
+비교가 거짓이면 다음 비교를 수행하지 않는다. <code>a and b</code>는 a가
+거짓이면 a를 반환하며, 참이면 b를 평가해 반환한다. <code>or</code>는
+반대로 a가 참이면 a를 반환한다. 결과가 항상 bool인 것은 아니다.</p>
+<figure>
+<img alt="그림 Q.03-3. and의 단락 평가" src="../figures/Q03-F03.svg"/>
+<figcaption aria-hidden="true">그림 Q.03-3. and의 단락 평가</figcaption>
+<p class="figure-zoom"><a href="../figures/Q03-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="과학적-응용-qc-조건과-배열">4.4 과학적 응용 — QC 조건과
+배열</h3>
+<p>OD600 값이 0.1 이상 0.8 이하라는 조건을 스칼라에 적용할 때는
+<code>0.1 &lt;= od &lt;= 0.8</code>로 쓸 수 있다. NumPy 배열에서 동일
+조건을 적용할 때는 <code>(od &gt;= 0.1) &amp; (od &lt;= 0.8)</code>처럼
+원소별 비교를 명시한다. 괄호를 생략하면 비트 연산과 비교의 우선순위
+때문에 의도와 달라진다. 배열을 <code>and</code>로 연결하면 다원소 배열의
+참 여부가 모호해 오류가 발생할 수 있다. 이 차이는 Python 문법과 배열
+라이브러리의 객체 계약이 만나는 지점이다. 자세한 내용은 VI.05–06을
+참조한다.</p>
+<p><strong>CODE SNIPPET — 개념 설명용 부분 코드 (독립 실행 불가, NumPy
+배열 od 필요)</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">mask</span> <span class="o">=</span> <span class="p">(</span><span class="n">od</span> <span class="o">&gt;=</span> <span class="mf">0.1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">od</span> <span class="o">&lt;=</span> <span class="mf">0.8</span><span class="p">)</span>
+<span class="n">accepted</span> <span class="o">=</span> <span class="n">od</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span></code></pre>
+<h2 id="q.03.04-syntax-changes">5. Q.03.04 Syntax Changes</h2>
+<p>Python 3.13을 기준으로 하되 이전 버전에서 사용할 수 있는 문법인지
+확인한다. 아래는 대표 변화이며 전체 변경 이력은 아니다. 라이브러리
+기능과 문법 변화는 구별한다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>분류</th>
+<th>문법/연산</th>
+<th>예시</th>
+<th>계약 및 주의</th>
+<th>정본</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>버전</td>
+<td>3.5</td>
+<td><code>async def</code>, <code>await</code>, <code>@</code></td>
+<td>코루틴과 행렬 곱 문법</td>
+<td>III.08 / I.03</td>
+</tr>
+<tr class="even">
+<td>버전</td>
+<td>3.6</td>
+<td><code>f"{x}"</code>, <code>x: int</code>, <code>1_000</code></td>
+<td>f-string, 변수 주석, 숫자 구분자</td>
+<td>I.04 / II.07</td>
+</tr>
+<tr class="odd">
+<td>버전</td>
+<td>3.7</td>
+<td><code>async</code>, <code>await</code></td>
+<td>일반 예약어로 확정</td>
+<td>III.08</td>
+</tr>
+<tr class="even">
+<td>버전</td>
+<td>3.8</td>
+<td><code>:=</code>, 매개변수 <code>/</code></td>
+<td>할당 표현식과 위치 전용 매개변수</td>
+<td>I.06 / I.07</td>
+</tr>
+<tr class="odd">
+<td>버전</td>
+<td>3.9</td>
+<td>괄호로 묶은 다중 with 항목</td>
+<td>PEG 전환과 문법 개선</td>
+<td>II.05</td>
+</tr>
+<tr class="even">
+<td>버전</td>
+<td>3.10</td>
+<td><code>match</code>, <code>case</code></td>
+<td>구조적 패턴 매칭; soft keyword</td>
+<td>I.06</td>
+</tr>
+<tr class="odd">
+<td>버전</td>
+<td>3.10</td>
+<td><code>int \| None</code></td>
+<td>타입 합집합 표현 지원; 비트 OR 기호 재사용</td>
+<td>II.07</td>
+</tr>
+<tr class="even">
+<td>버전</td>
+<td>3.11</td>
+<td><code>except*</code></td>
+<td>예외 그룹 처리 문법</td>
+<td>II.06</td>
+</tr>
+<tr class="odd">
+<td>버전</td>
+<td>3.12</td>
+<td><code>type ID = str</code>, <code>class Box[T]: ...</code></td>
+<td>타입 별칭과 타입 매개변수</td>
+<td>II.07</td>
+</tr>
+<tr class="even">
+<td>버전</td>
+<td>3.12</td>
+<td>f-string 표현식 내부 동일 따옴표 등</td>
+<td>PEP 701 문법 정식화</td>
+<td>I.04</td>
+</tr>
+<tr class="odd">
+<td>버전</td>
+<td>3.13</td>
+<td><code>class Box[T = int]: ...</code></td>
+<td>타입 매개변수 기본값</td>
+<td>II.07</td>
+</tr>
+<tr class="even">
+<td>버전</td>
+<td>3.13</td>
+<td><code>locals()</code></td>
+<td>의미 명확화; 문법 변화가 아닌 실행 계약</td>
+<td>II.08</td>
+</tr>
+<tr class="odd">
+<td>버전</td>
+<td>3.14 이후</td>
+<td>후속 버전 문법</td>
+<td>이 장의 3.13 코드에는 도입하지 않음</td>
+<td>IV.07</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>호환성:</strong>
+<code>ast.parse(source, feature_version=(3, 10))</code>은 해당 버전
+문법에 대한 best-effort 검사이다. 실제 이전 버전 인터프리터 실행 또는
+라이브러리 호환성 검증을 대신하지 않는다.</p>
+</blockquote>
+<h2 id="독립-실행-실험-및-학습-과제">6. 독립 실행 실험 및 학습 과제</h2>
+<p>아래 프로그램은 CPython 3.13 표준 라이브러리만 필요하다.
+Windows에서는 <code>py -3.13 Q03-E01.py</code>, Linux에서는
+<code>python3.13 Q03-E01.py</code> 형태로 실행한다. NumPy 부분 코드는
+별도이며 실행 실험에 포함하지 않는다.</p>
+<h3 id="우선순위와-ast">6.1 우선순위와 AST</h3>
+<p>독립 실행 프로그램: <a href="../code/Q03-E01.py">Q03-E01.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
+<span class="k">for</span> <span class="n">text</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'2+3*4'</span><span class="p">,</span><span class="mi">14</span><span class="p">),(</span><span class="s1">'(2+3)*4'</span><span class="p">,</span><span class="mi">20</span><span class="p">),(</span><span class="s1">'-2**2'</span><span class="p">,</span><span class="o">-</span><span class="mi">4</span><span class="p">),(</span><span class="s1">'2**-2'</span><span class="p">,</span><span class="mf">0.25</span><span class="p">),(</span><span class="s1">'2**3**2'</span><span class="p">,</span><span class="mi">512</span><span class="p">)]:</span>
+    <span class="c1"># 고정된 예제 문자열만 평가한다.</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="p">{</span><span class="s1">'__builtins__'</span><span class="p">:</span> <span class="p">{}})</span>
+    <span class="k">assert</span> <span class="n">value</span> <span class="o">==</span> <span class="n">expected</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'eval'</span><span class="p">),</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span></code></pre>
+<h3 id="단락-평가와-연쇄-비교-1">6.2 단락 평가와 연쇄 비교</h3>
+<p>독립 실행 프로그램: <a href="../code/Q03-E02.py">Q03-E02.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">calls</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">probe</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="n">calls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">x</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">probe</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="ow">and</span> <span class="n">probe</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="k">assert</span> <span class="n">calls</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">calls</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+<span class="k">assert</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">probe</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">10</span>
+<span class="k">assert</span> <span class="n">calls</span> <span class="o">==</span> <span class="p">[</span><span class="mi">5</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'short circuit and comparison:'</span><span class="p">,</span> <span class="n">calls</span><span class="p">)</span></code></pre>
+<h3 id="할당과-별칭">6.3 할당과 별칭</h3>
+<p>독립 실행 프로그램: <a href="../code/Q03-E03.py">Q03-E03.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="n">b</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">a</span> <span class="o">+=</span> <span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">a</span> <span class="ow">is</span> <span class="n">b</span> <span class="ow">and</span> <span class="n">b</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">a</span> <span class="o">+</span> <span class="p">[</span><span class="mi">4</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">a</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">b</span>
+<span class="n">first</span><span class="p">,</span> <span class="o">*</span><span class="n">rest</span> <span class="o">=</span> <span class="n">a</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">rest</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">rest</span><span class="p">)</span></code></pre>
+<h3 id="예약어-및-soft-keyword">6.4 예약어 및 soft keyword</h3>
+<p>독립 실행 프로그램: <a href="../code/Q03-E04.py">Q03-E04.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">keyword</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">keyword</span><span class="o">.</span><span class="n">kwlist</span><span class="p">)</span> <span class="o">==</span> <span class="mi">35</span>
+<span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">keyword</span><span class="o">.</span><span class="n">softkwlist</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s1">'_'</span><span class="p">,</span> <span class="s1">'case'</span><span class="p">,</span> <span class="s1">'match'</span><span class="p">,</span> <span class="s1">'type'</span><span class="p">}</span>
+<span class="n">match</span> <span class="o">=</span> <span class="mi">42</span>
+<span class="k">match</span> <span class="p">{</span><span class="s1">'id'</span><span class="p">:</span> <span class="s1">'S01'</span><span class="p">}:</span>
+    <span class="k">case</span> <span class="p">{</span><span class="s1">'id'</span><span class="p">:</span> <span class="n">sid</span><span class="p">}:</span>
+        <span class="k">assert</span> <span class="n">sid</span> <span class="o">==</span> <span class="s1">'S01'</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">match</span><span class="p">,</span> <span class="n">sid</span><span class="p">,</span> <span class="n">keyword</span><span class="o">.</span><span class="n">softkwlist</span><span class="p">)</span></code></pre>
+<h3 id="측정값-qc와-패턴-매칭">6.5 측정값 QC와 패턴 매칭</h3>
+<p>독립 실행 프로그램: <a href="../code/Q03-E05.py">Q03-E05.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">records</span> <span class="o">=</span> <span class="p">[{</span><span class="s1">'id'</span><span class="p">:</span><span class="s1">'S01'</span><span class="p">,</span><span class="s1">'od'</span><span class="p">:</span><span class="mf">0.3</span><span class="p">},</span> <span class="p">{</span><span class="s1">'id'</span><span class="p">:</span><span class="s1">'S02'</span><span class="p">,</span><span class="s1">'od'</span><span class="p">:</span><span class="mf">0.9</span><span class="p">},</span> <span class="p">{</span><span class="s1">'id'</span><span class="p">:</span><span class="s1">'S03'</span><span class="p">}]</span>
+<span class="n">accepted</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">records</span><span class="p">:</span>
+    <span class="k">match</span> <span class="n">record</span><span class="p">:</span>
+        <span class="k">case</span> <span class="p">{</span><span class="s1">'id'</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">sid</span><span class="p">),</span> <span class="s1">'od'</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">od</span><span class="p">)}</span> <span class="k">if</span> <span class="mf">0.1</span> <span class="o">&lt;=</span> <span class="n">od</span> <span class="o">&lt;=</span> <span class="mf">0.8</span><span class="p">:</span>
+            <span class="n">accepted</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sid</span><span class="p">)</span>
+        <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+            <span class="k">pass</span>
+<span class="k">assert</span> <span class="n">accepted</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'S01'</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">accepted</span><span class="p">)</span></code></pre>
+<h3 id="버전별-문법-검사">6.6 버전별 문법 검사</h3>
+<p>독립 실행 프로그램: <a href="../code/Q03-E06.py">Q03-E06.py</a></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
+<span class="n">cases</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'match x:</span><span class="se">\n</span><span class="s1">    case 1: pass'</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">10</span><span class="p">)),</span> <span class="p">(</span><span class="s1">'type ID = str'</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">12</span><span class="p">)),</span> <span class="p">(</span><span class="s1">'class Box[T = int]: pass'</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">13</span><span class="p">))]</span>
+<span class="k">for</span> <span class="n">src</span><span class="p">,</span> <span class="n">version</span> <span class="ow">in</span> <span class="n">cases</span><span class="p">:</span>
+    <span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">feature_version</span><span class="o">=</span><span class="n">version</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">src</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
+<span class="c1"># 최신 문법 실행은 현재 인터프리터에서만 확인한다.</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Box</span><span class="p">[</span><span class="n">T</span> <span class="o">=</span> <span class="nb">int</span><span class="p">]:</span>
+    <span class="k">pass</span>
+<span class="k">assert</span> <span class="n">Box</span><span class="o">.</span><span class="n">__type_params__</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">__default__</span> <span class="ow">is</span> <span class="nb">int</span></code></pre>
+<h3 id="스스로-확인하기">6.7 스스로 확인하기</h3>
+<ol type="1">
+<li><code>-3**2</code>와 <code>(-3)**2</code>의 결과를 예측한 뒤 AST를
+비교한다.</li>
+<li><code>a or default</code>가 유효한 측정값 0을 결측으로 오인하는
+사례를 만들고 <code>is None</code>을 이용해 수정한다.</li>
+<li><code>for</code>의 else가 실행되는 조건을 정상 종료와 break로 나누어
+검사한다.</li>
+<li>유전자 발현값 리스트에서 유효 범위를 벗어난 값을 걸러내는
+컴프리헨션과 반복문을 비교한다.</li>
+<li>버전별 문법 검사를 실제 Python 버전별 CI와 결합하는 방법을 IV.07에서
+찾아본다.</li>
+</ol>
+<h2 id="knowledge-guide-정본으로-이동하기">7. Knowledge Guide — 정본으로
+이동하기</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>정본</th>
+<th>찾아볼 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>I.01 Language &amp; Execution</td>
+<td>토큰, 이름, 실행 모델</td>
+</tr>
+<tr class="even">
+<td>I.02 Objects, Types &amp; Values</td>
+<td>동일성, 별칭, 복사</td>
+</tr>
+<tr class="odd">
+<td>I.03 Numbers &amp; Operators</td>
+<td>연산자 상세 의미 및 수치 연산</td>
+</tr>
+<tr class="even">
+<td>I.04 Strings, Bytes &amp; Encoding</td>
+<td>문자열 리터럴과 형식화</td>
+</tr>
+<tr class="odd">
+<td>I.05 Collections</td>
+<td>구독, 슬라이싱, 컴프리헨션</td>
+</tr>
+<tr class="even">
+<td>I.06 Statements &amp; Control Flow</td>
+<td>할당, 반복, 패턴 매칭</td>
+</tr>
+<tr class="odd">
+<td>I.07 Functions</td>
+<td>매개변수, 범위, 반환</td>
+</tr>
+<tr class="even">
+<td>I.08 Modules &amp; Packages</td>
+<td>import</td>
+</tr>
+<tr class="odd">
+<td>II.02 Python Data Model &amp; Protocols</td>
+<td>연산자 구현과 특수 메서드</td>
+</tr>
+<tr class="even">
+<td>II.04 Iterators &amp; Generators</td>
+<td>지연 평가, yield</td>
+</tr>
+<tr class="odd">
+<td>II.05 Decorators &amp; Context Managers</td>
+<td>with, decorator</td>
+</tr>
+<tr class="even">
+<td>II.06 Exceptions &amp; Error Handling</td>
+<td>try, except, raise</td>
+</tr>
+<tr class="odd">
+<td>II.07 Typing &amp; Data Classes</td>
+<td>타입 매개변수</td>
+</tr>
+<tr class="even">
+<td>III.08 Concurrency &amp; Parallelism</td>
+<td>async/await</td>
+</tr>
+<tr class="odd">
+<td>IV.07 Compatibility &amp; Migration</td>
+<td>버전별 호환성</td>
+</tr>
+<tr class="even">
+<td>VI.05 Vectorization &amp; Accelerated Computing</td>
+<td>배열 연산</td>
+</tr>
+</tbody>
+</table></div>
+<p>공식 참고 자료: <a href="https://docs.python.org/3.13/reference/lexical_analysis.html">Lexical
+analysis</a>, <a href="https://docs.python.org/3.13/reference/grammar.html">Full
+grammar</a>, <a href="https://docs.python.org/3.13/reference/expressions.html">Expressions</a>,
+<a href="https://docs.python.org/3.13/reference/simple_stmts.html">Simple
+statements</a>, <a href="https://docs.python.org/3.13/reference/compound_stmts.html">Compound
+statements</a>, <a href="https://docs.python.org/3.13/library/keyword.html">keyword</a>, <a href="https://docs.python.org/3.13/whatsnew/3.13.html">What’s New in
+3.13</a>. 이전 버전은 <a href="https://docs.python.org/3.13/whatsnew/index.html">What’s New
+목록</a>을 참조한다.</p>
+<p>정본 번호는 Master TOC의 연결 정보이다. 실제 장간 URL은 Part VII
+통합에서 확정한다. 이 장의 표는 대표 문법의 검색용이며 공식 문법의 모든
+production을 재현하지 않는다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="built-in-types-methods.html">← Previous: Q.02 Built-in Types &amp; Methods</a><a href="special-methods-protocols.html">Next →: Q.04 Special Methods &amp; Protocols</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

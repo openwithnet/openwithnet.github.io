@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Functions</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Python Language Foundations › I.07</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-같은-계산을-여러-번-해야-한다면">1. 들어가며 — 같은
+계산을 여러 번 해야 한다면?</a></li><li class="h2"><a href="#함수의-정의와-호출은-다른-일이다">2. 함수의 정의와 호출은 다른
+일이다</a></li><li class="h3"><a href="#def-문이-실행되면-무엇이-생기는가">2.1 def 문이 실행되면 무엇이
+생기는가?</a></li><li class="h3"><a href="#코드-객체와-함수-객체-호출-상태">2.2 코드 객체와 함수 객체, 호출
+상태</a></li><li class="h2"><a href="#매개변수와-인자-호출의-계약">3. 매개변수와 인자 — 호출의
+계약</a></li><li class="h3"><a href="#위치와-이름으로-전달하기">3.1 위치와 이름으로 전달하기</a></li><li class="h3"><a href="#인자-바인딩과-호출-전-검사">3.2 인자 바인딩과 호출 전 검사</a></li><li class="h3"><a href="#인자-수집과-펼치기">3.3 인자 수집과 펼치기</a></li><li class="h2"><a href="#객체는-어떻게-전달되는가">4. 객체는 어떻게 전달되는가?</a></li><li class="h3"><a href="#재대입과-객체-변경">4.1 재대입과 객체 변경</a></li><li class="h3"><a href="#기본값은-언제-만들어지는가">4.2 기본값은 언제 만들어지는가?</a></li><li class="h2"><a href="#반환값과-함수의-종료">5. 반환값과 함수의 종료</a></li><li class="h3"><a href="#return과-print는-다르다">5.1 return과 print는 다르다</a></li><li class="h3"><a href="#재귀-호출과-종료-조건">5.2 재귀 호출과 종료 조건</a></li><li class="h2"><a href="#스코프와-closure">6. 스코프와 Closure</a></li><li class="h3"><a href="#이름을-어디에서-찾는가">6.1 이름을 어디에서 찾는가?</a></li><li class="h3"><a href="#함수가-실행을-마친-뒤에도-남는-값">6.2 함수가 실행을 마친 뒤에도
+남는 값</a></li><li class="h3"><a href="#늦은-바인딩과-반복문">6.3 늦은 바인딩과 반복문</a></li><li class="h2"><a href="#함수-객체와-고차-함수">7. 함수 객체와 고차 함수</a></li><li class="h3"><a href="#계산-방법을-인자로-전달하기">7.1 계산 방법을 인자로
+전달하기</a></li><li class="h3"><a href="#호출-가능한-객체">7.2 호출 가능한 객체</a></li><li class="h2"><a href="#일반-함수-generator-coroutine">8. 일반 함수, Generator,
+Coroutine</a></li><li class="h2"><a href="#함수의-문서와-계약">9. 함수의 문서와 계약</a></li><li class="h3"><a href="#docstring과-type-hint">9.1 Docstring과 Type Hint</a></li><li class="h3"><a href="#메타데이터와-api-조사">9.2 메타데이터와 API 조사</a></li><li class="h2"><a href="#scientific-computing과-ai-하나의-함수-다른-계산-엔진">10.
+Scientific Computing과 AI — 하나의 함수, 다른 계산 엔진</a></li><li class="h3"><a href="#스칼라-계산에서-배열-계산으로">10.1 스칼라 계산에서 배열
+계산으로</a></li><li class="h3"><a href="#손실-함수와-pytorch-자동-미분">10.2 손실 함수와 PyTorch 자동
+미분</a></li><li class="h3"><a href="#jax에서-함수에-변환을-적용한다">10.3 JAX에서 함수에 변환을
+적용한다</a></li><li class="h2"><a href="#종합-실습-측정값과-보정-규칙을-분리한다">11. 종합 실습 —
+측정값과 보정 규칙을 분리한다</a></li><li class="h2"><a href="#빠른-reference와-학습-과제">12. 빠른 Reference와 학습 과제</a></li><li class="h3"><a href="#스스로-설명하기">12.1 스스로 설명하기</a></li><li class="h3"><a href="#직접-실험하기">12.2 직접 실험하기</a></li><li class="h2"><a href="#기존-v0.4-reference-보존본">13. 기존 v0.4 Reference 보존본</a></li><li class="h3"><a href="#함수-정의">1. 함수 정의</a></li><li class="h3"><a href="#매개변수의-종류와-바인딩">2. 매개변수의 종류와 바인딩</a></li><li class="h3"><a href="#반환값과-재귀">3. 반환값과 재귀</a></li><li class="h3"><a href="#closure와-스코프">4. Closure와 스코프</a></li><li class="h3"><a href="#callable-객체">5. Callable 객체</a></li><li class="h3"><a href="#과학-응용">6. 과학 응용</a></li><li class="h3"><a href="#관련-주제-및-공식-reference">7. 관련 주제 및 공식 Reference</a></li><li class="h2"><a href="#knowledge-guide">14. Knowledge Guide</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">I.07 · Python Language Foundations · Python 3.13</div><h1 id="functions">Functions</h1>
+<p><strong>OpenWith Python Reference · I.07 · Python 3.13 · 심화
+v2.0</strong></p>
+<p>선수 지식: I.01–I.06. 함수의 사용법부터 호출 계약과 내부 동작까지
+순차적으로 읽는다. 상세 API는 뒤의 Reference에서 찾을 수 있다.</p>
+<h2 id="들어가며-같은-계산을-여러-번-해야-한다면">1. 들어가며 — 같은
+계산을 여러 번 해야 한다면?</h2>
+<p>세 배양액의 흡광도를 측정했다. 장비의 blank 값 0.05를 빼고 보정 계수
+2를 곱하려 한다. 처음에는 계산식을 세 번 쓰면 된다. 그러나 보정식이
+변경되면 세 곳을 모두 수정해야 한다. 어느 한 곳만 수정하는 실수가 발생할
+수 있다.</p>
+<p>함수는 이 문제를 해결하는 방법이다. 계산 규칙에 이름을 붙여 필요할
+때마다 실행한다. 중요한 것은 반복되는 코드의 절약만이 아니다. 입력과
+출력의 의미를 정하고, 계산의 책임을 하나의 경계 안에 모으는 것이다.</p>
+<figure>
+<img alt="그림 1. 반복된 계산식을 하나의 함수로 모은다 (I07-F01)" src="../figures/I07-F01.svg"/>
+<figcaption aria-hidden="true">그림 1. 반복된 계산식을 하나의 함수로
+모은다 (I07-F01)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 1. 보정 규칙 재사용</strong>
+(<code>I07-E01.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">blank</span><span class="p">,</span> <span class="n">gain</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span><span class="p">)</span> <span class="o">*</span> <span class="n">gain</span>
+
+<span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.42</span><span class="p">,</span> <span class="mf">0.51</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">correct</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span><span class="w"> </span><span class="mf">0.05</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.60
+0.74
+0.92</code></pre>
+<p>이 함수의 입력은 측정값, blank, 계수이며 출력은 보정된 값이다. 예제의
+숫자는 교육용이며 실제 장비 보정 모델을 뜻하지 않는다. 함수로 분리했기
+때문에 이제 계산식 자체를 독립적으로 시험할 수 있다.</p>
+<h2 id="함수의-정의와-호출은-다른-일이다">2. 함수의 정의와 호출은 다른
+일이다</h2>
+<h3 id="def-문이-실행되면-무엇이-생기는가">2.1 def 문이 실행되면 무엇이
+생기는가?</h3>
+<p><code>def</code>는 함수 객체를 만들고 이름을 연결한다. 본문의 계산은
+호출할 때 수행된다. 함수도 리스트나 숫자처럼 객체이며 다른 이름으로
+참조하거나 다른 함수의 인자로 전달할 수 있다. <code>def</code> 문이 다시
+실행되면 새 함수 객체가 만들어질 수 있다. 기본값 표현식과 decorator는
+정의 과정에서 처리된다는 점을 구분해야 한다.</p>
+<figure>
+<img alt="그림 2. 정의와 호출의 시간적 차이 (I07-F02)" src="../figures/I07-F02.svg"/>
+<figcaption aria-hidden="true">그림 2. 정의와 호출의 시간적 차이
+(I07-F02)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 2. 함수 객체와 별칭</strong>
+(<code>I07-E02.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">square</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'body'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">x</span><span class="o">*</span><span class="n">x</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">'defined'</span><span class="p">)</span>
+<span class="n">f</span> <span class="o">=</span> <span class="n">square</span>
+<span class="k">assert</span> <span class="n">f</span> <span class="ow">is</span> <span class="n">square</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>defined
+body
+9</code></pre>
+<h3 id="코드-객체와-함수-객체-호출-상태">2.2 코드 객체와 함수 객체, 호출
+상태</h3>
+<p>함수 객체는 실행할 코드 객체와 정의된 모듈의 전역 이름 공간, 기본값,
+필요한 closure 등을 연결한다. 호출할 때마다 매개변수와 지역 변수의 실행
+상태가 구별된다. CPython에서는 이를 frame과 연결하여 설명할 수 있다.
+frame 객체를 실제로 만드는 세부 구현은 최적화에 따라 달라질 수 있다.</p>
+<p>함수의 코드를 공유한다고 두 호출의 지역 변수까지 공유하는 것은
+아니다. 다만 지역 변수가 동일한 가변 객체를 참조한다면 그 객체의 변경은
+공유될 수 있다.</p>
+<figure>
+<img alt="그림 3. 하나의 함수 객체와 두 호출의 상태 (I07-F03)" src="../figures/I07-F03.svg"/>
+<figcaption aria-hidden="true">그림 3. 하나의 함수 객체와 두 호출의 상태
+(I07-F03)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 3. 실행 중인 frame의 코드 확인</strong>
+(<code>I07-E03.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">blank</span><span class="p">):</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">_getframe</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">frame</span><span class="o">.</span><span class="n">f_code</span> <span class="ow">is</span> <span class="n">correct</span><span class="o">.</span><span class="vm">__code__</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">blank</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">correct</span><span class="p">(</span><span class="mf">.35</span><span class="p">,</span> <span class="mf">.05</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">correct</span><span class="p">(</span><span class="mf">.80</span><span class="p">,</span> <span class="mf">.10</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.35 0.05
+0.3
+0.8 0.1
+0.7</code></pre>
+<p><code>sys._getframe()</code>은 CPython에서 사용할 수 있는 실행 조사
+도구이다. 일반적인 함수 설계에 필요한 API는 아니며, frame을 장기간
+저장하면 참조 관계 때문에 객체 수명이 길어질 수 있다. 자세한 내용은
+II.08 Introspection &amp; Runtime에서 다룬다.</p>
+<h2 id="매개변수와-인자-호출의-계약">3. 매개변수와 인자 — 호출의
+계약</h2>
+<h3 id="위치와-이름으로-전달하기">3.1 위치와 이름으로 전달하기</h3>
+<p>매개변수(parameter)는 함수 정의에 적힌 이름이고 인자(argument)는
+호출할 때 제공하는 값이다.
+<code>correct(raw=0.35, blank=0.05)</code>에서 두 이름은 매개변수에
+대응한다. 이름을 명시하면 의미가 선명해지지만 위치 전용 매개변수는
+키워드로 지정할 수 없다.</p>
+<p>함수 정의에 등장하는 <code>/</code>와 <code>*</code>는 단순 장식이
+아니다. 어떤 방식으로 호출할 수 있는지 제한한다. 과학 계산에서는 단위,
+보정 계수처럼 서로 바꾸면 위험한 값을 키워드 전용으로 두는 설계가
+유용하다.</p>
+<figure>
+<img alt="그림 4. 다섯 매개변수 종류와 호출 경계 (I07-F04)" src="../figures/I07-F04.svg"/>
+<figcaption aria-hidden="true">그림 4. 다섯 매개변수 종류와 호출 경계
+(I07-F04)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>종류</th>
+<th>정의 예</th>
+<th>전달 방식</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>위치 전용</td>
+<td><code>a, /</code></td>
+<td>위치만</td>
+</tr>
+<tr class="even">
+<td>위치 또는 키워드</td>
+<td><code>b</code></td>
+<td>둘 중 하나</td>
+</tr>
+<tr class="odd">
+<td>가변 위치</td>
+<td><code>*args</code></td>
+<td>남은 위치 인자 튜플</td>
+</tr>
+<tr class="even">
+<td>키워드 전용</td>
+<td><code>*, c</code> 또는 <code>*args, c</code></td>
+<td>이름만</td>
+</tr>
+<tr class="odd">
+<td>가변 키워드</td>
+<td><code>**kwargs</code></td>
+<td>남은 키워드 딕셔너리</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>*</code>만 두면 추가 위치 인자를 수집하지 않고 그 뒤 매개변수를
+키워드 전용으로 만든다. 기본값이 없는 키워드 전용 매개변수는 반드시
+지정해야 한다.</p>
+<p><strong>실행 실험 4. 명시적인 과학 계산 인터페이스</strong>
+(<code>I07-E04.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">calibrate</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">blank</span><span class="p">,</span> <span class="n">gain</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span><span class="p">)</span> <span class="o">*</span> <span class="n">gain</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">calibrate</span><span class="p">(</span><span class="mf">.35</span><span class="p">,</span><span class="w"> </span><span class="n">blank</span><span class="o">=</span><span class="mf">.05</span><span class="p">,</span><span class="w"> </span><span class="n">gain</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">args</span><span class="p">,</span> <span class="n">kw</span> <span class="ow">in</span> <span class="p">[((),</span> <span class="p">{</span><span class="s1">'raw'</span><span class="p">:</span> <span class="mf">.35</span><span class="p">,</span> <span class="s1">'blank'</span><span class="p">:</span> <span class="mf">.05</span><span class="p">}),</span> <span class="p">((</span><span class="mf">.35</span><span class="p">,</span><span class="mf">.05</span><span class="p">),{})]:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">calibrate</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'invalid call'</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.60
+invalid call
+invalid call</code></pre>
+<h3 id="인자-바인딩과-호출-전-검사">3.2 인자 바인딩과 호출 전 검사</h3>
+<p>호출에서는 인자 표현식을 평가하고, 제공된 객체를 매개변수에 연결한다.
+필수 인자가 없거나 일반 매개변수에 값을 두 번 지정하면 본문이 실행되기
+전에 실패한다. 단, 인자 표현식의 부수 효과는 이미 발생했을 수 있다.</p>
+<p><code>inspect.signature()</code>로 호출 계약을 조사하고
+<code>bind()</code>로 인자 조합을 시험할 수 있다. 이것은 형식의 검사이지
+실제 값의 타입이나 과학적 타당성의 검사는 아니다. 일부 내장 객체는
+시그니처를 제공하지 않을 수 있다.</p>
+<figure>
+<img alt="그림 5. 인자 표현식과 함수 본문 사이의 바인딩 (I07-F05)" src="../figures/I07-F05.svg"/>
+<figcaption aria-hidden="true">그림 5. 인자 표현식과 함수 본문 사이의
+바인딩 (I07-F05)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 5. signature.bind와 기본값</strong>
+(<code>I07-E05.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">inspect</span><span class="w"> </span><span class="kn">import</span> <span class="n">signature</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">calibrate</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">blank</span><span class="p">,</span> <span class="n">gain</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span><span class="p">)</span> <span class="o">*</span> <span class="n">gain</span>
+
+<span class="n">sig</span> <span class="o">=</span> <span class="n">signature</span><span class="p">(</span><span class="n">calibrate</span><span class="p">)</span>
+<span class="n">bound</span> <span class="o">=</span> <span class="n">sig</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="mf">.35</span><span class="p">,</span> <span class="n">blank</span><span class="o">=</span><span class="mf">.05</span><span class="p">)</span>
+<span class="n">bound</span><span class="o">.</span><span class="n">apply_defaults</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sig</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bound</span><span class="o">.</span><span class="n">arguments</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">calibrate</span><span class="p">(</span><span class="o">*</span><span class="n">bound</span><span class="o">.</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">bound</span><span class="o">.</span><span class="n">kwargs</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>(raw, /, *, blank, gain=1.0)
+{'raw': 0.35, 'blank': 0.05, 'gain': 1.0}
+0.3</code></pre>
+<h3 id="인자-수집과-펼치기">3.3 인자 수집과 펼치기</h3>
+<p>정의의 <code>*args</code>는 여러 위치 인자를 하나의 튜플로 모은다.
+호출의 <code>*values</code>는 iterable을 여러 위치 인자로 펼친다.
+<code>**</code>도 정의에서는 수집, 호출에서는 펼치기이다. 호출의
+<code>**</code>에 제공되는 매핑 키는 문자열이어야 한다. 중복 키워드가
+존재하면 오류가 발생한다. 위치 전용 매개변수 이름은 별도의
+<code>**kwargs</code> 키로 사용할 수 있다는 예외도 있다.</p>
+<p>가변 인자만으로 모든 인터페이스를 만들면 호출 계약이 불분명해질 수
+있다. 필요한 매개변수는 명시하고, 전달용 래퍼에서 가변 인자를 활용하는
+것이 좋은 출발점이다.</p>
+<figure>
+<img alt="그림 6. 정의에서 수집하고 호출에서 펼친다 (I07-F06)" src="../figures/I07-F06.svg"/>
+<figcaption aria-hidden="true">그림 6. 정의에서 수집하고 호출에서 펼친다
+(I07-F06)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 6. 수집과 펼치기</strong>
+(<code>I07-E06.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">summarize</span><span class="p">(</span><span class="o">*</span><span class="n">readings</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s1">'OD600'</span><span class="p">,</span> <span class="o">**</span><span class="n">meta</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">readings</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'empty readings'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">readings</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">readings</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span> <span class="n">unit</span><span class="p">,</span> <span class="n">meta</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">summarize</span><span class="p">(</span><span class="o">*</span><span class="p">[</span><span class="mf">.35</span><span class="p">,</span><span class="mf">.42</span><span class="p">,</span><span class="mf">.51</span><span class="p">],</span> <span class="o">**</span><span class="p">{</span><span class="s1">'sample'</span><span class="p">:</span><span class="s1">'S001'</span><span class="p">}))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span><span class="p">,</span> <span class="n">kw</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>(0.427, 'OD600', {'sample': 'S001'})
+(1, {'x': 2})</code></pre>
+<h2 id="객체는-어떻게-전달되는가">4. 객체는 어떻게 전달되는가?</h2>
+<h3 id="재대입과-객체-변경">4.1 재대입과 객체 변경</h3>
+<p>Python의 함수는 인자로 제공된 객체에 매개변수 이름을 연결한다. 흔히
+call by sharing 또는 객체 참조에 의한 전달이라고 설명한다. 함수 내부에서
+이름을 다른 객체로 연결한다고 호출자의 이름도 바뀌지는 않는다. 그러나
+공유하는 리스트 자체를 변경하면 호출자도 변경된 내용을 볼 수 있다.</p>
+<figure>
+<img alt="그림 7. 재대입과 가변 객체 변경의 차이 (I07-F07)" src="../figures/I07-F07.svg"/>
+<figcaption aria-hidden="true">그림 7. 재대입과 가변 객체 변경의 차이
+(I07-F07)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 7. 이름 재연결과 객체 변경</strong>
+(<code>I07-E07.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">rebind</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="p">[</span><span class="mi">99</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">mutate</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="n">x</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">99</span><span class="p">)</span>
+
+<span class="n">raw</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">]</span>
+<span class="n">rebind</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="n">mutate</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[1, 2]
+[1, 2, 99]</code></pre>
+<h3 id="기본값은-언제-만들어지는가">4.2 기본값은 언제 만들어지는가?</h3>
+<p><code>def add(sample, records=[])</code>의 빈 리스트는 호출마다
+만들어지지 않는다. 함수 정의가 실행될 때 만들어진 객체를 이후 호출이
+공유한다. 누적 상태를 의도한 경우가 아니라면 버그가 된다. 이 현상은
+기본값이 함수 객체의 일부라는 사실로 설명할 수 있다.</p>
+<figure>
+<img alt="그림 8. 공유 기본값과 호출별 새 리스트 (I07-F08)" src="../figures/I07-F08.svg"/>
+<figcaption aria-hidden="true">그림 8. 공유 기본값과 호출별 새 리스트
+(I07-F08)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 8. 가변 기본값의 함정과 해결</strong>
+(<code>I07-E08.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">bad</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="n">records</span><span class="o">=</span><span class="p">[]):</span>
+    <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">records</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">good</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="n">records</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">records</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">records</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">records</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">bad</span><span class="p">(</span><span class="s1">'A'</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bad</span><span class="p">(</span><span class="s1">'B'</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">good</span><span class="p">(</span><span class="s1">'A'</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">good</span><span class="p">(</span><span class="s1">'B'</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['A']
+['A', 'B']
+['A']
+['B']</code></pre>
+<p><code>None</code>도 유효한 입력인 경우에는 별도의 sentinel 객체를
+사용할 수 있다. 명시적으로 넘긴 리스트의 변경을 허용할지 복사할지도 함수
+계약에 적어야 한다. 기본값의 문제를 해결했다고 모든 공유 문제를 해결한
+것은 아니다.</p>
+<p><strong>실행 실험 9. 누락과 명시적 None 구별</strong>
+(<code>I07-E09.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">MISSING</span> <span class="o">=</span> <span class="nb">object</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">MISSING</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="n">MISSING</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s1">'not supplied'</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s1">'missing measurement'</span>
+    <span class="k">return</span> <span class="n">value</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">resolve</span><span class="p">(),</span> <span class="n">resolve</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="n">resolve</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>not supplied missing measurement 0</code></pre>
+<h2 id="반환값과-함수의-종료">5. 반환값과 함수의 종료</h2>
+<h3 id="return과-print는-다르다">5.1 return과 print는 다르다</h3>
+<p><code>print()</code>는 표시라는 부수 효과를 발생시킨다.
+<code>return</code>은 호출자에게 값을 전달하고 현재 함수 호출을
+종료한다. 명시적 반환이 없거나 <code>return</code>만 실행하면
+<code>None</code>이 반환된다. 여러 값을 쉼표로 반환하는 문법은 튜플을
+만들고, 호출자는 이를 분해할 수 있다.</p>
+<p>계산 함수는 값을 반환하도록 만들고 표시나 저장은 호출자가 결정하도록
+분리하면 시험과 재사용이 쉬워진다.</p>
+<figure>
+<img alt="그림 9. 반환값과 화면 출력의 책임 (I07-F09)" src="../figures/I07-F09.svg"/>
+<figcaption aria-hidden="true">그림 9. 반환값과 화면 출력의 책임
+(I07-F09)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 10. 반환값과 분해</strong>
+(<code>I07-E10.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">stats</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'empty values'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="nb">sum</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+
+<span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">mean</span> <span class="o">=</span> <span class="n">stats</span><span class="p">([</span><span class="mf">.3</span><span class="p">,</span><span class="mf">.4</span><span class="p">,</span><span class="mf">.5</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span><span class="mi">2</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">show</span><span class="p">(</span><span class="s1">'display only'</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.3 0.5 0.4
+display only</code></pre>
+<h3 id="재귀-호출과-종료-조건">5.2 재귀 호출과 종료 조건</h3>
+<p>재귀 함수는 자기 자신을 직접 또는 간접적으로 호출한다. 작은 하위
+문제로 줄이고 종료 조건에 도달해야 한다. 호출마다 별도의 실행 상태가
+있으므로 깊이가 늘면 자원 사용도 늘어난다. Python은 꼬리 재귀 최적화를
+보장하지 않으며 CPython은 재귀 깊이를 제한한다. 깊은 트리 탐색에는
+명시적 stack이 더 적합할 수 있다.</p>
+<figure>
+<img alt="그림 10. 재귀 호출과 결과 반환 (I07-F10)" src="../figures/I07-F10.svg"/>
+<figcaption aria-hidden="true">그림 10. 재귀 호출과 결과 반환
+(I07-F10)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 11. 중첩 실험 그룹의 leaf 수</strong>
+(<code>I07-E11.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">count_leaves</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">count_leaves</span><span class="p">(</span><span class="n">child</span><span class="p">)</span> <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">count_leaves</span><span class="p">([[</span><span class="s1">'S1'</span><span class="p">,</span><span class="s1">'S2'</span><span class="p">],[</span><span class="s1">'S3'</span><span class="p">]]))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>3</code></pre>
+<p>순환을 포함하는 객체 그래프라면 단순한 재귀는 종료하지 않을 수 있다.
+그래프 탐색에서는 방문 정책을 별도로 정의해야 한다. 동일 객체의 재방문을
+세어야 하는지, 한 번만 세어야 하는지도 분석 목적에 따라 다르다.</p>
+<h2 id="스코프와-closure">6. 스코프와 Closure</h2>
+<h3 id="이름을-어디에서-찾는가">6.1 이름을 어디에서 찾는가?</h3>
+<p>함수에서 일반적인 이름 조회는 지역, 둘러싼 함수, 전역 모듈, 내장
+이름의 순서를 따른다. 이름에 대입하는 문장이 있으면 일반적으로 그 이름은
+함수의 지역 이름으로 결정된다. 전역 변수의 값을 읽는 것과 전역 이름을
+재대입하는 것은 다르다. <code>global</code>은 모듈 전역 이름,
+<code>nonlocal</code>은 둘러싼 함수의 기존 이름을 재연결할 때 사용한다.
+I.01의 실행 모델과 연결된다.</p>
+<p><strong>실행 실험 12. 지역 이름 결정과 nonlocal</strong>
+(<code>I07-E12.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">gain</span> <span class="o">=</span> <span class="mi">2</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">bad</span><span class="p">():</span>
+    <span class="n">gain</span> <span class="o">=</span> <span class="n">gain</span> <span class="o">+</span> <span class="mi">1</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">bad</span><span class="p">()</span>
+<span class="k">except</span> <span class="ne">UnboundLocalError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'local before binding'</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">factory</span><span class="p">():</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">tick</span><span class="p">():</span>
+        <span class="k">nonlocal</span> <span class="n">count</span>
+        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">return</span> <span class="n">count</span>
+    <span class="k">return</span> <span class="n">tick</span>
+
+<span class="n">a</span><span class="p">,</span><span class="n">b</span> <span class="o">=</span> <span class="n">factory</span><span class="p">(),</span><span class="n">factory</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">(),</span><span class="n">a</span><span class="p">(),</span><span class="n">b</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>local before binding
+1 2 1</code></pre>
+<h3 id="함수가-실행을-마친-뒤에도-남는-값">6.2 함수가 실행을 마친 뒤에도
+남는 값</h3>
+<p>장비마다 보정 계수가 다를 때 보정 함수를 만들어 반환할 수 있다. 내부
+함수가 외부 함수의 지역 이름을 참조하면 해당 바인딩을 유지하는 closure가
+형성된다. 외부 함수의 모든 실행 상태를 복제하는 것은 아니다. 필요한 자유
+변수의 바인딩을 유지한다.</p>
+<figure>
+<img alt="그림 11. 장비별 보정 함수와 Closure (I07-F11)" src="../figures/I07-F11.svg"/>
+<figcaption aria-hidden="true">그림 11. 장비별 보정 함수와 Closure
+(I07-F11)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 13. 보정 함수 팩토리</strong>
+(<code>I07-E13.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">make_calibrator</span><span class="p">(</span><span class="n">blank</span><span class="p">,</span> <span class="n">gain</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calibrate</span><span class="p">(</span><span class="n">raw</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">raw</span><span class="o">-</span><span class="n">blank</span><span class="p">)</span><span class="o">*</span><span class="n">gain</span>
+    <span class="k">return</span> <span class="n">calibrate</span>
+
+<span class="n">a</span><span class="o">=</span><span class="n">make_calibrator</span><span class="p">(</span><span class="mf">.05</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">b</span><span class="o">=</span><span class="n">make_calibrator</span><span class="p">(</span><span class="mf">.1</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">a</span><span class="p">(</span><span class="mf">.35</span><span class="p">),</span><span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">b</span><span class="p">(</span><span class="mf">.35</span><span class="p">),</span><span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="vm">__code__</span><span class="o">.</span><span class="n">co_freevars</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.6 0.25
+('blank', 'gain')</code></pre>
+<h3 id="늦은-바인딩과-반복문">6.3 늦은 바인딩과 반복문</h3>
+<p>반복문에서 생성한 함수들이 동일한 이름의 바인딩을 공유하면 호출
+시점의 마지막 값이 사용될 수 있다. 기본 인자에 현재 객체를 연결하거나
+함수 팩토리를 호출하여 각각 독립적인 바인딩을 만들 수 있다. 기본 인자를
+쓰는 방식은 객체 자체를 깊게 복사하지는 않는다.</p>
+<figure>
+<img alt="그림 12. 반복문에서 공유되는 이름과 개별 기본값 (I07-F12)" src="../figures/I07-F12.svg"/>
+<figcaption aria-hidden="true">그림 12. 반복문에서 공유되는 이름과 개별
+기본값 (I07-F12)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F12.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 14. Late binding 비교</strong>
+(<code>I07-E14.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">late</span> <span class="o">=</span> <span class="p">[</span><span class="k">lambda</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+<span class="n">early</span> <span class="o">=</span> <span class="p">[</span><span class="k">lambda</span> <span class="n">i</span><span class="o">=</span><span class="n">i</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">f</span><span class="p">()</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">late</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">f</span><span class="p">()</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">early</span><span class="p">])</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[2, 2, 2]
+[0, 1, 2]</code></pre>
+<h2 id="함수-객체와-고차-함수">7. 함수 객체와 고차 함수</h2>
+<h3 id="계산-방법을-인자로-전달하기">7.1 계산 방법을 인자로
+전달하기</h3>
+<p>함수를 다른 함수의 인자로 전달하면 처리 구조와 계산 규칙을 분리할 수
+있다. <code>lambda</code>는 하나의 표현식으로 작은 함수 객체를 만들 수
+있지만 여러 문장이 필요한 계산에는 이름 있는 <code>def</code>가 읽기
+쉽다. <code>callable()</code>은 호출 가능한지 검사하지만 호출 인자나
+결과의 유효성까지 보장하지 않는다.</p>
+<figure>
+<img alt="그림 13. 공통 처리 구조와 교체 가능한 계산 규칙 (I07-F13)" src="../figures/I07-F13.svg"/>
+<figcaption aria-hidden="true">그림 13. 공통 처리 구조와 교체 가능한
+계산 규칙 (I07-F13)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F13.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 15. 함수 전달과 부분 적용</strong>
+(<code>I07-E15.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">calibrate</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">blank</span><span class="p">,</span> <span class="n">gain</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">raw</span><span class="o">-</span><span class="n">blank</span><span class="p">)</span><span class="o">*</span><span class="n">gain</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">process</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">transform</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">transform</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">values</span><span class="p">]</span>
+
+<span class="n">instrument</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">calibrate</span><span class="p">,</span> <span class="n">blank</span><span class="o">=</span><span class="mf">.05</span><span class="p">,</span> <span class="n">gain</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">process</span><span class="p">([</span><span class="mf">.35</span><span class="p">,</span><span class="mf">.42</span><span class="p">],</span> <span class="n">instrument</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">instrument</span><span class="p">(</span><span class="mf">.35</span><span class="p">,</span><span class="n">gain</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span><span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[0.6, 0.74]
+0.9</code></pre>
+<p><code>partial()</code>로 결합한 키워드 값은 호출 시 다시 지정할 수
+있다. 설정을 변경할 수 없도록 강제하는 장치로 사용해서는 안 된다. 함수
+합성, 순수 함수, Decorator는 II.03과 II.05에서 자세히 다룬다.</p>
+<h3 id="호출-가능한-객체">7.2 호출 가능한 객체</h3>
+<p>클래스의 인스턴스도 <code>__call__()</code>을 구현하면 함수처럼
+호출할 수 있다. 설정과 여러 동작을 함께 관리할 필요가 있을 때 유용하다.
+PyTorch의 <code>nn.Module</code> 역시 호출 가능한 객체라는 공통 개념으로
+이해할 수 있다. 그러나 <code>nn.Module</code>에는 파라미터 등록, hook
+등의 추가 계약이 있다.</p>
+<p><strong>실행 실험 16. 설정을 보존하는 callable 객체</strong>
+(<code>I07-E16.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">Calibrator</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blank</span><span class="p">,</span> <span class="n">gain</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">blank</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain</span> <span class="o">=</span> <span class="n">blank</span><span class="p">,</span> <span class="n">gain</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">raw</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">raw</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">blank</span><span class="p">)</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">gain</span>
+
+<span class="n">f</span><span class="o">=</span><span class="n">Calibrator</span><span class="p">(</span><span class="mf">.05</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">callable</span><span class="p">(</span><span class="n">f</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="mf">.35</span><span class="p">),</span><span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>True 0.6</code></pre>
+<h2 id="일반-함수-generator-coroutine">8. 일반 함수, Generator,
+Coroutine</h2>
+<p>함수의 정의 형태에 따라 호출 결과와 본문의 실행 시점이 다르다. 일반
+함수는 호출 중 본문을 실행한다. Generator 함수는 generator 객체를
+반환하며 반복 과정에서 본문이 진행된다. <code>async def</code>로 정의한
+일반 coroutine 함수는 coroutine 객체를 반환하고 await 등의 방식으로
+실행된다. <code>async def</code> 안에 yield가 있으면 비동기 generator
+함수이다.</p>
+<figure>
+<img alt="그림 14. 네 종류의 함수 호출 결과 (I07-F14)" src="../figures/I07-F14.svg"/>
+<figcaption aria-hidden="true">그림 14. 네 종류의 함수 호출 결과
+(I07-F14)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F14.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 17. 동기 및 비동기 함수의 실행 시점</strong>
+(<code>I07-E17.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">readings</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'generator body'</span><span class="p">)</span>
+    <span class="k">yield</span> <span class="mf">.35</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">measure</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'coroutine body'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">.42</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream</span><span class="p">():</span>
+    <span class="k">yield</span> <span class="mf">.51</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">g</span><span class="o">=</span><span class="n">readings</span><span class="p">()</span>
+    <span class="n">c</span><span class="o">=</span><span class="n">measure</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'objects created'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">g</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="k">await</span> <span class="n">c</span><span class="p">)</span>
+    <span class="k">async</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">stream</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+<span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>objects created
+generator body
+0.35
+coroutine body
+0.42
+0.51</code></pre>
+<p>위 프로그램은 독립 Python 프로세스에서 실행한다. 이미 이벤트 루프가
+실행 중인 Notebook에서는 <code>await main()</code>과 같이 환경에 맞게
+실행해야 한다. 반복, 자원 관리와 비동기 실행의 상세 내용은 II.04, II.05
+및 이후 Standard Library에서 다룬다.</p>
+<h2 id="함수의-문서와-계약">9. 함수의 문서와 계약</h2>
+<h3 id="docstring과-type-hint">9.1 Docstring과 Type Hint</h3>
+<p>함수의 이름과 시그니처만으로는 과학적 의미를 모두 표현할 수 없다.
+입력 단위, 값의 범위, 반환값의 단위, 원본 변경 여부 및 예외 조건을
+문서화해야 한다. Python의 타입 힌트는 기본적으로 실행 시 타입을 강제하지
+않는다. 별도 검증 코드와 테스트가 필요하다.</p>
+<figure>
+<img alt="그림 15. 함수 계약의 여러 층 (I07-F15)" src="../figures/I07-F15.svg"/>
+<figcaption aria-hidden="true">그림 15. 함수 계약의 여러 층
+(I07-F15)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F15.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 18. 검증과 Docstring을 갖춘 함수</strong>
+(<code>I07-E18.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">correct_od</span><span class="p">(</span><span class="n">raw</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">blank</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return blank-subtracted OD; both inputs must be finite."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">blank</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'nonfinite measurement'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">correct_od</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">correct_od</span><span class="p">(</span><span class="mf">.35</span><span class="p">,</span><span class="n">blank</span><span class="o">=</span><span class="mf">.05</span><span class="p">),</span><span class="mi">2</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">correct_od</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">),</span><span class="n">blank</span><span class="o">=</span><span class="mf">.05</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>Return blank-subtracted OD; both inputs must be finite.
+0.3
+nonfinite measurement</code></pre>
+<h3 id="메타데이터와-api-조사">9.2 메타데이터와 API 조사</h3>
+<p>함수의 <code>__name__</code>, <code>__qualname__</code>,
+<code>__doc__</code>, <code>__defaults__</code>,
+<code>__kwdefaults__</code>, <code>__annotations__</code>,
+<code>__globals__</code>, <code>__closure__</code>,
+<code>__code__</code> 등을 이용하여 함수 객체를 조사할 수 있다. 조사와
+변경은 구별해야 한다. 기본값이나 전역 환경을 직접 수정하면 다른 코드의
+동작까지 달라질 수 있다. <code>inspect.signature()</code>는 일반적인
+호출 계약 조사에 적합하다.</p>
+<h2 id="scientific-computing과-ai-하나의-함수-다른-계산-엔진">10.
+Scientific Computing과 AI — 하나의 함수, 다른 계산 엔진</h2>
+<h3 id="스칼라-계산에서-배열-계산으로">10.1 스칼라 계산에서 배열
+계산으로</h3>
+<p>Python에서 산술식을 함수로 작성하면 입력 객체의 연산 계약에 따라
+배열에도 같은 식을 적용할 수 있다. 다만 스칼라 전용 검증이나 조건문이
+포함되면 그대로 배열에 적용되지 않을 수 있다. NumPy의 배열 연산을
+사용하면 배열 내부 반복을 native kernel이 담당할 수 있다.</p>
+<figure>
+<img alt="그림 16. 같은 수학식과 서로 다른 연산 객체 (I07-F16)" src="../figures/I07-F16.svg"/>
+<figcaption aria-hidden="true">그림 16. 같은 수학식과 서로 다른 연산
+객체 (I07-F16)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F16.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 19. 배열에 적용한 보정 함수</strong>
+(<code>I07-E19.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">blank</span><span class="p">,</span> <span class="n">gain</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">x</span><span class="o">-</span><span class="n">blank</span><span class="p">)</span><span class="o">*</span><span class="n">gain</span>
+
+<span class="n">x</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">.35</span><span class="p">,</span><span class="mf">.42</span><span class="p">,</span><span class="mf">.51</span><span class="p">])</span>
+<span class="n">y</span><span class="o">=</span><span class="n">correct</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">blank</span><span class="o">=</span><span class="mf">.05</span><span class="p">,</span><span class="n">gain</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">y</span><span class="p">,</span><span class="mi">2</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">x</span><span class="p">,[</span><span class="mf">.35</span><span class="p">,</span><span class="mf">.42</span><span class="p">,</span><span class="mf">.51</span><span class="p">])</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[0.6  0.74 0.92]</code></pre>
+<h3 id="손실-함수와-pytorch-자동-미분">10.2 손실 함수와 PyTorch 자동
+미분</h3>
+<p>AI 모델에서 함수는 예측과 손실의 정의에 사용된다. 예측값과 관측값의
+차이를 제곱하고 평균한 값을 최소화하려고 한다. 함수의 반환값이
+Tensor이면 자동 미분의 연결을 유지할 수 있다. 중간에
+<code>.item()</code>으로 Python 숫자를 얻으면 그 숫자는 자동 미분
+그래프에 연결되지 않는다. 로깅과 실제 손실 계산을 구분한다.</p>
+<p><strong>실행 실험 20. 손실 함수의 gradient</strong>
+(<code>I07-E20.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">loss</span><span class="p">(</span><span class="n">w</span><span class="p">,</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">((</span><span class="n">w</span><span class="o">*</span><span class="n">x</span><span class="o">-</span><span class="n">y</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+<span class="n">w</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">1.</span><span class="p">,</span><span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">x</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">1.</span><span class="p">,</span><span class="mf">2.</span><span class="p">])</span>
+<span class="n">y</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">2.</span><span class="p">,</span><span class="mf">4.</span><span class="p">])</span>
+<span class="n">l</span><span class="o">=</span><span class="n">loss</span><span class="p">(</span><span class="n">w</span><span class="p">,</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">)</span>
+<span class="n">l</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">l</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="n">w</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>
+<span class="k">assert</span> <span class="n">w</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="o">==-</span><span class="mf">5.0</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>2.5 -5.0</code></pre>
+<h3 id="jax에서-함수에-변환을-적용한다">10.3 JAX에서 함수에 변환을
+적용한다</h3>
+<p>JAX에서는 함수를 입력으로 받아 새로운 계산 함수를 만드는 방식이
+중심이다. <code>grad()</code>는 미분을, <code>jit()</code>는 지원되는
+연산의 추적과 컴파일을, <code>vmap()</code>은 지정한 축을 따라 함수의
+벡터화를 제공한다. 함수의 모든 Python 부수 효과가 실행마다 반복된다고
+가정하면 안 된다. 설정과 상태를 명시적인 입력으로 전달하는 방식이
+유용하다.</p>
+<figure>
+<img alt="그림 17. 손실 함수에서 미분과 컴파일된 계산으로 (I07-F17)" src="../figures/I07-F17.svg"/>
+<figcaption aria-hidden="true">그림 17. 손실 함수에서 미분과 컴파일된
+계산으로 (I07-F17)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F17.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 21. JAX 함수 변환</strong>
+(<code>I07-E21.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">loss</span><span class="p">(</span><span class="n">w</span><span class="p">,</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">w</span><span class="o">*</span><span class="n">x</span><span class="o">-</span><span class="n">y</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">x</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.</span><span class="p">,</span><span class="mf">2.</span><span class="p">])</span>
+<span class="n">y</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.</span><span class="p">,</span><span class="mf">4.</span><span class="p">])</span>
+<span class="n">gradient</span><span class="o">=</span><span class="n">jax</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">loss</span><span class="p">))</span>
+<span class="n">g</span><span class="o">=</span><span class="n">gradient</span><span class="p">(</span><span class="mf">1.</span><span class="p">,</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">g</span><span class="p">))</span>
+<span class="k">assert</span> <span class="nb">float</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">==-</span><span class="mf">5.0</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>-5.0</code></pre>
+<h2 id="종합-실습-측정값과-보정-규칙을-분리한다">11. 종합 실습 —
+측정값과 보정 규칙을 분리한다</h2>
+<p>실험 데이터에서 원시 측정값은 변경하지 않고 보정 결과와 QC 상태를
+새로 생성한다. 누락값, 비유한 값 및 범위를 벗어난 값을 구분한다. 교육용
+범위를 실제 실험에 적용하려면 장비 및 프로토콜별 검증이 필요하다.</p>
+<p>입력 파싱, 보정, 판정, 결과 표시를 별도 함수에 맡기면 테스트와 오류
+진단이 쉬워진다. 이 예제에서 정상적으로 거절된 측정값은 실패 상태를 가진
+레코드로 남긴다. 예상치 못한 프로그래밍 오류를 광범위한 except로 숨기지
+않는다.</p>
+<figure>
+<img alt="그림 18. 연구 데이터 처리 함수의 책임 분리 (I07-F18)" src="../figures/I07-F18.svg"/>
+<figcaption aria-hidden="true">그림 18. 연구 데이터 처리 함수의 책임
+분리 (I07-F18)</figcaption>
+<p class="figure-zoom"><a href="../figures/I07-F18.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 22. 원시 기록을 보존하는 보정 파이프라인</strong>
+(<code>I07-E22.py</code>)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">blank</span><span class="p">,</span> <span class="n">gain</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">raw</span><span class="o">-</span><span class="n">blank</span><span class="p">)</span><span class="o">*</span><span class="n">gain</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">blank</span><span class="p">,</span> <span class="n">gain</span><span class="p">,</span> <span class="n">maximum</span><span class="p">):</span>
+    <span class="n">raw</span><span class="o">=</span><span class="n">record</span><span class="p">[</span><span class="s1">'raw'</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">raw</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">record</span><span class="p">,</span><span class="s1">'status'</span><span class="p">:</span><span class="s1">'MISSING'</span><span class="p">,</span><span class="s1">'corrected'</span><span class="p">:</span><span class="kc">None</span><span class="p">}</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">raw</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">record</span><span class="p">,</span><span class="s1">'status'</span><span class="p">:</span><span class="s1">'NONFINITE'</span><span class="p">,</span><span class="s1">'corrected'</span><span class="p">:</span><span class="kc">None</span><span class="p">}</span>
+    <span class="n">value</span><span class="o">=</span><span class="n">correct</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span><span class="n">blank</span><span class="o">=</span><span class="n">blank</span><span class="p">,</span><span class="n">gain</span><span class="o">=</span><span class="n">gain</span><span class="p">)</span>
+    <span class="n">status</span><span class="o">=</span><span class="s1">'ACCEPTED'</span> <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">and</span> <span class="mi">0</span><span class="o">&lt;=</span><span class="n">value</span><span class="o">&lt;=</span><span class="n">maximum</span> <span class="k">else</span> <span class="s1">'REVIEW'</span>
+    <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">record</span><span class="p">,</span><span class="s1">'corrected'</span><span class="p">:</span><span class="n">value</span><span class="p">,</span><span class="s1">'status'</span><span class="p">:</span><span class="n">status</span><span class="p">}</span>
+
+<span class="n">records</span><span class="o">=</span><span class="p">[{</span><span class="s1">'id'</span><span class="p">:</span><span class="s1">'S1'</span><span class="p">,</span><span class="s1">'raw'</span><span class="p">:</span><span class="mf">.35</span><span class="p">},{</span><span class="s1">'id'</span><span class="p">:</span><span class="s1">'S2'</span><span class="p">,</span><span class="s1">'raw'</span><span class="p">:</span><span class="kc">None</span><span class="p">},{</span><span class="s1">'id'</span><span class="p">:</span><span class="s1">'S3'</span><span class="p">,</span><span class="s1">'raw'</span><span class="p">:</span><span class="mf">2.</span><span class="p">}]</span>
+<span class="n">results</span><span class="o">=</span><span class="p">[</span><span class="n">analyze</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="n">blank</span><span class="o">=</span><span class="mf">.05</span><span class="p">,</span><span class="n">gain</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span><span class="n">maximum</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">records</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s1">'id'</span><span class="p">],</span><span class="n">r</span><span class="p">[</span><span class="s1">'status'</span><span class="p">])</span>
+<span class="k">assert</span> <span class="s1">'status'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">records</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s1">'status'</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">]</span><span class="o">==</span><span class="p">[</span><span class="s1">'ACCEPTED'</span><span class="p">,</span><span class="s1">'MISSING'</span><span class="p">,</span><span class="s1">'REVIEW'</span><span class="p">]</span></code></pre>
+<p>실행 결과:</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>S1 ACCEPTED
+S2 MISSING
+S3 REVIEW</code></pre>
+<p>실제 연구 프로그램에서는 보정 설정 자체의 검증, 입력 타입, 단위, 시료
+ID, QC 근거 및 버전도 관리해야 한다. 이 예제는 함수 책임 분리를 설명하기
+위한 작은 독립 프로그램이다.</p>
+<h2 id="빠른-reference와-학습-과제">12. 빠른 Reference와 학습 과제</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>기술</th>
+<th>사용 목적</th>
+<th>주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>def</code></td>
+<td>이름 있는 함수 정의</td>
+<td>정의와 실행 시점 구별</td>
+</tr>
+<tr class="even">
+<td><code>return</code></td>
+<td>결과 전달 및 호출 종료</td>
+<td>생략하면 None</td>
+</tr>
+<tr class="odd">
+<td><code>lambda</code></td>
+<td>단일 표현식 함수</td>
+<td>복잡한 계산은 def 권장</td>
+</tr>
+<tr class="even">
+<td><code>callable()</code></td>
+<td>호출 가능성 조사</td>
+<td>성공 보장 아님</td>
+</tr>
+<tr class="odd">
+<td><code>inspect.signature()</code></td>
+<td>호출 계약 조사</td>
+<td>일부 객체는 지원하지 않음</td>
+</tr>
+<tr class="even">
+<td><code>Signature.bind()</code></td>
+<td>완전한 바인딩 검사</td>
+<td>값의 타입 검증 아님</td>
+</tr>
+<tr class="odd">
+<td><code>Signature.bind_partial()</code></td>
+<td>일부 인자 결합</td>
+<td>필수 인자 누락 허용</td>
+</tr>
+<tr class="even">
+<td><code>BoundArguments.apply_defaults()</code></td>
+<td>기본값 채우기</td>
+<td>실제 호출 아님</td>
+</tr>
+<tr class="odd">
+<td><code>functools.partial()</code></td>
+<td>일부 인자 결합</td>
+<td>키워드 덮어쓰기 가능</td>
+</tr>
+<tr class="even">
+<td><code>__call__()</code></td>
+<td>객체 호출 계약</td>
+<td>구현에 따라 동작 다름</td>
+</tr>
+<tr class="odd">
+<td><code>global</code></td>
+<td>모듈 이름 재바인딩</td>
+<td>숨은 상태 주의</td>
+</tr>
+<tr class="even">
+<td><code>nonlocal</code></td>
+<td>둘러싼 함수 이름 재바인딩</td>
+<td>공유 상태 주의</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="스스로-설명하기">12.1 스스로 설명하기</h3>
+<ol type="1">
+<li>함수의 정의 시점과 호출 시점은 어떻게 다른가?</li>
+<li>기본값 리스트가 여러 호출에서 공유되는 이유는 무엇인가?</li>
+<li>위치 전용, 키워드 전용 매개변수는 어떤 문제를 해결하는가?</li>
+<li>return과 print, 재대입과 객체 변경의 차이를 설명하라.</li>
+<li>같은 계산 함수가 NumPy 배열과 Python 숫자를 모두 처리할 수 있는
+조건은 무엇인가?</li>
+</ol>
+<h3 id="직접-실험하기">12.2 직접 실험하기</h3>
+<ul>
+<li>보정 함수에 단위 정보를 키워드 전용 인자로 추가하고 서로 다른 단위를
+거절하도록 한다.</li>
+<li>재귀 leaf 집계 함수를 stack 기반의 반복 함수로 바꾼다.</li>
+<li>보정 함수에 세 종류의 오류 입력을 추가하여 결과 또는 예외를
+시험한다.</li>
+<li>JAX 함수 변환 예제에서 입력값을 변경하고 gradient를 손으로 계산한
+결과와 비교한다.</li>
+</ul>
+<h2 id="기존-v0.4-reference-보존본">13. 기존 v0.4 Reference 보존본</h2>
+<p>다음은 기존 원고의 기술 범위를 누락하지 않도록 보존한 내용이다. 일부
+개념은 새 본문과 중복된다. 통합 편집 시 교차 참조로 정리할 수 있다.</p>
+<h3 id="함수-정의">1. 함수 정의</h3>
+<p><code>def</code>는 함수 객체를 생성하고 이름을 바인딩한다. 함수
+본문은 호출 시 실행된다. <code>lambda</code>는 하나의 표현식으로 함수
+객체를 만든다. 기본 인자 표현식은 함수 정의 시 평가된다.</p>
+<h4 id="함수-객체와-메타데이터">1.1 함수 객체와 메타데이터</h4>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>속성</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>__name__</code> / <code>__qualname__</code></td>
+<td>이름 / 한정 이름</td>
+</tr>
+<tr class="even">
+<td><code>__doc__</code></td>
+<td>문서 문자열 또는 None</td>
+</tr>
+<tr class="odd">
+<td><code>__defaults__</code></td>
+<td>위치 인자 기본값 튜플 또는 None</td>
+</tr>
+<tr class="even">
+<td><code>__kwdefaults__</code></td>
+<td>keyword-only 기본값 딕셔너리 또는 None</td>
+</tr>
+<tr class="odd">
+<td><code>__globals__</code></td>
+<td>정의 모듈의 전역 이름 공간</td>
+</tr>
+<tr class="even">
+<td><code>__closure__</code></td>
+<td>closure cell 튜플 또는 None</td>
+</tr>
+<tr class="odd">
+<td><code>__code__</code></td>
+<td>코드 객체</td>
+</tr>
+</tbody>
+</table></div>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">normalize</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">factor</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Scale a measurement."""</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="o">/</span> <span class="n">factor</span> <span class="o">+</span> <span class="n">offset</span>
+<span class="k">assert</span> <span class="n">normalize</span><span class="o">.</span><span class="vm">__defaults__</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,)</span>
+<span class="k">assert</span> <span class="n">normalize</span><span class="o">.</span><span class="vm">__kwdefaults__</span> <span class="o">==</span> <span class="p">{</span><span class="s1">'offset'</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+<span class="k">assert</span> <span class="n">normalize</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'normalize'</span></code></pre>
+<p>함수 객체의 속성을 직접 변경하면 호출 동작이나 introspection 결과가
+달라질 수 있다. 분석 설정은 함수 내부의 메타데이터를 조작하기보다 명시적
+인자로 전달하는 편이 안전하다.</p>
+<h3 id="매개변수의-종류와-바인딩">2. 매개변수의 종류와 바인딩</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>구문</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>def f(a, /, b, *, c):</code></td>
+<td>positional-only, 일반, keyword-only</td>
+</tr>
+<tr class="even">
+<td><code>*args</code></td>
+<td>추가 위치 인자를 튜플로 수집</td>
+</tr>
+<tr class="odd">
+<td><code>**kwargs</code></td>
+<td>추가 키워드 인자를 딕셔너리로 수집</td>
+</tr>
+<tr class="even">
+<td><code>f(*seq, **mapping)</code></td>
+<td>호출 시 인자 확장</td>
+</tr>
+<tr class="odd">
+<td><code>inspect.signature(callable)</code></td>
+<td>호출 시그니처 조사</td>
+</tr>
+</tbody>
+</table></div>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">scale</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">factor</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">factor</span> <span class="o">+</span> <span class="n">offset</span>
+<span class="k">assert</span> <span class="n">scale</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">factor</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">7</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">scale</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+    <span class="k">pass</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'positional-only'</span><span class="p">)</span></code></pre>
+<h4 id="가변-기본-인자">2.1 가변 기본 인자</h4>
+<p>공유 기본 객체를 피하려면 <code>None</code> 또는 별도의 sentinel을
+활용한다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">add_sample</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">samples</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">samples</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">samples</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">samples</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">samples</span>
+<span class="k">assert</span> <span class="n">add_sample</span><span class="p">(</span><span class="s1">'A'</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'A'</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">add_sample</span><span class="p">(</span><span class="s1">'B'</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'B'</span><span class="p">]</span></code></pre>
+<h4 id="호출-인자-검사">2.2 호출 인자 검사</h4>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>inspect.signature(obj)</code></td>
+<td>Signature 객체</td>
+</tr>
+<tr class="even">
+<td><code>Signature.bind(*args, **kwargs)</code></td>
+<td>전체 인자 바인딩; 불일치 시 TypeError</td>
+</tr>
+<tr class="odd">
+<td><code>Signature.bind_partial(*args, **kwargs)</code></td>
+<td>부분 바인딩</td>
+</tr>
+<tr class="even">
+<td><code>BoundArguments.apply_defaults()</code></td>
+<td>누락된 기본값 채우기</td>
+</tr>
+<tr class="odd">
+<td><code>BoundArguments.arguments</code></td>
+<td>매개변수별 바인딩 매핑</td>
+</tr>
+</tbody>
+</table></div>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">inspect</span><span class="w"> </span><span class="kn">import</span> <span class="n">signature</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span><span class="o">+</span><span class="n">y</span><span class="o">+</span><span class="n">z</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">signature</span><span class="p">(</span><span class="n">f</span><span class="p">)</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">b</span><span class="o">.</span><span class="n">apply_defaults</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">b</span><span class="o">.</span><span class="n">arguments</span> <span class="o">==</span> <span class="p">{</span><span class="s1">'x'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'y'</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s1">'z'</span><span class="p">:</span> <span class="mi">5</span><span class="p">}</span>
+<span class="k">assert</span> <span class="n">f</span><span class="p">(</span><span class="o">*</span><span class="n">b</span><span class="o">.</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">b</span><span class="o">.</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span></code></pre>
+<p>일부 내장 callable은 signature 정보를 제공하지 않는다.
+<code>*args</code>와 <code>**kwargs</code>의 확장 중 중복 키워드나 필수
+인자 누락이 있으면 호출 전에 <code>TypeError</code>가 발생할 수
+있다.</p>
+<h4 id="매개변수-종류와-호출-오류">2.3 매개변수 종류와 호출 오류</h4>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th><code>inspect.Parameter.kind</code> 값</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>POSITIONAL_ONLY</code></td>
+<td><code>x</code> in <code>def f(x, /): ...</code></td>
+</tr>
+<tr class="even">
+<td><code>POSITIONAL_OR_KEYWORD</code></td>
+<td><code>x</code> in <code>def f(x): ...</code></td>
+</tr>
+<tr class="odd">
+<td><code>VAR_POSITIONAL</code></td>
+<td><code>*args</code></td>
+</tr>
+<tr class="even">
+<td><code>KEYWORD_ONLY</code></td>
+<td><code>x</code> in <code>def f(*, x): ...</code></td>
+</tr>
+<tr class="odd">
+<td><code>VAR_KEYWORD</code></td>
+<td><code>**kwargs</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>위치 전용 매개변수와 동일한 문자열 키를 <code>**kwargs</code>로 받을
+수 있다. 일반 매개변수는 위치와 키워드로 중복 지정할 수 없다. 함수
+인자는 객체 참조를 전달하며 함수 내부의 이름 재대입과 객체 변경은 서로
+다른 효과를 갖는다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">inspect</span><span class="w"> </span><span class="kn">import</span> <span class="n">signature</span><span class="p">,</span> <span class="n">Parameter</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">kw</span>
+<span class="k">assert</span> <span class="n">f</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(),</span> <span class="mi">1</span><span class="p">,</span> <span class="p">{</span><span class="s1">'x'</span><span class="p">:</span> <span class="mi">2</span><span class="p">})</span>
+<span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">kind</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">signature</span><span class="p">(</span><span class="n">f</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">==</span> <span class="nb">list</span><span class="p">(</span><span class="n">Parameter</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'POSITIONAL_ONLY'</span><span class="p">,</span><span class="s1">'POSITIONAL_OR_KEYWORD'</span><span class="p">,</span><span class="s1">'VAR_POSITIONAL'</span><span class="p">,</span><span class="s1">'KEYWORD_ONLY'</span><span class="p">,</span><span class="s1">'VAR_KEYWORD'</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">f</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+    <span class="k">pass</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s1">'duplicate argument'</span><span class="p">)</span></code></pre>
+<h3 id="반환값과-재귀">3. 반환값과 재귀</h3>
+<p>명시적 반환값이 없으면 <code>None</code>이다. 여러 값을 쉼표로
+반환하면 튜플이다. 재귀에는 종료 조건이 필요하며 깊이 제한을 넘으면
+<code>RecursionError</code>가 발생할 수 있다. Python은 꼬리 재귀 제거를
+보장하지 않는다.</p>
+<h3 id="closure와-스코프">4. Closure와 스코프</h3>
+<p>둘러싼 함수의 이름을 참조하는 함수는 closure를 형성할 수 있다.
+<code>nonlocal</code>은 해당 바인딩을 변경할 수 있게 한다. 반복문에서
+생성한 closure는 값 복사가 아닌 이름의 늦은 조회를 할 수 있다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">funcs</span> <span class="o">=</span> <span class="p">[</span><span class="k">lambda</span> <span class="n">i</span><span class="o">=</span><span class="n">i</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">f</span><span class="p">()</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">funcs</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span></code></pre>
+<h4 id="closure의-상태-공유">4.1 Closure의 상태 공유</h4>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">accumulator</span><span class="p">():</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+        <span class="k">nonlocal</span> <span class="n">total</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">x</span>
+        <span class="k">return</span> <span class="n">total</span>
+    <span class="k">return</span> <span class="n">add</span>
+<span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">accumulator</span><span class="p">(),</span> <span class="n">accumulator</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">first</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">first</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span>
+<span class="k">assert</span> <span class="n">second</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span> <span class="o">==</span> <span class="mi">7</span></code></pre>
+<p>상태가 있는 closure는 간단한 누적기에는 유용하지만 공유 상태의 수명과
+동시 실행 안전성을 별도로 설계해야 한다.</p>
+<h3 id="callable-객체">5. Callable 객체</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>callable(obj, /)</code></td>
+<td>호출 가능성 판정; 실제 호출 성공 보장은 아님</td>
+</tr>
+<tr class="even">
+<td><code>functools.partial(func, /, *args, **keywords)</code></td>
+<td>인자 일부 고정</td>
+</tr>
+<tr class="odd">
+<td><code>__call__</code></td>
+<td>객체 호출 프로토콜</td>
+</tr>
+<tr class="even">
+<td><code>__annotations__</code></td>
+<td>함수 annotation 정보; 타입 강제 아님</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="함수-generator-함수-coroutine-함수">5.1 함수, generator 함수,
+coroutine 함수</h4>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>정의</th>
+<th>호출 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>def f(): return x</code></td>
+<td>반환값</td>
+</tr>
+<tr class="even">
+<td><code>def f(): yield x</code></td>
+<td>generator 객체</td>
+</tr>
+<tr class="odd">
+<td><code>async def f(): return x</code></td>
+<td>coroutine 객체</td>
+</tr>
+<tr class="even">
+<td><code>async def f(): yield x</code></td>
+<td>asynchronous generator 객체</td>
+</tr>
+</tbody>
+</table></div>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">values</span><span class="p">():</span>
+    <span class="k">yield</span> <span class="mi">1</span>
+    <span class="k">yield</span> <span class="mi">2</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">measurement</span><span class="p">():</span>
+    <span class="k">return</span> <span class="mf">0.5</span>
+<span class="k">assert</span> <span class="n">inspect</span><span class="o">.</span><span class="n">isgeneratorfunction</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">values</span><span class="p">())</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">measurement</span><span class="p">())</span> <span class="o">==</span> <span class="mf">0.5</span></code></pre>
+<p>이 예제는 독립 Python 프로세스용이다. 이미 이벤트 루프가 실행 중인
+notebook에서는 <code>asyncio.run</code> 대신 적절한 await 환경을
+사용한다. 상세 iterator, generator 및 동시성은 II.04와 III.08에서
+다룬다.</p>
+<h4 id="함수-합성과-부분-적용">5.2 함수 합성과 부분 적용</h4>
+<p><code>functools.partial(func, /, *args, **keywords)</code>는 일부
+인자를 미리 결합한 callable을 만든다. 호출 시 키워드 인자는 기존
+키워드를 덮어쓸 수 있다. <code>lambda</code>는 단일 표현식으로 함수를
+정의하며 일반 함수와 동일한 이름 해석 규칙을 따른다. 반복문에서 생성한
+closure가 같은 변수를 공유하는 경우 기본 인자 또는 별도 함수로 현재 값을
+바인딩할 수 있다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">calibrate</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">gain</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">gain</span>
+<span class="n">correct</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">calibrate</span><span class="p">,</span> <span class="n">gain</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">correct</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span>
+<span class="k">assert</span> <span class="n">correct</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">gain</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="mi">12</span>
+<span class="n">transforms</span> <span class="o">=</span> <span class="p">[</span><span class="k">lambda</span> <span class="n">x</span><span class="p">,</span> <span class="n">factor</span><span class="o">=</span><span class="n">factor</span><span class="p">:</span> <span class="n">x</span> <span class="o">*</span> <span class="n">factor</span> <span class="k">for</span> <span class="n">factor</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)]</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">f</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">transforms</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">]</span></code></pre>
+<h3 id="과학-응용">6. 과학 응용</h3>
+<p>측정 보정 함수의 설정을 명시적 인자로 관리한다. 고정 설정이 필요한
+경우 partial을 사용한다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">calibrate</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">slope</span><span class="p">,</span> <span class="n">intercept</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">raw</span> <span class="o">*</span> <span class="n">slope</span> <span class="o">+</span> <span class="n">intercept</span>
+<span class="n">instrument_a</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">calibrate</span><span class="p">,</span> <span class="n">slope</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">intercept</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">instrument_a</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mf">6.5</span></code></pre>
+<h3 id="관련-주제-및-공식-reference">7. 관련 주제 및 공식 Reference</h3>
+<p>관련: I.01–I.08, II.02, IV.03. 표의 짧은 호출은 독립 실행 프로그램이
+아니다. 생략 부호 또는 대괄호를 포함한 호출은 설명용 표기이다.</p>
+<ul>
+<li><a href="https://docs.python.org/3.13/reference/compound_stmts.html#function-definitions">Python
+3.13 공식 문서</a></li>
+<li><a href="https://docs.python.org/3.13/library/functions.html">Built-in
+Functions</a></li>
+<li><a href="https://docs.python.org/3.13/library/index.html">Standard
+Library</a></li>
+</ul>
+<h2 id="knowledge-guide">14. Knowledge Guide</h2>
+<ul>
+<li><a href="https://docs.python.org/3.13/tutorial/controlflow.html#defining-functions">Python
+3.13 Tutorial — Defining Functions</a></li>
+<li><a href="https://docs.python.org/3.13/reference/expressions.html#calls">Python
+3.13 Language Reference — Calls</a></li>
+<li><a href="https://docs.python.org/3.13/reference/compound_stmts.html#function-definitions">Python
+3.13 Function Definitions</a></li>
+<li><a href="https://docs.python.org/3.13/library/inspect.html">inspect</a></li>
+<li><a href="https://docs.python.org/3.13/library/functools.html">functools</a></li>
+<li><a href="https://docs.python.org/3.13/reference/datamodel.html">Python Data
+Model</a></li>
+<li><a href="https://pytorch.org/docs/stable/autograd.html">PyTorch
+Autograd</a></li>
+<li><a href="https://docs.jax.dev/">JAX documentation</a></li>
+</ul>
+<p>연계: I.01 Language &amp; Execution, I.02 Objects, Types &amp;
+Values, II.02 Python Data Model &amp; Protocols, II.03 Functional
+Programming, II.04 Iterators &amp; Generators, II.05 Decorators &amp;
+Context Managers, II.06 Exceptions &amp; Error Handling, II.07 Typing
+&amp; Data Classes, II.08 Introspection &amp; Runtime.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="statements-control-flow.html">← Previous: I.06 Statements &amp; Control Flow</a><a href="modules-packages.html">Next →: I.08 Modules &amp; Packages</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>

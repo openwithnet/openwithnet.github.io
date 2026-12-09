@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Language &amp; Execution</title><link href="../style.css" rel="stylesheet"/></head><body><p class="notice">Public Review Edition v0.9 — 지속 개정형 기술 참조서. 알려진 제한은 검토판 안내를 참조하세요.</p><a class="skip" href="#ow-main">본문으로 이동</a><header class="ow-brand"><small>OPENWITH · OPEN KNOWLEDGE · TECHNICAL REFERENCE</small><a href="../index.html">Python Reference</a><small>Python 3.13 · Korean Edition · Living Reference</small></header><nav aria-label="Breadcrumb" class="crumb"><a href="../index.html">Home</a> › Python Language Foundations › I.01</nav><div class="layout"><aside aria-label="Topic 목차" class="toc"><strong>ON THIS PAGE</strong><ul><li class="h2"><a href="#들어가며-같은-코드-다른-실행-환경">1. 들어가며 — 같은 코드, 다른
+실행 환경</a></li><li class="h2"><a href="#python이라는-언어와-그것을-실행하는-프로그램">2. Python이라는
+언어와 그것을 실행하는 프로그램</a></li><li class="h3"><a href="#언어-명세와-구현체">2.1 언어 명세와 구현체</a></li><li class="h3"><a href="#실제로-사용-중인-python-찾기">2.2 실제로 사용 중인 Python
+찾기</a></li><li class="h2"><a href="#소스-코드는-어떻게-실행되는가">3. 소스 코드는 어떻게
+실행되는가?</a></li><li class="h3"><a href="#문자를-실행-가능한-구조로-바꾸기">3.1 문자를 실행 가능한 구조로
+바꾸기</a></li><li class="h3"><a href="#코드-객체와-실행-상태">3.2 코드 객체와 실행 상태</a></li><li class="h3"><a href="#문법-오류와-실행-오류는-언제-발생하는가">3.3 문법 오류와 실행
+오류는 언제 발생하는가?</a></li><li class="h2"><a href="#python을-실행하는-여러-방법">4. Python을 실행하는 여러 방법</a></li><li class="h3"><a href="#대화형-실행과-스크립트">4.1 대화형 실행과 스크립트</a></li><li class="h3"><a href="#실행-모듈과-main">4.2 실행 모듈과 main</a></li><li class="h3"><a href="#명령행-인자와-실행-옵션">4.3 명령행 인자와 실행 옵션</a></li><li class="h3"><a href="#가상-환경과-notebook의-실행-상태">4.4 가상 환경과 Notebook의
+실행 상태</a></li><li class="h2"><a href="#python이-문장을-읽는-방식">5. Python이 문장을 읽는 방식</a></li><li class="h3"><a href="#들여쓰기와-논리적-줄">5.1 들여쓰기와 논리적 줄</a></li><li class="h3"><a href="#이름-예약어와-unicode">5.2 이름, 예약어와 Unicode</a></li><li class="h3"><a href="#소스-인코딩과-데이터-인코딩">5.3 소스 인코딩과 데이터
+인코딩</a></li><li class="h2"><a href="#이름은-어디에-저장되고-어떻게-찾아지는가">6. 이름은 어디에
+저장되고 어떻게 찾아지는가?</a></li><li class="h3"><a href="#이름과-객체">6.1 이름과 객체</a></li><li class="h3"><a href="#namespace와-scope">6.2 Namespace와 Scope</a></li><li class="h3"><a href="#대입과-unboundlocalerror">6.3 대입과 UnboundLocalError</a></li><li class="h3"><a href="#global-nonlocal과-closure">6.4 global, nonlocal과 Closure</a></li><li class="h3"><a href="#클래스-본문은-메서드의-일반-enclosing-scope가-아니다">6.5 클래스
+본문은 메서드의 일반 enclosing scope가 아니다</a></li><li class="h3"><a href="#globals-locals-vars-dir">6.6 globals(), locals(), vars(),
+dir()</a></li><li class="h2"><a href="#동적-컴파일과-실행-코드도-데이터처럼-다룰-수-있는가">7. 동적
+컴파일과 실행 — 코드도 데이터처럼 다룰 수 있는가?</a></li><li class="h3"><a href="#compile-eval-exec의-역할">7.1 compile, eval, exec의 역할</a></li><li class="h3"><a href="#이름-공간과-exec">7.2 이름 공간과 exec</a></li><li class="h3"><a href="#코드와-외부-데이터를-분리하기">7.3 코드와 외부 데이터를
+분리하기</a></li><li class="h2"><a href="#scientific-ai-python-코드와-계산-엔진의-관계">8. Scientific AI —
+Python 코드와 계산 엔진의 관계</a></li><li class="h2"><a href="#종합-실습-다시-실행할-수-있는-보정-프로그램">9. 종합 실습 — 다시
+실행할 수 있는 보정 프로그램</a></li><li class="h2"><a href="#핵심-정리와-학습-과제">10. 핵심 정리와 학습 과제</a></li><li class="h3"><a href="#스스로-설명해-보기">10.1 스스로 설명해 보기</a></li><li class="h3"><a href="#직접-해-볼-작은-실험">10.2 직접 해 볼 작은 실험</a></li><li class="h2"><a href="#knowledge-guide-및-공식-reference">11. Knowledge Guide 및 공식
+Reference</a></li></ul></aside><main class="article" id="ow-main"><div class="topic-id">I.01 · Python Language Foundations · Python 3.13</div><h1 id="language-execution">Language &amp; Execution</h1>
+<p><strong>I.01 · Core Python · 심화 검토본 v2.0 · Python
+3.13</strong></p>
+<p>Python 프로그램을 실행한다는 것은 정확히 무엇을 의미할까? 같은 파일이
+어떤 컴퓨터에서는 잘 실행되고 다른 컴퓨터에서는 실패하는 이유는
+무엇일까? 이 장은 이러한 질문에서 출발한다.</p>
+<p><strong>읽는 방법:</strong> 처음에는 각 절의 질문과 그림, 실행 실험을
+따라가면 된다. 세부 API 표는 필요할 때 다시 찾아보는 용도로 사용한다.
+II.08 Introspection &amp; Runtime에서는 이 장의 실행 모델을 더 깊게
+다룬다.</p>
+<h2 id="들어가며-같은-코드-다른-실행-환경">1. 들어가며 — 같은 코드, 다른
+실행 환경</h2>
+<p>실험실에서 측정한 흡광도를 보정하는 코드를 작성했다고 하자. 입력이
+0.35이고 blank가 0.05라면 보정값은 0.30이다. 코드는 몇 줄이면 충분하다.
+그러나 그 몇 줄을 실제로 계산하는 주체는 무엇일까?</p>
+<p><strong>실행 실험 I01-E01 — 첫 번째 보정 계산</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">raw</span> <span class="o">=</span> <span class="mf">0.35</span>
+<span class="n">blank</span> <span class="o">=</span> <span class="mf">0.05</span>
+<span class="n">corrected</span> <span class="o">=</span> <span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">corrected</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.30</code></pre>
+<p>이 프로그램의 문자들은 파일에 저장되어 있을 뿐이다. 인터프리터를
+실행해야 비로소 계산이 진행된다. 파일, 실행 프로그램, 입력 데이터,
+결과를 서로 다른 대상으로 생각하는 습관이 중요하다.</p>
+<figure>
+<img alt="그림 1. 소스 파일과 실행 주체, 입력과 출력의 관계" src="../figures/I01-F01.svg"/>
+<figcaption aria-hidden="true">그림 1. 소스 파일과 실행 주체, 입력과
+출력의 관계</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F01.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="python이라는-언어와-그것을-실행하는-프로그램">2. Python이라는
+언어와 그것을 실행하는 프로그램</h2>
+<h3 id="언어-명세와-구현체">2.1 언어 명세와 구현체</h3>
+<p>Python은 문법과 객체의 동작을 규정하는 언어이다. CPython은 그 언어를
+실행하는 대표적인 구현체이다. PyPy 등 다른 구현체도 있다. 같은 언어
+규칙을 따르더라도 실행 속도, 내부 명령 표현, 메모리 관리 방법은 달라질
+수 있다.</p>
+<p>예를 들어 <code>len([10, 20])</code>이 2라는 사실은 언어와 내장
+기능의 계약에 속한다. 반면 특정 CPython 버전에서 이 코드가 어떤
+바이트코드 명령으로 나타나는가는 구현의 문제이다. 이 둘을 혼동하면 다른
+버전이나 구현체에서 동작하지 않는 프로그램을 작성할 수 있다.</p>
+<figure>
+<img alt="그림 2. 언어 규칙과 여러 구현체의 관계" src="../figures/I01-F02.svg"/>
+<figcaption aria-hidden="true">그림 2. 언어 규칙과 여러 구현체의
+관계</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F02.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="실제로-사용-중인-python-찾기">2.2 실제로 사용 중인 Python
+찾기</h3>
+<p>컴퓨터에 Python이 여러 개 설치되어 있으면 터미널에서 실행한 Python과
+IDE 또는 Jupyter에서 실행한 Python이 다를 수 있다. 따라서 설치 여부보다
+현재 프로그램이 어느 실행기를 사용하고 있는지 확인해야 한다.</p>
+<p><strong>실행 실험 I01-E02 — 실행 환경 조사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">platform</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">version_info</span><span class="p">[:</span><span class="mi">3</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">implementation</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">platform</span><span class="o">.</span><span class="n">python_implementation</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>(3, 13, 5)
+cpython
+CPython
+/opt/pyvenv/bin/python</code></pre>
+<p>버전 비교는 문자열보다 <code>sys.version_info</code>의 숫자 구성
+요소를 사용하는 편이 안전하다. 경로 출력은 컴퓨터마다 다르다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>의미</th>
+<th>반환 또는 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sys.version_info</code></td>
+<td>실행 중인 Python 버전</td>
+<td>tuple-like 객체</td>
+</tr>
+<tr class="even">
+<td><code>sys.implementation</code></td>
+<td>구현체 정보</td>
+<td>namespace 객체</td>
+</tr>
+<tr class="odd">
+<td><code>platform.python_implementation()</code></td>
+<td>구현체 이름</td>
+<td><code>str</code></td>
+</tr>
+<tr class="even">
+<td><code>sys.executable</code></td>
+<td>실행 파일 경로</td>
+<td><code>str</code> 또는 환경에 따라 빈 값/None</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>핵심 개념</strong> — Python 3.13이라는 버전과 CPython이라는
+구현체는 서로 다른 정보이다. 라이브러리 호환성까지 확인하려면 패키지
+버전과 운영체제도 기록해야 한다.</p>
+</blockquote>
+<h2 id="소스-코드는-어떻게-실행되는가">3. 소스 코드는 어떻게
+실행되는가?</h2>
+<h3 id="문자를-실행-가능한-구조로-바꾸기">3.1 문자를 실행 가능한 구조로
+바꾸기</h3>
+<p><code>corrected = raw - blank</code>라는 한 줄에는 이름, 대입 기호,
+뺄셈 연산자가 들어 있다. CPython은 먼저 소스의 문자들을 토큰으로
+분리하고, 문법적으로 어떤 구조를 이루는지 분석한다. 그 구조는
+AST(Abstract Syntax Tree, 추상 구문 트리)로 나타낼 수 있다. 이후 실행을
+위한 코드 객체를 생성한다.</p>
+<p>AST는 계산 결과가 아니다. 식의 구조를 나타내는 자료구조이다. 코드
+객체도 아직 특정 입력으로 계산한 결과가 아니다. 이 차이는 프로그램
+분석과 동적 실행을 이해하는 출발점이다.</p>
+<figure>
+<img alt="그림 3. CPython 소스에서 실행 결과까지의 개념적 흐름" src="../figures/I01-F03.svg"/>
+<figcaption aria-hidden="true">그림 3. CPython 소스에서 실행 결과까지의
+개념적 흐름</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F03.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I01-E03 — 토큰과 구문 트리 직접 보기</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tokenize</span>
+<span class="n">source</span> <span class="o">=</span> <span class="s2">"corrected = raw - blank"</span>
+<span class="k">for</span> <span class="n">tok</span> <span class="ow">in</span> <span class="n">tokenize</span><span class="o">.</span><span class="n">generate_tokens</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">(</span><span class="n">source</span><span class="p">)</span><span class="o">.</span><span class="n">readline</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">tok</span><span class="o">.</span><span class="n">string</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">tokenize</span><span class="o">.</span><span class="n">tok_name</span><span class="p">[</span><span class="n">tok</span><span class="o">.</span><span class="n">type</span><span class="p">],</span> <span class="n">tok</span><span class="o">.</span><span class="n">string</span><span class="p">)</span>
+<span class="n">tree</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ast</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>NAME corrected
+OP =
+NAME raw
+OP -
+NAME blank
+Module(
+  body=[
+    Assign(
+      targets=[
+        Name(id='corrected', ctx=Store())],
+      value=BinOp(
+        left=Name(id='raw', ctx=Load()),
+        op=Sub(),
+        right=Name(id='blank', ctx=Load())))])</code></pre>
+<p>출력에서 대입 대상과 뺄셈의 두 피연산자를 찾아보자. AST는 원래 소스의
+공백이나 주석을 모두 보존하는 형식이 아니다.</p>
+<figure>
+<img alt="그림 4. 보정 계산을 AST의 일부로 표현한 그림" src="../figures/I01-F04.svg"/>
+<figcaption aria-hidden="true">그림 4. 보정 계산을 AST의 일부로 표현한
+그림</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F04.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="코드-객체와-실행-상태">3.2 코드 객체와 실행 상태</h3>
+<p>코드 객체에는 명령 및 실행에 필요한 여러 정보가 들어 있다. 같은
+함수를 두 번 호출할 때 함수의 코드 객체는 공유될 수 있지만 각각의
+호출에는 별도의 실행 상태가 있다. 이 상태를 설명할 때 frame이라는 개념을
+사용한다. Frame은 지역 바인딩, 실행 위치 등 실행에 필요한 정보를
+나타낸다. CPython 내부 구현과 Python에서 관찰할 수 있는 frame 객체를
+완전히 동일시하지는 않는다.</p>
+<p><strong>실행 실험 I01-E04 — 코드 객체와 바이트코드</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">dis</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">blank</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">correct</span><span class="o">.</span><span class="vm">__code__</span><span class="o">.</span><span class="n">co_varnames</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ins</span> <span class="ow">in</span> <span class="n">dis</span><span class="o">.</span><span class="n">get_instructions</span><span class="p">(</span><span class="n">correct</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">ins</span><span class="o">.</span><span class="n">opname</span><span class="p">,</span> <span class="n">ins</span><span class="o">.</span><span class="n">argrepr</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">correct</span><span class="p">(</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">))</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>('raw', 'blank')
+RESUME 
+LOAD_FAST_LOAD_FAST raw, blank
+BINARY_OP -
+RETURN_VALUE 
+0.3</code></pre>
+<p>명령의 이름과 구성은 CPython 버전에 따라 달라진다. 소스 코드의 의미를
+이해하는 데 활용하되 특정 바이트코드 출력에 의존하는 일반 프로그램을
+만들지 않는다.</p>
+<figure>
+<img alt="그림 5. 공유되는 함수 코드와 개별 호출 상태" src="../figures/I01-F05.svg"/>
+<figcaption aria-hidden="true">그림 5. 공유되는 함수 코드와 개별 호출
+상태</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F05.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="문법-오류와-실행-오류는-언제-발생하는가">3.3 문법 오류와 실행
+오류는 언제 발생하는가?</h3>
+<p>문법 자체가 틀린 경우에는 실행에 들어가기 전에 발견될 수 있다. 반면
+올바른 문법으로 작성된 식이라도 실행 시 필요한 이름이 존재하지 않으면
+실패한다. 과학 계산에서 사용하는 값의 타당성은 또 다른 검사
+대상이다.</p>
+<p><strong>실행 실험 I01-E05 — 문법 오류와 이름 오류 구분</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">for</span> <span class="n">source</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"if:"</span><span class="p">,</span> <span class="s2">"missing_signal + 1"</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">code</span> <span class="o">=</span> <span class="nb">compile</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="s2">"&lt;lab&gt;"</span><span class="p">,</span> <span class="s2">"exec"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"compiled"</span><span class="p">)</span>
+        <span class="n">exec</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">SyntaxError</span><span class="p">,</span> <span class="ne">NameError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>SyntaxError
+compiled
+NameError</code></pre>
+<p>두 번째 식은 컴파일을 통과했지만 실행에서 실패한다. 반대로 문법
+검사와 이름 조회가 모두 성공해도 잘못된 실험 단위를 자동으로 발견해
+주지는 않는다.</p>
+<figure>
+<img alt="그림 6. 오류 발견 시점과 과학적 타당성의 구분" src="../figures/I01-F06.svg"/>
+<figcaption aria-hidden="true">그림 6. 오류 발견 시점과 과학적 타당성의
+구분</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F06.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h2 id="python을-실행하는-여러-방법">4. Python을 실행하는 여러 방법</h2>
+<h3 id="대화형-실행과-스크립트">4.1 대화형 실행과 스크립트</h3>
+<p>대화형 인터프리터(REPL: Read–Eval–Print Loop)는 작은 표현을 시험하기
+좋다. 스크립트는 동일한 절차를 다시 실행하고 다른 사람에게 전달하기
+좋다. Jupyter도 대화형 실행에 가깝지만 커널의 상태가 셀 사이에
+유지되므로 셀 실행 순서가 화면의 순서와 다를 수 있다.</p>
+<p>다음 명령은 터미널에서 입력하는 명령이다. Python의
+<code>&gt;&gt;&gt;</code> 프롬프트에서는 입력하지 않는다.</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>python
+python analysis.py
+python -m package.module
+python -c "print(2+3)"</code></pre>
+<p>Windows에서 기존 Python Launcher가 설치된 환경이라면
+<code>py -3.13 analysis.py</code>로 실행기를 선택할 수 있다. 명령이
+인식되지 않는다면 설치 방식과 PATH를 확인한다.</p>
+<h3 id="실행-모듈과-main">4.2 실행 모듈과 <strong>main</strong></h3>
+<p>파일을 직접 실행하거나 <code>-m</code>으로 모듈을 실행하면 실행되는
+최상위 모듈의 <code>__name__</code>은 <code>__main__</code>이다.
+일반적인 import에서는 모듈의 이름이 지정된다. 이 차이를 이용하면
+import할 때는 함수만 제공하고, 직접 실행할 때는 분석 절차를 시작하도록
+구성할 수 있다.</p>
+<p><strong>실행 실험 I01-E06 — 진입점 분리</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">blank</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">correct</span><span class="p">(</span><span class="mf">0.35</span><span class="p">,</span><span class="w"> </span><span class="mf">0.05</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.30</code></pre>
+<p>함수를 import한다고 반드시 계산이 시작될 필요는 없다. 이 패턴은
+재사용 가능한 연구 코드를 만드는 첫 단계이다. 단, 가드 밖의 문장은
+import 시에도 실행될 수 있다.</p>
+<figure>
+<img alt="그림 7. 직접 실행과 import 시의 진입점 차이" src="../figures/I01-F07.svg"/>
+<figcaption aria-hidden="true">그림 7. 직접 실행과 import 시의 진입점
+차이</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F07.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><code>python path/script.py</code>와
+<code>python -m package.module</code>은 같은 파일을 실행하더라도 모듈
+검색 경로나 패키지 문맥이 달라질 수 있다. 상대 import와 패키지 설계는
+I.08에서 상세히 설명한다.</p>
+<h3 id="명령행-인자와-실행-옵션">4.3 명령행 인자와 실행 옵션</h3>
+<p>연구 프로그램은 실행할 때 입력 파일, 보정값, 출력 경로를 전달받는
+경우가 많다. 명령행 인자는 문자열로 전달되므로 필요한 타입으로 변환하고
+검사한다. 본격적인 인자 처리는 <code>argparse</code>를 사용한다.</p>
+<p><strong>실행 실험 I01-E07 — 별도 프로세스에서 명령행 인자
+확인</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">([</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-c"</span><span class="p">,</span> <span class="s2">"import sys; print(sys.argv)"</span><span class="p">,</span>
+    <span class="s2">"sample.csv"</span><span class="p">,</span> <span class="s2">"0.05"</span>
+<span class="p">],</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>['-c', 'sample.csv', '0.05']</code></pre>
+<p>문자열 목록으로 전달했으므로 경로에 공백이 있어도 셸 인용 문제를 줄일
+수 있다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>옵션</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>python --version</code></td>
+<td>버전 표시</td>
+</tr>
+<tr class="even">
+<td><code>python -m pip --version</code></td>
+<td>해당 실행기의 pip 확인 (설치된 경우)</td>
+</tr>
+<tr class="odd">
+<td><code>python -B</code></td>
+<td>import 시 <code>.pyc</code> 파일 쓰기 방지</td>
+</tr>
+<tr class="even">
+<td><code>python -u</code></td>
+<td>stdout/stderr의 비버퍼 출력 설정</td>
+</tr>
+<tr class="odd">
+<td><code>python -O</code></td>
+<td>assert 제거 등 최적화</td>
+</tr>
+<tr class="even">
+<td><code>python -I</code></td>
+<td>격리 모드; 환경 및 검색 경로 제한</td>
+</tr>
+<tr class="odd">
+<td><code>python -E</code></td>
+<td><code>PYTHON*</code> 환경 변수 무시</td>
+</tr>
+<tr class="even">
+<td><code>python -X dev</code></td>
+<td>개발 모드</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>주의</strong> — <code>-I</code>는 보안 샌드박스가 아니다.
+<code>-O</code>가 적용되면 assert가 제거될 수 있으므로 연구 데이터의
+필수 검증에 assert를 사용하지 않는다. 실습 코드의 assert는 학습용
+확인이다.</p>
+</blockquote>
+<h3 id="가상-환경과-notebook의-실행-상태">4.4 가상 환경과 Notebook의
+실행 상태</h3>
+<p>가상 환경은 프로젝트마다 서로 다른 패키지 구성을 유지하는 데 도움을
+준다. 그러나 운영체제, GPU 드라이버, 외부 도구까지 모두 격리하는 것은
+아니다. Jupyter에서는 설치 명령을 실행한 터미널과 현재 커널이 같은
+환경인지 확인해야 한다.</p>
+<figure>
+<img alt="그림 8. 프로젝트별 Python 환경과 Jupyter 커널의 관계" src="../figures/I01-F08.svg"/>
+<figcaption aria-hidden="true">그림 8. 프로젝트별 Python 환경과 Jupyter
+커널의 관계</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F08.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I01-E08 — 가상 환경 여부의 기본 확인</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"prefix:"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">prefix</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"base_prefix:"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">base_prefix</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"venv:"</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">prefix</span> <span class="o">!=</span> <span class="n">sys</span><span class="o">.</span><span class="n">base_prefix</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>prefix: /opt/pyvenv
+base_prefix: /usr
+venv: True</code></pre>
+<p>이 비교는 표준 venv 계열 환경의 기본적인 확인 방법이다. 모든 환경
+관리자나 컨테이너를 식별하는 보편적인 방법은 아니다.</p>
+<h2 id="python이-문장을-읽는-방식">5. Python이 문장을 읽는 방식</h2>
+<h3 id="들여쓰기와-논리적-줄">5.1 들여쓰기와 논리적 줄</h3>
+<p>Python의 들여쓰기는 장식이 아니라 문법이다. 조건이 참일 때만 수행할
+문장과 조건에 관계없이 수행할 문장을 들여쓰기로 구분한다. 일반적으로
+4개의 공백을 사용한다. 탭과 공백을 모호하게 혼용하면
+<code>TabError</code>가 발생할 수 있다.</p>
+<p>괄호 안에서는 여러 물리적 줄을 하나의 논리적 문장으로 구성할 수 있다.
+긴 계산식을 한 줄에 압축할 필요가 없다.</p>
+<p><strong>실행 실험 I01-E09 — 읽기 쉬운 줄 나누기</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">raw</span> <span class="o">=</span> <span class="mf">0.35</span>
+<span class="n">blank</span> <span class="o">=</span> <span class="mf">0.05</span>
+<span class="n">gain</span> <span class="o">=</span> <span class="mf">2.0</span>
+<span class="k">if</span> <span class="n">raw</span> <span class="o">&gt;=</span> <span class="n">blank</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="p">(</span><span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span><span class="p">)</span>
+        <span class="o">*</span> <span class="n">gain</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">result</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"done"</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.60
+done</code></pre>
+<p>조건문 내부의 두 문장과 조건문 밖의 마지막 문장을 구별해 보자. 괄호
+내부의 줄바꿈은 문장의 의미를 바꾸지 않는다.</p>
+<figure>
+<img alt="그림 9. 들여쓰기와 블록 경계" src="../figures/I01-F09.svg"/>
+<figcaption aria-hidden="true">그림 9. 들여쓰기와 블록 경계</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F09.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="이름-예약어와-unicode">5.2 이름, 예약어와 Unicode</h3>
+<p>이름은 객체에 접근하기 위한 표지이다. Python은 Unicode 식별자를
+지원한다. 그러나 <code>for</code>와 같은 예약어는 일반 이름으로 사용할
+수 없다. <code>match</code>, <code>case</code>, <code>_</code>,
+<code>type</code>은 문맥에 따라 특별한 의미를 갖는 soft keyword이다.
+다른 문맥에서는 이름으로 사용될 수 있지만, 독자가 혼동할 이름은 피하는
+것이 좋다.</p>
+<p>Python 파서는 식별자에 NFKC 정규화를 적용한다. 서로 다른 문자 표현이
+같은 이름으로 처리될 수 있다는 뜻이다. 국제 협업 프로젝트에서는 의미가
+분명하고 입력 환경에서 쉽게 재현할 수 있는 이름을 선택한다.</p>
+<p><strong>실행 실험 I01-E10 — 식별자와 예약어 검사</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">keyword</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">unicodedata</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"sample_id"</span><span class="p">,</span> <span class="s2">"세포"</span><span class="p">,</span> <span class="s2">"class"</span><span class="p">,</span> <span class="s2">"match"</span><span class="p">,</span> <span class="s2">"2value"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">name</span><span class="o">.</span><span class="n">isidentifier</span><span class="p">(),</span> <span class="n">keyword</span><span class="o">.</span><span class="n">iskeyword</span><span class="p">(</span><span class="n">name</span><span class="p">),</span>
+          <span class="n">keyword</span><span class="o">.</span><span class="n">issoftkeyword</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">unicodedata</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"NFKC"</span><span class="p">,</span> <span class="s2">"Ｋ"</span><span class="p">))</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>sample_id True False False
+세포 True False False
+class True True False
+match True False True
+2value False False False
+K</code></pre>
+<p><code>isidentifier()</code>가 True라고 항상 변수 이름으로 사용 가능한
+것은 아니다. 예약어 검사도 필요하다.</p>
+<h3 id="소스-인코딩과-데이터-인코딩">5.3 소스 인코딩과 데이터
+인코딩</h3>
+<p>Python 3의 소스 파일 기본 인코딩은 UTF-8이다. 그러나 Python
+프로그램이 읽는 CSV, FASTA, 장비 로그 등은 다른 인코딩을 사용할 수 있다.
+소스 파일의 인코딩과 입력 데이터의 인코딩을 분리해서 생각한다.</p>
+<p>예를 들어 Python 코드에 한글 주석을 작성할 수 있다는 사실만으로
+장비가 출력한 파일의 인코딩을 알 수는 없다. 파일의 형식과 인코딩을
+명시적으로 확인한다. 자세한 문자열과 바이트 설명은 I.04에서 다룬다.</p>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>도구</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>str.isidentifier()</code></td>
+<td>식별자 문법 판정</td>
+</tr>
+<tr class="even">
+<td><code>keyword.iskeyword(s)</code></td>
+<td>예약어 여부</td>
+</tr>
+<tr class="odd">
+<td><code>keyword.issoftkeyword(s)</code></td>
+<td>soft keyword 여부</td>
+</tr>
+<tr class="even">
+<td><code>keyword.kwlist</code></td>
+<td>예약어 목록</td>
+</tr>
+<tr class="odd">
+<td><code>keyword.softkwlist</code></td>
+<td>soft keyword 목록</td>
+</tr>
+<tr class="even">
+<td><code>tokenize.generate_tokens(readline)</code></td>
+<td>문자열 입력 토큰화</td>
+</tr>
+<tr class="odd">
+<td><code>ast.parse(source, filename='&lt;unknown&gt;', mode='exec')</code></td>
+<td>AST 구성; 추가 옵션은 공식 문서</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="이름은-어디에-저장되고-어떻게-찾아지는가">6. 이름은 어디에
+저장되고 어떻게 찾아지는가?</h2>
+<h3 id="이름과-객체">6.1 이름과 객체</h3>
+<p>대입은 이름을 객체에 연결하는 동작이다. <code>a = b</code>는
+일반적으로 객체의 복사 명령이 아니다. 같은 객체에 접근하는 두 이름이
+생길 수 있다. 따라서 가변 객체에서는 한 이름을 통해 수행한 변경이 다른
+이름을 통해서도 관찰될 수 있다.</p>
+<p><strong>실행 실험 I01-E11 — 대입과 객체 공유</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">measurements</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.42</span><span class="p">]</span>
+<span class="n">working</span> <span class="o">=</span> <span class="n">measurements</span>
+<span class="n">working</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">0.51</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">measurements</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">working</span> <span class="ow">is</span> <span class="n">measurements</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[0.35, 0.42, 0.51]
+True</code></pre>
+<p>원시 측정값을 보존하려면 복사 또는 새로운 결과 생성이 필요한지
+판단해야 한다. 복사와 가변 객체의 상세한 설명은 I.02 및 II.02에서
+다룬다.</p>
+<figure>
+<img alt="그림 10. 두 이름과 공유 객체" src="../figures/I01-F10.svg"/>
+<figcaption aria-hidden="true">그림 10. 두 이름과 공유 객체</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F10.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="namespace와-scope">6.2 Namespace와 Scope</h3>
+<p>Namespace(이름 공간)는 이름과 객체의 연결 관계를 설명하는 개념이다.
+Scope(스코프)는 소스의 특정 위치에서 어떤 이름을 어떤 규칙으로 찾을 수
+있는지 설명한다. 이름 공간이 저장된 정보라면 스코프는 이름 조회의 접근
+규칙에 가깝다.</p>
+<p>일반적인 함수에서 이름을 조회할 때 Local, Enclosing function, Global,
+Builtins의 순서를 생각하면 이해하기 쉽다. 이를 LEGB라고 부른다. 클래스
+본문, annotation scope 및 동적 실행에서는 별도의 규칙도 있으므로 모든
+코드에 그대로 적용하지 않는다.</p>
+<figure>
+<img alt="그림 11. 일반 함수의 이름 조회 경로" src="../figures/I01-F11.svg"/>
+<figcaption aria-hidden="true">그림 11. 일반 함수의 이름 조회
+경로</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F11.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I01-E12 — 지역 이름과 외부 이름 구분</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">blank</span> <span class="o">=</span> <span class="mf">0.05</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">analyze</span><span class="p">(</span><span class="n">raw</span><span class="p">):</span>
+    <span class="n">gain</span> <span class="o">=</span> <span class="mf">2.0</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">raw</span> <span class="o">-</span> <span class="n">blank</span><span class="p">)</span> <span class="o">*</span> <span class="n">gain</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">analyze</span><span class="p">(</span><span class="mf">0.35</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"gain"</span> <span class="ow">in</span> <span class="nb">globals</span><span class="p">())</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.60
+False</code></pre>
+<p><code>raw</code>와 <code>gain</code>은 함수 지역 이름이다.
+<code>blank</code>는 모듈에서 찾는다. 모듈 전역 이름은 프로세스 전체에서
+하나뿐인 전역 변수를 의미하지 않는다.</p>
+<h3 id="대입과-unboundlocalerror">6.3 대입과 UnboundLocalError</h3>
+<p>함수 본문에서 어떤 이름에 대입하면 특별한 선언이 없는 한 그 이름은
+지역 이름으로 취급된다. 대입 문장에 아직 도달하지 않았더라도 이 규칙이
+적용된다. 그래서 전역 이름과 동일한 이름이 있더라도 읽기 시점에 지역
+값이 준비되어 있지 않으면 오류가 발생한다.</p>
+<p><strong>실행 실험 I01-E13 — 지역 바인딩이 아직 없을 때</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">gain</span> <span class="o">=</span> <span class="mf">2.0</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">adjust</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">gain</span><span class="p">)</span>
+    <span class="n">gain</span> <span class="o">=</span> <span class="mf">3.0</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">adjust</span><span class="p">()</span>
+<span class="k">except</span> <span class="ne">UnboundLocalError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>UnboundLocalError</code></pre>
+<p>이 문제를 무조건 <code>global</code>로 해결하지 않는다. 입력과
+반환값을 통해 계산의 의존성을 명시하는 편이 연구 코드에 더 적합할 때가
+많다.</p>
+<p><strong>실행 실험 I01-E14 — 명시적인 입력으로 변경</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">adjust</span><span class="p">(</span><span class="n">gain</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">gain</span> <span class="o">*</span> <span class="mf">1.5</span>
+
+<span class="n">old_gain</span> <span class="o">=</span> <span class="mf">2.0</span>
+<span class="n">new_gain</span> <span class="o">=</span> <span class="n">adjust</span><span class="p">(</span><span class="n">old_gain</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">old_gain</span><span class="p">,</span> <span class="n">new_gain</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>2.0 3.0</code></pre>
+<h3 id="global-nonlocal과-closure">6.4 global, nonlocal과 Closure</h3>
+<p><code>global</code>은 모듈의 이름을, <code>nonlocal</code>은 둘러싼
+함수의 기존 바인딩을 변경할 때 사용한다. <code>nonlocal</code>은 외부
+함수의 실행이 끝난 후에도 내부 함수가 해당 바인딩을 유지하는 Closure와
+연결된다. 상태를 공유하는 것은 편리하지만 숨은 상태가 많아지면 계산
+재현이 어려워질 수 있다.</p>
+<p><strong>실행 실험 I01-E15 — nonlocal을 이용한 측정 횟수
+상태</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">count</span> <span class="o">=</span> <span class="mi">100</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">make_counter</span><span class="p">():</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">():</span>
+        <span class="k">nonlocal</span> <span class="n">count</span>
+        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">return</span> <span class="n">count</span>
+    <span class="k">return</span> <span class="n">step</span>
+
+<span class="n">step</span> <span class="o">=</span> <span class="n">make_counter</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">step</span><span class="p">(),</span> <span class="n">step</span><span class="p">(),</span> <span class="n">count</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>1 2 100</code></pre>
+<p>외부 모듈의 count와 Closure가 유지하는 count는 다른 바인딩이다.
+II.03에서 Closure를 심화한다.</p>
+<figure>
+<img alt="그림 12. 모듈 전역 이름과 Closure의 독립적인 바인딩" src="../figures/I01-F12.svg"/>
+<figcaption aria-hidden="true">그림 12. 모듈 전역 이름과 Closure의
+독립적인 바인딩</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F12.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<h3 id="클래스-본문은-메서드의-일반-enclosing-scope가-아니다">6.5 클래스
+본문은 메서드의 일반 enclosing scope가 아니다</h3>
+<p>클래스 속성과 함수의 지역 이름은 서로 다른 조회 규칙을 따른다.
+메서드에서 클래스 속성을 사용하려면 <code>self.gain</code> 또는 클래스
+이름으로 접근하는 방식이 일반적이다.</p>
+<p><strong>실행 실험 I01-E16 — 클래스 속성과 함수의 이름
+조회</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">gain</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Calibration</span><span class="p">:</span>
+    <span class="n">gain</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">values</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">gain</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">Calibration</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">())</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>(10, 2)</code></pre>
+<p>첫 번째 값은 모듈 이름이며 두 번째 값은 속성 조회의 결과이다. 속성
+조회는 II.02에서 자세히 다룬다.</p>
+<h3 id="globals-locals-vars-dir">6.6 globals(), locals(), vars(),
+dir()</h3>
+<p>이 도구들은 프로그램이 관리하는 이름과 객체를 조사할 때 도움이 된다.
+다만 서로 같은 정보를 반환하는 것은 아니다. 특히 Python 3.13의 최적화된
+함수 스코프에서 <code>locals()</code>는 호출마다 지역 바인딩의 새로운
+스냅샷을 반환한다. 그 매핑을 수정해도 함수의 실제 지역 변수는 변경되지
+않는다.</p>
+<p><strong>실행 실험 I01-E17 — Python 3.13의 locals 스냅샷</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">probe</span><span class="p">():</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="mi">10</span>
+    <span class="n">snapshot</span> <span class="o">=</span> <span class="nb">locals</span><span class="p">()</span>
+    <span class="n">snapshot</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">99</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">locals</span><span class="p">()[</span><span class="s2">"value"</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">snapshot</span> <span class="ow">is</span> <span class="nb">locals</span><span class="p">())</span>
+    <span class="k">assert</span> <span class="n">value</span> <span class="o">==</span> <span class="mi">10</span>
+<span class="n">probe</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">globals</span><span class="p">()</span> <span class="ow">is</span> <span class="nb">locals</span><span class="p">())</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>10 10
+False
+True</code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>API / 구문</th>
+<th>의미와 주의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>globals()</code></td>
+<td>현재 모듈의 전역 매핑</td>
+</tr>
+<tr class="even">
+<td><code>locals()</code></td>
+<td>현재 스코프 지역 바인딩; 최적화 스코프에서는 스냅샷</td>
+</tr>
+<tr class="odd">
+<td><code>vars(obj)</code></td>
+<td>객체의 <code>__dict__</code>; 없으면 TypeError</td>
+</tr>
+<tr class="even">
+<td><code>dir(obj)</code></td>
+<td>조사에 유용한 이름 목록; 완전한 인터페이스 계약은 아님</td>
+</tr>
+<tr class="odd">
+<td><code>global name</code></td>
+<td>모듈 전역 바인딩 선언</td>
+</tr>
+<tr class="even">
+<td><code>nonlocal name</code></td>
+<td>둘러싼 함수의 기존 바인딩 선언</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="동적-컴파일과-실행-코드도-데이터처럼-다룰-수-있는가">7. 동적
+컴파일과 실행 — 코드도 데이터처럼 다룰 수 있는가?</h2>
+<h3 id="compile-eval-exec의-역할">7.1 compile, eval, exec의 역할</h3>
+<p>일반적인 연구 프로그램은 미리 작성한 함수와 데이터를 사용한다. 그러나
+도구와 프레임워크에서는 소스나 AST를 실행 가능한 형태로 변환해야 하는
+경우도 있다. <code>compile()</code>은 컴파일을, <code>eval()</code>은
+표현식 평가를, <code>exec()</code>는 코드 실행을 위한 기능이다.
+<code>eval()</code>과 <code>exec()</code>는 일반 데이터 파서가
+아니다.</p>
+<p><strong>실행 실험 I01-E18 — 동일한 코드 객체를 다른 입력으로
+평가</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">code</span> <span class="o">=</span> <span class="nb">compile</span><span class="p">(</span><span class="s2">"raw - blank"</span><span class="p">,</span> <span class="s2">"&lt;calibration&gt;"</span><span class="p">,</span> <span class="s2">"eval"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.42</span><span class="p">):</span>
+    <span class="n">namespace</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"raw"</span><span class="p">:</span> <span class="n">raw</span><span class="p">,</span> <span class="s2">"blank"</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">}</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">eval</span><span class="p">(</span><span class="n">code</span><span class="p">,</span><span class="w"> </span><span class="n">namespace</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.30
+0.37</code></pre>
+<p>이 예제의 문자열은 작성자가 고정한 신뢰된 코드이다. 실험 파일이나
+외부 사용자 입력을 실행하는 예제가 아니다.</p>
+<figure>
+<img alt="그림 13. compile과 eval/exec의 역할" src="../figures/I01-F13.svg"/>
+<figcaption aria-hidden="true">그림 13. compile과 eval/exec의
+역할</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F13.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>호출</th>
+<th>반환 / 동작</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>compile(source, filename, mode, flags=0, dont_inherit=False, optimize=-1)</code></td>
+<td>코드 객체 또는 플래그에 따라 AST; SyntaxError 가능</td>
+</tr>
+<tr class="even">
+<td><code>eval(source, /, globals=None, locals=None)</code></td>
+<td>표현식 결과; 코드 객체도 허용</td>
+</tr>
+<tr class="odd">
+<td><code>exec(source, /, globals=None, locals=None, *, closure=None)</code></td>
+<td>코드 실행 후 None</td>
+</tr>
+<tr class="even">
+<td><code>ast.dump(node)</code></td>
+<td>AST의 문자열 표현</td>
+</tr>
+<tr class="odd">
+<td><code>dis.dis(x=None, *, file=None, depth=None, …)</code></td>
+<td>명령 표현 출력; 생략된 옵션은 공식 문서</td>
+</tr>
+<tr class="even">
+<td><code>dis.get_instructions(x)</code></td>
+<td>명령 정보 iterator; 추가 옵션은 공식 문서</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>compile()</code>의 mode에는 <code>exec</code>,
+<code>eval</code>, <code>single</code>이 있다. <code>single</code>은
+단일 대화형 문장용이며, <code>eval</code>은 표현식, <code>exec</code>는
+문장 묶음을 처리한다. <code>filename</code>은 오류 메시지와 진단 정보에
+사용된다.</p>
+<h3 id="이름-공간과-exec">7.2 이름 공간과 exec</h3>
+<p><code>exec()</code>에 하나의 딕셔너리를 넘기면 실행 결과로 생성된
+이름을 그 매핑에서 조사할 수 있다. globals와 locals를 별도로 넘기면
+클래스 본문과 유사한 규칙이 적용되어 그 안에서 정의한 함수가 최상위 지역
+이름을 일반 Closure처럼 참조하지 못할 수 있다.</p>
+<p><strong>실행 실험 I01-E19 — 명시적인 이름 공간에서 실행</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">namespace</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"raw"</span><span class="p">:</span> <span class="mf">0.35</span><span class="p">,</span> <span class="s2">"blank"</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">}</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">exec</span><span class="p">(</span><span class="s2">"corrected = raw - blank"</span><span class="p">,</span> <span class="n">namespace</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">namespace</span><span class="p">[</span><span class="s1">'corrected'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>None
+0.30</code></pre>
+<p><strong>실행 실험 I01-E20 — 별도의 globals와 locals 사용 시
+주의</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="n">g</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="n">l</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="n">exec</span><span class="p">(</span><span class="s2">"value = 3</span><span class="se">\n</span><span class="s2">def read():</span><span class="se">\n</span><span class="s2">    return value"</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">l</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">l</span><span class="p">[</span><span class="s2">"value"</span><span class="p">])</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">l</span><span class="p">[</span><span class="s2">"read"</span><span class="p">]()</span>
+<span class="k">except</span> <span class="ne">NameError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"function cannot find value in globals"</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>3
+function cannot find value in globals</code></pre>
+<h3 id="코드와-외부-데이터를-분리하기">7.3 코드와 외부 데이터를
+분리하기</h3>
+<p>실험 설정 파일의 값이 0.05라면 그것을 숫자로 해석해야지 Python 코드로
+실행할 필요는 없다. JSON은 구조화된 데이터를 읽는 방법 중 하나이다. 파싱
+성공은 데이터가 과학적으로 적합하다는 보장이 아니므로 읽은 뒤 스키마와
+값의 범위를 검증한다.</p>
+<blockquote>
+<p><strong>중요</strong> — 신뢰할 수 없는 문자열에
+<code>eval()</code>이나 <code>exec()</code>를 사용하지 않는다. globals를
+제한하는 것만으로 안전한 샌드박스가 만들어지지 않는다.
+<code>ast.literal_eval()</code>도 임의 코드 실행을 피하는 제한된
+파서이지만 과도한 입력에 대한 자원 고갈 위험까지 해결하지는 않는다.</p>
+</blockquote>
+<figure>
+<img alt="그림 14. 외부 데이터와 신뢰된 코드의 처리 경로" src="../figures/I01-F14.svg"/>
+<figcaption aria-hidden="true">그림 14. 외부 데이터와 신뢰된 코드의 처리
+경로</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F14.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I01-E21 — JSON 설정을 데이터로 읽기</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="n">config</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="s1">'{"blank": 0.05, "gain": 2.0}'</span><span class="p">)</span>
+<span class="n">blank</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"blank"</span><span class="p">]</span>
+<span class="n">gain</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="s2">"gain"</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="n">blank</span><span class="p">,</span> <span class="n">gain</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"expected finite number"</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">blank</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">gain</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid calibration"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="p">(</span><span class="mf">0.35</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">blank</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">gain</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>0.60</code></pre>
+<h2 id="scientific-ai-python-코드와-계산-엔진의-관계">8. Scientific AI —
+Python 코드와 계산 엔진의 관계</h2>
+<p>Python 소스가 실행된다고 해서 모든 수치 연산이 Python 바이트코드
+수준에서 하나씩 수행되는 것은 아니다. NumPy는 많은 배열 연산에서
+컴파일된 계산 루틴을 호출한다. PyTorch는 Tensor 연산을 장치별 커널에
+연결할 수 있고, JAX는 함수 변환 및 컴파일을 통해 실행 경로를 구성할 수
+있다.</p>
+<p>언어의 실행 모델과 수치 계산의 실행 모델은 서로 연결되지만 같은 것은
+아니다. 예를 들어 Python의 <code>a @ b</code>는 객체의 연산 계약을 통해
+배열이나 Tensor 구현으로 연결된다. 상세한 디스패치는 II.02, GIL과 실행
+상태는 II.08, 배열 연산 자체는 NumPy Programming Guide에서 다룬다.</p>
+<figure>
+<img alt="그림 15. Python 실행과 수치 계산 실행의 책임 구분" src="../figures/I01-F15.svg"/>
+<figcaption aria-hidden="true">그림 15. Python 실행과 수치 계산 실행의
+책임 구분</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F15.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I01-E22 — 같은 계산, 다른 표현: Python과
+NumPy</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.42</span><span class="p">,</span> <span class="mf">0.51</span><span class="p">]</span>
+<span class="n">a</span> <span class="o">=</span> <span class="p">[(</span><span class="n">x</span> <span class="o">-</span> <span class="mf">0.05</span><span class="p">)</span> <span class="o">*</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">raw</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.05</span><span class="p">)</span> <span class="o">*</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="p">)</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>[0.6  0.74 0.92]</code></pre>
+<p>두 계산의 결과는 이 예에서 같다. 실행 성능이나 메모리 사용량이 언제나
+동일하다는 의미는 아니다. 작은 배열에서는 변환 비용이 상대적으로 클 수도
+있다.</p>
+<h2 id="종합-실습-다시-실행할-수-있는-보정-프로그램">9. 종합 실습 — 다시
+실행할 수 있는 보정 프로그램</h2>
+<p>연구자가 자신의 컴퓨터에서 성공한 분석을 동료도 다시 실행할 수 있어야
+한다. 이를 위해 소스, 설정, 입력 및 실행 환경을 명시적으로 구분한다.
+아래 예제는 작은 보정 실험을 수행하고 환경과 결과를 함께 기록한다. 실제
+연구 시스템에서는 입력 파일의 해시, 코드 버전, 패키지 버전, 장비 조건,
+단위, QC 정책 등이 더 필요하다.</p>
+<figure>
+<img alt="그림 16. 재실행 가능한 과학 계산의 최소 구조" src="../figures/I01-F16.svg"/>
+<figcaption aria-hidden="true">그림 16. 재실행 가능한 과학 계산의 최소
+구조</figcaption>
+<p class="figure-zoom"><a href="../figures/I01-F16.svg" rel="noopener" target="_blank">그림 원본 확대 열람</a></p></figure>
+<p><strong>실행 실험 I01-E23 — 독립 실행 보정 및 환경 기록</strong></p>
+<button class="code-copy" type="button">블록 복사</button><pre class="python ow-highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">platform</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">version</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">correct</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">blank</span><span class="p">,</span> <span class="n">gain</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">blank</span><span class="p">)</span> <span class="ow">or</span> <span class="n">blank</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid blank"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">gain</span><span class="p">)</span> <span class="ow">or</span> <span class="n">gain</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid gain"</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid measurements"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">blank</span><span class="p">)</span> <span class="o">*</span> <span class="n">gain</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">settings</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"blank"</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">,</span> <span class="s2">"gain"</span><span class="p">:</span> <span class="mf">2.0</span><span class="p">}</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.42</span><span class="p">,</span> <span class="mf">0.51</span><span class="p">]</span>
+    <span class="n">corrected</span> <span class="o">=</span> <span class="n">correct</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+    <span class="n">report</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"python"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">version_info</span><span class="p">[:</span><span class="mi">3</span><span class="p">]),</span>
+        <span class="s2">"implementation"</span><span class="p">:</span> <span class="n">platform</span><span class="o">.</span><span class="n">python_implementation</span><span class="p">(),</span>
+        <span class="s2">"numpy"</span><span class="p">:</span> <span class="n">version</span><span class="p">(</span><span class="s2">"numpy"</span><span class="p">),</span>
+        <span class="s2">"settings"</span><span class="p">:</span> <span class="n">settings</span><span class="p">,</span>
+        <span class="s2">"raw"</span><span class="p">:</span> <span class="n">raw</span><span class="p">,</span>
+        <span class="s2">"corrected"</span><span class="p">:</span> <span class="n">corrected</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="p">}</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre>
+<p>실행 결과 (이 환경에서 측정)</p>
+<button class="code-copy" type="button">블록 복사</button><pre class="text"><code>{
+  "python": [
+    3,
+    13,
+    5
+  ],
+  "implementation": "CPython",
+  "numpy": "2.3.5",
+  "settings": {
+    "blank": 0.05,
+    "gain": 2.0
+  },
+  "raw": [
+    0.35,
+    0.42,
+    0.51
+  ],
+  "corrected": [
+    0.6,
+    0.74,
+    0.92
+  ]
+}</code></pre>
+<p>실험용 데이터와 단순화한 보정식이다. 특정 장비나 실제 실험에 적용할
+보정 방법을 검증한 것은 아니다. 출력 반올림은 읽기 편하게 하기 위한
+것이며 실제 저장 정밀도 정책은 별도로 결정한다.</p>
+<h2 id="핵심-정리와-학습-과제">10. 핵심 정리와 학습 과제</h2>
+<h3 id="스스로-설명해-보기">10.1 스스로 설명해 보기</h3>
+<div class="table-scroll" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>질문</th>
+<th>설명의 핵심</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Python과 CPython은 같은가?</td>
+<td>언어와 구현의 구분</td>
+</tr>
+<tr class="even">
+<td>AST를 만들면 계산이 끝나는가?</td>
+<td>구조 분석과 실행의 구분</td>
+</tr>
+<tr class="odd">
+<td>import하면 어떤 코드가 실행되는가?</td>
+<td>모듈 최상위 문장 및 진입점</td>
+</tr>
+<tr class="even">
+<td>a = b는 복사인가?</td>
+<td>이름 바인딩과 객체 공유</td>
+</tr>
+<tr class="odd">
+<td>locals()를 변경하면 함수 변수가 변경되는가?</td>
+<td>3.13 최적화 스코프의 스냅샷</td>
+</tr>
+<tr class="even">
+<td>프로그램이 정상 실행되면 연구 결과도 유효한가?</td>
+<td>프로그램·수치·과학적 검증의 구분</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="직접-해-볼-작은-실험">10.2 직접 해 볼 작은 실험</h3>
+<ol type="1">
+<li>터미널과 Jupyter에서 <code>sys.executable</code>을 출력해 비교한다.
+다른 경우 어떤 환경에서 패키지를 설치했는지 확인한다.</li>
+<li>실행 실험의 <code>correct()</code>를 import하고 직접 실행할 때의
+출력 차이를 확인한다.</li>
+<li><code>ast.parse('raw - blank * gain', mode='eval')</code> 결과와
+괄호를 추가한 식의 AST를 비교한다.</li>
+<li>Closure 실험에서 두 개의 counter를 만들고 각각의 상태가 독립인지
+검사한다.</li>
+<li>종합 실습에서 입력값에 <code>float('nan')</code>을 넣어 예외가
+발생하는지 확인한다. 예외가 발생한 이유와 처리 위치를 설명한다.</li>
+</ol>
+<h2 id="knowledge-guide-및-공식-reference">11. Knowledge Guide 및 공식
+Reference</h2>
+<p>기술 기준은 Python 3.13이다. 아래 문서는 세부 규칙을 확인하는 기본
+자료이다. 참조 문헌은 기술 범위와 설명 방법의 참고로 활용하되, 오래된
+판본의 API를 그대로 적용하지 않는다.</p>
+<ul>
+<li><a href="https://docs.python.org/3.13/reference/executionmodel.html">Execution
+model</a> — 이름 바인딩, 스코프, 실행 블록.</li>
+<li><a href="https://docs.python.org/3.13/reference/lexical_analysis.html">Lexical
+analysis</a> — 토큰, 인코딩, 줄 구조, 식별자.</li>
+<li><a href="https://docs.python.org/3.13/using/cmdline.html">Command
+line and environment</a> — 실행 방식과 옵션.</li>
+<li><a href="https://docs.python.org/3.13/library/functions.html">Built-in
+functions</a> — compile, eval, exec, locals.</li>
+<li><a href="https://docs.python.org/3.13/library/ast.html">ast</a> · <a href="https://docs.python.org/3.13/library/dis.html">dis</a> · <a href="https://docs.python.org/3.13/library/sys.html">sys</a> — 실행 및
+구조 조사.</li>
+<li><a href="https://docs.python.org/3.13/library/venv.html">venv</a> —
+가상 환경.</li>
+<li><a href="https://peps.python.org/pep-0667/">PEP 667</a> — Python
+3.13의 locals 관련 변경.</li>
+</ul>
+<p>연계 주제: I.02 Objects, Types &amp; Values, I.04 Strings, Bytes
+&amp; Encoding, I.07 Functions, I.08 Modules &amp; Packages, II.02
+Python Data Model &amp; Protocols, II.03 Functional Programming, II.06
+Exceptions &amp; Error Handling, II.08 Introspection &amp; Runtime. 본문
+표의 생략 기호는 설명용이며 독립 실행 코드가 아니다.</p>
+<nav aria-label="이전 다음 Topic" class="pager"><a href="objects-types-values.html">Next →: I.02 Objects, Types &amp; Values</a></nav></main></div><script>document.querySelectorAll('.code-copy').forEach(b=>b.addEventListener('click',async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch(e){const r=document.createRange();r.selectNodeContents(p);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='선택됨 — Ctrl+C'}}))</script><footer class="release-footer"><p>© 2026 HK Yoon. All rights reserved, except where otherwise indicated, to the extent protected by applicable law.</p><p>Published under the OpenWith brand. AI-assisted, human-directed authoring and editorial development.</p><p>Public Review Edition v0.9</p><p>무료 온라인 열람을 위한 자료입니다. 본문·그림·표의 복제 및 재배포는 별도 허가 또는 명시된 이용 조건에 따릅니다. 법률상 허용되는 이용은 제한하지 않습니다.</p><p>다운로드용 Python 소스에는 보유 권리 범위에서 <a href="../code/LICENSE">MIT License</a>가 적용됩니다. 본문과 그림의 이용 조건은 별도입니다.</p><nav aria-label="Edition information"><a href="../review.html">검토판 안내</a> · <a href="../revisions.html">Revision History</a> · <a href="../errata.html">Errata</a> · <a href="../rights.html">이용 조건</a></nav></footer></body></html>
